@@ -1,10 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { loginAdmin } from '@/lib/actions';
 
 export default function LoginPage() {
-  const router = useRouter();
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -18,11 +16,15 @@ export default function LoginPage() {
     const pwd = formData.get('password');
 
     try {
-      await loginAdmin(user, pwd);
-      // Jika sukses, arahkan ke Ruang Kendali
-      router.push('/dashboard');
+      const res = await loginAdmin(user, pwd);
+      if (!res?.success) {
+        setErrorMsg(res?.error || 'Username atau Password salah!');
+        setIsLoading(false);
+        return;
+      }
+      window.location.assign('/dashboard');
     } catch (err) {
-      setErrorMsg(err.message);
+      setErrorMsg(err?.message || 'Gagal menghubungi server login.');
       setIsLoading(false);
     }
   };

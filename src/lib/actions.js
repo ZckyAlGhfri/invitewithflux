@@ -2,7 +2,8 @@
 
 import { supabase, supabaseAdmin } from '@/lib/supabase';
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { deleteImage } from '@/lib/cloudinary';
 import {
   getTierConfig,
@@ -20,12 +21,24 @@ import {
 
 const dbClient = supabaseAdmin || supabase;
 
-async function requireAdmin() {
+async function getAdminSession() {
   const cookieStore = await cookies();
   const token = cookieStore.get('flux_admin_session')?.value;
-  const session = await verifyAdminToken(token);
+  return verifyAdminToken(token);
+}
+
+async function requireAdmin() {
+  const session = await getAdminSession();
   if (!session) {
     throw new Error('Akses ditolak: Silakan login sebagai admin terlebih dahulu.');
+  }
+  return session;
+}
+
+async function requireAdminPage() {
+  const session = await getAdminSession();
+  if (!session) {
+    redirect('/login');
   }
   return session;
 }
@@ -167,7 +180,7 @@ export async function createPublicOrder(orderPayload) {
 // DASHBOARD & ADMIN ORDER MANAGEMENT
 // ==========================================
 export async function getDashboardStats() {
-  await requireAdmin();
+  await requireAdminPage();
   const { data, error } = await dbClient.from('invitations').select('status, is_locked, expires_at');
   if (error || !data) return { total: 0, pending: 0, onboarding: 0, published: 0, locked: 0 };
 
@@ -184,7 +197,7 @@ export async function getDashboardStats() {
 }
 
 export async function getDashboardData(searchQuery = '', page = 1, limit = 5, sort = 'newest', statusFilter = 'all') {
-  await requireAdmin();
+  await requireAdminPage();
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
@@ -756,7 +769,7 @@ export async function getPublicTemplateSettings() {
 }
 
 export async function getTemplateSettings() {
-  await requireAdmin();
+  await requireAdminPage();
   return getPublicTemplateSettings();
 }
 
@@ -779,7 +792,7 @@ export async function updateTemplateSetting(themeId, updates) {
 }
 
 export async function getResellersData() {
-  await requireAdmin();
+  await requireAdminPage();
   const [{ data: resellers }, { data: invites }] = await Promise.all([
     dbClient.from('resellers').select('*').order('created_at', { ascending: false }),
     dbClient.from('invitations').select('referral_code, status'),
@@ -842,12 +855,14 @@ export async function toggleResellerStatus(id, currentStatus) {
 // ADMIN PROFILE & AUTH
 // ==========================================
 export async function getAdminProfile() {
-  await requireAdmin();
+  const session = await getAdminSession();
+  if (!session) return null;
+
   const { data, error } = await dbClient
     .from('admin_settings')
     .select('username, display_name, email')
-    .eq('id', 1)
-    .single();
+    .eq('username', session.sub || 'admin')
+    .maybeSingle();
 
   if (error) {
     console.error('Gagal mengambil profil admin:', error);
@@ -857,7 +872,7 @@ export async function getAdminProfile() {
 }
 
 export async function updateAdminProfile(formData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const updates = {
     display_name: formData.get('displayName'),
     email: formData.get('email'),
@@ -871,7 +886,7 @@ export async function updateAdminProfile(formData) {
   const { error } = await dbClient
     .from('admin_settings')
     .update(updates)
-    .eq('id', 1);
+    .eq('username', session.sub || 'admin');
 
   if (error) throw new Error(error.message);
 
@@ -880,35 +895,93 @@ export async function updateAdminProfile(formData) {
 }
 
 export async function loginAdmin(username, password) {
-  const { data, error } = await dbClient
-    .from('admin_settings')
-    .select('username, password')
-    .eq('id', 1)
-    .single();
+  try {
+    const cleanUser = String(username || '').trim();
+    const cleanPass = String(password || '');
+    if (!cleanUser || !cleanPass) {
+      return { success: false, error: 'Username dan password wajib diisi.' };
+    }
 
-  if (error || !data) {
-    console.error('Error DB:', error);
-    throw new Error('Terjadi kesalahan sistem database.');
-  }
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return {
+        success: false,
+        error: 'SUPABASE_SERVICE_ROLE_KEY belum terpasang di Environment Variables.',
+      };
+    }
 
-  const isMatch = username === data.username && (await verifyPassword(password, data.password));
-  if (isMatch) {
+    let { data, error } = await dbClient
+      .from('admin_settings')
+      .select('username, password')
+      .eq('username', cleanUser)
+      .maybeSingle();
+
+    if (!data && !error) {
+      const fallback = await dbClient
+        .from('admin_settings')
+        .select('username, password')
+        .eq('id', 1)
+        .maybeSingle();
+      data = fallback.data;
+      error = fallback.error;
+    }
+
+    if (error) {
+      console.error('Error DB loginAdmin:', error);
+      return {
+        success: false,
+        error: `Gagal terhubung ke tabel admin_settings (${error.message}). Pastikan skrip SQL sudah dijalankan.`,
+      };
+    }
+
+    if (!data) {
+      return {
+        success: false,
+        error: 'Akun admin belum tersedia di tabel admin_settings. Jalankan seed SQL terlebih dahulu.',
+      };
+    }
+
+    const isMatch = cleanUser === data.username && (await verifyPassword(cleanPass, data.password));
+    if (!isMatch) {
+      return { success: false, error: 'Username atau Password salah!' };
+    }
+
     const token = await createAdminToken(data.username);
     const cookieStore = await cookies();
+    const headerList = await headers();
+    const forwardedProto = headerList.get('x-forwarded-proto') || '';
+    const origin = headerList.get('origin') || '';
+    const isHttps = forwardedProto.includes('https') || origin.startsWith('https://');
+
     cookieStore.set('flux_admin_session', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: isHttps,
+      sameSite: isHttps ? 'none' : 'lax',
       maxAge: 60 * 60 * 24,
       path: '/',
     });
-    return true;
-  } else {
-    throw new Error('Username atau Password salah!');
+
+    return { success: true };
+  } catch (err) {
+    console.error('Unexpected loginAdmin error:', err);
+    return {
+      success: false,
+      error: err?.message || 'Terjadi kesalahan saat memproses login.',
+    };
   }
 }
 
 export async function logoutAdmin() {
   const cookieStore = await cookies();
-  cookieStore.delete('flux_admin_session');
+  const headerList = await headers();
+  const forwardedProto = headerList.get('x-forwarded-proto') || '';
+  const origin = headerList.get('origin') || '';
+  const isHttps = forwardedProto.includes('https') || origin.startsWith('https://');
+
+  cookieStore.set('flux_admin_session', '', {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: isHttps ? 'none' : 'lax',
+    maxAge: 0,
+    path: '/',
+  });
 }
