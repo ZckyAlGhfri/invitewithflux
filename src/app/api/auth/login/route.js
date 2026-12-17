@@ -2,26 +2,63 @@ import { NextResponse } from 'next/server';
 import { supabase, supabaseAdmin } from '@/lib/supabase';
 import { createAdminToken, verifyPassword } from '@/lib/auth';
 
-export async function POST(req) {
-  try {
+async function parseCredentials(req) {
+  const contentType = req.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
     const body = await req.json();
-    const cleanUser = String(body?.username || '').trim();
-    const cleanPass = String(body?.password || '');
+    return {
+      isJson: true,
+      username: String(body?.username || '').trim(),
+      password: String(body?.password || ''),
+    };
+  }
+  const formData = await req.formData();
+  return {
+    isJson: false,
+    username: String(formData.get('username') || '').trim(),
+    password: String(formData.get('password') || ''),
+  };
+}
+
+function getPublicOrigin(req) {
+  const forwardedHost = req.headers.get('x-forwarded-host') || req.headers.get('host');
+  const forwardedProto =
+    req.headers.get('x-forwarded-proto') || (req.url.startsWith('https://') ? 'https' : 'http');
+  if (forwardedHost) {
+    const cleanHost = forwardedHost.split(',')[0].trim();
+    const cleanProto = forwardedProto.split(',')[0].trim();
+    return `${cleanProto}://${cleanHost}`;
+  }
+  return new URL(req.url).origin;
+}
+
+function buildErrorResponse(req, isJson, message, status = 400) {
+  if (isJson) {
+    return NextResponse.json({ success: false, error: message }, { status });
+  }
+  const loginUrl = new URL('/login', getPublicOrigin(req));
+  loginUrl.searchParams.set('error', message);
+  return NextResponse.redirect(loginUrl, 303);
+}
+
+export async function POST(req) {
+  let isJson = true;
+  try {
+    const parsed = await parseCredentials(req);
+    isJson = parsed.isJson;
+    const cleanUser = parsed.username;
+    const cleanPass = parsed.password;
 
     if (!cleanUser || !cleanPass) {
-      return NextResponse.json(
-        { success: false, error: 'Username dan password wajib diisi.' },
-        { status: 400 }
-      );
+      return buildErrorResponse(req, isJson, 'Username dan password wajib diisi.', 400);
     }
 
     if (process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'SUPABASE_SERVICE_ROLE_KEY belum terpasang di Environment Variables.',
-        },
-        { status: 500 }
+      return buildErrorResponse(
+        req,
+        isJson,
+        'SUPABASE_SERVICE_ROLE_KEY belum terpasang di Environment Variables.',
+        500
       );
     }
 
@@ -44,31 +81,26 @@ export async function POST(req) {
     }
 
     if (error) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Gagal terhubung ke tabel admin_settings (${error.message}). Pastikan NEXT_PUBLIC_SUPABASE_URL benar dan skrip SQL sudah dijalankan.`,
-        },
-        { status: 500 }
+      return buildErrorResponse(
+        req,
+        isJson,
+        `Gagal terhubung ke tabel admin_settings (${error.message}). Pastikan NEXT_PUBLIC_SUPABASE_URL benar dan skrip SQL sudah dijalankan.`,
+        500
       );
     }
 
     if (!data) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Akun admin belum tersedia di tabel admin_settings. Jalankan seed SQL terlebih dahulu.',
-        },
-        { status: 401 }
+      return buildErrorResponse(
+        req,
+        isJson,
+        'Akun admin belum tersedia di tabel admin_settings. Jalankan seed SQL terlebih dahulu.',
+        401
       );
     }
 
     const isMatch = cleanUser === data.username && (await verifyPassword(cleanPass, data.password));
     if (!isMatch) {
-      return NextResponse.json(
-        { success: false, error: 'Username atau Password salah!' },
-        { status: 401 }
-      );
+      return buildErrorResponse(req, isJson, 'Username atau Password salah!', 401);
     }
 
     const token = await createAdminToken(data.username);
@@ -79,23 +111,26 @@ export async function POST(req) {
       origin.startsWith('https://') ||
       req.url.startsWith('https://');
 
-    const res = NextResponse.json({ success: true });
+    const res = isJson
+      ? NextResponse.json({ success: true })
+      : NextResponse.redirect(new URL('/dashboard', getPublicOrigin(req)), 303);
+
     res.cookies.set('flux_admin_session', token, {
       httpOnly: true,
       secure: isHttps,
       sameSite: isHttps ? 'none' : 'lax',
+      partitioned: isHttps,
       maxAge: 60 * 60 * 24,
       path: '/',
     });
 
     return res;
   } catch (err) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: err?.message || 'Terjadi kesalahan saat memproses login.',
-      },
-      { status: 500 }
+    return buildErrorResponse(
+      req,
+      isJson,
+      err?.message || 'Terjadi kesalahan saat memproses login.',
+      500
     );
   }
 }

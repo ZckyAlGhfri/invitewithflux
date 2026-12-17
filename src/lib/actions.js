@@ -970,6 +970,7 @@ export async function loginAdmin(username, password) {
       httpOnly: true,
       secure: isHttps,
       sameSite: isHttps ? 'none' : 'lax',
+      partitioned: isHttps,
       maxAge: 60 * 60 * 24,
       path: '/',
     });
@@ -995,6 +996,7 @@ export async function logoutAdmin() {
     httpOnly: true,
     secure: isHttps,
     sameSite: isHttps ? 'none' : 'lax',
+    partitioned: isHttps,
     maxAge: 0,
     path: '/',
   });
