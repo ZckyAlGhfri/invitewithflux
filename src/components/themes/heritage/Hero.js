@@ -1,0 +1,95 @@
+'use client';
+import Reveal from '@/components/Reveal';
+
+const PALETTES = {
+  teak: {
+    bg: 'bg-[#1D1510]',
+    textMain: 'text-[#F8EFE2]',
+    textMuted: 'text-[#CBBBA6]',
+    accent: 'text-[#D6A65A]',
+    border: 'border-[#C89B54]/40',
+  },
+  'ivory-gold': {
+    bg: 'bg-[#F8F3EA]',
+    textMain: 'text-[#2D2216]',
+    textMuted: 'text-[#6D5B47]',
+    accent: 'text-[#B2832A]',
+    border: 'border-[#C59B43]/50',
+  },
+  'indigo-batik': {
+    bg: 'bg-[#101829]',
+    textMain: 'text-[#F3F4F8]',
+    textMuted: 'text-[#B0BED4]',
+    accent: 'text-[#E1B66B]',
+    border: 'border-[#D3A85E]/40',
+  },
+  maroon: {
+    bg: 'bg-[#2A1014]',
+    textMain: 'text-[#FAF2EB]',
+    textMuted: 'text-[#D8BFC2]',
+    accent: 'text-[#E3B56C]',
+    border: 'border-[#D4A359]/40',
+  },
+};
+
+export default function HeritageHero({ data, imgSampul, colorVariant }) {
+  if (!data) return null;
+  const c = PALETTES[colorVariant] || PALETTES.teak;
+
+  const formatDate = (dateString) => {
+    if (!dateString) return 'Segera';
+    return new Date(dateString).toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  };
+
+  return (
+    <section
+      id="hero"
+      className={`relative min-h-screen w-full flex flex-col items-center justify-center ${c.bg} py-24 px-6 overflow-hidden text-center`}
+    >
+      <div className={`max-w-4xl w-full border ${c.border} p-3`}>
+        <div className={`border ${c.border} py-14 px-6 md:px-14 flex flex-col items-center`}>
+          <Reveal direction="down">
+            <p className={`text-[11px] font-bold uppercase tracking-[0.4em] ${c.accent} mb-6`}>
+              The Wedding Celebration
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.15}>
+            <h1 className={`text-5xl md:text-7xl font-serif ${c.textMain} mb-8 leading-tight`}>
+              {data.nama_wanita} <span className={`italic font-light ${c.accent}`}>&amp;</span> {data.nama_pria}
+            </h1>
+          </Reveal>
+
+          <Reveal direction="up" delay={0.25}>
+            <div className={`w-64 h-80 md:w-72 md:h-96 border ${c.border} p-2 mb-8`}>
+              <img
+                src={imgSampul}
+                alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </Reveal>
+
+          <Reveal direction="up" delay={0.35}>
+            <p className={`text-xs md:text-sm font-bold uppercase tracking-[0.25em] ${c.accent} border-y ${c.border} py-3 px-8 mb-6`}>
+              {formatDate(data.tanggal_akad)}
+            </p>
+          </Reveal>
+
+          {data.quotes && (
+            <Reveal delay={0.45}>
+              <p className={`max-w-xl text-xs md:text-sm ${c.textMuted} italic font-serif leading-relaxed whitespace-pre-line`}>
+                &ldquo;{data.quotes}&rdquo;
+              </p>
+            </Reveal>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

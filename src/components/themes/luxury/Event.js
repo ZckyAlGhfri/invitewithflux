@@ -165,7 +165,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
           </Reveal>
         </div>
 
-        {parsedRules && parsedRules.length > 0 && (
+        {isPremiumOrAbove && parsedRules && parsedRules.length > 0 && (
           <div className="mt-32 max-w-4xl mx-auto px-4">
             <Reveal direction="up">
               <div className="text-center mb-16">

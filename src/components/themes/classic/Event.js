@@ -77,7 +77,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
           ))}
         </div>
 
-        {parsedRules.length > 0 && (
+        {isPremiumOrAbove && parsedRules.length > 0 && (
           <div className={`mt-24 border-t ${c.borderLight} pt-20`}>
             <Reveal direction="up">
               <h3 className={`text-2xl font-serif ${c.main} text-center mb-12`}>Tata Tertib Acara</h3>

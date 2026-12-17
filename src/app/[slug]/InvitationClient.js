@@ -35,6 +35,26 @@ import ModernLoveStory from '@/components/themes/modern/LoveStory';
 import ModernGift from '@/components/themes/modern/Gift';
 import ModernFloatingNav from '@/components/themes/modern/FloatingNav';
 
+// IMPORT COMPONENT TEMA BOTANICAL
+import BotanicalCover from '@/components/themes/botanical/Cover';
+import BotanicalHero from '@/components/themes/botanical/Hero';
+import BotanicalCouple from '@/components/themes/botanical/Couple';
+import BotanicalEvent from '@/components/themes/botanical/Event';
+import BotanicalGallery from '@/components/themes/botanical/Gallery';
+import BotanicalLoveStory from '@/components/themes/botanical/LoveStory';
+import BotanicalGift from '@/components/themes/botanical/Gift';
+import BotanicalFloatingNav from '@/components/themes/botanical/FloatingNav';
+
+// IMPORT COMPONENT TEMA HERITAGE
+import HeritageCover from '@/components/themes/heritage/Cover';
+import HeritageHero from '@/components/themes/heritage/Hero';
+import HeritageCouple from '@/components/themes/heritage/Couple';
+import HeritageEvent from '@/components/themes/heritage/Event';
+import HeritageGallery from '@/components/themes/heritage/Gallery';
+import HeritageLoveStory from '@/components/themes/heritage/LoveStory';
+import HeritageGift from '@/components/themes/heritage/Gift';
+import HeritageFloatingNav from '@/components/themes/heritage/FloatingNav';
+
 export default function InvitationClient({ data, tamu }) {
   useSecurity();
 
@@ -59,19 +79,27 @@ export default function InvitationClient({ data, tamu }) {
         days: Math.floor(distance / (1000 * 60 * 60 * 24)),
         hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
         minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
-        seconds: Math.floor((distance % (1000 * 60)) / 1000)
+        seconds: Math.floor((distance % (1000 * 60)) / 1000),
       });
     }, 1000);
     return () => clearInterval(interval);
   }, [data]);
 
   const handleOpen = () => {
-    if (audioRef.current) { audioRef.current.play(); setIsPlaying(true); }
-    setIsOpened(true); 
+    if (audioRef.current) {
+      audioRef.current.play().catch(() => {});
+      setIsPlaying(true);
+    }
+    setIsOpened(true);
   };
 
   const toggleAudio = () => {
-    if (isPlaying) { audioRef.current.pause(); } else { audioRef.current.play(); }
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+    } else {
+      audioRef.current.play().catch(() => {});
+    }
     setIsPlaying(!isPlaying);
   };
 
@@ -81,23 +109,142 @@ export default function InvitationClient({ data, tamu }) {
     } else {
       document.body.style.overflow = 'auto';
     }
-    return () => { document.body.style.overflow = 'auto'; };
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
   }, [isOpened]);
 
-  const imgSampul = data?.foto_sampul || "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000";
+  const imgSampul =
+    data?.foto_sampul ||
+    'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000';
 
-  // =========================================================
   const currentTheme = data.theme || 'luxury';
-  const colorVariant = data.theme_color || 'default'; 
-  // =========================================================
+  const colorVariant = data.theme_color || 'default';
+  const isPremiumOrAbove = data.tier === 'premium' || data.tier === 'exclusive';
 
-  // 1. TEMA CLASSIC
+  // 1. TEMA BOTANICAL
+  if (currentTheme === 'botanical') {
+    return (
+      <div className="bg-[#F4F6F1] min-h-screen font-sans text-[#253629] overflow-x-hidden relative">
+        <BotanicalCover
+          data={data}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        <button
+          onClick={toggleAudio}
+          className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white/90 border border-[#CEDBC6] rounded-full flex items-center justify-center shadow-lg transition-all ${
+            isPlaying ? 'animate-[spin_4s_linear_infinite]' : ''
+          } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className="text-xs font-bold text-[#253629]">{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <div className="relative w-full">
+          <BotanicalHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <BotanicalCouple data={data} colorVariant={colorVariant} />
+          {isPremiumOrAbove && <BotanicalLoveStory data={data} colorVariant={colorVariant} />}
+          <BotanicalEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {isPremiumOrAbove && (
+            <>
+              <BotanicalGallery data={data} colorVariant={colorVariant} />
+              <BotanicalGift data={data} colorVariant={colorVariant} />
+            </>
+          )}
+          <div id="rsvp" className="bg-[#F4F6F1] border-t border-[#CEDBC6]">
+            <Reveal direction="up">
+              <Guestbook invitationId={data.id} theme="botanical" colorVariant={colorVariant} />
+            </Reveal>
+          </div>
+          <footer className="bg-white text-center py-20 pb-36 border-t border-[#CEDBC6]">
+            <h2 className="text-4xl font-serif text-[#253629] mb-4">
+              {data.nama_wanita} &amp; {data.nama_pria}
+            </h2>
+            <p className="text-[10px] font-bold tracking-[0.35em] uppercase text-[#5A6E5E]">
+              FluxWedding
+            </p>
+          </footer>
+        </div>
+        <BotanicalFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 2. TEMA HERITAGE
+  if (currentTheme === 'heritage') {
+    const isLightHeritage = colorVariant === 'ivory-gold';
+    const heritageBg =
+      colorVariant === 'indigo-batik'
+        ? 'bg-[#101829] text-[#F3F4F8]'
+        : colorVariant === 'maroon'
+        ? 'bg-[#2A1014] text-[#FAF2EB]'
+        : isLightHeritage
+        ? 'bg-[#F8F3EA] text-[#2D2216]'
+        : 'bg-[#1D1510] text-[#F8EFE2]';
+
+    return (
+      <div className={`${heritageBg} min-h-screen font-sans overflow-x-hidden relative`}>
+        <HeritageCover
+          data={data}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        <button
+          onClick={toggleAudio}
+          className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white/90 text-[#1D1510] border border-[#C89B54] flex items-center justify-center shadow-lg transition-all ${
+            isPlaying ? 'animate-[spin_4s_linear_infinite]' : ''
+          } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className="text-xs font-bold">{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <div className="relative w-full">
+          <HeritageHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <HeritageCouple data={data} colorVariant={colorVariant} />
+          {isPremiumOrAbove && <HeritageLoveStory data={data} colorVariant={colorVariant} />}
+          <HeritageEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {isPremiumOrAbove && (
+            <>
+              <HeritageGallery data={data} colorVariant={colorVariant} />
+              <HeritageGift data={data} colorVariant={colorVariant} />
+            </>
+          )}
+          <div id="rsvp" className="border-t border-[#C89B54]/30">
+            <Reveal direction="up">
+              <Guestbook invitationId={data.id} theme="heritage" colorVariant={colorVariant} />
+            </Reveal>
+          </div>
+          <footer className="text-center py-20 pb-36 border-t border-[#C89B54]/30">
+            <h2 className="text-4xl font-serif mb-4">
+              {data.nama_wanita} &amp; {data.nama_pria}
+            </h2>
+            <p className="text-[10px] font-bold tracking-[0.4em] uppercase opacity-60">
+              FluxWedding
+            </p>
+          </footer>
+        </div>
+        <HeritageFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 3. TEMA CLASSIC
   if (currentTheme === 'classic') {
     return (
       <div className="bg-[#FCFBF7] min-h-screen font-sans text-stone-800 overflow-x-hidden relative selection:bg-stone-200">
-        
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] opacity-60"></div>
           <div className="absolute -top-[10%] -left-[10%] w-[70vw] h-[70vw] rounded-full bg-stone-200/50 blur-[120px]"></div>
           <div className="absolute top-[30%] -right-[20%] w-[60vw] h-[60vw] rounded-full bg-amber-100/30 blur-[120px]"></div>
           <div className="absolute -bottom-[10%] left-[10%] w-[80vw] h-[80vw] rounded-full bg-stone-200/50 blur-[150px]"></div>
@@ -108,16 +255,23 @@ export default function InvitationClient({ data, tamu }) {
             { top: '35%', left: '50%', size: 200, delay: 4, op: 0.08 },
             { top: '60%', left: '5%', size: 60, delay: 1, op: 0.15 },
             { top: '85%', left: '15%', size: 300, delay: 6, op: 0.1 },
-            { top: '45%', left: '90%', size: 100, delay: 3, op: 0.1 },
-            { top: '70%', left: '85%', size: 170, delay: 5, op: 0.07 },
-            { top: '25%', left: '25%', size: 50, delay: 7, op: 0.18 },
-            { top: '55%', left: '45%', size: 220, delay: 2, op: 0.07 },
-            { top: '90%', left: '60%', size: 90, delay: 4, op: 0.12 },
           ].map((ornament, i) => (
-            <motion.div key={i} className="absolute text-stone-500"
-              style={{ top: ornament.top, left: ornament.left, width: ornament.size, height: ornament.size, opacity: ornament.op }}
-              animate={{ y: [0, i % 2 === 0 ? -40 : 40, 0], x: [0, i % 3 === 0 ? 30 : -30, 0], rotate: [0, 360] }}
-              transition={{ duration: 7 + i * 5, repeat: Infinity, ease: "linear", delay: ornament.delay }}
+            <motion.div
+              key={i}
+              className="absolute text-stone-500"
+              style={{
+                top: ornament.top,
+                left: ornament.left,
+                width: ornament.size,
+                height: ornament.size,
+                opacity: ornament.op,
+              }}
+              animate={{
+                y: [0, i % 2 === 0 ? -40 : 40, 0],
+                x: [0, i % 3 === 0 ? 30 : -30, 0],
+                rotate: [0, 360],
+              }}
+              transition={{ duration: 7 + i * 5, repeat: Infinity, ease: 'linear', delay: ornament.delay }}
             >
               <svg viewBox="0 0 100 100" fill="currentColor" className="w-full h-full">
                 <path d="M50 0 C50 25 75 50 100 50 C75 50 50 75 50 100 C50 75 25 50 0 50 C25 50 50 25 50 0 Z" />
@@ -127,21 +281,36 @@ export default function InvitationClient({ data, tamu }) {
         </div>
 
         <div className="relative z-10">
-          <ClassicCover data={data} isOpened={isOpened} handleOpen={handleOpen} tamu={tamu} imgSampul={imgSampul} colorVariant={colorVariant} />
-          
+          <ClassicCover
+            data={data}
+            isOpened={isOpened}
+            handleOpen={handleOpen}
+            tamu={tamu}
+            imgSampul={imgSampul}
+            colorVariant={colorVariant}
+          />
           <audio ref={audioRef} src={data.music_url} loop />
-          
-          <button onClick={toggleAudio} className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white/90 border border-stone-300 flex items-center justify-center shadow-lg transition-all hover:bg-stone-100 ${isPlaying ? 'animate-[spin_4s_linear_infinite]' : ''} ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            {isPlaying ? <span className="text-stone-800 text-xs tracking-widest">II</span> : <span className="text-stone-800 text-xs tracking-widest">▶</span>}
+
+          <button
+            onClick={toggleAudio}
+            className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white/90 border border-stone-300 flex items-center justify-center shadow-lg transition-all hover:bg-stone-100 ${
+              isPlaying ? 'animate-[spin_4s_linear_infinite]' : ''
+            } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          >
+            {isPlaying ? (
+              <span className="text-stone-800 text-xs tracking-widest">II</span>
+            ) : (
+              <span className="text-stone-800 text-xs tracking-widest">▶</span>
+            )}
           </button>
 
           <div className="relative w-full">
             <ClassicHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
             <ClassicCouple data={data} colorVariant={colorVariant} />
-            {data.tier === 'exclusive' && <ClassicLoveStory data={data} colorVariant={colorVariant} />}
+            {isPremiumOrAbove && <ClassicLoveStory data={data} colorVariant={colorVariant} />}
             <ClassicEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-            
-            {data.tier !== 'basic' && (
+
+            {isPremiumOrAbove && (
               <>
                 <ClassicGallery data={data} colorVariant={colorVariant} />
                 <ClassicGift data={data} colorVariant={colorVariant} />
@@ -154,13 +323,16 @@ export default function InvitationClient({ data, tamu }) {
               </Reveal>
             </div>
 
-            <footer className="bg-stone-100 text-stone-500 text-center py-20 border-t border-stone-300">
-                <Reveal direction="up">
-                  <h2 className="text-3xl font-serif text-stone-900 mb-6">{data.nama_wanita} & {data.nama_pria}</h2>
-                  <div className="w-10 h-px bg-stone-400 mx-auto my-6"></div>
-                  <p className="text-[9px] tracking-[0.3em] uppercase mb-1">Built with Excellence by</p>
-                  <p className="text-[10px] font-bold tracking-[0.4em] uppercase text-stone-800">FluxWedding</p>
-                </Reveal>
+            <footer className="bg-stone-100 text-stone-500 text-center py-20 pb-36 border-t border-stone-300">
+              <Reveal direction="up">
+                <h2 className="text-3xl font-serif text-stone-900 mb-6">
+                  {data.nama_wanita} &amp; {data.nama_pria}
+                </h2>
+                <div className="w-10 h-px bg-stone-400 mx-auto my-6"></div>
+                <p className="text-[10px] font-bold tracking-[0.4em] uppercase text-stone-800">
+                  FluxWedding
+                </p>
+              </Reveal>
             </footer>
           </div>
           <ClassicFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
@@ -169,24 +341,40 @@ export default function InvitationClient({ data, tamu }) {
     );
   }
 
-  // 2. TEMA MODERN
+  // 4. TEMA MODERN
   if (currentTheme === 'modern') {
     return (
       <div className="bg-black min-h-screen font-sans selection:bg-amber-500 selection:text-white">
-        <ModernCover data={data} isOpened={isOpened} handleOpen={handleOpen} tamu={tamu} imgSampul={imgSampul} colorVariant={colorVariant} />
+        <ModernCover
+          data={data}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
         <audio ref={audioRef} src={data.music_url} loop />
-        
-        <button onClick={toggleAudio} className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white text-black flex items-center justify-center shadow-[4px_4px_0px_rgba(245,158,11,1)] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_rgba(245,158,11,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-          {isPlaying ? <span className="text-[10px] font-black tracking-tighter uppercase">Stop</span> : <span className="text-[10px] font-black tracking-tighter uppercase">Play</span>}
+
+        <button
+          onClick={toggleAudio}
+          className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white text-black flex items-center justify-center shadow-[4px_4px_0px_rgba(245,158,11,1)] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] ${
+            isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+        >
+          {isPlaying ? (
+            <span className="text-[10px] font-black tracking-tighter uppercase">Stop</span>
+          ) : (
+            <span className="text-[10px] font-black tracking-tighter uppercase">Play</span>
+          )}
         </button>
 
         <div className="relative w-full">
           <ModernHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
           <ModernCouple data={data} colorVariant={colorVariant} />
-          {data.tier === 'exclusive' && <ModernLoveStory data={data} colorVariant={colorVariant} />}
+          {isPremiumOrAbove && <ModernLoveStory data={data} colorVariant={colorVariant} />}
           <ModernEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-          
-          {data.tier !== 'basic' && (
+
+          {isPremiumOrAbove && (
             <>
               <ModernGallery data={data} colorVariant={colorVariant} />
               <ModernGift data={data} colorVariant={colorVariant} />
@@ -199,11 +387,11 @@ export default function InvitationClient({ data, tamu }) {
             </Reveal>
           </div>
 
-          <footer className="bg-black text-center py-24 border-t border-white/5">
-             <h2 className="text-4xl font-black uppercase text-white tracking-tighter">
-               {data.nama_wanita} <span className="text-amber-500">&</span> {data.nama_pria}
-             </h2>
-             <p className="text-[8px] tracking-[0.5em] text-white/20 uppercase mt-10 italic">Built with Excellence by FluxWedding</p>
+          <footer className="bg-black text-center py-24 pb-36 border-t border-white/5">
+            <h2 className="text-4xl font-black uppercase text-white tracking-tighter">
+              {data.nama_wanita} <span className="text-amber-500">&amp;</span> {data.nama_pria}
+            </h2>
+            <p className="text-[10px] tracking-[0.4em] text-white/30 uppercase mt-8">FluxWedding</p>
           </footer>
         </div>
 
@@ -212,37 +400,50 @@ export default function InvitationClient({ data, tamu }) {
     );
   }
 
-  // 3. TEMA LUXURY (DEFAULT)
-  
-  // === KAMUS WARNA KHUSUS FOOTER & NAVBAR LUXURY ===
+  // 5. TEMA LUXURY (DEFAULT)
   const luxuryStyles = {
-    gold: { audio: "text-amber-600", footer: "text-amber-300", selection: "selection:bg-amber-100" },
-    silver: { audio: "text-slate-500", footer: "text-slate-300", selection: "selection:bg-slate-200" }, // Footer diperterang jadi slate-300
-    'rose-gold': { audio: "text-rose-600", footer: "text-rose-300", selection: "selection:bg-rose-100" }
+    gold: { audio: 'text-amber-600', footer: 'text-amber-300', selection: 'selection:bg-amber-100' },
+    silver: { audio: 'text-slate-500', footer: 'text-slate-300', selection: 'selection:bg-slate-200' },
+    'rose-gold': { audio: 'text-rose-600', footer: 'text-rose-300', selection: 'selection:bg-rose-100' },
   };
   const curLux = luxuryStyles[colorVariant] || luxuryStyles.gold;
-  // =================================================
 
   return (
     <div className={`bg-slate-50 min-h-screen font-sans text-slate-800 overflow-x-hidden relative ${curLux.selection}`}>
-      
-      <Cover data={data} isOpened={isOpened} handleOpen={handleOpen} tamu={tamu} imgSampul={imgSampul} colorVariant={colorVariant} />
+      <Cover
+        data={data}
+        isOpened={isOpened}
+        handleOpen={handleOpen}
+        tamu={tamu}
+        imgSampul={imgSampul}
+        colorVariant={colorVariant}
+      />
 
       <audio ref={audioRef} src={data.music_url} loop />
-      <button onClick={toggleAudio} className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white/70 backdrop-blur-md border border-slate-200 rounded-full flex items-center justify-center shadow-xl transition-all hover:bg-white hover:scale-110 ${isPlaying ? 'animate-[spin_4s_linear_infinite]' : ''} ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-        {/* Warna Icon Audio Disuntikkan Di Sini */}
-        {isPlaying ? <svg className={`w-5 h-5 ${curLux.audio}`} fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg> : <svg className="w-5 h-5 text-slate-400 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>}
+      <button
+        onClick={toggleAudio}
+        className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white/70 backdrop-blur-md border border-slate-200 rounded-full flex items-center justify-center shadow-xl transition-all hover:bg-white hover:scale-110 ${
+          isPlaying ? 'animate-[spin_4s_linear_infinite]' : ''
+        } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+      >
+        {isPlaying ? (
+          <svg className={`w-5 h-5 ${curLux.audio}`} fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" />
+          </svg>
+        ) : (
+          <svg className="w-5 h-5 text-slate-400 ml-1" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        )}
       </button>
 
       <div className="relative w-full">
         <Hero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
         <Couple data={data} colorVariant={colorVariant} />
-        
-        {data.tier === 'exclusive' && <LoveStory data={data} colorVariant={colorVariant} />}
-        
+        {isPremiumOrAbove && <LoveStory data={data} colorVariant={colorVariant} />}
         <Event data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-        
-        {data.tier !== 'basic' && (
+
+        {isPremiumOrAbove && (
           <>
             <Gallery data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
             <Gift data={data} colorVariant={colorVariant} />
@@ -256,20 +457,22 @@ export default function InvitationClient({ data, tamu }) {
         </div>
 
         <footer className="bg-slate-950 text-white text-center py-24 pb-40 relative overflow-hidden">
-            <div className="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]"></div>
-            <Reveal direction="up">
-              {/* Warna Judul Footer Disuntikkan Di Sini */}
-              <h2 className={`text-5xl md:text-7xl font-serif italic mb-8 ${curLux.footer} drop-shadow-lg`}>{data.nama_wanita} & {data.nama_pria}</h2>
-              <p className="text-sm text-white/60 mb-16 tracking-[0.4em] uppercase font-light">#invitewithflux</p>
-              <div className="w-20 h-px bg-white/20 mx-auto my-10"></div>
-              <p className="text-[10px] text-white/40 tracking-[0.2em] uppercase mt-4">Built with Excellence by</p>
-              <p className="text-xs font-bold text-white/60 tracking-[0.3em] uppercase mt-2">invitewithflux</p>
-            </Reveal>
+          <Reveal direction="up">
+            <h2 className={`text-5xl md:text-7xl font-serif italic mb-8 ${curLux.footer} drop-shadow-lg`}>
+              {data.nama_wanita} &amp; {data.nama_pria}
+            </h2>
+            <p className="text-sm text-white/60 mb-16 tracking-[0.4em] uppercase font-light">
+              #invitewithflux
+            </p>
+            <div className="w-20 h-px bg-white/20 mx-auto my-10"></div>
+            <p className="text-xs font-bold text-white/60 tracking-[0.3em] uppercase mt-2">
+              FluxWedding
+            </p>
+          </Reveal>
         </footer>
       </div>
 
       <FloatingNav isOpened={isOpened} colorVariant={colorVariant} />
-
     </div>
   );
 }

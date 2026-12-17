@@ -1,0 +1,77 @@
+'use client';
+import Reveal from '@/components/Reveal';
+
+const PALETTES = {
+  teak: { bg: 'bg-[#231A14]', textMain: 'text-[#F8EFE2]', textMuted: 'text-[#CBBBA6]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/35' },
+  'ivory-gold': { bg: 'bg-white', textMain: 'text-[#2D2216]', textMuted: 'text-[#6D5B47]', accent: 'text-[#B2832A]', border: 'border-[#C59B43]/40' },
+  'indigo-batik': { bg: 'bg-[#151F34]', textMain: 'text-[#F3F4F8]', textMuted: 'text-[#B0BED4]', accent: 'text-[#E1B66B]', border: 'border-[#D3A85E]/35' },
+  maroon: { bg: 'bg-[#331419]', textMain: 'text-[#FAF2EB]', textMuted: 'text-[#D8BFC2]', accent: 'text-[#E3B56C]', border: 'border-[#D4A359]/35' },
+};
+
+export default function HeritageCouple({ data, colorVariant }) {
+  if (!data) return null;
+  const c = PALETTES[colorVariant] || PALETTES.teak;
+
+  const fallbackAvatar =
+    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23d6d3d1"/><circle cx="50" cy="38" r="15" fill="%2378716c"/><path d="M22 100c0-18 13-32 28-32s28 14 28 32z" fill="%2378716c"/></svg>';
+
+  const coupleList = [
+    {
+      role: 'Mempelai Putri',
+      relation: 'Putri terkasih dari',
+      namaPanggilan: data.nama_wanita || 'Wanita',
+      namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
+      ayah: data.nama_ayah_wanita || 'Bapak',
+      ibu: data.nama_ibu_wanita || 'Ibu',
+      foto: data.foto_wanita || fallbackAvatar,
+    },
+    {
+      role: 'Mempelai Putra',
+      relation: 'Putra terkasih dari',
+      namaPanggilan: data.nama_pria || 'Pria',
+      namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
+      ayah: data.nama_ayah_pria || 'Bapak',
+      ibu: data.nama_ibu_pria || 'Ibu',
+      foto: data.foto_pria || fallbackAvatar,
+    },
+  ];
+
+  return (
+    <section id="couple" className={`py-24 px-6 ${c.bg} border-y ${c.border}`}>
+      <div className="max-w-5xl mx-auto text-center">
+        <Reveal direction="down">
+          <span className={`text-[11px] font-bold uppercase tracking-[0.4em] ${c.accent} block mb-3`}>
+            Sang Mempelai
+          </span>
+          <h2 className={`text-4xl md:text-5xl font-serif ${c.textMain} mb-16`}>
+            Dengan Memohon Rahmat Tuhan
+          </h2>
+        </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+          {coupleList.map((person, idx) => (
+            <Reveal key={person.role} direction={idx === 0 ? 'left' : 'right'} delay={0.1 * idx}>
+              <div className={`p-8 border ${c.border} flex flex-col items-center`}>
+                <div className={`w-48 h-60 p-1.5 border ${c.border} mb-6`}>
+                  <img
+                    src={person.foto}
+                    alt={person.namaPanggilan}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${c.accent} mb-2`}>
+                  {person.role}
+                </p>
+                <h3 className={`text-3xl font-serif ${c.textMain} mb-2`}>{person.namaPanggilan}</h3>
+                <p className={`text-sm font-semibold ${c.textMain} mb-4`}>{person.namaLengkap}</p>
+                <p className={`text-xs ${c.textMuted} leading-relaxed`}>
+                  {person.relation} Bapak {person.ayah} &amp; Ibu {person.ibu}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

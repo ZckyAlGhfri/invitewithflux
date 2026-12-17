@@ -1,65 +1,260 @@
 'use server';
 
 import { supabase, supabaseAdmin } from '@/lib/supabase';
-import { revalidatePath } from 'next/cache';
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { cookies } from 'next/headers';
 import { deleteImage } from '@/lib/cloudinary';
+import {
+  getTierConfig,
+  canUseTheme,
+  getDefaultColorForTheme,
+  computeExpiryDate,
+  THEME_CATALOG,
+} from '@/lib/tierConfig';
+import {
+  createAdminToken,
+  verifyAdminToken,
+  hashPassword,
+  verifyPassword,
+} from '@/lib/auth';
 
-export async function getDashboardStats() {
-  const { data, error } = await supabase.from('invitations').select('status, is_locked');
-  if (error) return { total: 0, onboarding: 0, published: 0, locked: 0 };
-  
+const dbClient = supabaseAdmin || supabase;
+
+async function requireAdmin() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get('flux_admin_session')?.value;
+  const session = await verifyAdminToken(token);
+  if (!session) {
+    throw new Error('Akses ditolak: Silakan login sebagai admin terlebih dahulu.');
+  }
+  return session;
+}
+
+function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury') {
+  const cfg = getTierConfig(tier);
+
+  const requestedTheme = formData.theme || fallbackTheme;
+  const safeTheme = canUseTheme(tier, requestedTheme) ? requestedTheme : 'luxury';
+  const safeColor = formData.themeColor || getDefaultColorForTheme(safeTheme);
+
+  let safeLoveStory = Array.isArray(formData.loveStory) ? formData.loveStory : [];
+  if (!cfg.allowLoveStory) {
+    safeLoveStory = [];
+  } else if (safeLoveStory.length > cfg.maxLoveStory) {
+    safeLoveStory = safeLoveStory.slice(0, cfg.maxLoveStory);
+  }
+
+  let safeHouseRules = Array.isArray(formData.houseRules) ? formData.houseRules : [];
+  if (!cfg.allowHouseRules) {
+    safeHouseRules = [];
+  } else if (safeHouseRules.length > cfg.maxHouseRules) {
+    safeHouseRules = safeHouseRules.slice(0, cfg.maxHouseRules);
+  }
+
+  let safeGaleri = Array.isArray(formData.fotoGaleri)
+    ? formData.fotoGaleri.filter((u) => typeof u === 'string' && u.trim() !== '')
+    : [];
+  if (cfg.maxGallery === 0) {
+    safeGaleri = [];
+  } else if (safeGaleri.length > cfg.maxGallery) {
+    safeGaleri = safeGaleri.slice(0, cfg.maxGallery);
+  }
+
+  const safeBanks =
+    cfg.allowDigitalGift && Array.isArray(formData.bankAccounts)
+      ? formData.bankAccounts.filter((b) => (b.bankName || b.bank_name) && (b.accountNumber || b.account_number))
+      : [];
+
   return {
-    total: data.length,
-    onboarding: data.filter(d => d.status === 'onboarding').length,
-    published: data.filter(d => d.status === 'published' && !d.is_locked).length,
-    locked: data.filter(d => d.is_locked).length,
+    cfg,
+    safeTheme,
+    safeColor,
+    safeLoveStory,
+    safeHouseRules,
+    safeGaleri,
+    safeBanks,
+    safePhysicalGift: cfg.allowPhysicalGift ? formData.alamatKadoFisik || null : null,
+    safeVideoPrewedding: cfg.allowVideoPrewedding ? formData.videoPrewedding || null : null,
   };
 }
 
-// 1. Fungsi Ambil Data Dashboard
-// --- FUNGSI DASHBOARD (DIPERBARUI DENGAN SORTING) ---
-export async function getDashboardData(searchQuery = '', page = 1, limit = 5, sort = 'newest') {
+function extractPublicId(url) {
+  if (!url || typeof url !== 'string') return null;
+  try {
+    const matches = url.match(/(fluxwedding\/[^.]+)/);
+    return matches ? matches[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateSecureSlug(namaWanita, namaPria) {
+  const baseW = namaWanita ? namaWanita.toLowerCase().trim() : 'wanita';
+  const baseP = namaPria ? namaPria.toLowerCase().trim() : 'pria';
+  const baseSlug = `${baseW}-${baseP}`
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-');
+  const randomChars = Math.random().toString(36).substring(2, 6);
+  return `${baseSlug || 'undangan'}-${randomChars}`;
+}
+
+function generateOrderCode() {
+  const yr = new Date().getFullYear();
+  const rnd = Math.floor(1000 + Math.random() * 9000);
+  return `FLX-${yr}-${rnd}`;
+}
+
+// ==========================================
+// PUBLIC ORDER FLOW
+// ==========================================
+export async function createPublicOrder(orderPayload) {
+  const tier = ['basic', 'premium', 'exclusive'].includes(orderPayload?.tier)
+    ? orderPayload.tier
+    : 'premium';
+  const requestedTheme = orderPayload?.theme || 'luxury';
+  const safeTheme = canUseTheme(tier, requestedTheme) ? requestedTheme : 'luxury';
+  const safeColor = orderPayload?.themeColor || getDefaultColorForTheme(safeTheme);
+
+  const customerName = String(orderPayload?.customerName || '').trim();
+  const customerWhatsapp = String(orderPayload?.customerWhatsapp || '').replace(/[^0-9+]/g, '').trim();
+  const namaWanita = String(orderPayload?.namaWanita || '').trim();
+  const namaPria = String(orderPayload?.namaPria || '').trim();
+  const referralCode = String(orderPayload?.referralCode || '').trim().toUpperCase() || null;
+
+  if (!customerName || !customerWhatsapp) {
+    throw new Error('Nama pemesan dan nomor WhatsApp wajib diisi.');
+  }
+
+  const orderCode = generateOrderCode();
+
+  const { data, error } = await dbClient
+    .from('invitations')
+    .insert([
+      {
+        status: 'pending_order',
+        order_code: orderCode,
+        tier,
+        theme: safeTheme,
+        theme_color: safeColor,
+        customer_name: customerName,
+        customer_whatsapp: customerWhatsapp,
+        referral_code: referralCode,
+        nama_wanita: namaWanita || null,
+        nama_pria: namaPria || null,
+        tanggal_akad: orderPayload?.tanggalAcara || null,
+      },
+    ])
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Error creating public order:', error);
+    throw new Error('Gagal mencatat pesanan. Silakan coba lagi.');
+  }
+
+  revalidatePath('/dashboard');
+
+  return {
+    success: true,
+    orderCode: data.order_code || orderCode,
+    tier,
+    theme: safeTheme,
+    themeColor: safeColor,
+  };
+}
+
+// ==========================================
+// DASHBOARD & ADMIN ORDER MANAGEMENT
+// ==========================================
+export async function getDashboardStats() {
+  await requireAdmin();
+  const { data, error } = await dbClient.from('invitations').select('status, is_locked, expires_at');
+  if (error || !data) return { total: 0, pending: 0, onboarding: 0, published: 0, locked: 0 };
+
+  const now = Date.now();
+  return {
+    total: data.length,
+    pending: data.filter((d) => d.status === 'pending_order').length,
+    onboarding: data.filter((d) => d.status === 'onboarding').length,
+    published: data.filter(
+      (d) => d.status === 'published' && !d.is_locked && (!d.expires_at || new Date(d.expires_at).getTime() > now)
+    ).length,
+    locked: data.filter((d) => d.is_locked || (d.expires_at && new Date(d.expires_at).getTime() <= now)).length,
+  };
+}
+
+export async function getDashboardData(searchQuery = '', page = 1, limit = 5, sort = 'newest', statusFilter = 'all') {
+  await requireAdmin();
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
-  let query = supabase.from('invitations').select('*', { count: 'exact' });
+  let query = dbClient.from('invitations').select('*', { count: 'exact' });
 
-  // Filter Search (Mencakup Nama, Slug, dan Tier)
-  if (searchQuery) {
-    query = query.or(`nama_wanita.ilike.%${searchQuery}%,nama_pria.ilike.%${searchQuery}%,slug.ilike.%${searchQuery}%,tier.ilike.%${searchQuery}%`);
+  if (statusFilter && statusFilter !== 'all') {
+    if (statusFilter === 'locked') {
+      query = query.eq('is_locked', true);
+    } else {
+      query = query.eq('status', statusFilter);
+    }
   }
 
-  // Logika Sorting
+  if (searchQuery) {
+    query = query.or(
+      `nama_wanita.ilike.%${searchQuery}%,nama_pria.ilike.%${searchQuery}%,slug.ilike.%${searchQuery}%,tier.ilike.%${searchQuery}%,order_code.ilike.%${searchQuery}%,customer_name.ilike.%${searchQuery}%`
+    );
+  }
+
   switch (sort) {
-    case 'oldest': query = query.order('created_at', { ascending: true }); break;
-    case 'updated_new': query = query.order('updated_at', { ascending: false }); break;
-    case 'updated_old': query = query.order('updated_at', { ascending: true }); break;
-    case 'name_asc': query = query.order('nama_wanita', { ascending: true }); break;
-    case 'name_desc': query = query.order('nama_wanita', { ascending: false }); break;
-    case 'tier_asc': query = query.order('tier', { ascending: true }); break; // basic -> exclusive -> premium
-    case 'tier_desc': query = query.order('tier', { ascending: false }); break;
-    case 'newest': 
-    default: query = query.order('created_at', { ascending: false }); break;
+    case 'oldest':
+      query = query.order('created_at', { ascending: true });
+      break;
+    case 'updated_new':
+      query = query.order('updated_at', { ascending: false });
+      break;
+    case 'updated_old':
+      query = query.order('updated_at', { ascending: true });
+      break;
+    case 'name_asc':
+      query = query.order('nama_wanita', { ascending: true });
+      break;
+    case 'name_desc':
+      query = query.order('nama_wanita', { ascending: false });
+      break;
+    case 'tier_asc':
+      query = query.order('tier', { ascending: true });
+      break;
+    case 'tier_desc':
+      query = query.order('tier', { ascending: false });
+      break;
+    case 'newest':
+    default:
+      query = query.order('created_at', { ascending: false });
+      break;
   }
 
   const { data, count, error } = await query.range(from, to);
   if (error) return { data: [], totalPages: 0, totalItems: 0 };
-  
-  return { data, totalPages: Math.ceil((count || 0) / limit), totalItems: count };
+
+  return { data: data || [], totalPages: Math.ceil((count || 0) / limit), totalItems: count || 0 };
 }
 
-// 2. Fungsi Buat Tiket Klien Baru dengan Parameter TIER
 export async function createTicket(formData) {
-  
-  // Tangkap pilihan dropdown dari Dashboard (name="tier")
+  await requireAdmin();
   const tierPilihan = formData.get('tier') || 'basic';
+  const themePilihan = formData.get('theme') || 'luxury';
+  const safeTheme = canUseTheme(tierPilihan, themePilihan) ? themePilihan : 'luxury';
 
-  const { data, error } = await supabase
+  const { data, error } = await dbClient
     .from('invitations')
-    // Simpan status dan tier pilihan tersebut ke database
-    .insert([{ status: 'onboarding', tier: tierPilihan }]) 
+    .insert([
+      {
+        status: 'onboarding',
+        tier: tierPilihan,
+        theme: safeTheme,
+        theme_color: getDefaultColorForTheme(safeTheme),
+        order_code: generateOrderCode(),
+      },
+    ])
     .select()
     .single();
 
@@ -68,129 +263,67 @@ export async function createTicket(formData) {
     throw new Error('Gagal membuat tiket');
   }
 
-  // Auto-refresh halaman dashboard dari server!
-  revalidatePath('/dashboard'); 
+  revalidatePath('/dashboard');
   return data;
 }
 
-// 3. Fungsi Utility: Slug Generator Anti-Tabrakan
-export async function generateSecureSlug(namaWanita, namaPria) {
-  // Jika nama kosong (di-skip), beri nama default agar URL tetap cantik
-  const baseW = namaWanita ? namaWanita.toLowerCase().trim() : 'wanita';
-  const baseP = namaPria ? namaPria.toLowerCase().trim() : 'pria';
-  const baseSlug = `${baseW}-${baseP}`.replace(/\s+/g, '-');
-  const randomChars = Math.random().toString(36).substring(2, 6); 
-  return `${baseSlug}-${randomChars}`;
-}
+export async function activateOrderToOnboarding(id) {
+  await requireAdmin();
+  const onboardToken =
+    Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 6);
 
-export async function submitOnboardingData(token, formData) {
-  // 1. Cek token valid dan ambil ID serta Tier-nya
-  const { data: invite, error: checkError } = await supabase
-    .from('invitations')
-    .select('id, tier')
-    .eq('onboard_token', token)
-    .single();
-
-  if (checkError || !invite) throw new Error('Tiket tidak valid atau sudah kadaluarsa.');
-
-  // 2. Generate Secure Slug
-  const secureSlug = await generateSecureSlug(formData.namaWanita, formData.namaPria);
-
-  // LOGIKA LIMITASI LOVE STORY (Maksimal 3 untuk Premium)
-  let finalLoveStory = formData.loveStory;
-  if (invite.tier === 'premium' && finalLoveStory && finalLoveStory.length > 3) {
-    finalLoveStory = finalLoveStory.slice(0, 3);
-  }
-
-  // 3. Update tabel utama (invitations)
-  const { error: updateError } = await supabase
+  const { data, error } = await dbClient
     .from('invitations')
     .update({
-      theme: formData.theme,
-      theme_color: formData.themeColor || 'gold', // <-- WARNA DARI ONBOARDING
-
-      nama_wanita: formData.namaWanita, nama_lengkap_wanita: formData.namaLengkapWanita,
-      nama_ayah_wanita: formData.ayahWanita, nama_ibu_wanita: formData.ibuWanita,
-      nama_pria: formData.namaPria, nama_lengkap_pria: formData.namaLengkapPria,
-      nama_ayah_pria: formData.ayahPria, nama_ibu_pria: formData.ibuPria,
-
-      tanggal_akad: formData.tanggalAkad || null, 
-      waktu_akad: formData.waktuAkad,
-      tempat_akad: formData.tempatAkad, 
-      map_link_akad: formData.mapLinkAkad, 
-      
-      tanggal_resepsi: formData.tanggalResepsi || null, 
-      waktu_resepsi: formData.waktuResepsi,
-      tempat_resepsi: formData.tempatResepsi, 
-      map_link_resepsi: formData.mapLinkResepsi, 
-
-      foto_wanita: formData.fotoWanita, foto_pria: formData.fotoPria, foto_sampul: formData.fotoSampul,
-      alamat_kado_fisik: formData.alamatKadoFisik, music_url: formData.musicUrl,
-      quotes: formData.quotes, house_rules: formData.houseRules,
-      video_prewedding: formData.videoPrewedding || null, // <-- FITUR VIDEO YOUTUBE
-      love_story: finalLoveStory && finalLoveStory.length > 0 ? JSON.stringify(finalLoveStory) : null,
-      slug: secureSlug, status: 'published', onboard_token: null 
+      status: 'onboarding',
+      onboard_token: onboardToken,
     })
-    .eq('id', invite.id);
+    .eq('id', id)
+    .select()
+    .single();
 
-  if (updateError) throw new Error('Gagal menyimpan data utama.');
-
-  const isPremiumOrAbove = invite.tier === 'premium' || invite.tier === 'exclusive';
-  
-  // 4. Proses Kado Digital (Bank Accounts)
-  if (isPremiumOrAbove && formData.bankAccounts && formData.bankAccounts.length > 0) {
-    const banksToInsert = formData.bankAccounts
-      .filter(bank => bank.bankName && bank.accountNumber) 
-      .map((bank) => ({
-        invitation_id: invite.id, bank_name: bank.bankName, account_number: bank.accountNumber, account_name: bank.accountName
-      }));
-
-    if (banksToInsert.length > 0) {
-      await supabase.from('bank_accounts').insert(banksToInsert);
-    }
-  }
-
-  // 5. PROSES GALERI DINAMIS (BULK INSERT ke tabel galleries)
-  if (isPremiumOrAbove && formData.fotoGaleri && formData.fotoGaleri.length > 0) {
-    const validPhotos = formData.fotoGaleri.filter(url => typeof url === 'string' && url.trim() !== '');
-    const galleriesToInsert = validPhotos.map((url, index) => ({
-      invitation_id: invite.id,
-      image_url: url,
-      position: index 
-    }));
-    
-    if (galleriesToInsert.length > 0) {
-      await supabase.from('galleries').insert(galleriesToInsert);
-    }
-  }
-
-  return secureSlug;
+  if (error) throw new Error('Gagal mengaktifkan order ke onboarding.');
+  revalidatePath('/dashboard');
+  return data;
 }
 
-// === FUNGSI HELPER: KUPAS PUBLIC_ID CLOUDINARY ===
-function extractPublicId(url) {
-  if (!url || typeof url !== 'string') return null;
-  try {
-    // Mencari string yang berawalan 'fluxwedding/' sampai sebelum titik ekstensi (.jpg/.png)
-    const matches = url.match(/(fluxwedding\/[^.]+)/);
-    return matches ? matches[1] : null;
-  } catch (e) {
-    return null;
-  }
+export async function extendInvitationExpiry(id, extraDays = 90) {
+  await requireAdmin();
+  const { data: invite } = await dbClient
+    .from('invitations')
+    .select('expires_at, tier')
+    .eq('id', id)
+    .single();
+
+  if (!invite) throw new Error('Undangan tidak ditemukan.');
+  const baseTime =
+    invite.expires_at && new Date(invite.expires_at).getTime() > Date.now()
+      ? new Date(invite.expires_at).getTime()
+      : Date.now();
+  const nextExpiry = new Date(baseTime + extraDays * 24 * 60 * 60 * 1000).toISOString();
+
+  const { error } = await dbClient
+    .from('invitations')
+    .update({ expires_at: nextExpiry, is_locked: false })
+    .eq('id', id);
+
+  if (error) throw new Error('Gagal memperpanjang masa aktif.');
+  revalidatePath('/dashboard');
+  return nextExpiry;
 }
 
-// ==========================================
-// FITUR BARU ADMIN
-// ==========================================
-
-// A. Fungsi Hapus Klien
-// A. Fungsi Hapus Klien (DIPERBARUI DENGAN CLOUDINARY CLEANUP)
 export async function deleteTicket(id) {
-  // 1. Ambil semua data URL foto (Utama & Galeri) sebelum barisnya dihapus
-  const { data: invite } = await supabase.from('invitations').select('foto_wanita, foto_pria, foto_sampul').eq('id', id).single();
-  const { data: galleries } = await supabase.from('galleries').select('image_url').eq('invitation_id', id);
+  await requireAdmin();
+  const { data: invite } = await dbClient
+    .from('invitations')
+    .select('foto_wanita, foto_pria, foto_sampul')
+    .eq('id', id)
+    .single();
+  const { data: galleries } = await dbClient
+    .from('galleries')
+    .select('image_url')
+    .eq('invitation_id', id);
 
-  // 2. Kumpulkan semua URL ke dalam satu array
   const urlsToDelete = [];
   if (invite) {
     if (invite.foto_wanita) urlsToDelete.push(invite.foto_wanita);
@@ -198,150 +331,258 @@ export async function deleteTicket(id) {
     if (invite.foto_sampul) urlsToDelete.push(invite.foto_sampul);
   }
   if (galleries) {
-    galleries.forEach(g => { if (g.image_url) urlsToDelete.push(g.image_url); });
+    galleries.forEach((g) => {
+      if (g.image_url) urlsToDelete.push(g.image_url);
+    });
   }
 
-  // 3. Ekstrak public_id dan Lenyapkan dari Cloudinary!
   const publicIds = urlsToDelete.map(extractPublicId).filter(Boolean);
   if (publicIds.length > 0) {
-    // Proses hapus paralel agar secepat kilat
-    await Promise.all(publicIds.map(publicId => deleteImage(publicId)));
+    await Promise.all(publicIds.map((publicId) => deleteImage(publicId)));
   }
 
-  // 4. Setelah Cloudinary bersih, baru hapus data di Supabase
-  const { error } = await supabase.from('invitations').delete().eq('id', id);
+  const { error } = await dbClient.from('invitations').delete().eq('id', id);
   if (error) throw new Error('Gagal menghapus klien');
   revalidatePath('/dashboard');
 }
 
-// B. Fungsi Kunci/Buka Undangan (Nonaktifkan)
 export async function toggleLock(id, currentStatus) {
-  const { error } = await supabase.from('invitations').update({ is_locked: !currentStatus }).eq('id', id);
+  await requireAdmin();
+  const { error } = await dbClient
+    .from('invitations')
+    .update({ is_locked: !currentStatus })
+    .eq('id', id);
   if (error) throw new Error('Gagal mengubah status keamanan');
   revalidatePath('/dashboard');
 }
 
-// --- FUNGSI ADMIN UPDATE ---
+// ==========================================
+// ONBOARDING, ADMIN EDIT & MAGIC EDIT
+// ==========================================
+export async function submitOnboardingData(token, formData) {
+  const { data: invite, error: checkError } = await dbClient
+    .from('invitations')
+    .select('id, tier, theme, theme_color')
+    .eq('onboard_token', token)
+    .single();
+
+  if (checkError || !invite) throw new Error('Tiket tidak valid atau sudah kadaluarsa.');
+
+  const tier = invite.tier || 'basic';
+  const secureSlug = await generateSecureSlug(formData.namaWanita, formData.namaPria);
+  const sanitized = sanitizeTierPayload(tier, formData, invite.theme || 'luxury');
+  const expiresAt = computeExpiryDate(tier);
+
+  const { error: updateError } = await dbClient
+    .from('invitations')
+    .update({
+      theme: sanitized.safeTheme,
+      theme_color: sanitized.safeColor,
+      nama_wanita: formData.namaWanita,
+      nama_lengkap_wanita: formData.namaLengkapWanita,
+      nama_ayah_wanita: formData.ayahWanita,
+      nama_ibu_wanita: formData.ibuWanita,
+      nama_pria: formData.namaPria,
+      nama_lengkap_pria: formData.namaLengkapPria,
+      nama_ayah_pria: formData.ayahPria,
+      nama_ibu_pria: formData.ibuPria,
+      tanggal_akad: formData.tanggalAkad || null,
+      waktu_akad: formData.waktuAkad,
+      tempat_akad: formData.tempatAkad,
+      map_link_akad: formData.mapLinkAkad,
+      tanggal_resepsi: formData.tanggalResepsi || null,
+      waktu_resepsi: formData.waktuResepsi,
+      tempat_resepsi: formData.tempatResepsi,
+      map_link_resepsi: formData.mapLinkResepsi,
+      foto_wanita: formData.fotoWanita,
+      foto_pria: formData.fotoPria,
+      foto_sampul: formData.fotoSampul,
+      alamat_kado_fisik: sanitized.safePhysicalGift,
+      music_url: formData.musicUrl,
+      quotes: formData.quotes,
+      house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
+      video_prewedding: sanitized.safeVideoPrewedding,
+      love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
+      slug: secureSlug,
+      status: 'published',
+      onboard_token: null,
+      expires_at: expiresAt,
+    })
+    .eq('id', invite.id);
+
+  if (updateError) throw new Error('Gagal menyimpan data utama.');
+
+  if (sanitized.safeBanks.length > 0) {
+    const banksToInsert = sanitized.safeBanks.map((bank) => ({
+      invitation_id: invite.id,
+      bank_name: bank.bankName || bank.bank_name,
+      account_number: bank.accountNumber || bank.account_number,
+      account_name: bank.accountName || bank.account_name,
+    }));
+    await dbClient.from('bank_accounts').insert(banksToInsert);
+  }
+
+  if (sanitized.safeGaleri.length > 0) {
+    const galleriesToInsert = sanitized.safeGaleri.map((url, index) => ({
+      invitation_id: invite.id,
+      image_url: url,
+      position: index,
+    }));
+    await dbClient.from('galleries').insert(galleriesToInsert);
+  }
+
+  revalidatePath('/dashboard');
+  return secureSlug;
+}
+
 export async function updateClientByAdmin(id, formData) {
-  // Ambil data LAMA termasuk foto-fotonya
-  const { data: invite } = await supabase.from('invitations')
-    .select('slug, status, foto_wanita, foto_pria, foto_sampul')
-    .eq('id', id).single();
-    
-  const { data: oldGalleries } = await supabase.from('galleries').select('image_url').eq('invitation_id', id);
-  
-  // === LOGIKA SAPU BERSIH CLOUDINARY ===
+  await requireAdmin();
+  const { data: invite } = await dbClient
+    .from('invitations')
+    .select('slug, status, tier, expires_at, foto_wanita, foto_pria, foto_sampul')
+    .eq('id', id)
+    .single();
+
+  if (!invite) throw new Error('Data undangan tidak ditemukan.');
+
+  const { data: oldGalleries } = await dbClient
+    .from('galleries')
+    .select('image_url')
+    .eq('invitation_id', id);
+
   const urlsToDelete = [];
-  // Cek foto utama yang diganti
   if (invite.foto_wanita && invite.foto_wanita !== formData.fotoWanita) urlsToDelete.push(invite.foto_wanita);
   if (invite.foto_pria && invite.foto_pria !== formData.fotoPria) urlsToDelete.push(invite.foto_pria);
   if (invite.foto_sampul && invite.foto_sampul !== formData.fotoSampul) urlsToDelete.push(invite.foto_sampul);
 
-  // Cek foto galeri yang dibuang (ada di oldGalleries tapi tidak ada di formData.fotoGaleri)
   const newGalleryUrls = formData.fotoGaleri || [];
   if (oldGalleries) {
-    oldGalleries.forEach(g => {
+    oldGalleries.forEach((g) => {
       if (g.image_url && !newGalleryUrls.includes(g.image_url)) {
         urlsToDelete.push(g.image_url);
       }
     });
   }
 
-  // Eksekusi Hapus di Cloudinary
   const publicIds = urlsToDelete.map(extractPublicId).filter(Boolean);
   if (publicIds.length > 0) {
-    await Promise.all(publicIds.map(publicId => deleteImage(publicId)));
+    await Promise.all(publicIds.map((publicId) => deleteImage(publicId)));
   }
-  // ====================================
 
   let finalSlug = formData.slug?.trim();
   if (!finalSlug) {
-    finalSlug = invite.slug || await generateSecureSlug(formData.namaWanita, formData.namaPria);
+    finalSlug = invite.slug || (await generateSecureSlug(formData.namaWanita, formData.namaPria));
   }
 
   if (finalSlug !== invite.slug) {
-    const { data: existingSlug } = await supabase.from('invitations').select('id').eq('slug', finalSlug).maybeSingle();
+    const { data: existingSlug } = await dbClient
+      .from('invitations')
+      .select('id')
+      .eq('slug', finalSlug)
+      .maybeSingle();
     if (existingSlug) throw new Error(`Link /${finalSlug} sudah dipakai oleh klien lain!`);
   }
 
   const newTier = formData.tier || 'basic';
-  const isPremiumOrAbove = newTier === 'premium' || newTier === 'exclusive';
+  const sanitized = sanitizeTierPayload(newTier, formData, formData.theme || 'luxury');
+  const nextExpiry =
+    invite.tier !== newTier || !invite.expires_at ? computeExpiryDate(newTier) : invite.expires_at;
 
-  // LOGIKA LIMITASI LOVE STORY (Maksimal 3 untuk Premium)
-  let finalLoveStory = formData.loveStory;
-  if (newTier === 'premium' && finalLoveStory && finalLoveStory.length > 3) {
-    finalLoveStory = finalLoveStory.slice(0, 3);
-  }
-
-  // 1. UPDATE TABEL UTAMA
-  const { error: updateError } = await supabase.from('invitations').update({
-    tier: newTier, 
-    theme: formData.theme || 'luxury',
-    theme_color: formData.themeColor || 'gold',
-    slug: finalSlug,
-    nama_wanita: formData.namaWanita, nama_lengkap_wanita: formData.namaLengkapWanita,
-    nama_ayah_wanita: formData.ayahWanita, nama_ibu_wanita: formData.ibuWanita,  
-    nama_pria: formData.namaPria, nama_lengkap_pria: formData.namaLengkapPria,
-    nama_ayah_pria: formData.ayahPria, nama_ibu_pria: formData.ibuPria,      
-    tanggal_akad: formData.tanggalAkad || null, waktu_akad: formData.waktuAkad,
-    tempat_akad: formData.tempatAkad, map_link_akad: formData.mapLinkAkad,
-    tanggal_resepsi: formData.tanggalResepsi || null, waktu_resepsi: formData.waktuResepsi,
-    tempat_resepsi: formData.tempatResepsi, map_link_resepsi: formData.mapLinkResepsi,
-    foto_wanita: formData.fotoWanita, foto_pria: formData.fotoPria, foto_sampul: formData.fotoSampul,
-    alamat_kado_fisik: isPremiumOrAbove ? formData.alamatKadoFisik : null,
-    music_url: formData.musicUrl, quotes: formData.quotes, house_rules: formData.houseRules,
-    video_prewedding: formData.videoPrewedding || null, // <-- FITUR VIDEO YOUTUBE
-    love_story: finalLoveStory && finalLoveStory.length > 0 ? JSON.stringify(finalLoveStory) : null,
-    status: 'published', onboard_token: null
-  }).eq('id', id);
+  const { error: updateError } = await dbClient
+    .from('invitations')
+    .update({
+      tier: newTier,
+      theme: sanitized.safeTheme,
+      theme_color: sanitized.safeColor,
+      slug: finalSlug,
+      nama_wanita: formData.namaWanita,
+      nama_lengkap_wanita: formData.namaLengkapWanita,
+      nama_ayah_wanita: formData.ayahWanita,
+      nama_ibu_wanita: formData.ibuWanita,
+      nama_pria: formData.namaPria,
+      nama_lengkap_pria: formData.namaLengkapPria,
+      nama_ayah_pria: formData.ayahPria,
+      nama_ibu_pria: formData.ibuPria,
+      tanggal_akad: formData.tanggalAkad || null,
+      waktu_akad: formData.waktuAkad,
+      tempat_akad: formData.tempatAkad,
+      map_link_akad: formData.mapLinkAkad,
+      tanggal_resepsi: formData.tanggalResepsi || null,
+      waktu_resepsi: formData.waktuResepsi,
+      tempat_resepsi: formData.tempatResepsi,
+      map_link_resepsi: formData.mapLinkResepsi,
+      foto_wanita: formData.fotoWanita,
+      foto_pria: formData.fotoPria,
+      foto_sampul: formData.fotoSampul,
+      alamat_kado_fisik: sanitized.safePhysicalGift,
+      music_url: formData.musicUrl,
+      quotes: formData.quotes,
+      house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
+      video_prewedding: sanitized.safeVideoPrewedding,
+      love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
+      status: 'published',
+      onboard_token: null,
+      expires_at: nextExpiry,
+    })
+    .eq('id', id);
 
   if (updateError) throw new Error('Error DB: ' + updateError.message);
 
-  // 2. UPDATE BANK ACCOUNTS
-  await supabase.from('bank_accounts').delete().eq('invitation_id', id);
-  if (isPremiumOrAbove && formData.bankAccounts?.length > 0) {
-    const banks = formData.bankAccounts.filter(b => b.bankName && b.accountNumber).map(b => ({
-      invitation_id: id, bank_name: b.bankName, account_number: b.accountNumber, account_name: b.accountName
+  await dbClient.from('bank_accounts').delete().eq('invitation_id', id);
+  if (sanitized.safeBanks.length > 0) {
+    const banks = sanitized.safeBanks.map((b) => ({
+      invitation_id: id,
+      bank_name: b.bankName || b.bank_name,
+      account_number: b.accountNumber || b.account_number,
+      account_name: b.accountName || b.account_name,
     }));
-    if (banks.length > 0) await supabase.from('bank_accounts').insert(banks);
+    await dbClient.from('bank_accounts').insert(banks);
   }
 
-  // 3. UPDATE GALLERIES
-  await supabase.from('galleries').delete().eq('invitation_id', id); 
-  if (isPremiumOrAbove && formData.fotoGaleri?.length > 0) {
-    const validPhotos = formData.fotoGaleri.filter(url => typeof url === 'string' && url.trim() !== '');
-    const galleriesToInsert = validPhotos.map((url, index) => ({
-      invitation_id: id, image_url: url, position: index 
+  await dbClient.from('galleries').delete().eq('invitation_id', id);
+  if (sanitized.safeGaleri.length > 0) {
+    const galleriesToInsert = sanitized.safeGaleri.map((url, index) => ({
+      invitation_id: id,
+      image_url: url,
+      position: index,
     }));
-    if (galleriesToInsert.length > 0) await supabase.from('galleries').insert(galleriesToInsert);
+    await dbClient.from('galleries').insert(galleriesToInsert);
   }
 
   revalidatePath('/dashboard');
+  revalidatePath(`/${finalSlug}`);
   return finalSlug;
 }
 
-// --- FUNGSI SUBMIT MAGIC EDIT KLIEN ---
 export async function updateClientByToken(token, formData) {
-  // Ambil data LAMA termasuk foto-fotonya
-  const { data: invite, error } = await supabase.from('invitations')
-    .select('id, tier, is_locked, foto_wanita, foto_pria, foto_sampul')
-    .eq('edit_token', token).single();
-    
+  const { data: invite, error } = await dbClient
+    .from('invitations')
+    .select('id, slug, tier, theme, is_locked, expires_at, foto_wanita, foto_pria, foto_sampul')
+    .eq('edit_token', token)
+    .single();
+
   if (error || !invite) throw new Error('Token tidak valid.');
   if (invite.is_locked) throw new Error('Akses Ditolak: Undangan ini telah dikunci oleh Admin.');
+  if (invite.expires_at && new Date(invite.expires_at).getTime() <= Date.now()) {
+    throw new Error('Masa aktif undangan telah habis. Hubungi Admin untuk perpanjangan.');
+  }
 
-  const isPremiumOrAbove = invite.tier === 'premium' || invite.tier === 'exclusive';
-  const { data: oldGalleries } = await supabase.from('galleries').select('image_url').eq('invitation_id', invite.id);
+  const tier = invite.tier || 'basic';
+  const sanitized = sanitizeTierPayload(tier, formData, invite.theme || 'luxury');
 
-  // === LOGIKA SAPU BERSIH CLOUDINARY ===
+  const { data: oldGalleries } = await dbClient
+    .from('galleries')
+    .select('image_url')
+    .eq('invitation_id', invite.id);
+
   const urlsToDelete = [];
   if (invite.foto_wanita && invite.foto_wanita !== formData.fotoWanita) urlsToDelete.push(invite.foto_wanita);
   if (invite.foto_pria && invite.foto_pria !== formData.fotoPria) urlsToDelete.push(invite.foto_pria);
   if (invite.foto_sampul && invite.foto_sampul !== formData.fotoSampul) urlsToDelete.push(invite.foto_sampul);
 
-  const newGalleryUrls = formData.fotoGaleri || [];
+  const newGalleryUrls = sanitized.safeGaleri;
   if (oldGalleries) {
-    oldGalleries.forEach(g => {
+    oldGalleries.forEach((g) => {
       if (g.image_url && !newGalleryUrls.includes(g.image_url)) {
         urlsToDelete.push(g.image_url);
       }
@@ -350,189 +591,320 @@ export async function updateClientByToken(token, formData) {
 
   const publicIds = urlsToDelete.map(extractPublicId).filter(Boolean);
   if (publicIds.length > 0) {
-    await Promise.all(publicIds.map(publicId => deleteImage(publicId)));
-  }
-  // ====================================
-
-  // 1. UPDATE TABEL UTAMA
-  await supabase.from('invitations').update({
-    nama_wanita: formData.namaWanita, nama_lengkap_wanita: formData.namaLengkapWanita, 
-    nama_ayah_wanita: formData.ayahWanita, nama_ibu_wanita: formData.ibuWanita,  
-    nama_pria: formData.namaPria, nama_lengkap_pria: formData.namaLengkapPria, 
-    nama_ayah_pria: formData.ayahPria, nama_ibu_pria: formData.ibuPria,      
-    tanggal_akad: formData.tanggalAkad || null, waktu_akad: formData.waktuAkad, tempat_akad: formData.tempatAkad, map_link_akad: formData.mapLinkAkad,
-    tanggal_resepsi: formData.tanggalResepsi || null, waktu_resepsi: formData.waktuResepsi, tempat_resepsi: formData.tempatResepsi, map_link_resepsi: formData.mapLinkResepsi,
-    foto_wanita: formData.fotoWanita, foto_pria: formData.fotoPria, foto_sampul: formData.fotoSampul,
-    alamat_kado_fisik: isPremiumOrAbove ? formData.alamatKadoFisik : null, 
-    music_url: formData.musicUrl, quotes: formData.quotes, house_rules: formData.houseRules,
-    love_story: formData.loveStory && formData.loveStory.length > 0 ? JSON.stringify(formData.loveStory) : null,
-    updated_at: new Date().toISOString()
-  }).eq('id', invite.id);
-
-  // 2. UPDATE BANK ACCOUNTS
-  await supabase.from('bank_accounts').delete().eq('invitation_id', invite.id);
-  if (isPremiumOrAbove && formData.bankAccounts?.length > 0) {
-    const banks = formData.bankAccounts.filter(b => b.bankName).map(b => ({
-      invitation_id: invite.id, bank_name: b.bankName, account_number: b.accountNumber, account_name: b.accountName
-    }));
-    if (banks.length > 0) await supabase.from('bank_accounts').insert(banks);
+    await Promise.all(publicIds.map((publicId) => deleteImage(publicId)));
   }
 
-  // 3. UPDATE GALLERIES
-  await supabase.from('galleries').delete().eq('invitation_id', invite.id); 
-  if (isPremiumOrAbove && formData.fotoGaleri?.length > 0) {
-    const validPhotos = formData.fotoGaleri.filter(url => typeof url === 'string' && url.trim() !== '');
-    const galleriesToInsert = validPhotos.map((url, index) => ({
-      invitation_id: invite.id, image_url: url, position: index 
+  await dbClient
+    .from('invitations')
+    .update({
+      theme: sanitized.safeTheme,
+      theme_color: sanitized.safeColor,
+      nama_wanita: formData.namaWanita,
+      nama_lengkap_wanita: formData.namaLengkapWanita,
+      nama_ayah_wanita: formData.ayahWanita,
+      nama_ibu_wanita: formData.ibuWanita,
+      nama_pria: formData.namaPria,
+      nama_lengkap_pria: formData.namaLengkapPria,
+      nama_ayah_pria: formData.ayahPria,
+      nama_ibu_pria: formData.ibuPria,
+      tanggal_akad: formData.tanggalAkad || null,
+      waktu_akad: formData.waktuAkad,
+      tempat_akad: formData.tempatAkad,
+      map_link_akad: formData.mapLinkAkad,
+      tanggal_resepsi: formData.tanggalResepsi || null,
+      waktu_resepsi: formData.waktuResepsi,
+      tempat_resepsi: formData.tempatResepsi,
+      map_link_resepsi: formData.mapLinkResepsi,
+      foto_wanita: formData.fotoWanita,
+      foto_pria: formData.fotoPria,
+      foto_sampul: formData.fotoSampul,
+      alamat_kado_fisik: sanitized.safePhysicalGift,
+      music_url: formData.musicUrl,
+      quotes: formData.quotes,
+      house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
+      video_prewedding: sanitized.safeVideoPrewedding,
+      love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', invite.id);
+
+  await dbClient.from('bank_accounts').delete().eq('invitation_id', invite.id);
+  if (sanitized.safeBanks.length > 0) {
+    const banks = sanitized.safeBanks.map((b) => ({
+      invitation_id: invite.id,
+      bank_name: b.bankName || b.bank_name,
+      account_number: b.accountNumber || b.account_number,
+      account_name: b.accountName || b.account_name,
     }));
-    if (galleriesToInsert.length > 0) await supabase.from('galleries').insert(galleriesToInsert);
+    await dbClient.from('bank_accounts').insert(banks);
+  }
+
+  await dbClient.from('galleries').delete().eq('invitation_id', invite.id);
+  if (sanitized.safeGaleri.length > 0) {
+    const galleriesToInsert = sanitized.safeGaleri.map((url, index) => ({
+      invitation_id: invite.id,
+      image_url: url,
+      position: index,
+    }));
+    await dbClient.from('galleries').insert(galleriesToInsert);
+  }
+
+  if (invite.slug) {
+    revalidatePath(`/${invite.slug}`);
   }
 }
 
 // ==========================================
-// FITUR BUKU TAMU & RSVP (GUESTBOOK)
+// GUESTBOOK & RSVP
 // ==========================================
-
-// 1. Fungsi untuk Klien (Tamu) mengirim ucapan & RSVP
 export async function submitRSVP(invitationId, formData) {
-  // 1. Ambil slug dari database menggunakan ID undangan
-  const { data: inv } = await supabase
+  const { data: inv } = await dbClient
     .from('invitations')
     .select('slug')
     .eq('id', invitationId)
     .single();
 
-  // 2. Siapkan kerangka data dari inputan tamu
   const newData = {
-    id: Math.random(), // ID acak sementara
+    id: Math.random().toString(),
     nama: formData.get('nama'),
     kehadiran: formData.get('kehadiran'),
     pesan: formData.get('pesan'),
-    created_at: new Date().toISOString()
+    created_at: new Date().toISOString(),
   };
 
-  // 3. === LOGIKA DEMO (UX SEMPURNA) ===
   if (inv && inv.slug && inv.slug.startsWith('demo-')) {
-    // Jeda 800ms agar tombol loading di UI terasa natural
-    await new Promise(resolve => setTimeout(resolve, 800)); 
-    
-    // Kembalikan objek data ke Client tanpa menyentuh database
-    return { 
-      success: true, 
-      isDemo: true, 
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return {
+      success: true,
+      isDemo: true,
       data: newData,
-      message: "Pesan tersampaikan! (Demo Mode)" // <--- INI YANG HILANG
+      message: 'Pesan tersampaikan! (Demo Mode)',
     };
   }
-  // ===================================
 
-  // 4. JIKA BUKAN DEMO: Simpan permanen ke Supabase
-  const { error } = await supabase.from('guestbook').insert([{
-    invitation_id: invitationId,
-    nama: newData.nama,
-    kehadiran: newData.kehadiran,
-    pesan: newData.pesan
-  }]);
+  const { error } = await dbClient.from('guestbook').insert([
+    {
+      invitation_id: invitationId,
+      nama: newData.nama,
+      kehadiran: newData.kehadiran,
+      pesan: newData.pesan,
+    },
+  ]);
 
   if (error) throw new Error('Gagal mengirim pesan: ' + error.message);
-  
-  revalidatePath('/[slug]', 'page'); 
+
+  revalidatePath('/[slug]', 'page');
   return { success: true, isDemo: false };
 }
 
-// 2. Fungsi untuk mengambil daftar ucapan
 export async function getGuestbook(invitationId) {
-  const { data, error } = await supabase
+  const { data, error } = await dbClient
     .from('guestbook')
     .select('*')
     .eq('invitation_id', invitationId)
-    .order('created_at', { ascending: false }); // Yang terbaru di atas
-    
+    .order('created_at', { ascending: false });
+
   if (error) {
     console.error('Gagal mengambil buku tamu:', error);
     return [];
   }
-  return data;
+  return data || [];
 }
 
-// Fungsi untuk Klien menghapus ucapan/spam dari Dasbor mereka
-export async function deleteRSVP(guestbookId) {
-  const { error } = await supabase.from('guestbook').delete().eq('id', guestbookId);
+export async function deleteRSVP(guestbookId, editToken = null) {
+  if (editToken) {
+    const { data: invite } = await dbClient
+      .from('invitations')
+      .select('id, is_locked')
+      .eq('edit_token', editToken)
+      .single();
+    if (!invite || invite.is_locked) {
+      throw new Error('Token tidak valid atau undangan dikunci.');
+    }
+  } else {
+    await requireAdmin();
+  }
+
+  const { error } = await dbClient.from('guestbook').delete().eq('id', guestbookId);
   if (error) throw new Error('Gagal menghapus pesan: ' + error.message);
-  revalidatePath('/[slug]', 'page'); 
+  revalidatePath('/[slug]', 'page');
 }
 
-// 1. Ambil data profil admin untuk ditampilkan di form
+// ==========================================
+// TEMPLATES & RESELLERS MANAGEMENT
+// ==========================================
+export async function getPublicTemplateSettings() {
+  try {
+    const { data, error } = await dbClient.from('template_settings').select('*');
+    if (error || !data || data.length === 0) {
+      return THEME_CATALOG.map((t) => ({
+        theme_id: t.id,
+        min_tier: t.minTier,
+        is_active: true,
+        custom_description: t.desc,
+      }));
+    }
+    return data;
+  } catch {
+    return THEME_CATALOG.map((t) => ({
+      theme_id: t.id,
+      min_tier: t.minTier,
+      is_active: true,
+      custom_description: t.desc,
+    }));
+  }
+}
+
+export async function getTemplateSettings() {
+  await requireAdmin();
+  return getPublicTemplateSettings();
+}
+
+export async function updateTemplateSetting(themeId, updates) {
+  await requireAdmin();
+  const payload = {
+    theme_id: themeId,
+    min_tier: updates.min_tier,
+    is_active: updates.is_active,
+    custom_description: updates.custom_description,
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = await dbClient
+    .from('template_settings')
+    .upsert(payload, { onConflict: 'theme_id' });
+  if (error) throw new Error('Gagal menyimpan pengaturan template: ' + error.message);
+  revalidatePath('/dashboard/templates');
+  revalidatePath('/');
+  return true;
+}
+
+export async function getResellersData() {
+  await requireAdmin();
+  const [{ data: resellers }, { data: invites }] = await Promise.all([
+    dbClient.from('resellers').select('*').order('created_at', { ascending: false }),
+    dbClient.from('invitations').select('referral_code, status'),
+  ]);
+
+  const safeResellers = resellers || [];
+  const safeInvites = invites || [];
+
+  return safeResellers.map((r) => {
+    const matched = safeInvites.filter(
+      (i) => i.referral_code && i.referral_code.toUpperCase() === r.code.toUpperCase()
+    );
+    const salesCount = matched.filter((i) => i.status !== 'pending_order').length;
+    return {
+      ...r,
+      sales: salesCount,
+      pending_sales: matched.filter((i) => i.status === 'pending_order').length,
+      total_commission: salesCount * (r.commission_rate || 20000),
+    };
+  });
+}
+
+export async function createReseller(formData) {
+  await requireAdmin();
+  const name = String(formData.get('name') || '').trim();
+  const code = String(formData.get('code') || '').trim().toUpperCase();
+  const commissionRate = Number(formData.get('commission_rate')) || 25000;
+  const whatsapp = String(formData.get('whatsapp') || '').trim();
+
+  if (!name || !code) throw new Error('Nama mitra dan kode kupon wajib diisi.');
+
+  const { error } = await dbClient.from('resellers').insert([
+    {
+      name,
+      code,
+      commission_rate: commissionRate,
+      whatsapp,
+      status: 'Active',
+    },
+  ]);
+
+  if (error) throw new Error('Gagal menambah mitra: ' + error.message);
+  revalidatePath('/dashboard/resellers');
+  return true;
+}
+
+export async function toggleResellerStatus(id, currentStatus) {
+  await requireAdmin();
+  const nextStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+  const { error } = await dbClient
+    .from('resellers')
+    .update({ status: nextStatus })
+    .eq('id', id);
+  if (error) throw new Error('Gagal mengubah status mitra.');
+  revalidatePath('/dashboard/resellers');
+  return nextStatus;
+}
+
+// ==========================================
+// ADMIN PROFILE & AUTH
+// ==========================================
 export async function getAdminProfile() {
-  const { data, error } = await supabaseAdmin // <--- Gunakan ini
+  await requireAdmin();
+  const { data, error } = await dbClient
     .from('admin_settings')
     .select('username, display_name, email')
     .eq('id', 1)
     .single();
 
   if (error) {
-    console.error("Gagal mengambil profil admin:", error);
+    console.error('Gagal mengambil profil admin:', error);
     return null;
   }
   return data;
 }
 
-// 2. Update Profil dan Password
 export async function updateAdminProfile(formData) {
+  await requireAdmin();
   const updates = {
     display_name: formData.get('displayName'),
     email: formData.get('email'),
   };
 
-  // Jika admin mengisi kolom password baru, maka ikut di-update
   const newPassword = formData.get('newPassword');
   if (newPassword && newPassword.trim() !== '') {
-    updates.password = newPassword.trim();
+    updates.password = await hashPassword(newPassword.trim());
   }
 
-  const { error } = await supabaseAdmin // <--- Gunakan ini
+  const { error } = await dbClient
     .from('admin_settings')
     .update(updates)
     .eq('id', 1);
 
   if (error) throw new Error(error.message);
 
-  // Bersihkan cache middleware agar perubahan langsung terasa!
   revalidateTag('admin_auth');
-  
   return true;
 }
 
-// === TAMBAHKAN FUNGSI INI DI PALING BAWAH ===
 export async function loginAdmin(username, password) {
-  // 1. LANGSUNG gunakan supabaseAdmin di pencarian pertama untuk menembus RLS
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await dbClient
     .from('admin_settings')
     .select('username, password')
     .eq('id', 1)
     .single();
 
   if (error || !data) {
-    console.error("Error DB:", error);
-    throw new Error("Terjadi kesalahan sistem database.");
+    console.error('Error DB:', error);
+    throw new Error('Terjadi kesalahan sistem database.');
   }
 
-  // 2. Cocokkan input form dengan data dari database
-  if (username === data.username && password === data.password) {
-    
-    // 3. Jika cocok, BUAT COOKIE SESI (Bukan memanggil database lagi)
+  const isMatch = username === data.username && (await verifyPassword(password, data.password));
+  if (isMatch) {
+    const token = await createAdminToken(data.username);
     const cookieStore = await cookies();
-    cookieStore.set('flux_admin_session', 'authenticated', {
+    cookieStore.set('flux_admin_session', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24, // Sesi aktif selama 1 Hari
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24,
       path: '/',
     });
-    
     return true;
-
   } else {
-    throw new Error("Username atau Password salah!");
+    throw new Error('Username atau Password salah!');
   }
 }
 
