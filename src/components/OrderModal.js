@@ -24,7 +24,6 @@ export default function OrderModal({ isOpen, onClose, initialTier = 'premium', i
   const [customerName, setCustomerName] = useState('');
   const [customerWhatsapp, setCustomerWhatsapp] = useState('');
   const [tanggalAcara, setTanggalAcara] = useState('');
-  const [referralCode, setReferralCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [orderResult, setOrderResult] = useState(null);
@@ -66,7 +65,6 @@ export default function OrderModal({ isOpen, onClose, initialTier = 'premium', i
         customerName,
         customerWhatsapp,
         tanggalAcara,
-        referralCode,
       });
       setOrderResult(res);
     } catch (err) {
@@ -313,7 +311,7 @@ export default function OrderModal({ isOpen, onClose, initialTier = 'premium', i
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500 focus:bg-white"
                 />
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
                   Perkiraan Tanggal Acara
                 </label>
@@ -322,18 +320,6 @@ export default function OrderModal({ isOpen, onClose, initialTier = 'premium', i
                   value={tanggalAcara}
                   onChange={(e) => setTanggalAcara(e.target.value)}
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500 focus:bg-white"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
-                  Kode Referral / Partner (Opsional)
-                </label>
-                <input
-                  type="text"
-                  value={referralCode}
-                  onChange={(e) => setReferralCode(e.target.value)}
-                  placeholder="Contoh: ZCKY10"
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm uppercase outline-none focus:border-amber-500 focus:bg-white"
                 />
               </div>
             </div>

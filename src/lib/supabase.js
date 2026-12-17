@@ -627,6 +627,25 @@ export const supabase = hasSupabasePublic
   : createMockClient();
 
 export const supabaseAdmin =
-  hasSupabasePublic && supabaseServiceKey
+  supabaseUrl && supabaseServiceKey
     ? createClient(supabaseUrl, supabaseServiceKey)
+    : hasSupabasePublic
+    ? createClient(supabaseUrl, supabaseAnonKey)
     : createMockClient();
+
+export function getBuiltInDemoInvitation(slug) {
+  if (!slug) return null;
+  const store = createInitialMockStore();
+  const inv = store.invitations.find((item) => item.slug === slug && item.status === 'published');
+  if (!inv) return null;
+  return {
+    ...inv,
+    bank_accounts: store.bank_accounts.filter((b) => b.invitation_id === inv.id),
+    galleries: store.galleries.filter((g) => g.invitation_id === inv.id),
+  };
+}
+
+export function getBuiltInDemoGuestbook(invitationId) {
+  const store = createInitialMockStore();
+  return store.guestbook.filter((g) => g.invitation_id === invitationId);
+}

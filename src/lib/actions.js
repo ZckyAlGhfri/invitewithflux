@@ -1,6 +1,6 @@
 'use server';
 
-import { supabase, supabaseAdmin } from '@/lib/supabase';
+import { supabase, supabaseAdmin, getBuiltInDemoGuestbook } from '@/lib/supabase';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -671,12 +671,6 @@ export async function updateClientByToken(token, formData) {
 // GUESTBOOK & RSVP
 // ==========================================
 export async function submitRSVP(invitationId, formData) {
-  const { data: inv } = await dbClient
-    .from('invitations')
-    .select('slug')
-    .eq('id', invitationId)
-    .single();
-
   const newData = {
     id: Math.random().toString(),
     nama: formData.get('nama'),
@@ -685,8 +679,24 @@ export async function submitRSVP(invitationId, formData) {
     created_at: new Date().toISOString(),
   };
 
+  if (String(invitationId).startsWith('demo-')) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return {
+      success: true,
+      isDemo: true,
+      data: newData,
+      message: 'Pesan tersampaikan! (Demo Mode)',
+    };
+  }
+
+  const { data: inv } = await dbClient
+    .from('invitations')
+    .select('slug')
+    .eq('id', invitationId)
+    .maybeSingle();
+
   if (inv && inv.slug && inv.slug.startsWith('demo-')) {
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 400));
     return {
       success: true,
       isDemo: true,
@@ -711,6 +721,10 @@ export async function submitRSVP(invitationId, formData) {
 }
 
 export async function getGuestbook(invitationId) {
+  if (String(invitationId).startsWith('demo-')) {
+    return getBuiltInDemoGuestbook(invitationId);
+  }
+
   const { data, error } = await dbClient
     .from('guestbook')
     .select('*')

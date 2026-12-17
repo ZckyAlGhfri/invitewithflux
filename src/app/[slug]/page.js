@@ -1,20 +1,45 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAdmin, getBuiltInDemoInvitation } from '@/lib/supabase';
 import InvitationClient from './InvitationClient';
 import { getTierConfig, isDateExpired } from '@/lib/tierConfig';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
+async function fetchInvitationBySlug(slug) {
+  const db = supabaseAdmin || supabase;
+  const { data, error } = await db
+    .from('invitations')
+    .select(`*, bank_accounts(*), galleries(*)`)
+    .eq('slug', slug)
+    .maybeSingle();
+
+  if (data) return data;
+
+  if (error) {
+    // Fallback query without relational join in case relation metadata isn't cached yet
+    const { data: plainData } = await db
+      .from('invitations')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle();
+    if (plainData) {
+      return { ...plainData, bank_accounts: [], galleries: [] };
+    }
+  }
+
+  return getBuiltInDemoInvitation(slug);
+}
+
 export async function generateMetadata({ params, searchParams }) {
   const unwrappedParams = await params;
   const unwrappedSearchParams = await searchParams;
   const slug = unwrappedParams.slug;
 
-  const { data, error } = await supabase.from('invitations').select('*').eq('slug', slug).single();
+  const data = await fetchInvitationBySlug(slug);
 
-  if (error || !data) return { title: 'Undangan Digital - FluxWedding' };
+  if (!data) return { title: 'Undangan Digital - FluxWedding' };
 
   const tglAcara = data.tanggal_akad
     ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
@@ -73,13 +98,9 @@ export default async function InvitationPage({ params, searchParams }) {
   const unwrappedSearchParams = await searchParams;
   const slug = unwrappedParams.slug;
 
-  const { data, error } = await supabase
-    .from('invitations')
-    .select(`*, bank_accounts(*), galleries(*)`)
-    .eq('slug', slug)
-    .single();
+  const data = await fetchInvitationBySlug(slug);
 
-  if (error || !data || data.status !== 'published') {
+  if (!data || data.status !== 'published') {
     notFound();
   }
 
