@@ -1,6 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  experimental: {
+    serverActions: {
+      allowedOrigins: [
+        'localhost:3000',
+        '*.run.app',
+        '*.vercel.app',
+        'invitewithflux.vercel.app',
+      ],
+    },
+  },
   // === PERBAIKAN DEV INDICATORS ===
   devIndicators: {
     appIsrStatus: true,

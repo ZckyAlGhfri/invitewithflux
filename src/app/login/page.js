@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { loginAdmin } from '@/lib/actions';
 
 export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState('');
@@ -10,14 +9,20 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setErrorMsg('');
-    
+
     const formData = new FormData(e.target);
-    const user = formData.get('username');
-    const pwd = formData.get('password');
+    const username = formData.get('username');
+    const password = formData.get('password');
 
     try {
-      const res = await loginAdmin(user, pwd);
-      if (!res?.success) {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username, password }),
+      });
+      const res = await response.json();
+      if (!response.ok || !res?.success) {
         setErrorMsg(res?.error || 'Username atau Password salah!');
         setIsLoading(false);
         return;

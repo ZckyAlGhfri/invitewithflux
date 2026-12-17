@@ -2,9 +2,31 @@
 import { createClient } from '@supabase/supabase-js';
 import { THEME_CATALOG } from '@/lib/tierConfig';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+function cleanEnvValue(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  return raw.trim().replace(/^["']|["']$/g, '').trim();
+}
+
+function normalizeSupabaseUrl(raw) {
+  const cleaned = cleanEnvValue(raw);
+  if (!cleaned) return '';
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.hostname === 'supabase.com') {
+      const match = parsed.pathname.match(/\/project\/([a-z0-9]+)/i);
+      if (match?.[1]) {
+        return `https://${match[1]}.supabase.co`;
+      }
+    }
+    return parsed.origin;
+  } catch {
+    return cleaned.replace(/\/+$/, '');
+  }
+}
+
+const supabaseUrl = normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const supabaseAnonKey = cleanEnvValue(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+const supabaseServiceKey = cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const hasSupabasePublic = Boolean(supabaseUrl && supabaseAnonKey);
 
