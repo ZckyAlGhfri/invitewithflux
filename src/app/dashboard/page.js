@@ -8,7 +8,7 @@ import LiveSearch from '@/components/LiveSearch';
 import CreateTicketModal from '@/components/CreateTicketModal';
 import SortDropdown from '@/components/SortDropdown';
 import OrderActionButtons from '@/components/OrderActionButtons';
-import { isDateExpired } from '@/lib/tierConfig';
+import { getTierConfig, isDateExpired } from '@/lib/tierConfig';
 
 export const dynamic = 'force-dynamic';
 
@@ -332,7 +332,7 @@ export default async function AdminDashboard(props) {
                                 type="blue"
                               />
                             )}
-                            {!isPending && !isOnboarding && inv.edit_token && (
+                            {!isPending && !isOnboarding && inv.edit_token && getTierConfig(inv.tier).allowMagicEdit && (
                               <CopyButton
                                 textToCopy={`${baseUrl}/edit/${inv.edit_token}`}
                                 label="Magic Edit"

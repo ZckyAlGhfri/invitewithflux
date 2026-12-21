@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 const PALETTES = {
   teak: { bg: 'bg-[#1D1510]', textMain: 'text-[#F8EFE2]', textMuted: 'text-[#CBBBA6]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/35', card: 'bg-[#281E17]' },
@@ -9,7 +10,7 @@ const PALETTES = {
 };
 
 export default function HeritageLoveStory({ data, colorVariant }) {
-  if (!data || !data.love_story || data.tier === 'basic') return null;
+  if (!data || !data.love_story || !getTierConfig(data.tier).allowLoveStory) return null;
 
   let parsedStory = [];
   try {

@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 const PALETTES = {
   sage: { textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]', card: 'bg-[#F4F6F1]', btn: 'bg-[#2E4632] text-white hover:bg-[#3F5E44]', btnOutline: 'border-[#2E4632] text-[#2E4632] hover:bg-[#2E4632] hover:text-white' },
@@ -11,7 +12,7 @@ const PALETTES = {
 export default function BotanicalEvent({ data, timeLeft, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
-  const isPremiumOrAbove = data.tier === 'premium' || data.tier === 'exclusive';
+  const tierCfg = getTierConfig(data.tier);
 
   const formatDate = (dateString) => {
     if (!dateString) return '-';
@@ -124,7 +125,7 @@ export default function BotanicalEvent({ data, timeLeft, colorVariant }) {
                       Google Maps
                     </a>
                   )}
-                  {isPremiumOrAbove && (
+                  {tierCfg.allowSaveCalendar && (
                     <a
                       href={generateGCalLink(
                         `${ev.title} ${data.nama_wanita} & ${data.nama_pria}`,
@@ -145,7 +146,7 @@ export default function BotanicalEvent({ data, timeLeft, colorVariant }) {
           ))}
         </div>
 
-        {isPremiumOrAbove && parsedRules.length > 0 && (
+        {tierCfg.allowHouseRules && parsedRules.length > 0 && (
           <div className={`mt-20 pt-16 border-t ${c.border}`}>
             <h3 className={`text-2xl font-serif ${c.textMain} text-center mb-10`}>Tata Tertib Acara</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">

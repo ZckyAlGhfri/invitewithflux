@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 const PALETTES = {
   sage: { textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]', card: 'bg-[#F4F6F1]', btn: 'bg-[#2E4632] text-white hover:bg-[#3F5E44]' },
@@ -12,14 +13,23 @@ const PALETTES = {
 export default function BotanicalGift({ data, colorVariant }) {
   const [copiedId, setCopiedId] = useState(null);
 
-  if (!data || data.tier === 'basic') return null;
+  if (!data) return null;
+  const tierCfg = getTierConfig(data.tier);
+  if (!tierCfg.allowDigitalGift && !tierCfg.allowPhysicalGift && !tierCfg.allowQris) return null;
+
   const c = PALETTES[colorVariant] || PALETTES.sage;
 
-  const validBanks =
-    data.bank_accounts?.filter((b) => b.bank_name?.trim() && b.account_number?.trim()) || [];
-  const hasPhysicalAddress = data.tier === 'exclusive' && data.alamat_kado_fisik?.trim();
+  const validBanks = tierCfg.allowDigitalGift
+    ? (data.bank_accounts?.filter((b) => b.bank_name?.trim() && b.account_number?.trim()) || []).slice(
+        0,
+        tierCfg.maxBankAccounts || 1
+      )
+    : [];
+  const hasQris = tierCfg.allowQris && Boolean(data.qris_url && String(data.qris_url).trim());
+  const hasPhysicalAddress =
+    tierCfg.allowPhysicalGift && Boolean(data.alamat_kado_fisik && data.alamat_kado_fisik.trim());
 
-  if (validBanks.length === 0 && !hasPhysicalAddress) return null;
+  if (validBanks.length === 0 && !hasQris && !hasPhysicalAddress) return null;
 
   const handleCopy = (value, id) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -46,13 +56,13 @@ export default function BotanicalGift({ data, colorVariant }) {
           {validBanks.map((bank, idx) => (
             <div
               key={idx}
-              className={`p-8 rounded-3xl border ${c.border} ${c.card} flex flex-col sm:flex-row items-center justify-between gap-6 text-left`}
+              className={`p-7 md:p-8 rounded-3xl border ${c.border} ${c.card} flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left`}
             >
               <div>
                 <p className={`text-xs font-bold uppercase tracking-widest ${c.accent} mb-1`}>
                   {bank.bank_name}
                 </p>
-                <p className={`text-2xl font-mono font-bold ${c.textMain} tracking-wider`}>
+                <p className={`text-2xl font-mono font-bold ${c.textMain} tracking-wider break-all`}>
                   {bank.account_number}
                 </p>
                 <p className={`text-xs ${c.textMuted} mt-1`}>A.N. {bank.account_name}</p>
@@ -60,15 +70,32 @@ export default function BotanicalGift({ data, colorVariant }) {
               <button
                 type="button"
                 onClick={() => handleCopy(bank.account_number, `bank-${idx}`)}
-                className={`px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors whitespace-nowrap ${c.btn}`}
+                className={`w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors whitespace-nowrap ${c.btn}`}
               >
                 {copiedId === `bank-${idx}` ? 'Tersalin!' : 'Salin Rekening'}
               </button>
             </div>
           ))}
 
+          {hasQris && (
+            <div className={`p-7 md:p-8 rounded-3xl border ${c.border} ${c.card} text-center space-y-4`}>
+              <p className={`text-xs font-bold uppercase tracking-widest ${c.accent}`}>
+                QRIS Digital
+              </p>
+              <div className="w-full max-w-[240px] aspect-square mx-auto bg-white p-3 rounded-2xl border border-stone-200 shadow-sm">
+                <img
+                  src={data.qris_url}
+                  alt="QRIS Tanda Kasih"
+                  className="w-full h-full object-contain rounded-lg"
+                  draggable="false"
+                />
+              </div>
+              <p className={`text-xs ${c.textMuted}`}>Pindai melalui aplikasi bank atau e-wallet Anda.</p>
+            </div>
+          )}
+
           {hasPhysicalAddress && (
-            <div className={`p-8 rounded-3xl border ${c.border} ${c.card} text-center space-y-4`}>
+            <div className={`p-7 md:p-8 rounded-3xl border ${c.border} ${c.card} text-center space-y-4`}>
               <p className={`text-xs font-bold uppercase tracking-widest ${c.accent}`}>
                 Alamat Pengiriman Kado
               </p>

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 const PALETTES = {
   teak: { bg: 'bg-[#231A14]', textMain: 'text-[#F8EFE2]', textMuted: 'text-[#CBBBA6]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/40', card: 'bg-[#1D1510]', btn: 'bg-[#C89B54] text-[#1D1510] hover:bg-[#D9AC65]' },
@@ -12,14 +13,23 @@ const PALETTES = {
 export default function HeritageGift({ data, colorVariant }) {
   const [copiedId, setCopiedId] = useState(null);
 
-  if (!data || data.tier === 'basic') return null;
+  if (!data) return null;
+  const tierCfg = getTierConfig(data.tier);
+  if (!tierCfg.allowDigitalGift && !tierCfg.allowPhysicalGift && !tierCfg.allowQris) return null;
+
   const c = PALETTES[colorVariant] || PALETTES.teak;
 
-  const validBanks =
-    data.bank_accounts?.filter((b) => b.bank_name?.trim() && b.account_number?.trim()) || [];
-  const hasPhysicalAddress = data.tier === 'exclusive' && data.alamat_kado_fisik?.trim();
+  const validBanks = tierCfg.allowDigitalGift
+    ? (data.bank_accounts?.filter((b) => b.bank_name?.trim() && b.account_number?.trim()) || []).slice(
+        0,
+        tierCfg.maxBankAccounts || 1
+      )
+    : [];
+  const hasQris = tierCfg.allowQris && Boolean(data.qris_url && String(data.qris_url).trim());
+  const hasPhysicalAddress =
+    tierCfg.allowPhysicalGift && Boolean(data.alamat_kado_fisik && data.alamat_kado_fisik.trim());
 
-  if (validBanks.length === 0 && !hasPhysicalAddress) return null;
+  if (validBanks.length === 0 && !hasQris && !hasPhysicalAddress) return null;
 
   const handleCopy = (value, id) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -46,13 +56,13 @@ export default function HeritageGift({ data, colorVariant }) {
           {validBanks.map((bank, idx) => (
             <div
               key={idx}
-              className={`p-8 border ${c.border} ${c.card} flex flex-col sm:flex-row items-center justify-between gap-6 text-left`}
+              className={`p-7 md:p-8 border ${c.border} ${c.card} flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left`}
             >
               <div>
                 <p className={`text-xs font-bold uppercase tracking-widest ${c.accent} mb-1`}>
                   {bank.bank_name}
                 </p>
-                <p className={`text-2xl font-mono font-bold ${c.textMain} tracking-wider`}>
+                <p className={`text-2xl font-mono font-bold ${c.textMain} tracking-wider break-all`}>
                   {bank.account_number}
                 </p>
                 <p className={`text-xs ${c.textMuted} mt-1`}>A.N. {bank.account_name}</p>
@@ -60,15 +70,32 @@ export default function HeritageGift({ data, colorVariant }) {
               <button
                 type="button"
                 onClick={() => handleCopy(bank.account_number, `bank-${idx}`)}
-                className={`px-6 py-3 text-xs font-bold uppercase tracking-widest transition-colors whitespace-nowrap ${c.btn}`}
+                className={`w-full sm:w-auto px-6 py-3 text-xs font-bold uppercase tracking-widest transition-colors whitespace-nowrap ${c.btn}`}
               >
                 {copiedId === `bank-${idx}` ? 'Tersalin!' : 'Salin Rekening'}
               </button>
             </div>
           ))}
 
+          {hasQris && (
+            <div className={`p-7 md:p-8 border ${c.border} ${c.card} text-center space-y-4`}>
+              <p className={`text-xs font-bold uppercase tracking-widest ${c.accent}`}>
+                QRIS Digital
+              </p>
+              <div className="w-full max-w-[240px] aspect-square mx-auto bg-white p-3">
+                <img
+                  src={data.qris_url}
+                  alt="QRIS Tanda Kasih"
+                  className="w-full h-full object-contain"
+                  draggable="false"
+                />
+              </div>
+              <p className={`text-xs ${c.textMuted}`}>Pindai melalui aplikasi bank atau e-wallet Anda.</p>
+            </div>
+          )}
+
           {hasPhysicalAddress && (
-            <div className={`p-8 border ${c.border} ${c.card} text-center space-y-4`}>
+            <div className={`p-7 md:p-8 border ${c.border} ${c.card} text-center space-y-4`}>
               <p className={`text-xs font-bold uppercase tracking-widest ${c.accent}`}>
                 Alamat Kirim Kado Fisik
               </p>

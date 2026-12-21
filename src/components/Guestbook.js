@@ -142,7 +142,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       title: `text-4xl md:text-5xl font-serif ${c.text} mb-4`,
       container: `bg-white p-8 md:p-10 rounded-3xl border ${c.border} shadow-sm mb-10`,
       label: `text-xs font-bold uppercase tracking-widest ${c.accent}`,
-      input: `w-full px-4 py-3.5 bg-[#FAFBF9] border ${c.border} rounded-xl outline-none ${c.text} text-sm`,
+      input: `w-full px-4 py-3.5 bg-stone-50/60 border ${c.border} rounded-xl outline-none ${c.text} text-sm`,
       button: `w-full py-4 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors ${c.btn}`,
       pesan: 'space-y-4 max-h-[550px] overflow-y-auto pr-2 custom-scrollbar',
       item: `bg-white p-6 rounded-2xl border ${c.border} shadow-sm`,

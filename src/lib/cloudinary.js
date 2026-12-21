@@ -82,12 +82,33 @@ export async function uploadImageBuffer(buffer, mimeType = 'image/jpeg') {
 
 export async function deleteImage(publicId) {
   try {
-    if (!configureCloudinary()) {
+    if (!publicId || !configureCloudinary()) {
       return { success: true };
     }
-    await cloudinary.uploader.destroy(publicId);
+    const res = await cloudinary.uploader.destroy(publicId);
+    if (res?.result && res.result !== 'ok' && res.result !== 'not found') {
+      console.warn('Cloudinary destroy result:', publicId, res.result);
+    }
     return { success: true };
   } catch (error) {
+    console.warn('Cloudinary destroy error:', publicId, error?.message);
     return { success: false, error: error.message };
   }
+}
+
+export function extractPublicId(url) {
+  if (!url || typeof url !== 'string') return null;
+  try {
+    const match = url.match(/(fluxwedding\/[^.?#]+?)(?:\.[a-z0-9]+)?(?:[?#]|$)/i);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteCloudinaryUrls(urls = []) {
+  if (!Array.isArray(urls) || urls.length === 0) return;
+  const uniqueIds = [...new Set(urls.map(extractPublicId).filter(Boolean))];
+  if (uniqueIds.length === 0) return;
+  await Promise.all(uniqueIds.map((publicId) => deleteImage(publicId)));
 }

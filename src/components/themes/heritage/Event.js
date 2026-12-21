@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 const PALETTES = {
   teak: { bg: 'bg-[#231A14]', textMain: 'text-[#F8EFE2]', textMuted: 'text-[#CBBBA6]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/40', card: 'bg-[#1D1510]', btn: 'bg-[#C89B54] text-[#1D1510] hover:bg-[#D9AC65]', btnOutline: 'border-[#C89B54] text-[#D6A65A] hover:bg-[#C89B54] hover:text-[#1D1510]' },
@@ -11,7 +12,7 @@ const PALETTES = {
 export default function HeritageEvent({ data, timeLeft, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
-  const isPremiumOrAbove = data.tier === 'premium' || data.tier === 'exclusive';
+  const tierCfg = getTierConfig(data.tier);
 
   const formatDate = (dateString) => {
     if (!dateString) return '-';
@@ -57,7 +58,7 @@ export default function HeritageEvent({ data, timeLeft, colorVariant }) {
       link: data.map_link_akad,
     },
     {
-      title: 'Resepsi Walimatul Ursy',
+      title: 'Resepsi Pernikahan',
       date: data.tanggal_resepsi,
       time: data.waktu_resepsi,
       loc: data.tempat_resepsi,
@@ -121,7 +122,7 @@ export default function HeritageEvent({ data, timeLeft, colorVariant }) {
                       Google Maps
                     </a>
                   )}
-                  {isPremiumOrAbove && (
+                  {tierCfg.allowSaveCalendar && (
                     <a
                       href={generateGCalLink(
                         `${ev.title} ${data.nama_wanita} & ${data.nama_pria}`,
@@ -142,7 +143,7 @@ export default function HeritageEvent({ data, timeLeft, colorVariant }) {
           ))}
         </div>
 
-        {isPremiumOrAbove && parsedRules.length > 0 && (
+        {tierCfg.allowHouseRules && parsedRules.length > 0 && (
           <div className={`mt-20 pt-16 border-t ${c.border}`}>
             <h3 className={`text-2xl font-serif ${c.textMain} text-center mb-10`}>Tata Tertib Acara</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">

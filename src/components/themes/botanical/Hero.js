@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getGreetingPreset } from '@/lib/tierConfig';
 
 const PALETTES = {
   sage: {
@@ -39,6 +40,7 @@ const PALETTES = {
 export default function BotanicalHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
+  const preset = getGreetingPreset(data.salam_pembuka);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'Segera';
@@ -59,7 +61,7 @@ export default function BotanicalHero({ data, imgSampul, colorVariant }) {
         <div className="lg:col-span-6 text-center lg:text-left space-y-6">
           <Reveal direction="down">
             <p className={`text-[11px] font-bold uppercase tracking-[0.35em] ${c.accent}`}>
-              Walimatul Ursy · Undangan Pernikahan
+              {preset.kicker}
             </p>
           </Reveal>
 

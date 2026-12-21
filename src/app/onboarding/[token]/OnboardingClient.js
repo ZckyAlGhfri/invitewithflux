@@ -6,19 +6,25 @@ import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import WhatsAppHelper from '@/components/WhatsAppHelper';
 import {
-  THEME_CATALOG,
   MUSIC_CATALOG,
+  GREETING_PRESETS,
+  mergeThemeSettings,
   getTierConfig,
   canUseTheme,
   getDefaultColorForTheme,
   getThemeById,
 } from '@/lib/tierConfig';
 
-export default function OnboardingClient({ token, initialTicket }) {
+export default function OnboardingClient({ token, initialTicket, templateSettings = [] }) {
+  const activeThemes = mergeThemeSettings(templateSettings).filter((t) => t.isActive);
   const initialTier = initialTicket?.tier || 'basic';
-  const initialTheme = canUseTheme(initialTier, initialTicket?.theme)
+  const fallbackTheme =
+    activeThemes.find((t) => canUseTheme(initialTier, t.id, templateSettings))?.id ||
+    activeThemes[0]?.id ||
+    'luxury';
+  const initialTheme = canUseTheme(initialTier, initialTicket?.theme, templateSettings)
     ? initialTicket.theme
-    : 'luxury';
+    : fallbackTheme;
 
   const [step, setStep] = useState(1);
   const [submitError, setSubmitError] = useState(null);
@@ -30,6 +36,9 @@ export default function OnboardingClient({ token, initialTicket }) {
   const [formData, setFormData] = useState({
     theme: initialTheme,
     themeColor: initialTicket?.theme_color || getDefaultColorForTheme(initialTheme),
+    salamPembuka: 'universal',
+    closingText: '',
+    qrisUrl: '',
     fotoSampul: '',
     fotoWanita: '',
     fotoPria: '',
@@ -64,10 +73,10 @@ export default function OnboardingClient({ token, initialTicket }) {
 
   const tierCfg = getTierConfig(clientTier);
   const maxFoto = tierCfg.maxGallery;
+  const maxBanks = tierCfg.maxBankAccounts || 1;
   const maxLoveStory = tierCfg.maxLoveStory;
   const maxHouseRules = tierCfg.maxHouseRules;
-  const isPremiumOrAbove = clientTier === 'premium' || clientTier === 'exclusive';
-  const totalSteps = isPremiumOrAbove ? 5 : 4;
+  const totalSteps = 5;
 
   const handleThemeSelect = (selectedTheme) => {
     const defaultColorForTheme = getDefaultColorForTheme(selectedTheme);
@@ -110,11 +119,13 @@ export default function OnboardingClient({ token, initialTicket }) {
     newBanks[index][field] = value;
     setFormData({ ...formData, bankAccounts: newBanks });
   };
-  const addBankAccount = () =>
+  const addBankAccount = () => {
+    if (formData.bankAccounts.length >= maxBanks) return;
     setFormData({
       ...formData,
       bankAccounts: [...formData.bankAccounts, { bankName: '', accountNumber: '', accountName: '' }],
     });
+  };
   const removeBankAccount = (index) =>
     setFormData({ ...formData, bankAccounts: formData.bankAccounts.filter((_, i) => i !== index) });
   const handleUpdateGaleriArray = (index, url) => {
@@ -166,15 +177,21 @@ export default function OnboardingClient({ token, initialTicket }) {
       if (finalData.fotoSampul instanceof Blob || finalData.fotoSampul instanceof File) pendingFields.push('sampul');
       if (!skip.wanita && (finalData.fotoWanita instanceof Blob || finalData.fotoWanita instanceof File)) pendingFields.push('wanita');
       if (!skip.pria && (finalData.fotoPria instanceof Blob || finalData.fotoPria instanceof File)) pendingFields.push('pria');
+      if (tierCfg.allowQris && (finalData.qrisUrl instanceof Blob || finalData.qrisUrl instanceof File)) pendingFields.push('qris');
       const galleryFiles = (finalData.fotoGaleri || []).filter((f) => f instanceof Blob || f instanceof File);
       const totalUploads = pendingFields.length + galleryFiles.length;
       let uploadedCount = 0;
+      const uploadedUrls = [];
 
       const uploadIfFile = async (item) => {
         if (item instanceof Blob || item instanceof File) {
           uploadedCount += 1;
           setSubmitStatus(`Mengunggah foto (${uploadedCount}/${totalUploads})...`);
-          return await uploadImageFile(item);
+          const url = await uploadImageFile(item, { token });
+          if (typeof url === 'string' && url.includes('fluxwedding/')) {
+            uploadedUrls.push(url);
+          }
+          return url;
         }
         return item;
       };
@@ -182,6 +199,11 @@ export default function OnboardingClient({ token, initialTicket }) {
       finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
       if (!skip.wanita) finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
       if (!skip.pria) finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
+      if (tierCfg.allowQris) {
+        finalData.qrisUrl = await uploadIfFile(finalData.qrisUrl);
+      } else {
+        finalData.qrisUrl = '';
+      }
 
       if (finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
@@ -196,7 +218,7 @@ export default function OnboardingClient({ token, initialTicket }) {
       const submitRes = await fetch('/api/onboarding/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, formData: finalData }),
+        body: JSON.stringify({ token, formData: finalData, uploadedUrls }),
       });
 
       const contentType = submitRes.headers.get('content-type') || '';
@@ -373,8 +395,8 @@ export default function OnboardingClient({ token, initialTicket }) {
                 Pilih gaya visual yang paling mencerminkan kepribadian Anda dan pasangan.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
-                {THEME_CATALOG.map((theme) => {
-                  const isLocked = !canUseTheme(clientTier, theme.id);
+                {activeThemes.map((theme) => {
+                  const isLocked = !canUseTheme(clientTier, theme.id, templateSettings);
                   const isSelected = formData.theme === theme.id;
 
                   return (
@@ -477,6 +499,22 @@ export default function OnboardingClient({ token, initialTicket }) {
                 </h3>
 
                 <div className="mb-6">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                    Salam Pembuka / Tema Acara
+                  </label>
+                  <select
+                    name="salamPembuka"
+                    value={formData.salamPembuka}
+                    onChange={handleChange}
+                    className="w-full px-5 py-4 mb-5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400"
+                  >
+                    {GREETING_PRESETS.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.label} — {preset.greeting}
+                      </option>
+                    ))}
+                  </select>
+
                   <select
                     onChange={handleQuotePreset}
                     className="w-full px-5 py-4 mb-4 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400"
@@ -711,13 +749,13 @@ export default function OnboardingClient({ token, initialTicket }) {
             </div>
           )}
 
-          {/* STEP 5: KADO DIGITAL & LOVE STORY */}
-          {step === 5 && isPremiumOrAbove && (
+          {/* STEP 5: KADO DIGITAL, QRIS, LOVE STORY & PENUTUP */}
+          {step === 5 && (
             <div className="space-y-8">
               <div>
                 <h3 className="font-bold text-slate-800 mb-1">Rekening Bank / E-Wallet</h3>
                 <p className="text-xs text-slate-500 mb-5">
-                  Fasilitas kado digital untuk tamu undangan. Kosongkan jika tidak ingin memakai.
+                  Fasilitas kado digital untuk tamu undangan (maksimal {maxBanks} rekening untuk Paket {tierCfg.name}). Kosongkan jika tidak ingin memakai.
                 </p>
 
                 {formData.bankAccounts.map((bank, index) => (
@@ -744,9 +782,37 @@ export default function OnboardingClient({ token, initialTicket }) {
                   </div>
                 ))}
 
-                <button type="button" onClick={addBankAccount} className="mt-2 text-sm font-bold text-amber-600 bg-amber-50 border border-amber-200 px-5 py-2.5 rounded-xl hover:bg-amber-100 transition-colors">
-                  + Tambah Rekening Lain
-                </button>
+                {formData.bankAccounts.length < maxBanks && (
+                  <button type="button" onClick={addBankAccount} className="mt-2 text-sm font-bold text-amber-600 bg-amber-50 border border-amber-200 px-5 py-2.5 rounded-xl hover:bg-amber-100 transition-colors">
+                    + Tambah Rekening Lain
+                  </button>
+                )}
+
+                {tierCfg.allowQris && (
+                  <div className="mt-6 pt-6 border-t border-slate-200">
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-800">Gambar QRIS / QR Bank (Opsional)</h4>
+                        <p className="text-[11px] text-slate-500">Unggah 1 gambar QRIS agar tamu bisa scan langsung.</p>
+                      </div>
+                      {formData.qrisUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, qrisUrl: '' })}
+                          className="text-xs font-bold text-red-500 hover:underline"
+                        >
+                          Hapus QRIS
+                        </button>
+                      )}
+                    </div>
+                    <ImageUploader
+                      label="Upload Gambar QRIS (Rasio 1:1)"
+                      aspectRatio={1}
+                      currentImage={formData.qrisUrl}
+                      onUploadSuccess={(url) => setFormData({ ...formData, qrisUrl: url })}
+                    />
+                  </div>
+                )}
 
                 {tierCfg.allowPhysicalGift && (
                   <div className="mt-6 pt-6 border-t border-slate-200">
@@ -765,7 +831,24 @@ export default function OnboardingClient({ token, initialTicket }) {
                 )}
               </div>
 
+              {/* UCAPAN PENUTUP */}
+              <div className="pt-8 mt-8 border-t border-slate-200">
+                <h3 className="font-bold text-slate-800 mb-1">Ucapan Penutup / Terima Kasih (Opsional)</h3>
+                <p className="text-xs text-slate-500 mb-4">
+                  Kosongkan jika ingin memakai teks penutup default sesuai salam pembuka yang dipilih.
+                </p>
+                <textarea
+                  name="closingText"
+                  value={formData.closingText}
+                  onChange={handleChange}
+                  rows="3"
+                  placeholder="Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir..."
+                  className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-400"
+                />
+              </div>
+
               {/* LOVE STORY */}
+              {tierCfg.allowLoveStory && (
               <div className="pt-10 mt-10 border-t border-slate-200">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                   <div>
@@ -809,6 +892,7 @@ export default function OnboardingClient({ token, initialTicket }) {
                   </div>
                 )}
               </div>
+              )}
             </div>
           )}
 

@@ -2,8 +2,10 @@
 import { useState, useEffect, useRef } from 'react';
 import Reveal from '@/components/Reveal';
 import Guestbook from '@/components/Guestbook';
+import ClosingSection from '@/components/ClosingSection';
 import { motion } from 'framer-motion';
 import useSecurity from '@/hooks/useSecurity';
+import { getTierConfig } from '@/lib/tierConfig';
 
 // IMPORT COMPONENT TEMA LUXURY
 import Cover from '@/components/themes/luxury/Cover';
@@ -65,15 +67,23 @@ export default function InvitationClient({ data, tamu }) {
 
   useEffect(() => {
     if (!data?.tanggal_akad) return;
-    const targetDate = new Date(data.tanggal_akad).getTime();
-    if (isNaN(targetDate)) return;
+    const rawDate = String(data.tanggal_akad).trim();
+    const dateOnly = rawDate.includes('T') ? rawDate.split('T')[0] : rawDate;
+    const rawTime = data?.waktu_akad ? String(data.waktu_akad).trim() : '';
+    const timeMatch = rawTime.match(/(\d{1,2})[:.](\d{2})/);
+    const timeOnly = timeMatch
+      ? `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`
+      : '08:00';
+    const parsedTarget = /^\d{4}-\d{2}-\d{2}$/.test(dateOnly)
+      ? new Date(`${dateOnly}T${timeOnly}:00+07:00`).getTime()
+      : new Date(rawDate).getTime();
+    if (isNaN(parsedTarget)) return;
 
-    const interval = setInterval(() => {
-      const distance = targetDate - new Date().getTime();
-      if (distance < 0) {
-        clearInterval(interval);
+    const updateTimer = () => {
+      const distance = parsedTarget - Date.now();
+      if (distance <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-        return;
+        return false;
       }
       setTimeLeft({
         days: Math.floor(distance / (1000 * 60 * 60 * 24)),
@@ -81,9 +91,15 @@ export default function InvitationClient({ data, tamu }) {
         minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
         seconds: Math.floor((distance % (1000 * 60)) / 1000),
       });
+      return true;
+    };
+
+    if (!updateTimer()) return;
+    const interval = setInterval(() => {
+      if (!updateTimer()) clearInterval(interval);
     }, 1000);
     return () => clearInterval(interval);
-  }, [data]);
+  }, [data?.tanggal_akad, data?.waktu_akad]);
 
   const handleOpen = () => {
     if (audioRef.current) {
@@ -120,12 +136,43 @@ export default function InvitationClient({ data, tamu }) {
 
   const currentTheme = data.theme || 'luxury';
   const colorVariant = data.theme_color || 'default';
-  const isPremiumOrAbove = data.tier === 'premium' || data.tier === 'exclusive';
+  const tierCfg = getTierConfig(data.tier);
+  const showLoveStory = tierCfg.allowLoveStory;
+  const showGallery = tierCfg.maxGallery > 0 || tierCfg.allowVideoPrewedding;
+  const showGift = tierCfg.allowDigitalGift || tierCfg.allowPhysicalGift || tierCfg.allowQris;
 
   // 1. TEMA BOTANICAL
   if (currentTheme === 'botanical') {
+    const botPalettes = {
+      sage: {
+        shell: 'bg-[#F4F6F1] text-[#253629]',
+        border: 'border-[#CEDBC6]',
+        rsvpBg: 'bg-[#F4F6F1] border-[#CEDBC6]',
+        muted: 'text-[#5A6E5E]',
+      },
+      terracotta: {
+        shell: 'bg-[#FAF3EE] text-[#4A261A]',
+        border: 'border-[#E6C7B5]',
+        rsvpBg: 'bg-[#FAF3EE] border-[#E6C7B5]',
+        muted: 'text-[#7E5445]',
+      },
+      blush: {
+        shell: 'bg-[#FAF4F5] text-[#4A2934]',
+        border: 'border-[#E8CCD4]',
+        rsvpBg: 'bg-[#FAF4F5] border-[#E8CCD4]',
+        muted: 'text-[#825966]',
+      },
+      olive: {
+        shell: 'bg-[#F5F5EE] text-[#31361F]',
+        border: 'border-[#D1D5BA]',
+        rsvpBg: 'bg-[#F5F5EE] border-[#D1D5BA]',
+        muted: 'text-[#666C4D]',
+      },
+    };
+    const bp = botPalettes[colorVariant] || botPalettes.sage;
+
     return (
-      <div className="bg-[#F4F6F1] min-h-screen font-sans text-[#253629] overflow-x-hidden relative">
+      <div className={`${bp.shell} min-h-screen font-sans overflow-x-hidden relative`}>
         <BotanicalCover
           data={data}
           isOpened={isOpened}
@@ -138,35 +185,32 @@ export default function InvitationClient({ data, tamu }) {
 
         <button
           onClick={toggleAudio}
-          className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white/90 border border-[#CEDBC6] rounded-full flex items-center justify-center shadow-lg transition-all ${
+          className={`fixed top-6 right-6 z-[90] w-12 h-12 bg-white/90 border ${bp.border} rounded-full flex items-center justify-center shadow-lg transition-all ${
             isPlaying ? 'animate-[spin_4s_linear_infinite]' : ''
           } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           aria-label="Toggle Musik"
         >
-          <span className="text-xs font-bold text-[#253629]">{isPlaying ? 'II' : '▶'}</span>
+          <span className="text-xs font-bold">{isPlaying ? 'II' : '▶'}</span>
         </button>
 
         <div className="relative w-full">
           <BotanicalHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
           <BotanicalCouple data={data} colorVariant={colorVariant} />
-          {isPremiumOrAbove && <BotanicalLoveStory data={data} colorVariant={colorVariant} />}
+          {showLoveStory && <BotanicalLoveStory data={data} colorVariant={colorVariant} />}
           <BotanicalEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-          {isPremiumOrAbove && (
-            <>
-              <BotanicalGallery data={data} colorVariant={colorVariant} />
-              <BotanicalGift data={data} colorVariant={colorVariant} />
-            </>
-          )}
-          <div id="rsvp" className="bg-[#F4F6F1] border-t border-[#CEDBC6]">
+          {showGallery && <BotanicalGallery data={data} colorVariant={colorVariant} />}
+          {showGift && <BotanicalGift data={data} colorVariant={colorVariant} />}
+          <div id="rsvp" className={`${bp.rsvpBg} border-t`}>
             <Reveal direction="up">
               <Guestbook invitationId={data.id} theme="botanical" colorVariant={colorVariant} />
             </Reveal>
           </div>
-          <footer className="bg-white text-center py-20 pb-36 border-t border-[#CEDBC6]">
-            <h2 className="text-4xl font-serif text-[#253629] mb-4">
+          <ClosingSection data={data} theme="botanical" colorVariant={colorVariant} />
+          <footer className={`bg-white text-center py-20 pb-36 border-t ${bp.border}`}>
+            <h2 className="text-4xl font-serif mb-4">
               {data.nama_wanita} &amp; {data.nama_pria}
             </h2>
-            <p className="text-[10px] font-bold tracking-[0.35em] uppercase text-[#5A6E5E]">
+            <p className={`text-[10px] font-bold tracking-[0.35em] uppercase ${bp.muted}`}>
               FluxWedding
             </p>
           </footer>
@@ -213,19 +257,16 @@ export default function InvitationClient({ data, tamu }) {
         <div className="relative w-full">
           <HeritageHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
           <HeritageCouple data={data} colorVariant={colorVariant} />
-          {isPremiumOrAbove && <HeritageLoveStory data={data} colorVariant={colorVariant} />}
+          {showLoveStory && <HeritageLoveStory data={data} colorVariant={colorVariant} />}
           <HeritageEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-          {isPremiumOrAbove && (
-            <>
-              <HeritageGallery data={data} colorVariant={colorVariant} />
-              <HeritageGift data={data} colorVariant={colorVariant} />
-            </>
-          )}
+          {showGallery && <HeritageGallery data={data} colorVariant={colorVariant} />}
+          {showGift && <HeritageGift data={data} colorVariant={colorVariant} />}
           <div id="rsvp" className="border-t border-[#C89B54]/30">
             <Reveal direction="up">
               <Guestbook invitationId={data.id} theme="heritage" colorVariant={colorVariant} />
             </Reveal>
           </div>
+          <ClosingSection data={data} theme="heritage" colorVariant={colorVariant} />
           <footer className="text-center py-20 pb-36 border-t border-[#C89B54]/30">
             <h2 className="text-4xl font-serif mb-4">
               {data.nama_wanita} &amp; {data.nama_pria}
@@ -307,15 +348,10 @@ export default function InvitationClient({ data, tamu }) {
           <div className="relative w-full">
             <ClassicHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
             <ClassicCouple data={data} colorVariant={colorVariant} />
-            {isPremiumOrAbove && <ClassicLoveStory data={data} colorVariant={colorVariant} />}
+            {showLoveStory && <ClassicLoveStory data={data} colorVariant={colorVariant} />}
             <ClassicEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-
-            {isPremiumOrAbove && (
-              <>
-                <ClassicGallery data={data} colorVariant={colorVariant} />
-                <ClassicGift data={data} colorVariant={colorVariant} />
-              </>
-            )}
+            {showGallery && <ClassicGallery data={data} colorVariant={colorVariant} />}
+            {showGift && <ClassicGift data={data} colorVariant={colorVariant} />}
 
             <div id="rsvp" className="relative bg-white border-t border-stone-300 pt-10">
               <Reveal direction="up">
@@ -323,6 +359,7 @@ export default function InvitationClient({ data, tamu }) {
               </Reveal>
             </div>
 
+            <ClosingSection data={data} theme="classic" colorVariant={colorVariant} />
             <footer className="bg-stone-100 text-stone-500 text-center py-20 pb-36 border-t border-stone-300">
               <Reveal direction="up">
                 <h2 className="text-3xl font-serif text-stone-900 mb-6">
@@ -371,15 +408,10 @@ export default function InvitationClient({ data, tamu }) {
         <div className="relative w-full">
           <ModernHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
           <ModernCouple data={data} colorVariant={colorVariant} />
-          {isPremiumOrAbove && <ModernLoveStory data={data} colorVariant={colorVariant} />}
+          {showLoveStory && <ModernLoveStory data={data} colorVariant={colorVariant} />}
           <ModernEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-
-          {isPremiumOrAbove && (
-            <>
-              <ModernGallery data={data} colorVariant={colorVariant} />
-              <ModernGift data={data} colorVariant={colorVariant} />
-            </>
-          )}
+          {showGallery && <ModernGallery data={data} colorVariant={colorVariant} />}
+          {showGift && <ModernGift data={data} colorVariant={colorVariant} />}
 
           <div id="rsvp" className="bg-stone-900 py-24 px-6 border-y border-white/5">
             <Reveal direction="up">
@@ -387,6 +419,7 @@ export default function InvitationClient({ data, tamu }) {
             </Reveal>
           </div>
 
+          <ClosingSection data={data} theme="modern" colorVariant={colorVariant} />
           <footer className="bg-black text-center py-24 pb-36 border-t border-white/5">
             <h2 className="text-4xl font-black uppercase text-white tracking-tighter">
               {data.nama_wanita} <span className="text-amber-500">&amp;</span> {data.nama_pria}
@@ -440,15 +473,10 @@ export default function InvitationClient({ data, tamu }) {
       <div className="relative w-full">
         <Hero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
         <Couple data={data} colorVariant={colorVariant} />
-        {isPremiumOrAbove && <LoveStory data={data} colorVariant={colorVariant} />}
+        {showLoveStory && <LoveStory data={data} colorVariant={colorVariant} />}
         <Event data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-
-        {isPremiumOrAbove && (
-          <>
-            <Gallery data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
-            <Gift data={data} colorVariant={colorVariant} />
-          </>
-        )}
+        {showGallery && <Gallery data={data} imgSampul={imgSampul} colorVariant={colorVariant} />}
+        {showGift && <Gift data={data} colorVariant={colorVariant} />}
 
         <div id="rsvp" className="relative bg-slate-50 border-t border-slate-200/50">
           <Reveal direction="up">
@@ -456,6 +484,7 @@ export default function InvitationClient({ data, tamu }) {
           </Reveal>
         </div>
 
+        <ClosingSection data={data} theme="luxury" colorVariant={colorVariant} />
         <footer className="bg-slate-950 text-white text-center py-24 pb-40 relative overflow-hidden">
           <Reveal direction="up">
             <h2 className={`text-5xl md:text-7xl font-serif italic mb-8 ${curLux.footer} drop-shadow-lg`}>

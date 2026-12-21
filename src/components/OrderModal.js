@@ -3,7 +3,7 @@ import { useState } from 'react';
 import {
   TIER_ORDER,
   TIER_CONFIG,
-  THEME_CATALOG,
+  mergeThemeSettings,
   getTierConfig,
   canUseTheme,
   getDefaultColorForTheme,
@@ -11,9 +11,19 @@ import {
   formatRupiah,
 } from '@/lib/tierConfig';
 
-export default function OrderModal({ isOpen, onClose, initialTier = 'premium', initialTheme = 'luxury' }) {
+export default function OrderModal({
+  isOpen,
+  onClose,
+  initialTier = 'premium',
+  initialTheme = 'luxury',
+  templateSettings = [],
+}) {
+  const activeThemes = mergeThemeSettings(templateSettings).filter((t) => t.isActive);
   const safeInitialTier = initialTier || 'premium';
-  const safeInitialTheme = canUseTheme(safeInitialTier, initialTheme) ? initialTheme : 'luxury';
+  const fallbackTheme = activeThemes[0]?.id || 'luxury';
+  const safeInitialTheme = canUseTheme(safeInitialTier, initialTheme, templateSettings)
+    ? initialTheme
+    : activeThemes.find((t) => canUseTheme(safeInitialTier, t.id, templateSettings))?.id || fallbackTheme;
 
   const [tier, setTier] = useState(safeInitialTier);
   const [theme, setTheme] = useState(safeInitialTheme);
@@ -32,14 +42,16 @@ export default function OrderModal({ isOpen, onClose, initialTier = 'premium', i
 
   const handleTierSelect = (nextTier) => {
     setTier(nextTier);
-    if (!canUseTheme(nextTier, theme)) {
-      setTheme('luxury');
-      setThemeColor(getDefaultColorForTheme('luxury'));
+    if (!canUseTheme(nextTier, theme, templateSettings)) {
+      const allowed = activeThemes.find((t) => canUseTheme(nextTier, t.id, templateSettings));
+      const nextThemeId = allowed?.id || fallbackTheme;
+      setTheme(nextThemeId);
+      setThemeColor(getDefaultColorForTheme(nextThemeId));
     }
   };
 
   const handleThemeSelect = (nextTheme) => {
-    if (!canUseTheme(tier, nextTheme.id)) {
+    if (!canUseTheme(tier, nextTheme.id, templateSettings)) {
       setTier(nextTheme.minTier);
     }
     setTheme(nextTheme.id);
@@ -138,8 +150,8 @@ export default function OrderModal({ isOpen, onClose, initialTier = 'premium', i
               2. Pilih Desain & Warna
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-3">
-              {THEME_CATALOG.map((item) => {
-                const allowed = canUseTheme(tier, item.id);
+              {activeThemes.map((item) => {
+                const allowed = canUseTheme(tier, item.id, templateSettings);
                 const selected = theme === item.id;
                 return (
                   <button

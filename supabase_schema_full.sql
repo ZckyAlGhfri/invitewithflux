@@ -53,6 +53,9 @@ CREATE TABLE IF NOT EXISTS invitations (
   map_link_resepsi text,
 
   -- Fitur Tambahan & Kado
+  salam_pembuka text DEFAULT 'universal',
+  qris_url text,
+  closing_text text,
   alamat_kado_fisik text,
   music_url text,
   video_prewedding text,
@@ -72,6 +75,9 @@ ALTER TABLE invitations ADD COLUMN IF NOT EXISTS referral_code text;
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS expires_at timestamptz;
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS video_prewedding text;
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS theme_color text DEFAULT 'gold';
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS salam_pembuka text DEFAULT 'universal';
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS qris_url text;
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS closing_text text;
 
 CREATE INDEX IF NOT EXISTS idx_invitations_slug ON invitations(slug);
 CREATE INDEX IF NOT EXISTS idx_invitations_status ON invitations(status);
@@ -168,13 +174,13 @@ INSERT INTO admin_settings (id, username, password, display_name, email)
 VALUES (1, 'admin', 'password', 'Admin FluxWedding', 'admin@fluxwedding.id')
 ON CONFLICT (id) DO NOTHING;
 
--- Katalog 5 Tema (Sinkron dengan Tier: Basic=1, Premium=3, Exclusive=5)
+-- Katalog 5 Tema (Sinkron dengan Tier: Basic=2, Premium=4, Exclusive=5)
 INSERT INTO template_settings (theme_id, min_tier, is_active, custom_description)
 VALUES
   ('luxury', 'basic', true, 'Nuansa gelap elegan dengan aksen logam mulia untuk resepsi malam yang mewah.'),
-  ('classic', 'premium', true, 'Terang, formal, dan berwibawa dengan tekstur kertas halus dan bingkai klasik.'),
+  ('classic', 'basic', true, 'Terang, formal, dan berwibawa dengan tekstur kertas halus dan bingkai klasik.'),
   ('botanical', 'premium', true, 'Estetika taman organik yang bersih, hangat, dengan ilustrasi dedaunan dan tata letak editorial.'),
-  ('modern', 'exclusive', true, 'Bold, minimalis, dan kontras tinggi dengan tipografi besar bergaya majalah modern.'),
+  ('modern', 'premium', true, 'Bold, minimalis, dan kontras tinggi dengan tipografi besar bergaya majalah modern.'),
   ('heritage', 'exclusive', true, 'Perpaduan warisan nusantara dan minimalisme arsitektural dengan bingkai simetris yang sakral.')
 ON CONFLICT (theme_id) DO NOTHING;
 

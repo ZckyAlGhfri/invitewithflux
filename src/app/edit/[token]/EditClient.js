@@ -1,21 +1,23 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateClientByToken, deleteRSVP } from '@/lib/actions';
+import { deleteRSVP } from '@/lib/actions';
 import { uploadImageFile } from '@/lib/uploadClient';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import WhatsAppHelper from '@/components/WhatsAppHelper';
 import {
-  THEME_CATALOG,
   MUSIC_CATALOG,
+  GREETING_PRESETS,
+  mergeThemeSettings,
   getTierConfig,
   canUseTheme,
   getDefaultColorForTheme,
   getThemeById,
 } from '@/lib/tierConfig';
 
-export default function EditClient({ initialData }) {
+export default function EditClient({ initialData, templateSettings = [] }) {
+  const activeThemes = mergeThemeSettings(templateSettings).filter((t) => t.isActive);
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState(1);
@@ -83,6 +85,9 @@ export default function EditClient({ initialData }) {
     tier: initialData.tier || 'basic',
     theme: initialTheme,
     themeColor: initialData.theme_color || getDefaultColorForTheme(initialTheme),
+    salamPembuka: initialData.salam_pembuka || 'universal',
+    closingText: initialData.closing_text || '',
+    qrisUrl: initialData.qris_url || '',
     fotoSampul: initialData.foto_sampul || '',
     namaWanita: initialData.nama_wanita || '',
     namaLengkapWanita: initialData.nama_lengkap_wanita || '',
@@ -115,6 +120,7 @@ export default function EditClient({ initialData }) {
   const [jumlahFoto, setJumlahFoto] = useState(initialGaleri.length > 0 ? initialGaleri.length : 1);
   const tierCfg = getTierConfig(formData.tier);
   const maxFoto = tierCfg.maxGallery;
+  const maxBanks = tierCfg.maxBankAccounts || 1;
   const maxLoveStory = tierCfg.maxLoveStory;
   const maxHouseRules = tierCfg.maxHouseRules;
 
@@ -129,7 +135,7 @@ export default function EditClient({ initialData }) {
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSelectTheme = (themeId) => {
-    if (!canUseTheme(formData.tier, themeId)) {
+    if (!canUseTheme(formData.tier, themeId, templateSettings)) {
       notify('Tema ini tersedia pada paket lebih tinggi. Hubungi admin untuk upgrade.', 'error');
       return;
     }
@@ -176,11 +182,13 @@ export default function EditClient({ initialData }) {
     newBanks[index][field] = value;
     setFormData({ ...formData, bankAccounts: newBanks });
   };
-  const addBankAccount = () =>
+  const addBankAccount = () => {
+    if (formData.bankAccounts.length >= maxBanks) return;
     setFormData({
       ...formData,
       bankAccounts: [...formData.bankAccounts, { bankName: '', accountNumber: '', accountName: '' }],
     });
+  };
   const removeBankAccount = (index) =>
     setFormData({ ...formData, bankAccounts: formData.bankAccounts.filter((_, i) => i !== index) });
   const handleUpdateGaleriArray = (index, url) => {
@@ -285,20 +293,48 @@ export default function EditClient({ initialData }) {
     setIsSubmitting(true);
     try {
       let finalData = { ...formData };
+      const uploadedUrls = [];
       const uploadIfFile = async (item) => {
-        return await uploadImageFile(item);
+        if (item instanceof Blob || item instanceof File) {
+          const url = await uploadImageFile(item, { token: formData.token });
+          if (typeof url === 'string' && url.includes('fluxwedding/')) {
+            uploadedUrls.push(url);
+          }
+          return url;
+        }
+        return item;
       };
 
       finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
       finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
       finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
+      if (tierCfg.allowQris) {
+        finalData.qrisUrl = await uploadIfFile(finalData.qrisUrl);
+      } else {
+        finalData.qrisUrl = '';
+      }
 
       if (finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
         finalData.fotoGaleri = await Promise.all(validPhotos.map((foto) => uploadIfFile(foto)));
       }
 
-      await updateClientByToken(finalData.token, finalData);
+      const res = await fetch('/api/edit/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: finalData.token, formData: finalData, uploadedUrls }),
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(`Server mengembalikan respons tak terduga (HTTP ${res.status}).`);
+      }
+
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error || 'Gagal menyimpan perubahan data.');
+      }
+
       notify('Perubahan data undangan berhasil disimpan.');
       router.refresh();
     } catch (err) {
@@ -402,8 +438,8 @@ export default function EditClient({ initialData }) {
                     </p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    {THEME_CATALOG.map((themeItem) => {
-                      const unlocked = canUseTheme(formData.tier, themeItem.id);
+                    {activeThemes.map((themeItem) => {
+                      const unlocked = canUseTheme(formData.tier, themeItem.id, templateSettings);
                       const isSelected = formData.theme === themeItem.id;
                       return (
                         <button
@@ -658,9 +694,36 @@ export default function EditClient({ initialData }) {
                         )}
                       </div>
                     ))}
-                    <button type="button" onClick={addBankAccount} className="mt-2 text-sm font-bold text-amber-600 bg-amber-50 px-6 py-3 rounded-xl hover:bg-amber-100 border border-amber-200 transition-colors">
-                      + Tambah Rekening Lain
-                    </button>
+                    {formData.bankAccounts.length < maxBanks && (
+                      <button type="button" onClick={addBankAccount} className="mt-2 text-sm font-bold text-amber-600 bg-amber-50 px-6 py-3 rounded-xl hover:bg-amber-100 border border-amber-200 transition-colors">
+                        + Tambah Rekening Lain
+                      </button>
+                    )}
+                    {tierCfg.allowQris && (
+                      <div className="mt-8 pt-8 border-t border-slate-200">
+                        <div className="flex items-center justify-between mb-3">
+                          <div>
+                            <h3 className="font-bold text-slate-800">Gambar QRIS / QR Bank (Opsional)</h3>
+                            <p className="text-xs text-slate-500">Unggah 1 gambar QRIS agar tamu bisa scan langsung.</p>
+                          </div>
+                          {formData.qrisUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setFormData({ ...formData, qrisUrl: '' })}
+                              className="text-xs font-bold text-red-500 hover:underline"
+                            >
+                              Hapus QRIS
+                            </button>
+                          )}
+                        </div>
+                        <ImageUploader
+                          label="Upload Gambar QRIS (Rasio 1:1)"
+                          aspectRatio={1}
+                          currentImage={formData.qrisUrl}
+                          onUploadSuccess={(url) => setFormData({ ...formData, qrisUrl: url })}
+                        />
+                      </div>
+                    )}
                     {tierCfg.allowPhysicalGift && (
                       <div className="mt-10 pt-8 border-t border-slate-200">
                         <h3 className="font-bold text-slate-800 mb-4">Alamat Kirim Kado Fisik (Khusus Exclusive)</h3>
@@ -695,12 +758,27 @@ export default function EditClient({ initialData }) {
             {/* TAB 7: PERSONALISASI */}
             {activeTab === 7 && (
               <div className="space-y-10">
-                {/* QUOTES */}
+                {/* SALAM PEMBUKA & QUOTES */}
                 <div className="bg-slate-50 p-6 md:p-8 rounded-[2rem] border border-slate-200 shadow-sm">
                   <div className="border-b border-slate-200 pb-4 mb-6">
-                    <h2 className="text-xl font-bold text-slate-800">Kutipan Romantis</h2>
-                    <p className="text-sm text-slate-500 mt-1">Hiasi halaman depan undangan Anda dengan kata-kata indah.</p>
+                    <h2 className="text-xl font-bold text-slate-800">Salam Pembuka &amp; Kutipan</h2>
+                    <p className="text-sm text-slate-500 mt-1">Pilih nuansa salam pembuka dan kata-kata indah untuk undangan Anda.</p>
                   </div>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                    Salam Pembuka / Tema Acara
+                  </label>
+                  <select
+                    name="salamPembuka"
+                    value={formData.salamPembuka}
+                    onChange={handleChange}
+                    className="w-full px-5 py-4 mb-5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400 shadow-sm transition-colors"
+                  >
+                    {GREETING_PRESETS.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.label} — {preset.greeting}
+                      </option>
+                    ))}
+                  </select>
                   <select onChange={handleQuotePreset} className="w-full px-5 py-4 mb-5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400 shadow-sm transition-colors">
                     <option value="">Pilih Kutipan Otomatis (Opsional)...</option>
                     <optgroup label="Berdasarkan Agama">
@@ -715,7 +793,11 @@ export default function EditClient({ initialData }) {
                       <option value="Aku memilihmu. Dan aku akan memilihmu terus menerus, tanpa henti, tanpa ragu, dalam setiap detak jantungku.">Puitis: Aku Memilihmu</option>
                     </optgroup>
                   </select>
-                  <textarea name="quotes" value={formData.quotes} onChange={handleChange} placeholder="Atau ketik kata-kata puitis Anda sendiri di sini..." rows="4" className="w-full p-5 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm leading-relaxed"></textarea>
+                  <textarea name="quotes" value={formData.quotes} onChange={handleChange} placeholder="Atau ketik kata-kata puitis Anda sendiri di sini..." rows="4" className="w-full p-5 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm leading-relaxed mb-5"></textarea>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                    Ucapan Penutup / Terima Kasih (Opsional)
+                  </label>
+                  <textarea name="closingText" value={formData.closingText} onChange={handleChange} placeholder="Kosongkan untuk memakai penutup default sesuai salam pembuka..." rows="3" className="w-full p-5 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm leading-relaxed"></textarea>
                 </div>
 
                 {/* TATA TERTIB */}

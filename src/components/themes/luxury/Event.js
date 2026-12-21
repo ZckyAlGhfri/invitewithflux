@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 export default function Event({ data, timeLeft, colorVariant }) {
   if (!data) return null;
@@ -70,7 +71,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
     catch (e) { parsedRules = []; }
   }
 
-  const isPremiumOrAbove = data.tier === 'premium' || data.tier === 'exclusive';
+  const tierCfg = getTierConfig(data.tier);
 
   const generateGCalLink = (title, date, time, location) => {
     if (!date || !time) return '#';
@@ -130,7 +131,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
               
               <div className="mt-auto flex flex-col sm:flex-row items-center justify-center gap-4">
                 <a href={data.map_link_akad} target="_blank" className={`w-full sm:w-auto px-8 py-4 ${currentStyle.bgMain} text-white text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-white hover:text-slate-900 transition-colors shadow-lg ${currentStyle.shadow}`}>Google Maps</a>
-                {isPremiumOrAbove && (
+                {tierCfg.allowSaveCalendar && (
                   <a href={generateGCalLink(`Akad Nikah ${data.nama_wanita} & ${data.nama_pria}`, data.tanggal_akad, data.waktu_akad, data.tempat_akad)} target="_blank" className="w-full sm:w-auto px-8 py-4 bg-slate-800 text-white text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-slate-700 transition-colors border border-slate-700 flex items-center justify-center gap-2">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Save to Calendar
                   </a>
@@ -155,7 +156,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
               
               <div className="mt-auto flex flex-col sm:flex-row items-center justify-center gap-4">
                 <a href={data.map_link_resepsi} target="_blank" className={`w-full sm:w-auto px-8 py-4 ${currentStyle.bgMain} text-white text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-white hover:text-slate-900 transition-colors shadow-lg ${currentStyle.shadow}`}>Google Maps</a>
-                {isPremiumOrAbove && (
+                {tierCfg.allowSaveCalendar && (
                   <a href={generateGCalLink(`Resepsi Nikah ${data.nama_wanita} & ${data.nama_pria}`, data.tanggal_resepsi, data.waktu_resepsi, data.tempat_resepsi)} target="_blank" className="w-full sm:w-auto px-8 py-4 bg-slate-800 text-white text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-slate-700 transition-colors border border-slate-700 flex items-center justify-center gap-2">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Save to Calendar
                   </a>
@@ -165,7 +166,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
           </Reveal>
         </div>
 
-        {isPremiumOrAbove && parsedRules && parsedRules.length > 0 && (
+        {tierCfg.allowHouseRules && parsedRules && parsedRules.length > 0 && (
           <div className="mt-32 max-w-4xl mx-auto px-4">
             <Reveal direction="up">
               <div className="text-center mb-16">

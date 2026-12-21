@@ -1,6 +1,8 @@
 'use client';
 import Reveal from '@/components/Reveal';
 
+import { getTierConfig } from '@/lib/tierConfig';
+
 const PALETTES = {
   teak: { bg: 'bg-[#1D1510]', textMain: 'text-[#F8EFE2]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/40' },
   'ivory-gold': { bg: 'bg-[#F8F3EA]', textMain: 'text-[#2D2216]', accent: 'text-[#B2832A]', border: 'border-[#C59B43]/40' },
@@ -9,11 +11,12 @@ const PALETTES = {
 };
 
 export default function HeritageGallery({ data, colorVariant }) {
-  const hasPhotos = data?.galleries && data.galleries.length > 0;
+  const tierCfg = getTierConfig(data?.tier);
+  const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
-  const hasVideo = data?.tier === 'exclusive' && videoUrl;
+  const hasVideo = tierCfg.allowVideoPrewedding && videoUrl;
 
-  if (!data || data.tier === 'basic' || (!hasPhotos && !hasVideo)) return null;
+  if (!data || (!hasPhotos && !hasVideo)) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
 
   const getYouTubeID = (url) => {
@@ -23,7 +26,9 @@ export default function HeritageGallery({ data, colorVariant }) {
     return match && match[2].length === 11 ? match[2] : null;
   };
   const videoId = getYouTubeID(videoUrl);
-  const sortedGalleries = hasPhotos ? [...data.galleries].sort((a, b) => a.position - b.position) : [];
+  const sortedGalleries = hasPhotos
+    ? [...data.galleries].sort((a, b) => a.position - b.position).slice(0, tierCfg.maxGallery)
+    : [];
 
   return (
     <section id="gallery" className={`py-24 px-6 ${c.bg}`}>

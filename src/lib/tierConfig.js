@@ -7,95 +7,171 @@ export const TIER_CONFIG = {
     id: 'basic',
     name: 'Basic',
     tagline: 'Simple & Elegan',
-    price: 69000,
-    originalPrice: 99000,
+    price: 49000,
+    originalPrice: 79000,
     durationDays: 90,
     durationLabel: 'Aktif 3 bulan',
-    maxGallery: 0,
+    maxGallery: 2,
+    maxBankAccounts: 1,
     maxLoveStory: 0,
     maxHouseRules: 0,
-    allowDigitalGift: false,
+    allowDigitalGift: true,
+    allowQris: false,
     allowPhysicalGift: false,
     allowVideoPrewedding: false,
     allowGuestbookDashboard: false,
-    allowGuestPersonalization: false,
+    allowGuestPersonalization: true,
+    allowOgGuestName: false,
+    allowMagicEdit: false,
     allowCsvExport: false,
     allowPdfExport: false,
     allowLoveStory: false,
     allowHouseRules: false,
     allowSaveCalendar: false,
+    allowCustomSlug: false,
+    allowAdminSetup: false,
     features: [
       { label: 'Aktif 3 bulan', included: true },
-      { label: '1 Tema (Luxury Dark)', included: true },
-      { label: 'Musik background & Countdown', included: true },
-      { label: 'Google Maps navigasi', included: true },
-      { label: 'Galeri foto & Kado digital', included: false },
-      { label: 'Dashboard RSVP & Sapa tamu', included: false },
+      { label: '2 Tema (Luxury Dark & Royal Classic)', included: true },
+      { label: '2 Foto Galeri & 1 Rekening Kado Digital', included: true },
+      { label: 'Musik, Countdown & Google Maps', included: true },
+      { label: 'Sapa Nama Tamu Dasar (WA Helper)', included: true },
+      { label: 'Ucapan Penutup (Terima Kasih)', included: true },
+      { label: 'Magic Edit, Dashboard RSVP & QRIS', included: false },
+      { label: 'Love Story, Tata Tertib & Video', included: false },
     ],
   },
   premium: {
     id: 'premium',
     name: 'Premium',
     tagline: 'Lengkap & Interaktif',
-    price: 129000,
-    originalPrice: 199000,
+    price: 84000,
+    originalPrice: 149000,
     durationDays: 180,
     durationLabel: 'Aktif 6 bulan',
     recommended: true,
-    maxGallery: 5,
+    maxGallery: 6,
+    maxBankAccounts: 5,
     maxLoveStory: 3,
     maxHouseRules: 4,
     allowDigitalGift: true,
+    allowQris: true,
     allowPhysicalGift: false,
     allowVideoPrewedding: false,
     allowGuestbookDashboard: true,
     allowGuestPersonalization: true,
+    allowOgGuestName: true,
+    allowMagicEdit: true,
     allowCsvExport: true,
     allowPdfExport: false,
     allowLoveStory: true,
     allowHouseRules: true,
     allowSaveCalendar: true,
+    allowCustomSlug: false,
+    allowAdminSetup: false,
     features: [
       { label: 'Aktif 6 bulan', included: true },
-      { label: '3 Tema (Luxury, Classic, Botanical)', included: true },
-      { label: 'Galeri Foto (maks 5)', included: true },
-      { label: 'Love Story (maks 3) & Tata Tertib (4)', included: true },
-      { label: 'Dashboard RSVP, CSV & Sapa Tamu', included: true },
-      { label: 'Kado Digital & Edit Mandiri 24/7', included: true },
-      { label: 'Video Pre-Wedding & Ekspor PDF', included: false },
+      { label: '4 Tema (Luxury, Classic, Botanical, Modern)', included: true },
+      { label: '6 Foto Galeri & Multi-Rekening + QRIS', included: true },
+      { label: 'Love Story (maks 3) & Tata Tertib (maks 4)', included: true },
+      { label: 'Save to Calendar & Preview WA Personal', included: true },
+      { label: 'Dashboard RSVP, CSV & Magic Edit 24/7', included: true },
+      { label: 'Video YouTube, Ekspor PDF & Custom Slug', included: false },
     ],
   },
   exclusive: {
     id: 'exclusive',
     name: 'Exclusive',
-    tagline: 'Fasilitas Lengkap',
-    price: 199000,
-    originalPrice: 349000,
+    tagline: 'Terima Beres',
+    price: 139000,
+    originalPrice: 249000,
     durationDays: 365,
     durationLabel: 'Aktif 1 tahun',
-    maxGallery: 10,
+    maxGallery: 12,
+    maxBankAccounts: 10,
     maxLoveStory: 99,
     maxHouseRules: 99,
     allowDigitalGift: true,
+    allowQris: true,
     allowPhysicalGift: true,
     allowVideoPrewedding: true,
     allowGuestbookDashboard: true,
     allowGuestPersonalization: true,
+    allowOgGuestName: true,
+    allowMagicEdit: true,
     allowCsvExport: true,
     allowPdfExport: true,
     allowLoveStory: true,
     allowHouseRules: true,
     allowSaveCalendar: true,
+    allowCustomSlug: true,
+    allowAdminSetup: true,
     features: [
       { label: 'Aktif 1 tahun', included: true },
-      { label: 'Semua 5 Tema (+Modern & Heritage)', included: true },
-      { label: 'Galeri Foto (maks 10) & Video YouTube', included: true },
+      { label: 'Semua 5 Tema (+Heritage Signature)', included: true },
+      { label: '12 Foto Galeri & Video Pre-Wedding YouTube', included: true },
       { label: 'Love Story & Tata Tertib Tanpa Batas', included: true },
-      { label: 'Alamat Kado Fisik & Kado Digital', included: true },
-      { label: 'Export Data Tamu PDF Resmi', included: true },
+      { label: 'Multi-Rekening, QRIS & Alamat Kado Fisik', included: true },
+      { label: 'Ekspor PDF Resmi & Preview WA Personal', included: true },
+      { label: 'Slug Kustom & Bantuan Input Admin', included: true },
     ],
   },
 };
+
+export const GREETING_PRESETS = [
+  {
+    id: 'universal',
+    label: 'Universal (Netral)',
+    kicker: 'Undangan Pernikahan',
+    greeting: 'Dengan Penuh Kebahagiaan',
+    closingDefault:
+      'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu untuk perjalanan baru kami.',
+  },
+  {
+    id: 'islami',
+    label: 'Islami',
+    kicker: 'Walimatul Ursy · Undangan Pernikahan',
+    greeting: "Assalamu'alaikum Wr. Wb.",
+    closingDefault:
+      'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu. Wassalamu’alaikum Warahmatullahi Wabarakatuh.',
+  },
+  {
+    id: 'kristiani',
+    label: 'Kristiani',
+    kicker: 'Pemberkatan & Resepsi Pernikahan',
+    greeting: 'Salam Sejahtera dalam Kasih',
+    closingDefault:
+      'Merupakan suatu sukacita dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Tuhan memberkati.',
+  },
+  {
+    id: 'hindu',
+    label: 'Hindu',
+    kicker: 'Pawiwahan · Undangan Pernikahan',
+    greeting: 'Om Swastyastu',
+    closingDefault:
+      'Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami mengucapkan terima kasih. Om Shanti, Shanti, Shanti Om.',
+  },
+  {
+    id: 'buddha',
+    label: 'Buddha',
+    kicker: 'Undangan Pernikahan',
+    greeting: 'Namo Buddhaya',
+    closingDefault:
+      'Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami mengucapkan terima kasih. Semoga semua makhluk berbahagia.',
+  },
+  {
+    id: 'adat',
+    label: 'Adat / Tradisional',
+    kicker: 'Pawiwahan & Resepsi Pernikahan',
+    greeting: 'Salam Hangat & Hormat Kami',
+    closingDefault:
+      'Atas kehadiran dan doa restu dari seluruh keluarga serta kerabat, kami haturkan terima kasih yang sebesar-besarnya.',
+  },
+];
+
+export function getGreetingPreset(id) {
+  return GREETING_PRESETS.find((p) => p.id === id) || GREETING_PRESETS[0];
+}
 
 export const THEME_CATALOG = [
   {
@@ -115,7 +191,7 @@ export const THEME_CATALOG = [
   {
     id: 'classic',
     name: 'Royal Classic',
-    minTier: 'premium',
+    minTier: 'basic',
     demoSlug: '/demo-classic',
     preview: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=800',
     desc: 'Terang, formal, dan berwibawa dengan tekstur kertas halus dan bingkai klasik.',
@@ -146,7 +222,7 @@ export const THEME_CATALOG = [
   {
     id: 'modern',
     name: 'Urban Modern',
-    minTier: 'exclusive',
+    minTier: 'premium',
     demoSlug: '/demo-modern',
     preview: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=800',
     desc: 'Bold, minimalis, dan kontras tinggi dengan tipografi besar bergaya majalah modern.',
@@ -195,14 +271,58 @@ export function getTierRank(tier) {
   return idx === -1 ? 0 : idx;
 }
 
-export function canUseTheme(tier, themeId) {
+export function mergeThemeSettings(dbSettings = []) {
+  const map = new Map();
+  if (Array.isArray(dbSettings)) {
+    dbSettings.forEach((row) => {
+      if (row && row.theme_id) {
+        map.set(row.theme_id, row);
+      }
+    });
+  }
+
+  return THEME_CATALOG.map((theme) => {
+    const override = map.get(theme.id);
+    const validMinTier =
+      override?.min_tier && TIER_ORDER.includes(override.min_tier)
+        ? override.min_tier
+        : theme.minTier;
+    const isActive = override ? override.is_active !== false : true;
+    const desc =
+      override?.custom_description && String(override.custom_description).trim()
+        ? override.custom_description
+        : theme.desc;
+
+    return {
+      ...theme,
+      minTier: validMinTier,
+      isActive,
+      desc,
+    };
+  });
+}
+
+export function getEffectiveMinTier(themeId, dbSettings = []) {
+  const merged = mergeThemeSettings(dbSettings);
+  const found = merged.find((t) => t.id === themeId);
+  return found ? found.minTier : 'basic';
+}
+
+export function canUseTheme(tier, themeId, dbSettings = null) {
+  if (dbSettings && Array.isArray(dbSettings) && dbSettings.length > 0) {
+    const merged = mergeThemeSettings(dbSettings);
+    const theme = merged.find((t) => t.id === themeId);
+    if (!theme || !theme.isActive) return false;
+    return getTierRank(tier) >= getTierRank(theme.minTier);
+  }
   const theme = THEME_CATALOG.find((t) => t.id === themeId);
   if (!theme) return false;
   return getTierRank(tier) >= getTierRank(theme.minTier);
 }
 
-export function getAllowedThemesForTier(tier) {
-  return THEME_CATALOG.filter((t) => canUseTheme(tier, t.id));
+export function getAllowedThemesForTier(tier, dbSettings = null) {
+  const list = dbSettings ? mergeThemeSettings(dbSettings) : THEME_CATALOG;
+  return list.filter((t) => (t.isActive ?? true) && getTierRank(tier) >= getTierRank(t.minTier));
 }
 
 export function getThemeById(themeId) {
@@ -233,4 +353,3 @@ export function isDateExpired(expiresAt) {
   if (!expiresAt) return false;
   return new Date(expiresAt).getTime() <= Date.now();
 }
-

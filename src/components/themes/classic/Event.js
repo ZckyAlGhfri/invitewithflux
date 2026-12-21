@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 export default function Event({ data, timeLeft, colorVariant }) {
   if (!data) return null;
@@ -20,7 +21,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
 
   let parsedRules = [];
   try { parsedRules = data.house_rules ? (typeof data.house_rules === 'string' ? JSON.parse(data.house_rules) : data.house_rules) : []; } catch(e){}
-  const isPremiumOrAbove = data.tier === 'premium' || data.tier === 'exclusive';
+  const tierCfg = getTierConfig(data.tier);
   
   const generateGCalLink = (title, date, time, location) => {
     if (!date || !time) return '#';
@@ -68,7 +69,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
                 
                 <div className="mt-auto flex flex-col sm:flex-row gap-3 justify-center relative z-10">
                   <a href={ev.link} target="_blank" className={`px-6 py-3 border ${c.btnOutline} text-[10px] font-bold uppercase tracking-widest transition-colors`}>Google Maps</a>
-                  {isPremiumOrAbove && (
+                  {tierCfg.allowSaveCalendar && (
                     <a href={generateGCalLink(`${ev.title} ${data.nama_wanita}&${data.nama_pria}`, ev.date, ev.time, ev.loc)} target="_blank" className={`px-6 py-3 ${c.btn} text-[10px] font-bold uppercase tracking-widest transition-colors`}>Simpan Kalender</a>
                   )}
                 </div>
@@ -77,7 +78,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
           ))}
         </div>
 
-        {isPremiumOrAbove && parsedRules.length > 0 && (
+        {tierCfg.allowHouseRules && parsedRules.length > 0 && (
           <div className={`mt-24 border-t ${c.borderLight} pt-20`}>
             <Reveal direction="up">
               <h3 className={`text-2xl font-serif ${c.main} text-center mb-12`}>Tata Tertib Acara</h3>

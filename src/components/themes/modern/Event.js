@@ -15,7 +15,6 @@ export default function Event({ data, timeLeft, colorVariant }) {
 
   const getDay = (date) => new Date(date).getDate();
   const getMonthYear = (date) => new Date(date).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }).toUpperCase();
-  const isPremiumOrAbove = data.tier === 'premium' || data.tier === 'exclusive';
 
   const EventCard = ({ title, date, time, loc, link }) => (
     <div className={`group relative bg-stone-900 p-10 border-t-4 ${c.border} ${c.bgHover} transition-all duration-500 h-full flex flex-col`}>

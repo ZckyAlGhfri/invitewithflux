@@ -1,12 +1,14 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 export default function Gallery({ data, colorVariant }) {
-  const hasPhotos = data?.galleries && data.galleries.length > 0;
+  const tierCfg = getTierConfig(data?.tier);
+  const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
-  const hasVideo = data?.tier === 'exclusive' && videoUrl;
+  const hasVideo = tierCfg.allowVideoPrewedding && videoUrl;
 
-  if (!data || data.tier === 'basic' || (!hasPhotos && !hasVideo)) return null;
+  if (!data || (!hasPhotos && !hasVideo)) return null;
 
   // Helper untuk mengambil ID Video dari berbagai format Link YouTube
   const getYouTubeID = (url) => {
@@ -25,7 +27,9 @@ export default function Gallery({ data, colorVariant }) {
   };
   const currentStyle = themeStyles[colorVariant] || themeStyles.gold;
 
-  const sortedGalleries = hasPhotos ? [...data.galleries].sort((a, b) => a.position - b.position) : [];
+  const sortedGalleries = hasPhotos
+    ? [...data.galleries].sort((a, b) => a.position - b.position).slice(0, tierCfg.maxGallery)
+    : [];
 
   return (
     <section id="gallery" className="py-32 px-6 bg-white overflow-hidden">

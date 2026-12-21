@@ -1,5 +1,8 @@
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { supabase, supabaseAdmin } from '@/lib/supabase';
+import { getPublicTemplateSettings } from '@/lib/actions';
+import { getTierConfig } from '@/lib/tierConfig';
 import EditClient from './EditClient';
 
 export const dynamic = 'force-dynamic';
@@ -11,14 +14,16 @@ export default async function MagicEditPage({ params }) {
   if (!token) notFound();
 
   const db = supabaseAdmin || supabase;
-  let { data, error } = await db
-    .from('invitations')
-    .select('*, bank_accounts(*), galleries(*), guestbook(*)')
-    .eq('edit_token', token)
-    .maybeSingle();
+  let [{ data, error }, templateSettings] = await Promise.all([
+    db
+      .from('invitations')
+      .select('*, bank_accounts(*), galleries(*), guestbook(*)')
+      .eq('edit_token', token)
+      .maybeSingle(),
+    getPublicTemplateSettings(),
+  ]);
 
   if (!data && error) {
-    // Fallback query without nested relations in case join metadata is stale
     const { data: plain } = await db
       .from('invitations')
       .select('*')
@@ -43,5 +48,26 @@ export default async function MagicEditPage({ params }) {
     notFound();
   }
 
-  return <EditClient initialData={data} />;
+  if (!getTierConfig(data.tier).allowMagicEdit) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm">
+          <h1 className="text-lg font-bold text-slate-900 mb-2">
+            Magic Edit Tersedia Mulai Paket Premium
+          </h1>
+          <p className="text-sm text-slate-500 leading-relaxed mb-6">
+            Paket Basic tidak menyertakan fitur Magic Edit Mandiri. Hubungi admin jika Anda ingin revisi data atau upgrade paket.
+          </p>
+          <Link
+            href={`/${data.slug || ''}`}
+            className="inline-flex items-center justify-center px-6 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors"
+          >
+            Lihat Undangan
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return <EditClient initialData={data} templateSettings={templateSettings} />;
 }

@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getGreetingPreset } from '@/lib/tierConfig';
 
 const PALETTES = {
   sage: { textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]' },
@@ -11,6 +12,7 @@ const PALETTES = {
 export default function BotanicalCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
+  const preset = getGreetingPreset(data.salam_pembuka);
 
   const fallbackAvatar =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23e5e7eb"/><circle cx="50" cy="38" r="15" fill="%239ca3af"/><path d="M22 100c0-18 13-32 28-32s28 14 28 32z" fill="%239ca3af"/></svg>';
@@ -44,7 +46,7 @@ export default function BotanicalCouple({ data, colorVariant }) {
             Mempelai Berbahagia
           </span>
           <h2 className={`text-4xl md:text-5xl font-serif ${c.textMain} mb-16`}>
-            Assalamu&apos;alaikum Wr. Wb.
+            {preset.greeting}
           </h2>
         </Reveal>
 

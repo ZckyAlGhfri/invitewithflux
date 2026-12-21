@@ -1,4 +1,4 @@
-export async function uploadImageFile(item) {
+export async function uploadImageFile(item, options = {}) {
   if (!(item instanceof Blob || item instanceof File)) {
     return item;
   }
@@ -6,6 +6,9 @@ export async function uploadImageFile(item) {
   const fd = new FormData();
   const filename = item instanceof File && item.name ? item.name : `photo-${Date.now()}.jpg`;
   fd.append('file', item, filename);
+  if (options?.token) {
+    fd.append('token', String(options.token));
+  }
 
   const response = await fetch('/api/upload', {
     method: 'POST',

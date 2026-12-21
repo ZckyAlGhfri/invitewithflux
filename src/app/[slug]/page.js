@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import { supabase, supabaseAdmin, getBuiltInDemoInvitation } from '@/lib/supabase';
 import InvitationClient from './InvitationClient';
@@ -6,6 +7,21 @@ import { getTierConfig, isDateExpired } from '@/lib/tierConfig';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
+
+async function resolveBaseUrl() {
+  if (process.env.NEXT_PUBLIC_BASE_URL) {
+    return process.env.NEXT_PUBLIC_BASE_URL.replace(/\/$/, '');
+  }
+  try {
+    const h = await headers();
+    const host = h.get('x-forwarded-host') || h.get('host');
+    const proto = h.get('x-forwarded-proto') || (host?.includes('localhost') ? 'http' : 'https');
+    if (host) return `${proto}://${host}`;
+  } catch {
+    // Fallback below if headers() is unavailable
+  }
+  return 'http://localhost:3000';
+}
 
 async function fetchInvitationBySlug(slug) {
   const db = supabaseAdmin || supabase;
@@ -48,11 +64,13 @@ export async function generateMetadata({ params, searchParams }) {
         year: 'numeric',
       })
     : 'Segera';
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+  const baseUrl = await resolveBaseUrl();
 
   const tierCfg = getTierConfig(data.tier);
   const namaTamu =
-    tierCfg.allowGuestPersonalization && unwrappedSearchParams.to ? unwrappedSearchParams.to : null;
+    tierCfg.allowOgGuestName && unwrappedSearchParams.to
+      ? String(unwrappedSearchParams.to).slice(0, 80)
+      : null;
 
   const metaTitle = namaTamu
     ? `${data.nama_pria} & ${data.nama_wanita} - Special Invitation for ${namaTamu}`

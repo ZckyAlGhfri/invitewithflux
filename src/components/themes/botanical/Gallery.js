@@ -1,6 +1,8 @@
 'use client';
 import Reveal from '@/components/Reveal';
 
+import { getTierConfig } from '@/lib/tierConfig';
+
 const PALETTES = {
   sage: { bg: 'bg-[#F4F6F1]', textMain: 'text-[#253629]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]' },
   terracotta: { bg: 'bg-[#FAF3EE]', textMain: 'text-[#4A261A]', accent: 'text-[#B55939]', border: 'border-[#E6C7B5]' },
@@ -9,11 +11,12 @@ const PALETTES = {
 };
 
 export default function BotanicalGallery({ data, colorVariant }) {
-  const hasPhotos = data?.galleries && data.galleries.length > 0;
+  const tierCfg = getTierConfig(data?.tier);
+  const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
-  const hasVideo = data?.tier === 'exclusive' && videoUrl;
+  const hasVideo = tierCfg.allowVideoPrewedding && videoUrl;
 
-  if (!data || data.tier === 'basic' || (!hasPhotos && !hasVideo)) return null;
+  if (!data || (!hasPhotos && !hasVideo)) return null;
 
   const c = PALETTES[colorVariant] || PALETTES.sage;
 
@@ -24,7 +27,9 @@ export default function BotanicalGallery({ data, colorVariant }) {
     return match && match[2].length === 11 ? match[2] : null;
   };
   const videoId = getYouTubeID(videoUrl);
-  const sortedGalleries = hasPhotos ? [...data.galleries].sort((a, b) => a.position - b.position) : [];
+  const sortedGalleries = hasPhotos
+    ? [...data.galleries].sort((a, b) => a.position - b.position).slice(0, tierCfg.maxGallery)
+    : [];
 
   return (
     <section id="gallery" className={`py-24 px-6 ${c.bg}`}>

@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 
 const PALETTES = {
   sage: { bg: 'bg-[#F4F6F1]', textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', badge: 'bg-[#E5ECE1] text-[#2E4632]', border: 'border-[#CEDBC6]' },
@@ -9,7 +10,7 @@ const PALETTES = {
 };
 
 export default function BotanicalLoveStory({ data, colorVariant }) {
-  if (!data || !data.love_story || data.tier === 'basic') return null;
+  if (!data || !data.love_story || !getTierConfig(data.tier).allowLoveStory) return null;
 
   let parsedStory = [];
   try {

@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { getInvitationForAdmin, updateClientByAdmin } from '@/lib/actions';
+import { getInvitationForAdmin } from '@/lib/actions';
 import { uploadImageFile } from '@/lib/uploadClient';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
@@ -9,6 +9,7 @@ import Link from 'next/link';
 import {
   THEME_CATALOG,
   MUSIC_CATALOG,
+  GREETING_PRESETS,
   getTierConfig,
   canUseTheme,
   getDefaultColorForTheme,
@@ -30,6 +31,9 @@ export default function AdminEditPage() {
     tier: 'basic',
     theme: 'luxury',
     themeColor: 'gold',
+    salamPembuka: 'universal',
+    closingText: '',
+    qrisUrl: '',
     fotoSampul: '',
     slug: '',
     namaWanita: '',
@@ -64,6 +68,7 @@ export default function AdminEditPage() {
 
   const tierCfg = getTierConfig(formData.tier);
   const maxFoto = tierCfg.maxGallery;
+  const maxBanks = tierCfg.maxBankAccounts || 1;
   const maxLoveStory = tierCfg.maxLoveStory;
   const maxHouseRules = tierCfg.maxHouseRules;
 
@@ -120,6 +125,9 @@ export default function AdminEditPage() {
         tier: invite.tier || 'basic',
         theme: loadedTheme,
         themeColor: invite.theme_color || getDefaultColorForTheme(loadedTheme),
+        salamPembuka: invite.salam_pembuka || 'universal',
+        closingText: invite.closing_text || '',
+        qrisUrl: invite.qris_url || '',
         slug: invite.slug || '',
         fotoSampul: invite.foto_sampul || '',
         namaWanita: invite.nama_wanita || '',
@@ -184,11 +192,13 @@ export default function AdminEditPage() {
     newBanks[index][field] = value;
     setFormData({ ...formData, bankAccounts: newBanks });
   };
-  const addBankAccount = () =>
+  const addBankAccount = () => {
+    if (formData.bankAccounts.length >= maxBanks) return;
     setFormData({
       ...formData,
       bankAccounts: [...formData.bankAccounts, { bankName: '', accountNumber: '', accountName: '' }],
     });
+  };
   const removeBankAccount = (index) =>
     setFormData({
       ...formData,
@@ -239,19 +249,47 @@ export default function AdminEditPage() {
     setStatusMessage(null);
     try {
       let finalData = { ...formData };
+      const uploadedUrls = [];
       const uploadIfFile = async (item) => {
-        return await uploadImageFile(item);
+        if (item instanceof Blob || item instanceof File) {
+          const url = await uploadImageFile(item);
+          if (typeof url === 'string' && url.includes('fluxwedding/')) {
+            uploadedUrls.push(url);
+          }
+          return url;
+        }
+        return item;
       };
 
       finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
       finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
       finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
+      if (tierCfg.allowQris) {
+        finalData.qrisUrl = await uploadIfFile(finalData.qrisUrl);
+      } else {
+        finalData.qrisUrl = '';
+      }
       if (finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
         finalData.fotoGaleri = await Promise.all(validPhotos.map((foto) => uploadIfFile(foto)));
       }
 
-      await updateClientByAdmin(id, finalData);
+      const res = await fetch('/api/admin/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, formData: finalData, uploadedUrls }),
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(`Server mengembalikan respons tak terduga (HTTP ${res.status}).`);
+      }
+
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error || 'Gagal menyimpan perubahan admin.');
+      }
+
       router.push(isDemo ? '/dashboard/templates' : '/dashboard');
     } catch (err) {
       setStatusMessage({ type: 'error', text: 'Gagal menyimpan data: ' + err.message });
@@ -480,8 +518,8 @@ export default function AdminEditPage() {
               <div className="space-y-8">
                 {maxFoto === 0 ? (
                   <div className="text-center py-20">
-                    <h2 className="text-xl font-bold text-slate-800 mb-2">Fitur Terkunci untuk Paket Basic</h2>
-                    <p className="text-slate-500 text-sm">Galeri foto hanya tersedia untuk paket Premium (5 foto) dan Exclusive (10 foto).</p>
+                    <h2 className="text-xl font-bold text-slate-800 mb-2">Fitur Terkunci</h2>
+                    <p className="text-slate-500 text-sm">Sesuaikan batas foto pada paket ini (Basic: 2, Premium: 6, Exclusive: 12).</p>
                   </div>
                 ) : (
                   <>
@@ -584,9 +622,36 @@ export default function AdminEditPage() {
                         )}
                       </div>
                     ))}
-                    <button type="button" onClick={addBankAccount} className="mt-2 text-sm font-bold text-amber-600 bg-amber-50 px-6 py-3 rounded-xl hover:bg-amber-100 border border-amber-200 transition-colors">
-                      + Tambah Rekening Lain
-                    </button>
+                    {formData.bankAccounts.length < maxBanks && (
+                      <button type="button" onClick={addBankAccount} className="mt-2 text-sm font-bold text-amber-600 bg-amber-50 px-6 py-3 rounded-xl hover:bg-amber-100 border border-amber-200 transition-colors">
+                        + Tambah Rekening Lain
+                      </button>
+                    )}
+                    {tierCfg.allowQris && (
+                      <div className="mt-8 pt-8 border-t border-slate-200">
+                        <div className="flex items-center justify-between mb-3">
+                          <div>
+                            <h3 className="font-bold text-slate-800">Gambar QRIS / QR Bank (Opsional)</h3>
+                            <p className="text-xs text-slate-500">Maksimal 1 gambar QRIS (Premium &amp; Exclusive).</p>
+                          </div>
+                          {formData.qrisUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setFormData({ ...formData, qrisUrl: '' })}
+                              className="text-xs font-bold text-red-500 hover:underline"
+                            >
+                              Hapus QRIS
+                            </button>
+                          )}
+                        </div>
+                        <ImageUploader
+                          label="Upload Gambar QRIS (Rasio 1:1)"
+                          aspectRatio={1}
+                          currentImage={formData.qrisUrl}
+                          onUploadSuccess={(url) => setFormData({ ...formData, qrisUrl: url })}
+                        />
+                      </div>
+                    )}
                     {tierCfg.allowPhysicalGift && (
                       <div className="mt-10 pt-8 border-t border-slate-200">
                         <h3 className="font-bold text-slate-800 mb-4">Alamat Kirim Kado Fisik (Exclusive)</h3>
@@ -621,8 +686,23 @@ export default function AdminEditPage() {
               <div className="space-y-10">
                 <div className="bg-slate-50 p-6 md:p-8 rounded-[2rem] border border-slate-200 shadow-sm">
                   <div className="border-b border-slate-200 pb-4 mb-6">
-                    <h2 className="text-xl font-bold text-slate-800">Kutipan Romantis</h2>
+                    <h2 className="text-xl font-bold text-slate-800">Salam Pembuka &amp; Kutipan</h2>
                   </div>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                    Salam Pembuka / Tema Acara
+                  </label>
+                  <select
+                    name="salamPembuka"
+                    value={formData.salamPembuka}
+                    onChange={handleChange}
+                    className="w-full px-5 py-4 mb-5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400 shadow-sm transition-colors"
+                  >
+                    {GREETING_PRESETS.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.label} — {preset.greeting}
+                      </option>
+                    ))}
+                  </select>
                   <select onChange={handleQuotePreset} className="w-full px-5 py-4 mb-5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400 shadow-sm transition-colors">
                     <option value="">Pilih Kutipan Otomatis (Opsional)...</option>
                     <optgroup label="Berdasarkan Agama">
@@ -637,7 +717,11 @@ export default function AdminEditPage() {
                       <option value="Aku memilihmu. Dan aku akan memilihmu terus menerus, tanpa henti, tanpa ragu, dalam setiap detak jantungku.">Puitis: Aku Memilihmu</option>
                     </optgroup>
                   </select>
-                  <textarea name="quotes" value={formData.quotes} onChange={handleChange} placeholder="Ketik kata-kata puitis di sini..." rows="4" className="w-full p-5 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm leading-relaxed"></textarea>
+                  <textarea name="quotes" value={formData.quotes} onChange={handleChange} placeholder="Ketik kata-kata puitis di sini..." rows="4" className="w-full p-5 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm leading-relaxed mb-5"></textarea>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                    Ucapan Penutup / Terima Kasih (Opsional)
+                  </label>
+                  <textarea name="closingText" value={formData.closingText} onChange={handleChange} placeholder="Kosongkan untuk memakai penutup default sesuai salam pembuka..." rows="3" className="w-full p-5 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm leading-relaxed"></textarea>
                 </div>
 
                 {/* TATA TERTIB */}

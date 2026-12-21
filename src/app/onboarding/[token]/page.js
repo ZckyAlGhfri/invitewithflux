@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { supabase, supabaseAdmin } from '@/lib/supabase';
+import { getPublicTemplateSettings } from '@/lib/actions';
 import OnboardingClient from './OnboardingClient';
 
 export const dynamic = 'force-dynamic';
@@ -13,17 +14,20 @@ export default async function OnboardingPage(props) {
   }
 
   const dbClient = supabaseAdmin || supabase;
-  const { data, error } = await dbClient
-    .from('invitations')
-    .select('id, status, tier, theme, theme_color, customer_name, nama_wanita, nama_pria, tanggal_akad')
-    .eq('onboard_token', token)
-    .maybeSingle();
+  const [{ data, error }, templateSettings] = await Promise.all([
+    dbClient
+      .from('invitations')
+      .select('id, status, tier, theme, theme_color, customer_name, nama_wanita, nama_pria, tanggal_akad')
+      .eq('onboard_token', token)
+      .maybeSingle(),
+    getPublicTemplateSettings(),
+  ]);
 
   if (error || !data) {
     return <InvalidTicketState />;
   }
 
-  return <OnboardingClient token={token} initialTicket={data} />;
+  return <OnboardingClient token={token} initialTicket={data} templateSettings={templateSettings} />;
 }
 
 function InvalidTicketState() {

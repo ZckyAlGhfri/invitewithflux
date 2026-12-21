@@ -4,13 +4,14 @@ import { supabase, supabaseAdmin, getBuiltInDemoGuestbook, getBuiltInDemoInvitat
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { deleteImage } from '@/lib/cloudinary';
+import { deleteCloudinaryUrls } from '@/lib/cloudinary';
 import {
   getTierConfig,
   canUseTheme,
   getDefaultColorForTheme,
   computeExpiryDate,
   THEME_CATALOG,
+  GREETING_PRESETS,
 } from '@/lib/tierConfig';
 import {
   createAdminToken,
@@ -43,12 +44,47 @@ async function requireAdminPage() {
   return session;
 }
 
-function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury') {
+const OPTIONAL_NEW_COLUMNS = ['salam_pembuka', 'qris_url', 'closing_text'];
+
+function isMissingOptionalColumnError(error) {
+  const msg = String(error?.message || '').toLowerCase();
+  if (!msg) return false;
+  const mentionsColumn = OPTIONAL_NEW_COLUMNS.some((col) => msg.includes(col));
+  return mentionsColumn && (msg.includes('does not exist') || msg.includes('schema cache') || msg.includes('could not find'));
+}
+
+async function updateInvitationWithOptionalColumns(id, payload) {
+  let { error } = await dbClient.from('invitations').update(payload).eq('id', id);
+  if (error && isMissingOptionalColumnError(error)) {
+    const fallbackPayload = { ...payload };
+    OPTIONAL_NEW_COLUMNS.forEach((col) => {
+      delete fallbackPayload[col];
+    });
+    const retry = await dbClient.from('invitations').update(fallbackPayload).eq('id', id);
+    error = retry.error;
+  }
+  return { error };
+}
+
+function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateSettings = null) {
   const cfg = getTierConfig(tier);
 
   const requestedTheme = formData.theme || fallbackTheme;
-  const safeTheme = canUseTheme(tier, requestedTheme) ? requestedTheme : 'luxury';
+  const safeTheme = canUseTheme(tier, requestedTheme, templateSettings)
+    ? requestedTheme
+    : canUseTheme(tier, fallbackTheme, templateSettings)
+    ? fallbackTheme
+    : 'luxury';
   const safeColor = formData.themeColor || getDefaultColorForTheme(safeTheme);
+
+  const validGreetingIds = new Set(GREETING_PRESETS.map((p) => p.id));
+  const safeSalamPembuka = validGreetingIds.has(formData.salamPembuka)
+    ? formData.salamPembuka
+    : 'universal';
+  const safeClosingText =
+    typeof formData.closingText === 'string' && formData.closingText.trim()
+      ? formData.closingText.trim()
+      : null;
 
   let safeLoveStory = Array.isArray(formData.loveStory) ? formData.loveStory : [];
   if (!cfg.allowLoveStory) {
@@ -73,15 +109,27 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury') {
     safeGaleri = safeGaleri.slice(0, cfg.maxGallery);
   }
 
-  const safeBanks =
+  const maxBanks = cfg.maxBankAccounts || 0;
+  let safeBanks =
     cfg.allowDigitalGift && Array.isArray(formData.bankAccounts)
       ? formData.bankAccounts.filter((b) => (b.bankName || b.bank_name) && (b.accountNumber || b.account_number))
       : [];
+  if (maxBanks > 0 && safeBanks.length > maxBanks) {
+    safeBanks = safeBanks.slice(0, maxBanks);
+  }
+
+  const safeQrisUrl =
+    cfg.allowQris && typeof formData.qrisUrl === 'string' && formData.qrisUrl.trim()
+      ? formData.qrisUrl.trim()
+      : null;
 
   return {
     cfg,
     safeTheme,
     safeColor,
+    safeSalamPembuka,
+    safeClosingText,
+    safeQrisUrl,
     safeLoveStory,
     safeHouseRules,
     safeGaleri,
@@ -89,16 +137,6 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury') {
     safePhysicalGift: cfg.allowPhysicalGift ? formData.alamatKadoFisik || null : null,
     safeVideoPrewedding: cfg.allowVideoPrewedding ? formData.videoPrewedding || null : null,
   };
-}
-
-function extractPublicId(url) {
-  if (!url || typeof url !== 'string') return null;
-  try {
-    const matches = url.match(/(fluxwedding\/[^.]+)/);
-    return matches ? matches[1] : null;
-  } catch {
-    return null;
-  }
 }
 
 export async function generateSecureSlug(namaWanita, namaPria) {
@@ -307,7 +345,7 @@ export async function createTicket(formData) {
     : null;
 
   const onboardToken = generateSecureToken(8);
-  const editToken = generateSecureToken(10);
+  const editToken = getTierConfig(tierPilihan).allowMagicEdit ? generateSecureToken(10) : null;
 
   const { data, error } = await dbClient
     .from('invitations')
@@ -382,11 +420,23 @@ export async function extendInvitationExpiry(id, extraDays = 90) {
 
 export async function deleteTicket(id) {
   await requireAdmin();
-  const { data: invite } = await dbClient
+  let invite = null;
+  const withQris = await dbClient
     .from('invitations')
-    .select('foto_wanita, foto_pria, foto_sampul')
+    .select('foto_wanita, foto_pria, foto_sampul, qris_url')
     .eq('id', id)
-    .single();
+    .maybeSingle();
+  if (withQris.error && isMissingOptionalColumnError(withQris.error)) {
+    const withoutQris = await dbClient
+      .from('invitations')
+      .select('foto_wanita, foto_pria, foto_sampul')
+      .eq('id', id)
+      .maybeSingle();
+    invite = withoutQris.data;
+  } else {
+    invite = withQris.data;
+  }
+
   const { data: galleries } = await dbClient
     .from('galleries')
     .select('image_url')
@@ -397,6 +447,7 @@ export async function deleteTicket(id) {
     if (invite.foto_wanita) urlsToDelete.push(invite.foto_wanita);
     if (invite.foto_pria) urlsToDelete.push(invite.foto_pria);
     if (invite.foto_sampul) urlsToDelete.push(invite.foto_sampul);
+    if (invite.qris_url) urlsToDelete.push(invite.qris_url);
   }
   if (galleries) {
     galleries.forEach((g) => {
@@ -404,13 +455,10 @@ export async function deleteTicket(id) {
     });
   }
 
-  const publicIds = urlsToDelete.map(extractPublicId).filter(Boolean);
-  if (publicIds.length > 0) {
-    await Promise.all(publicIds.map((publicId) => deleteImage(publicId)));
-  }
-
   const { error } = await dbClient.from('invitations').delete().eq('id', id);
   if (error) throw new Error('Gagal menghapus klien');
+
+  await deleteCloudinaryUrls(urlsToDelete);
   revalidatePath('/dashboard');
 }
 
@@ -436,47 +484,48 @@ export async function submitOnboardingData(token, formData) {
 
   if (checkError || !invite) throw new Error('Tiket tidak valid atau sudah kadaluarsa.');
 
+  const templateSettings = await getPublicTemplateSettings();
   const tier = invite.tier || 'basic';
   const secureSlug = await generateSecureSlug(formData.namaWanita, formData.namaPria);
-  const sanitized = sanitizeTierPayload(tier, formData, invite.theme || 'luxury');
+  const sanitized = sanitizeTierPayload(tier, formData, invite.theme || 'luxury', templateSettings);
   const expiresAt = computeExpiryDate(tier);
 
-  const { error: updateError } = await dbClient
-    .from('invitations')
-    .update({
-      theme: sanitized.safeTheme,
-      theme_color: sanitized.safeColor,
-      nama_wanita: formData.namaWanita,
-      nama_lengkap_wanita: formData.namaLengkapWanita,
-      nama_ayah_wanita: formData.ayahWanita,
-      nama_ibu_wanita: formData.ibuWanita,
-      nama_pria: formData.namaPria,
-      nama_lengkap_pria: formData.namaLengkapPria,
-      nama_ayah_pria: formData.ayahPria,
-      nama_ibu_pria: formData.ibuPria,
-      tanggal_akad: formData.tanggalAkad || null,
-      waktu_akad: formData.waktuAkad,
-      tempat_akad: formData.tempatAkad,
-      map_link_akad: formData.mapLinkAkad,
-      tanggal_resepsi: formData.tanggalResepsi || null,
-      waktu_resepsi: formData.waktuResepsi,
-      tempat_resepsi: formData.tempatResepsi,
-      map_link_resepsi: formData.mapLinkResepsi,
-      foto_wanita: formData.fotoWanita,
-      foto_pria: formData.fotoPria,
-      foto_sampul: formData.fotoSampul,
-      alamat_kado_fisik: sanitized.safePhysicalGift,
-      music_url: formData.musicUrl,
-      quotes: formData.quotes,
-      house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
-      video_prewedding: sanitized.safeVideoPrewedding,
-      love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
-      slug: secureSlug,
-      status: 'published',
-      onboard_token: null,
-      expires_at: expiresAt,
-    })
-    .eq('id', invite.id);
+  const { error: updateError } = await updateInvitationWithOptionalColumns(invite.id, {
+    theme: sanitized.safeTheme,
+    theme_color: sanitized.safeColor,
+    salam_pembuka: sanitized.safeSalamPembuka,
+    qris_url: sanitized.safeQrisUrl,
+    closing_text: sanitized.safeClosingText,
+    nama_wanita: formData.namaWanita,
+    nama_lengkap_wanita: formData.namaLengkapWanita,
+    nama_ayah_wanita: formData.ayahWanita,
+    nama_ibu_wanita: formData.ibuWanita,
+    nama_pria: formData.namaPria,
+    nama_lengkap_pria: formData.namaLengkapPria,
+    nama_ayah_pria: formData.ayahPria,
+    nama_ibu_pria: formData.ibuPria,
+    tanggal_akad: formData.tanggalAkad || null,
+    waktu_akad: formData.waktuAkad,
+    tempat_akad: formData.tempatAkad,
+    map_link_akad: formData.mapLinkAkad,
+    tanggal_resepsi: formData.tanggalResepsi || null,
+    waktu_resepsi: formData.waktuResepsi,
+    tempat_resepsi: formData.tempatResepsi,
+    map_link_resepsi: formData.mapLinkResepsi,
+    foto_wanita: formData.fotoWanita,
+    foto_pria: formData.fotoPria,
+    foto_sampul: formData.fotoSampul,
+    alamat_kado_fisik: sanitized.safePhysicalGift,
+    music_url: formData.musicUrl,
+    quotes: formData.quotes,
+    house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
+    video_prewedding: sanitized.safeVideoPrewedding,
+    love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
+    slug: secureSlug,
+    status: 'published',
+    onboard_token: null,
+    expires_at: expiresAt,
+  });
 
   if (updateError) {
     console.error('Error update invitations in submitOnboardingData:', updateError);
@@ -516,11 +565,22 @@ export async function submitOnboardingData(token, formData) {
 
 export async function updateClientByAdmin(id, formData) {
   await requireAdmin();
-  const { data: invite } = await dbClient
+  let invite = null;
+  const withQris = await dbClient
     .from('invitations')
-    .select('slug, status, tier, expires_at, foto_wanita, foto_pria, foto_sampul')
+    .select('slug, status, tier, edit_token, expires_at, foto_wanita, foto_pria, foto_sampul, qris_url')
     .eq('id', id)
-    .single();
+    .maybeSingle();
+  if (withQris.error && isMissingOptionalColumnError(withQris.error)) {
+    const withoutQris = await dbClient
+      .from('invitations')
+      .select('slug, status, tier, edit_token, expires_at, foto_wanita, foto_pria, foto_sampul')
+      .eq('id', id)
+      .maybeSingle();
+    invite = withoutQris.data;
+  } else {
+    invite = withQris.data;
+  }
 
   if (!invite) throw new Error('Data undangan tidak ditemukan.');
 
@@ -528,25 +588,6 @@ export async function updateClientByAdmin(id, formData) {
     .from('galleries')
     .select('image_url')
     .eq('invitation_id', id);
-
-  const urlsToDelete = [];
-  if (invite.foto_wanita && invite.foto_wanita !== formData.fotoWanita) urlsToDelete.push(invite.foto_wanita);
-  if (invite.foto_pria && invite.foto_pria !== formData.fotoPria) urlsToDelete.push(invite.foto_pria);
-  if (invite.foto_sampul && invite.foto_sampul !== formData.fotoSampul) urlsToDelete.push(invite.foto_sampul);
-
-  const newGalleryUrls = formData.fotoGaleri || [];
-  if (oldGalleries) {
-    oldGalleries.forEach((g) => {
-      if (g.image_url && !newGalleryUrls.includes(g.image_url)) {
-        urlsToDelete.push(g.image_url);
-      }
-    });
-  }
-
-  const publicIds = urlsToDelete.map(extractPublicId).filter(Boolean);
-  if (publicIds.length > 0) {
-    await Promise.all(publicIds.map((publicId) => deleteImage(publicId)));
-  }
 
   const isDemo = isDemoInvitation(invite);
   let finalSlug = isDemo ? invite.slug : formData.slug?.trim();
@@ -568,43 +609,50 @@ export async function updateClientByAdmin(id, formData) {
   const nextExpiry =
     invite.tier !== newTier || !invite.expires_at ? computeExpiryDate(newTier) : invite.expires_at;
 
-  const { error: updateError } = await dbClient
-    .from('invitations')
-    .update({
-      tier: newTier,
-      theme: sanitized.safeTheme,
-      theme_color: sanitized.safeColor,
-      slug: finalSlug,
-      nama_wanita: formData.namaWanita,
-      nama_lengkap_wanita: formData.namaLengkapWanita,
-      nama_ayah_wanita: formData.ayahWanita,
-      nama_ibu_wanita: formData.ibuWanita,
-      nama_pria: formData.namaPria,
-      nama_lengkap_pria: formData.namaLengkapPria,
-      nama_ayah_pria: formData.ayahPria,
-      nama_ibu_pria: formData.ibuPria,
-      tanggal_akad: formData.tanggalAkad || null,
-      waktu_akad: formData.waktuAkad,
-      tempat_akad: formData.tempatAkad,
-      map_link_akad: formData.mapLinkAkad,
-      tanggal_resepsi: formData.tanggalResepsi || null,
-      waktu_resepsi: formData.waktuResepsi,
-      tempat_resepsi: formData.tempatResepsi,
-      map_link_resepsi: formData.mapLinkResepsi,
-      foto_wanita: formData.fotoWanita,
-      foto_pria: formData.fotoPria,
-      foto_sampul: formData.fotoSampul,
-      alamat_kado_fisik: sanitized.safePhysicalGift,
-      music_url: formData.musicUrl,
-      quotes: formData.quotes,
-      house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
-      video_prewedding: sanitized.safeVideoPrewedding,
-      love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
-      status: 'published',
-      onboard_token: null,
-      expires_at: nextExpiry,
-    })
-    .eq('id', id);
+  const nextEditToken = isDemo
+    ? invite.edit_token
+    : sanitized.cfg.allowMagicEdit
+    ? invite.edit_token || generateSecureToken(10)
+    : null;
+
+  const { error: updateError } = await updateInvitationWithOptionalColumns(id, {
+    tier: newTier,
+    theme: sanitized.safeTheme,
+    theme_color: sanitized.safeColor,
+    salam_pembuka: sanitized.safeSalamPembuka,
+    qris_url: sanitized.safeQrisUrl,
+    closing_text: sanitized.safeClosingText,
+    slug: finalSlug,
+    nama_wanita: formData.namaWanita,
+    nama_lengkap_wanita: formData.namaLengkapWanita,
+    nama_ayah_wanita: formData.ayahWanita,
+    nama_ibu_wanita: formData.ibuWanita,
+    nama_pria: formData.namaPria,
+    nama_lengkap_pria: formData.namaLengkapPria,
+    nama_ayah_pria: formData.ayahPria,
+    nama_ibu_pria: formData.ibuPria,
+    tanggal_akad: formData.tanggalAkad || null,
+    waktu_akad: formData.waktuAkad,
+    tempat_akad: formData.tempatAkad,
+    map_link_akad: formData.mapLinkAkad,
+    tanggal_resepsi: formData.tanggalResepsi || null,
+    waktu_resepsi: formData.waktuResepsi,
+    tempat_resepsi: formData.tempatResepsi,
+    map_link_resepsi: formData.mapLinkResepsi,
+    foto_wanita: formData.fotoWanita,
+    foto_pria: formData.fotoPria,
+    foto_sampul: formData.fotoSampul,
+    alamat_kado_fisik: sanitized.safePhysicalGift,
+    music_url: formData.musicUrl,
+    quotes: formData.quotes,
+    house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
+    video_prewedding: sanitized.safeVideoPrewedding,
+    love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
+    status: 'published',
+    onboard_token: null,
+    edit_token: nextEditToken,
+    expires_at: nextExpiry,
+  });
 
   if (updateError) throw new Error('Error DB: ' + updateError.message);
 
@@ -628,6 +676,21 @@ export async function updateClientByAdmin(id, formData) {
     }));
     await dbClient.from('galleries').insert(galleriesToInsert);
   }
+
+  // Delete replaced/removed Cloudinary images only AFTER DB save succeeds
+  const urlsToDelete = [];
+  if (invite.foto_wanita && invite.foto_wanita !== formData.fotoWanita) urlsToDelete.push(invite.foto_wanita);
+  if (invite.foto_pria && invite.foto_pria !== formData.fotoPria) urlsToDelete.push(invite.foto_pria);
+  if (invite.foto_sampul && invite.foto_sampul !== formData.fotoSampul) urlsToDelete.push(invite.foto_sampul);
+  if (invite.qris_url && invite.qris_url !== sanitized.safeQrisUrl) urlsToDelete.push(invite.qris_url);
+  if (oldGalleries) {
+    oldGalleries.forEach((g) => {
+      if (g.image_url && !sanitized.safeGaleri.includes(g.image_url)) {
+        urlsToDelete.push(g.image_url);
+      }
+    });
+  }
+  await deleteCloudinaryUrls(urlsToDelete);
 
   revalidatePath('/dashboard');
   if (isDemo) revalidatePath('/dashboard/templates');
@@ -739,81 +802,83 @@ export async function ensureDemoInvitation(themeId) {
 }
 
 export async function updateClientByToken(token, formData) {
-  const { data: invite, error } = await dbClient
+  let invite = null;
+  let error = null;
+  const withQris = await dbClient
     .from('invitations')
-    .select('id, slug, tier, theme, is_locked, expires_at, foto_wanita, foto_pria, foto_sampul')
+    .select('id, slug, tier, theme, is_locked, expires_at, foto_wanita, foto_pria, foto_sampul, qris_url')
     .eq('edit_token', token)
-    .single();
+    .maybeSingle();
+
+  if (withQris.error && isMissingOptionalColumnError(withQris.error)) {
+    const withoutQris = await dbClient
+      .from('invitations')
+      .select('id, slug, tier, theme, is_locked, expires_at, foto_wanita, foto_pria, foto_sampul')
+      .eq('edit_token', token)
+      .maybeSingle();
+    invite = withoutQris.data;
+    error = withoutQris.error;
+  } else {
+    invite = withQris.data;
+    error = withQris.error;
+  }
 
   if (error || !invite) throw new Error('Token tidak valid.');
   if (isDemoInvitation(invite)) {
     throw new Error('Akses Ditolak: Konten demo hanya dapat diubah oleh Admin.');
+  }
+  if (!getTierConfig(invite.tier).allowMagicEdit) {
+    throw new Error('Magic Edit Mandiri hanya tersedia mulai Paket Premium.');
   }
   if (invite.is_locked) throw new Error('Akses Ditolak: Undangan ini telah dikunci oleh Admin.');
   if (invite.expires_at && new Date(invite.expires_at).getTime() <= Date.now()) {
     throw new Error('Masa aktif undangan telah habis. Hubungi Admin untuk perpanjangan.');
   }
 
+  const templateSettings = await getPublicTemplateSettings();
   const tier = invite.tier || 'basic';
-  const sanitized = sanitizeTierPayload(tier, formData, invite.theme || 'luxury');
+  const sanitized = sanitizeTierPayload(tier, formData, invite.theme || 'luxury', templateSettings);
 
   const { data: oldGalleries } = await dbClient
     .from('galleries')
     .select('image_url')
     .eq('invitation_id', invite.id);
 
-  const urlsToDelete = [];
-  if (invite.foto_wanita && invite.foto_wanita !== formData.fotoWanita) urlsToDelete.push(invite.foto_wanita);
-  if (invite.foto_pria && invite.foto_pria !== formData.fotoPria) urlsToDelete.push(invite.foto_pria);
-  if (invite.foto_sampul && invite.foto_sampul !== formData.fotoSampul) urlsToDelete.push(invite.foto_sampul);
+  const { error: updateError } = await updateInvitationWithOptionalColumns(invite.id, {
+    theme: sanitized.safeTheme,
+    theme_color: sanitized.safeColor,
+    salam_pembuka: sanitized.safeSalamPembuka,
+    qris_url: sanitized.safeQrisUrl,
+    closing_text: sanitized.safeClosingText,
+    nama_wanita: formData.namaWanita,
+    nama_lengkap_wanita: formData.namaLengkapWanita,
+    nama_ayah_wanita: formData.ayahWanita,
+    nama_ibu_wanita: formData.ibuWanita,
+    nama_pria: formData.namaPria,
+    nama_lengkap_pria: formData.namaLengkapPria,
+    nama_ayah_pria: formData.ayahPria,
+    nama_ibu_pria: formData.ibuPria,
+    tanggal_akad: formData.tanggalAkad || null,
+    waktu_akad: formData.waktuAkad,
+    tempat_akad: formData.tempatAkad,
+    map_link_akad: formData.mapLinkAkad,
+    tanggal_resepsi: formData.tanggalResepsi || null,
+    waktu_resepsi: formData.waktuResepsi,
+    tempat_resepsi: formData.tempatResepsi,
+    map_link_resepsi: formData.mapLinkResepsi,
+    foto_wanita: formData.fotoWanita,
+    foto_pria: formData.fotoPria,
+    foto_sampul: formData.fotoSampul,
+    alamat_kado_fisik: sanitized.safePhysicalGift,
+    music_url: formData.musicUrl,
+    quotes: formData.quotes,
+    house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
+    video_prewedding: sanitized.safeVideoPrewedding,
+    love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
+    updated_at: new Date().toISOString(),
+  });
 
-  const newGalleryUrls = sanitized.safeGaleri;
-  if (oldGalleries) {
-    oldGalleries.forEach((g) => {
-      if (g.image_url && !newGalleryUrls.includes(g.image_url)) {
-        urlsToDelete.push(g.image_url);
-      }
-    });
-  }
-
-  const publicIds = urlsToDelete.map(extractPublicId).filter(Boolean);
-  if (publicIds.length > 0) {
-    await Promise.all(publicIds.map((publicId) => deleteImage(publicId)));
-  }
-
-  await dbClient
-    .from('invitations')
-    .update({
-      theme: sanitized.safeTheme,
-      theme_color: sanitized.safeColor,
-      nama_wanita: formData.namaWanita,
-      nama_lengkap_wanita: formData.namaLengkapWanita,
-      nama_ayah_wanita: formData.ayahWanita,
-      nama_ibu_wanita: formData.ibuWanita,
-      nama_pria: formData.namaPria,
-      nama_lengkap_pria: formData.namaLengkapPria,
-      nama_ayah_pria: formData.ayahPria,
-      nama_ibu_pria: formData.ibuPria,
-      tanggal_akad: formData.tanggalAkad || null,
-      waktu_akad: formData.waktuAkad,
-      tempat_akad: formData.tempatAkad,
-      map_link_akad: formData.mapLinkAkad,
-      tanggal_resepsi: formData.tanggalResepsi || null,
-      waktu_resepsi: formData.waktuResepsi,
-      tempat_resepsi: formData.tempatResepsi,
-      map_link_resepsi: formData.mapLinkResepsi,
-      foto_wanita: formData.fotoWanita,
-      foto_pria: formData.fotoPria,
-      foto_sampul: formData.fotoSampul,
-      alamat_kado_fisik: sanitized.safePhysicalGift,
-      music_url: formData.musicUrl,
-      quotes: formData.quotes,
-      house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
-      video_prewedding: sanitized.safeVideoPrewedding,
-      love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', invite.id);
+  if (updateError) throw new Error('Gagal menyimpan perubahan: ' + updateError.message);
 
   await dbClient.from('bank_accounts').delete().eq('invitation_id', invite.id);
   if (sanitized.safeBanks.length > 0) {
@@ -835,6 +900,21 @@ export async function updateClientByToken(token, formData) {
     }));
     await dbClient.from('galleries').insert(galleriesToInsert);
   }
+
+  // Delete replaced/removed Cloudinary images only AFTER DB save succeeds
+  const urlsToDelete = [];
+  if (invite.foto_wanita && invite.foto_wanita !== formData.fotoWanita) urlsToDelete.push(invite.foto_wanita);
+  if (invite.foto_pria && invite.foto_pria !== formData.fotoPria) urlsToDelete.push(invite.foto_pria);
+  if (invite.foto_sampul && invite.foto_sampul !== formData.fotoSampul) urlsToDelete.push(invite.foto_sampul);
+  if (invite.qris_url && invite.qris_url !== sanitized.safeQrisUrl) urlsToDelete.push(invite.qris_url);
+  if (oldGalleries) {
+    oldGalleries.forEach((g) => {
+      if (g.image_url && !sanitized.safeGaleri.includes(g.image_url)) {
+        urlsToDelete.push(g.image_url);
+      }
+    });
+  }
+  await deleteCloudinaryUrls(urlsToDelete);
 
   if (invite.slug) {
     revalidatePath(`/${invite.slug}`);
