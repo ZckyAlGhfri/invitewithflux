@@ -1,52 +1,52 @@
 'use client';
-import { motion } from 'framer-motion';
+import { getModernPalette } from './palette';
 
 export default function Cover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
-
-  // ================= KAMUS WARNA (MODERN) =================
-  const themeStyles = {
-    slate: { accent: "text-slate-400", bgHover: "hover:bg-slate-400", border: "border-slate-400", bgLine: "bg-slate-400" },
-    indigo: { accent: "text-indigo-500", bgHover: "hover:bg-indigo-500", border: "border-indigo-500", bgLine: "bg-indigo-500" },
-    rose: { accent: "text-rose-500", bgHover: "hover:bg-rose-500", border: "border-rose-500", bgLine: "bg-rose-500" },
-    teal: { accent: "text-teal-400", bgHover: "hover:bg-teal-400", border: "border-teal-400", bgLine: "bg-teal-400" },
-    amber: { accent: "text-amber-500", bgHover: "hover:bg-amber-500", border: "border-amber-500", bgLine: "bg-amber-500" }
-  };
-  const c = themeStyles[colorVariant] || themeStyles.slate; // Slate as default minimal
-  // ========================================================
+  const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const c = getModernPalette(colorVariant);
 
   return (
-    <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black transition-all duration-[1500ms] ${isOpened ? 'translate-y-[-100%]' : 'translate-y-0'}`}>
-      
-      <div className="absolute inset-0 opacity-40">
-        <img src={imgSampul} alt="Background" className="w-full h-full object-cover grayscale" />
-      </div>
+    <div
+      className={`fixed inset-0 z-[100] flex flex-col justify-end overflow-hidden transition-opacity duration-[1200ms] ease-in-out bg-[#100F0D] ${
+        isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      }`}
+    >
+      <img
+        src={imgSampul}
+        alt={`${data.nama_wanita} & ${data.nama_pria}`}
+        className="absolute inset-0 w-full h-full object-cover opacity-55"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#100F0D] via-[#100F0D]/45 to-[#100F0D]/55" />
 
-      <div className="relative z-10 flex flex-col items-center text-center px-6">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1 }}
-          className="mb-12 border-2 border-white/20 p-4"
-        >
-          <div className="bg-white/10 backdrop-blur-md p-8 md:p-12 border border-white/30">
-            <p className="text-[10px] tracking-[0.5em] uppercase text-white/60 mb-6 font-bold">The Wedding Of</p>
-            <h1 className="text-6xl md:text-8xl font-sans font-black text-white uppercase tracking-tighter leading-none mb-8">
-              {data.nama_wanita} <br/>
-              <span className={`${c.accent}`}>&</span> <br/>
-              {data.nama_pria}
-            </h1>
-            
-            <div className={`h-0.5 w-12 ${c.bgLine} mx-auto mb-8`}></div>
-            
-            <p className="text-[10px] text-white/40 uppercase tracking-widest mb-2">Special Invite For:</p>
-            <p className="text-2xl font-bold text-white tracking-tight">{tamu}</p>
-          </div>
-        </motion.div>
+      <div className="relative z-10 w-full max-w-md mx-auto px-7 pt-10 pb-14 sm:pb-16 text-center flex flex-col items-center">
+        <div className={`w-10 h-px ${c.rule} mb-5`} />
+        <p className={`text-[10px] uppercase tracking-[0.42em] ${c.accent} mb-4`}>
+          The Wedding Issue
+        </p>
 
-        <button 
+        <h1 className="text-5xl sm:text-6xl font-serif text-[#F5F0E6] leading-[1.08] tracking-tight mb-6">
+          {data.nama_wanita}
+          <span className={`block italic font-light text-2xl sm:text-3xl my-1.5 ${c.accent}`}>
+            &amp;
+          </span>
+          {data.nama_pria}
+        </h1>
+
+        <p className="text-[10px] uppercase tracking-[0.3em] text-[#F5F0E6]/60 mb-1.5">
+          Kepada Yth.
+        </p>
+        <p className="text-xl font-serif italic text-[#F5F0E6] mb-1.5 capitalize">{tamu}</p>
+        <p className="text-[11px] text-[#F5F0E6]/55 mb-8 max-w-xs leading-relaxed">
+          {isSpecificGuest
+            ? 'Mohon maaf bila ada kesalahan penulisan nama atau gelar'
+            : 'Dengan hormat kami mengundang Anda merayakan hari bahagia kami'}
+        </p>
+
+        <button
+          type="button"
           onClick={handleOpen}
-          className={`px-12 py-5 bg-white text-black font-black uppercase tracking-[0.3em] text-[10px] ${c.bgHover} hover:text-white transition-all active:scale-95 shadow-[0_0_30px_rgba(255,255,255,0.1)]`}
+          className={`w-full py-4 px-8 text-[10px] font-semibold uppercase tracking-[0.32em] transition-colors ${c.btn}`}
         >
           Buka Undangan
         </button>

@@ -23,7 +23,7 @@ export default function HeritageLoveStory({ data, colorVariant }) {
   const c = PALETTES[colorVariant] || PALETTES.teak;
 
   return (
-    <section id="lovestory" className={`py-24 px-6 ${c.bg}`}>
+    <section id="lovestory" className="py-16 sm:py-24 px-4 sm:px-6 bg-transparent">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-16">
           <Reveal direction="down">

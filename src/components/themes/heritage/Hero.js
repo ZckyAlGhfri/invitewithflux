@@ -52,7 +52,7 @@ export default function HeritageHero({ data, imgSampul, colorVariant }) {
   return (
     <section
       id="hero"
-      className={`relative min-h-screen w-full flex flex-col items-center justify-center ${c.bg} ${textureClass} py-20 sm:py-24 px-5 sm:px-6 overflow-hidden text-center`}
+      className="relative min-h-screen w-full flex flex-col items-center justify-center bg-transparent py-14 sm:py-20 px-4 sm:px-6 overflow-hidden text-center"
     >
       <div className={`relative max-w-4xl w-full border ${c.border} p-2.5 sm:p-3`}>
         <HeritageFrameCorners colorVariant={colorVariant} />

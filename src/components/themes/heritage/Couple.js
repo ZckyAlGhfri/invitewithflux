@@ -41,7 +41,7 @@ export default function HeritageCouple({ data, colorVariant }) {
   ];
 
   return (
-    <section id="couple" className={`relative py-20 sm:py-24 px-5 sm:px-6 ${c.bg} ${textureClass} border-y ${c.border} overflow-hidden`}>
+    <section id="couple" className="relative py-16 sm:py-24 px-4 sm:px-6 bg-transparent overflow-hidden">
       <div className="max-w-5xl mx-auto text-center relative z-10">
         <Reveal direction="down">
           <span className={`text-[11px] font-bold uppercase tracking-[0.4em] ${c.accent} block mb-3`}>

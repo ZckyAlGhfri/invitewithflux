@@ -1,37 +1,28 @@
 'use client';
 import { motion } from 'framer-motion';
 
-export default function FloatingNav({ isOpened, colorVariant }) {
+export default function FloatingNav({ isOpened }) {
   const navItems = [
-    { name: 'HOME', link: '#hero' },
-    { name: 'COUPLE', link: '#couple' },
-    { name: 'EVENT', link: '#event' },
-    { name: 'GIFT', link: '#gift' },
-    { name: 'RSVP', link: '#rsvp' }
+    { name: 'Home', link: '#hero' },
+    { name: 'Couple', link: '#couple' },
+    { name: 'Event', link: '#event' },
+    { name: 'Gift', link: '#gift' },
+    { name: 'RSVP', link: '#rsvp' },
   ];
 
-  const themeStyles = {
-    slate: "hover:bg-slate-500",
-    indigo: "hover:bg-indigo-500",
-    rose: "hover:bg-rose-500",
-    teal: "hover:bg-teal-500",
-    amber: "hover:bg-amber-500"
-  };
-  const hoverBg = themeStyles[colorVariant] || themeStyles.slate;
-
   return (
-    <motion.nav 
+    <motion.nav
       initial={{ opacity: 0, y: 50 }}
       animate={isOpened ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ delay: 1, duration: 0.5 }}
-      className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[90] w-max"
+      transition={{ delay: 0.8, duration: 0.5 }}
+      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] w-max"
     >
-      <div className="flex bg-stone-900 border border-white/10 p-1 shadow-2xl">
+      <div className="flex bg-[#161512]/90 backdrop-blur-md border border-white/15 px-1.5 py-1 shadow-2xl">
         {navItems.map((item) => (
-          <a 
-            key={item.name} 
+          <a
+            key={item.name}
             href={item.link}
-            className={`px-4 py-3 text-[8px] font-black text-white/40 hover:text-white ${hoverBg} transition-all tracking-[0.3em] flex items-center justify-center border-r border-white/5 last:border-0`}
+            className="px-3.5 sm:px-4 py-2.5 text-[9px] uppercase tracking-[0.24em] text-[#F5F0E6]/65 hover:text-[#F5F0E6] transition-colors border-r border-white/10 last:border-0"
           >
             {item.name}
           </a>

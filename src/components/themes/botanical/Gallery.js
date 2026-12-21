@@ -2,17 +2,16 @@
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import {
-  BotanicalCornerFrame,
   BotanicalDivider,
   getGalleryContainerClass,
   getGalleryItemLayout,
 } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
-  sage: { bg: 'bg-[#F4F6F1]', textMain: 'text-[#253629]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]' },
-  terracotta: { bg: 'bg-[#FAF3EE]', textMain: 'text-[#4A261A]', accent: 'text-[#B55939]', border: 'border-[#E6C7B5]' },
-  blush: { bg: 'bg-[#FAF4F5]', textMain: 'text-[#4A2934]', accent: 'text-[#B35D76]', border: 'border-[#E8CCD4]' },
-  olive: { bg: 'bg-[#F5F5EE]', textMain: 'text-[#31361F]', accent: 'text-[#6F7B38]', border: 'border-[#D1D5BA]' },
+  sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', textMain: 'text-[#243628]', accent: 'text-[#4F6E52]', border: 'border-[#CEDBC6]' },
+  terracotta: { card: 'bg-[#FFFCFA] border-[#EBD1C1]', textMain: 'text-[#4A261A]', accent: 'text-[#A85032]', border: 'border-[#E6C7B5]' },
+  blush: { card: 'bg-[#FFFCFD] border-[#EDD5DC]', textMain: 'text-[#4A2934]', accent: 'text-[#A05069]', border: 'border-[#E8CCD4]' },
+  olive: { card: 'bg-[#FDFDF9] border-[#DCE0C7]', textMain: 'text-[#31361F]', accent: 'text-[#5E6831]', border: 'border-[#D1D5BA]' },
 };
 
 export default function BotanicalGallery({ data, colorVariant }) {
@@ -39,23 +38,22 @@ export default function BotanicalGallery({ data, colorVariant }) {
   const total = sortedGalleries.length;
 
   return (
-    <section id="gallery" className={`relative py-20 sm:py-24 px-5 sm:px-6 ${c.bg} texture-paper overflow-hidden`}>
-      <BotanicalCornerFrame colorVariant={colorVariant} variant="section" />
-      <div className="max-w-5xl mx-auto relative z-10">
-        <div className="text-center mb-12 sm:mb-14">
+    <section id="gallery" className="relative px-3.5 sm:px-6 py-3 sm:py-4">
+      <div className={`max-w-3xl mx-auto rounded-[2rem] sm:rounded-[2.5rem] border ${c.card} stationery-card px-5 sm:px-10 py-12 sm:py-16`}>
+        <div className="text-center mb-10 sm:mb-12">
           <Reveal direction="down">
-            <span className={`text-[11px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-3`}>
+            <span className={`text-[10px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-2`}>
               Momen Bahagia
             </span>
-            <h2 className={`text-3xl sm:text-4xl md:text-5xl font-serif ${c.textMain}`}>Galeri Foto</h2>
+            <h2 className={`text-3xl sm:text-4xl font-serif ${c.textMain}`}>Galeri Foto</h2>
             <BotanicalDivider colorVariant={colorVariant} />
           </Reveal>
         </div>
 
         {hasVideo && videoId && (
           <Reveal direction="up">
-            <div className={`w-full max-w-3xl mx-auto mb-12 p-3 bg-white rounded-3xl border ${c.border} shadow-md`}>
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black">
+            <div className={`w-full mb-8 p-2 bg-white rounded-2xl border ${c.border} shadow-sm`}>
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
                 <iframe
                   className="absolute inset-0 w-full h-full"
                   src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
@@ -72,7 +70,7 @@ export default function BotanicalGallery({ data, colorVariant }) {
           <div className={getGalleryContainerClass(total)}>
             {sortedGalleries.map((item, idx) => (
               <Reveal key={item.id || idx} delay={idx * 0.06} direction="up" className={getGalleryItemLayout(idx, total)}>
-                <div className={`w-full h-full rounded-2xl overflow-hidden border-4 border-white shadow-md ${c.border}`}>
+                <div className={`w-full h-full rounded-2xl overflow-hidden border-[3px] border-white shadow-sm ${c.border}`}>
                   <img
                     src={item.image_url}
                     alt={`Galeri ${idx + 1}`}

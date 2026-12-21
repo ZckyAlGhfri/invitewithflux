@@ -1,12 +1,13 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { BotanicalDivider } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
-  sage: { bg: 'bg-[#F4F6F1]', textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', badge: 'bg-[#E5ECE1] text-[#2E4632]', border: 'border-[#CEDBC6]' },
-  terracotta: { bg: 'bg-[#FAF3EE]', textMain: 'text-[#4A261A]', textMuted: 'text-[#7E5445]', accent: 'text-[#B55939]', badge: 'bg-[#F3DFD4] text-[#8F4026]', border: 'border-[#E6C7B5]' },
-  blush: { bg: 'bg-[#FAF4F5]', textMain: 'text-[#4A2934]', textMuted: 'text-[#825966]', accent: 'text-[#B35D76]', badge: 'bg-[#F5DFE5] text-[#7E3F53]', border: 'border-[#E8CCD4]' },
-  olive: { bg: 'bg-[#F5F5EE]', textMain: 'text-[#31361F]', textMuted: 'text-[#666C4D]', accent: 'text-[#6F7B38]', badge: 'bg-[#E6E9D5] text-[#4B5326]', border: 'border-[#D1D5BA]' },
+  sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', textMain: 'text-[#243628]', textMuted: 'text-[#556B59]', accent: 'text-[#4F6E52]', line: 'bg-[#CEDBC6]', dot: 'bg-[#4F6E52]' },
+  terracotta: { card: 'bg-[#FFFCFA] border-[#EBD1C1]', textMain: 'text-[#4A261A]', textMuted: 'text-[#7E5445]', accent: 'text-[#A85032]', line: 'bg-[#E6C7B5]', dot: 'bg-[#A85032]' },
+  blush: { card: 'bg-[#FFFCFD] border-[#EDD5DC]', textMain: 'text-[#4A2934]', textMuted: 'text-[#825966]', accent: 'text-[#A05069]', line: 'bg-[#E8CCD4]', dot: 'bg-[#A05069]' },
+  olive: { card: 'bg-[#FDFDF9] border-[#DCE0C7]', textMain: 'text-[#31361F]', textMuted: 'text-[#666C4D]', accent: 'text-[#5E6831]', line: 'bg-[#D1D5BA]', dot: 'bg-[#5E6831]' },
 };
 
 export default function BotanicalLoveStory({ data, colorVariant }) {
@@ -23,28 +24,32 @@ export default function BotanicalLoveStory({ data, colorVariant }) {
   const c = PALETTES[colorVariant] || PALETTES.sage;
 
   return (
-    <section id="lovestory" className={`py-24 px-6 ${c.bg}`}>
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-16">
+    <section id="lovestory" className="relative px-3.5 sm:px-6 py-3 sm:py-4">
+      <div className={`max-w-3xl mx-auto rounded-[2rem] sm:rounded-[2.5rem] border ${c.card} stationery-card px-6 sm:px-10 md:px-12 py-12 sm:py-16`}>
+        <div className="text-center mb-10 sm:mb-12">
           <Reveal direction="down">
-            <span className={`text-[11px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-3`}>
+            <span className={`text-[10px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-2`}>
               Perjalanan Cinta
             </span>
-            <h2 className={`text-4xl md:text-5xl font-serif ${c.textMain}`}>Kisah Kami</h2>
+            <h2 className={`text-3xl sm:text-4xl font-serif ${c.textMain}`}>Kisah Kami</h2>
+            <BotanicalDivider colorVariant={colorVariant} />
           </Reveal>
         </div>
 
-        <div className="space-y-6">
+        <div className="relative max-w-xl mx-auto pl-7 sm:pl-9 space-y-8">
+          <div className={`absolute left-[7px] sm:left-[9px] top-2 bottom-2 w-px ${c.line}`} aria-hidden="true" />
           {parsedStory.map((story, idx) => (
             <Reveal key={idx} direction="up" delay={idx * 0.08}>
-              <div className={`bg-white p-7 md:p-8 rounded-3xl border ${c.border} shadow-sm flex flex-col md:flex-row gap-4 md:gap-8 items-start`}>
-                <span className={`px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-widest shrink-0 ${c.badge}`}>
+              <div className="relative">
+                <span
+                  className={`absolute -left-7 sm:-left-9 top-1.5 w-3.5 h-3.5 rounded-full ${c.dot} ring-4 ring-white`}
+                  aria-hidden="true"
+                />
+                <p className={`text-[10px] font-bold uppercase tracking-[0.28em] ${c.accent} mb-1`}>
                   {story.year}
-                </span>
-                <div>
-                  <h3 className={`text-xl font-serif ${c.textMain} mb-2`}>{story.title}</h3>
-                  <p className={`text-sm ${c.textMuted} leading-relaxed whitespace-pre-line`}>{story.text}</p>
-                </div>
+                </p>
+                <h3 className={`text-lg sm:text-xl font-serif ${c.textMain} mb-1.5`}>{story.title}</h3>
+                <p className={`text-xs sm:text-sm ${c.textMuted} leading-relaxed whitespace-pre-line`}>{story.text}</p>
               </div>
             </Reveal>
           ))}

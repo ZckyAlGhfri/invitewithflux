@@ -1,13 +1,13 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
-import { BotanicalCornerFrame, BotanicalDivider, getRulesGridClass } from '@/components/ThemeOrnaments';
+import { BotanicalWatercolorCorners, BotanicalDivider, getRulesGridClass } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
-  sage: { textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]', card: 'bg-[#F4F6F1]', btn: 'bg-[#2E4632] text-white hover:bg-[#3F5E44]', btnOutline: 'border-[#2E4632] text-[#2E4632] hover:bg-[#2E4632] hover:text-white' },
-  terracotta: { textMain: 'text-[#4A261A]', textMuted: 'text-[#7E5445]', accent: 'text-[#B55939]', border: 'border-[#E6C7B5]', card: 'bg-[#FAF3EE]', btn: 'bg-[#8F4026] text-white hover:bg-[#A64E31]', btnOutline: 'border-[#8F4026] text-[#8F4026] hover:bg-[#8F4026] hover:text-white' },
-  blush: { textMain: 'text-[#4A2934]', textMuted: 'text-[#825966]', accent: 'text-[#B35D76]', border: 'border-[#E8CCD4]', card: 'bg-[#FAF4F5]', btn: 'bg-[#7E3F53] text-white hover:bg-[#944D64]', btnOutline: 'border-[#7E3F53] text-[#7E3F53] hover:bg-[#7E3F53] hover:text-white' },
-  olive: { textMain: 'text-[#31361F]', textMuted: 'text-[#666C4D]', accent: 'text-[#6F7B38]', border: 'border-[#D1D5BA]', card: 'bg-[#F5F5EE]', btn: 'bg-[#4B5326] text-white hover:bg-[#5E6831]', btnOutline: 'border-[#4B5326] text-[#4B5326] hover:bg-[#4B5326] hover:text-white' },
+  sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', inner: 'bg-[#F5F8F2] border-[#DDE7D8]', textMain: 'text-[#243628]', textMuted: 'text-[#556B59]', accent: 'text-[#4F6E52]', border: 'border-[#CEDBC6]', btn: 'bg-[#2E4632] text-white hover:bg-[#3F5E44]', btnOutline: 'border-[#2E4632] text-[#2E4632] hover:bg-[#2E4632] hover:text-white' },
+  terracotta: { card: 'bg-[#FFFCFA] border-[#EBD1C1]', inner: 'bg-[#FAF3EE] border-[#EBD4C6]', textMain: 'text-[#4A261A]', textMuted: 'text-[#7E5445]', accent: 'text-[#A85032]', border: 'border-[#E6C7B5]', btn: 'bg-[#8F4026] text-white hover:bg-[#A64E31]', btnOutline: 'border-[#8F4026] text-[#8F4026] hover:bg-[#8F4026] hover:text-white' },
+  blush: { card: 'bg-[#FFFCFD] border-[#EDD5DC]', inner: 'bg-[#FAF3F5] border-[#EDD5DC]', textMain: 'text-[#4A2934]', textMuted: 'text-[#825966]', accent: 'text-[#A05069]', border: 'border-[#E8CCD4]', btn: 'bg-[#7E3F53] text-white hover:bg-[#944D64]', btnOutline: 'border-[#7E3F53] text-[#7E3F53] hover:bg-[#7E3F53] hover:text-white' },
+  olive: { card: 'bg-[#FDFDF9] border-[#DCE0C7]', inner: 'bg-[#F5F6EE] border-[#DCE0C7]', textMain: 'text-[#31361F]', textMuted: 'text-[#666C4D]', accent: 'text-[#5E6831]', border: 'border-[#D1D5BA]', btn: 'bg-[#4B5326] text-white hover:bg-[#5E6831]', btnOutline: 'border-[#4B5326] text-[#4B5326] hover:bg-[#4B5326] hover:text-white' },
 };
 
 export default function BotanicalEvent({ data, timeLeft, colorVariant }) {
@@ -51,116 +51,104 @@ export default function BotanicalEvent({ data, timeLeft, colorVariant }) {
   };
 
   const events = [
-    {
-      title: 'Akad Nikah',
-      date: data.tanggal_akad,
-      time: data.waktu_akad,
-      loc: data.tempat_akad,
-      link: data.map_link_akad,
-    },
-    {
-      title: 'Resepsi Pernikahan',
-      date: data.tanggal_resepsi,
-      time: data.waktu_resepsi,
-      loc: data.tempat_resepsi,
-      link: data.map_link_resepsi,
-    },
+    { title: 'Akad Nikah', date: data.tanggal_akad, time: data.waktu_akad, loc: data.tempat_akad, link: data.map_link_akad },
+    { title: 'Resepsi Pernikahan', date: data.tanggal_resepsi, time: data.waktu_resepsi, loc: data.tempat_resepsi, link: data.map_link_resepsi },
   ];
 
   return (
-    <section id="event" className="py-20 sm:py-24 px-5 sm:px-6 bg-white texture-paper relative overflow-hidden">
-      <BotanicalCornerFrame colorVariant={colorVariant} variant="section" />
-      <div className="max-w-5xl mx-auto relative z-10">
-        <div className="text-center mb-12 sm:mb-16">
-          <Reveal direction="down">
-            <span className={`text-[11px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-3`}>
-              Save The Date
-            </span>
-            <h2 className={`text-3xl sm:text-4xl md:text-5xl font-serif ${c.textMain}`}>Rangkaian Acara</h2>
-            <BotanicalDivider colorVariant={colorVariant} />
-          </Reveal>
-        </div>
-
-        {timeLeft && (
-          <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto mb-12 sm:mb-16">
-            {[
-              { label: 'Hari', value: timeLeft.days },
-              { label: 'Jam', value: timeLeft.hours },
-              { label: 'Menit', value: timeLeft.minutes },
-              { label: 'Detik', value: timeLeft.seconds },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className={`py-3.5 sm:py-4 rounded-2xl border ${c.border} ${c.card} texture-paper text-center shadow-sm`}
-              >
-                <p className={`text-xl sm:text-3xl font-serif font-bold ${c.textMain} tabular-nums`}>
-                  {String(item.value || 0).padStart(2, '0')}
-                </p>
-                <p className={`text-[9px] sm:text-[10px] uppercase tracking-widest ${c.textMuted} font-bold mt-1`}>
-                  {item.label}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {events.map((ev, i) => (
-            <Reveal key={ev.title} direction={i === 0 ? 'left' : 'right'}>
-              <div className={`p-8 md:p-10 rounded-[2rem] border ${c.border} ${c.card} text-center h-full flex flex-col`}>
-                <h3 className={`text-3xl font-serif ${c.textMain} mb-4`}>{ev.title}</h3>
-                <p className={`text-xs font-bold uppercase tracking-widest ${c.accent} mb-1`}>
-                  {formatDate(ev.date)}
-                </p>
-                <p className={`text-lg font-serif italic ${c.textMain} mb-6`}>
-                  Pukul {ev.time || '-'} WIB
-                </p>
-                <p className={`text-sm ${c.textMuted} mb-8 leading-relaxed max-w-sm mx-auto`}>{ev.loc}</p>
-
-                <div className="mt-auto flex flex-col sm:flex-row gap-3 justify-center">
-                  {ev.link && (
-                    <a
-                      href={ev.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`px-6 py-3 rounded-xl border text-[11px] font-bold uppercase tracking-widest transition-colors whitespace-nowrap ${c.btnOutline}`}
-                    >
-                      Google Maps
-                    </a>
-                  )}
-                  {tierCfg.allowSaveCalendar && (
-                    <a
-                      href={generateGCalLink(
-                        `${ev.title} ${data.nama_wanita} & ${data.nama_pria}`,
-                        ev.date,
-                        ev.time,
-                        ev.loc
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`px-6 py-3 rounded-xl text-[11px] font-bold uppercase tracking-widest transition-colors whitespace-nowrap ${c.btn}`}
-                    >
-                      Simpan Kalender
-                    </a>
-                  )}
-                </div>
-              </div>
+    <section id="event" className="relative px-3.5 sm:px-6 py-3 sm:py-4">
+      <div className={`max-w-3xl mx-auto rounded-[2rem] sm:rounded-[2.5rem] border ${c.card} stationery-card overflow-hidden relative`}>
+        <div className="px-6 sm:px-10 md:px-12 pt-12 sm:pt-16 pb-6 relative z-10">
+          <div className="text-center mb-10 sm:mb-12">
+            <Reveal direction="down">
+              <span className={`text-[10px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-2`}>
+                Save The Date
+              </span>
+              <h2 className={`text-3xl sm:text-4xl font-serif ${c.textMain}`}>Rangkaian Acara</h2>
+              <BotanicalDivider colorVariant={colorVariant} />
             </Reveal>
-          ))}
-        </div>
+          </div>
 
-        {tierCfg.allowHouseRules && parsedRules.length > 0 && (
-          <div className={`mt-20 pt-16 border-t ${c.border}`}>
-            <h3 className={`text-2xl font-serif ${c.textMain} text-center mb-10`}>Tata Tertib Acara</h3>
-            <div className={getRulesGridClass(parsedRules.length)}>
-              {parsedRules.map((rule, idx) => (
-                <div key={idx} className={`p-4 sm:p-5 rounded-2xl border ${c.border} ${c.card} texture-paper text-center flex items-center justify-center shadow-sm`}>
-                  <p className={`text-xs sm:text-sm ${c.textMuted} leading-relaxed`}>{rule.text}</p>
+          {timeLeft && (
+            <div className="grid grid-cols-4 gap-2 sm:gap-3.5 max-w-md mx-auto mb-10 sm:mb-12">
+              {[
+                { label: 'Hari', value: timeLeft.days },
+                { label: 'Jam', value: timeLeft.hours },
+                { label: 'Menit', value: timeLeft.minutes },
+                { label: 'Detik', value: timeLeft.seconds },
+              ].map((item) => (
+                <div key={item.label} className={`py-3 sm:py-4 rounded-2xl border ${c.inner} text-center`}>
+                  <p className={`text-xl sm:text-3xl font-serif font-semibold ${c.textMain} tabular-nums`}>
+                    {String(item.value || 0).padStart(2, '0')}
+                  </p>
+                  <p className={`text-[9px] sm:text-[10px] uppercase tracking-[0.18em] ${c.textMuted} font-semibold mt-0.5`}>
+                    {item.label}
+                  </p>
                 </div>
               ))}
             </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            {events.map((ev, i) => (
+              <Reveal key={ev.title} direction="up" delay={i * 0.08}>
+                <div className={`p-6 sm:p-7 rounded-[1.75rem] border ${c.inner} text-center h-full flex flex-col`}>
+                  <h3 className={`text-2xl font-serif ${c.textMain} mb-3`}>{ev.title}</h3>
+                  <p className={`text-[10px] font-bold uppercase tracking-[0.2em] ${c.accent} mb-1`}>
+                    {formatDate(ev.date)}
+                  </p>
+                  <p className={`text-base font-serif italic ${c.textMain} mb-4`}>
+                    Pukul {ev.time || '-'} WIB
+                  </p>
+                  <p className={`text-xs sm:text-sm ${c.textMuted} mb-6 leading-relaxed`}>{ev.loc}</p>
+
+                  <div className="mt-auto flex flex-col gap-2.5">
+                    {ev.link && (
+                      <a
+                        href={ev.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`w-full py-2.5 px-4 rounded-full border text-[10px] font-bold uppercase tracking-[0.18em] transition-colors whitespace-nowrap ${c.btnOutline}`}
+                      >
+                        Google Maps
+                      </a>
+                    )}
+                    {tierCfg.allowSaveCalendar && (
+                      <a
+                        href={generateGCalLink(
+                          `${ev.title} ${data.nama_wanita} & ${data.nama_pria}`,
+                          ev.date,
+                          ev.time,
+                          ev.loc
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`w-full py-2.5 px-4 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] transition-colors whitespace-nowrap ${c.btn}`}
+                      >
+                        Simpan Kalender
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
-        )}
+
+          {tierCfg.allowHouseRules && parsedRules.length > 0 && (
+            <div className={`mt-12 pt-10 border-t ${c.border}`}>
+              <h3 className={`text-xl sm:text-2xl font-serif ${c.textMain} text-center mb-6`}>Tata Tertib Acara</h3>
+              <div className={getRulesGridClass(parsedRules.length)}>
+                {parsedRules.map((rule, idx) => (
+                  <div key={idx} className={`p-4 rounded-2xl border ${c.inner} text-center flex items-center justify-center`}>
+                    <p className={`text-xs ${c.textMuted} leading-relaxed`}>{rule.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <BotanicalWatercolorCorners colorVariant={colorVariant} className="-mt-6 sm:-mt-10 -mb-2" />
       </div>
     </section>
   );

@@ -1,6 +1,8 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { submitRSVP, getGuestbook } from '@/lib/actions';
+import { getClassicPalette } from '@/components/themes/classic/palette';
+import { ClassicCornerTicks } from '@/components/ThemeOrnaments';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
   const [listUcapan, setListUcapan] = useState([]);
@@ -45,47 +47,40 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
   const getColorData = (t, v) => {
     if (t === 'luxury') {
       const map = {
-        gold: { ring: 'focus:ring-amber-400', btnHover: 'hover:bg-amber-600' },
-        silver: { ring: 'focus:ring-slate-400', btnHover: 'hover:bg-slate-600' },
-        'rose-gold': { ring: 'focus:ring-rose-400', btnHover: 'hover:bg-rose-600' },
+        gold: { accent: 'text-amber-300', border: 'border-amber-300/20', focus: 'focus:border-amber-300/60', btn: 'bg-amber-300 hover:bg-amber-200 text-[#0B0D14]' },
+        silver: { accent: 'text-slate-200', border: 'border-slate-300/20', focus: 'focus:border-slate-300/60', btn: 'bg-slate-200 hover:bg-white text-[#0B0D14]' },
+        'rose-gold': { accent: 'text-rose-300', border: 'border-rose-300/20', focus: 'focus:border-rose-300/60', btn: 'bg-rose-300 hover:bg-rose-200 text-[#0B0D14]' },
       };
       return map[v] || map.gold;
     }
     if (t === 'classic') {
-      const map = {
-        emerald: { focus: 'focus:border-emerald-800', btn: 'border-emerald-800 text-emerald-800 hover:bg-emerald-800 hover:text-white' },
-        sapphire: { focus: 'focus:border-blue-800', btn: 'border-blue-800 text-blue-800 hover:bg-blue-800 hover:text-white' },
-        ruby: { focus: 'focus:border-rose-800', btn: 'border-rose-800 text-rose-800 hover:bg-rose-800 hover:text-white' },
-        gold: { focus: 'focus:border-amber-800', btn: 'border-amber-800 text-amber-800 hover:bg-amber-800 hover:text-white' },
-        monochrome: { focus: 'focus:border-stone-800', btn: 'border-stone-800 text-stone-800 hover:bg-stone-800 hover:text-white' },
-      };
-      return map[v] || map.monochrome;
+      return getClassicPalette(v);
     }
     if (t === 'modern') {
       const map = {
-        slate: { text: 'text-slate-400', focus: 'focus:border-slate-400', bgHover: 'hover:bg-slate-500', borderL: 'border-slate-400' },
-        indigo: { text: 'text-indigo-500', focus: 'focus:border-indigo-500', bgHover: 'hover:bg-indigo-500', borderL: 'border-indigo-500' },
-        rose: { text: 'text-rose-500', focus: 'focus:border-rose-500', bgHover: 'hover:bg-rose-500', borderL: 'border-rose-500' },
-        teal: { text: 'text-teal-400', focus: 'focus:border-teal-400', bgHover: 'hover:bg-teal-400', borderL: 'border-teal-400' },
-        amber: { text: 'text-amber-500', focus: 'focus:border-amber-500', bgHover: 'hover:bg-amber-500', borderL: 'border-amber-500' },
+        slate: { text: 'text-[#C8D1DC]', focus: 'focus:border-[#C8D1DC]/70' },
+        indigo: { text: 'text-[#B5C0F0]', focus: 'focus:border-[#B5C0F0]/70' },
+        rose: { text: 'text-[#E5B5C0]', focus: 'focus:border-[#E5B5C0]/70' },
+        teal: { text: 'text-[#A6D3CB]', focus: 'focus:border-[#A6D3CB]/70' },
+        amber: { text: 'text-[#E2C289]', focus: 'focus:border-[#E2C289]/70' },
       };
-      return map[v] || map.slate;
+      return map[v] || map.amber;
     }
     if (t === 'botanical') {
       const map = {
-        sage: { border: 'border-[#CEDBC6]', text: 'text-[#253629]', accent: 'text-[#5B7B5E]', btn: 'bg-[#2E4632] hover:bg-[#3F5E44] text-white' },
-        terracotta: { border: 'border-[#E6C7B5]', text: 'text-[#4A261A]', accent: 'text-[#B55939]', btn: 'bg-[#8F4026] hover:bg-[#A64E31] text-white' },
-        blush: { border: 'border-[#E8CCD4]', text: 'text-[#4A2934]', accent: 'text-[#B35D76]', btn: 'bg-[#7E3F53] hover:bg-[#944D64] text-white' },
-        olive: { border: 'border-[#D1D5BA]', text: 'text-[#31361F]', accent: 'text-[#6F7B38]', btn: 'bg-[#4B5326] hover:bg-[#5E6831] text-white' },
+        sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', inner: 'bg-[#F5F8F2] border-[#DDE7D8]', border: 'border-[#CEDBC6]', text: 'text-[#243628]', muted: 'text-[#556B59]', accent: 'text-[#4F6E52]', btn: 'bg-[#2E4632] hover:bg-[#3F5E44] text-white' },
+        terracotta: { card: 'bg-[#FFFCFA] border-[#EBD1C1]', inner: 'bg-[#FAF3EE] border-[#EBD4C6]', border: 'border-[#E6C7B5]', text: 'text-[#4A261A]', muted: 'text-[#7E5445]', accent: 'text-[#A85032]', btn: 'bg-[#8F4026] hover:bg-[#A64E31] text-white' },
+        blush: { card: 'bg-[#FFFCFD] border-[#EDD5DC]', inner: 'bg-[#FAF3F5] border-[#EDD5DC]', border: 'border-[#E8CCD4]', text: 'text-[#4A2934]', muted: 'text-[#825966]', accent: 'text-[#A05069]', btn: 'bg-[#7E3F53] hover:bg-[#944D64] text-white' },
+        olive: { card: 'bg-[#FDFDF9] border-[#DCE0C7]', inner: 'bg-[#F5F6EE] border-[#DCE0C7]', border: 'border-[#D1D5BA]', text: 'text-[#31361F]', muted: 'text-[#666C4D]', accent: 'text-[#5E6831]', btn: 'bg-[#4B5326] hover:bg-[#5E6831] text-white' },
       };
       return map[v] || map.sage;
     }
     if (t === 'heritage') {
       const map = {
-        teak: { card: 'bg-[#281E17] border-[#C89B54]/40 text-[#F8EFE2]', input: 'bg-[#1D1510] border-[#C89B54]/40 text-[#F8EFE2]', label: 'text-[#D6A65A]', btn: 'bg-[#C89B54] hover:bg-[#D9AC65] text-[#1D1510]', muted: 'text-[#CBBBA6]' },
-        'ivory-gold': { card: 'bg-white border-[#C59B43]/50 text-[#2D2216]', input: 'bg-[#F8F3EA] border-[#C59B43]/40 text-[#2D2216]', label: 'text-[#B2832A]', btn: 'bg-[#2D2216] hover:bg-[#463624] text-[#F8F3EA]', muted: 'text-[#6D5B47]' },
-        'indigo-batik': { card: 'bg-[#18233A] border-[#D3A85E]/40 text-[#F3F4F8]', input: 'bg-[#101829] border-[#D3A85E]/40 text-[#F3F4F8]', label: 'text-[#E1B66B]', btn: 'bg-[#E1B66B] hover:bg-[#ECC57F] text-[#101829]', muted: 'text-[#B0BED4]' },
-        maroon: { card: 'bg-[#39171C] border-[#D4A359]/40 text-[#FAF2EB]', input: 'bg-[#2A1014] border-[#D4A359]/40 text-[#FAF2EB]', label: 'text-[#E3B56C]', btn: 'bg-[#E3B56C] hover:bg-[#F0C682] text-[#2A1014]', muted: 'text-[#D8BFC2]' },
+        teak: { card: 'bg-[#231A14]/75 border-[#C89B54]/40 text-[#F8EFE2]', input: 'bg-[#1D1510]/80 border-[#C89B54]/35 text-[#F8EFE2]', label: 'text-[#D6A65A]', btn: 'bg-[#C89B54] hover:bg-[#D9AC65] text-[#1D1510]', muted: 'text-[#CBBBA6]' },
+        'ivory-gold': { card: 'bg-[#FFFDF8]/85 border-[#C59B43]/50 text-[#2D2216]', input: 'bg-[#F8F3EA] border-[#C59B43]/40 text-[#2D2216]', label: 'text-[#B2832A]', btn: 'bg-[#2D2216] hover:bg-[#463624] text-[#F8F3EA]', muted: 'text-[#6D5B47]' },
+        'indigo-batik': { card: 'bg-[#151F34]/75 border-[#D3A85E]/40 text-[#F3F4F8]', input: 'bg-[#101829]/80 border-[#D3A85E]/35 text-[#F3F4F8]', label: 'text-[#E1B66B]', btn: 'bg-[#E1B66B] hover:bg-[#ECC57F] text-[#101829]', muted: 'text-[#B0BED4]' },
+        maroon: { card: 'bg-[#331419]/75 border-[#D4A359]/40 text-[#FAF2EB]', input: 'bg-[#2A1014]/80 border-[#D4A359]/35 text-[#FAF2EB]', label: 'text-[#E3B56C]', btn: 'bg-[#E3B56C] hover:bg-[#F0C682] text-[#2A1014]', muted: 'text-[#D8BFC2]' },
       };
       return map[v] || map.teak;
     }
@@ -96,163 +91,176 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
 
   const styles = {
     luxury: {
-      section: 'py-24 px-4 bg-transparent',
-      title: 'text-4xl font-serif italic text-slate-900 mb-4',
-      container: 'bg-white p-8 md:p-10 rounded-[2.5rem] shadow-xl border border-slate-100 mb-12',
-      label: 'text-slate-700 font-medium',
-      input: `w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none transition-all text-slate-800 focus:ring-2 ${c.ring}`,
-      button: `w-full bg-slate-900 text-white py-4 rounded-2xl font-medium tracking-widest uppercase text-sm transition-all shadow-lg active:scale-[0.98] ${c.btnHover}`,
-      pesan: 'space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar',
-      item: 'bg-white/60 backdrop-blur-sm p-6 rounded-3xl border border-white shadow-sm mb-6',
-      name: 'font-bold text-slate-800',
-      badgeBase: 'text-[9px] px-2.5 py-0.5 font-bold uppercase tracking-tight rounded-md',
-      text: 'text-slate-600 font-light',
-      tanggal: 'text-[9px] opacity-40 uppercase tracking-tighter font-bold',
+      section: 'py-20 sm:py-24 px-5 sm:px-6 bg-transparent',
+      wrap: 'max-w-3xl mx-auto',
+      title: 'text-3xl sm:text-5xl font-serif italic text-[#F5F0E6] mb-3',
+      sub: 'text-[#C8C2B8]/70 text-xs sm:text-sm italic font-serif',
+      container: `bg-white/[0.03] backdrop-blur-sm p-6 sm:p-10 rounded-[2rem] border ${c.border} stationery-card-dark mb-8`,
+      label: `text-[10px] font-bold uppercase tracking-[0.26em] ${c.accent}`,
+      input: `w-full px-4 py-3.5 bg-[#0A0D14]/70 border ${c.border} rounded-xl outline-none transition-colors text-[#F5F0E6] placeholder:text-[#C8C2B8]/35 text-sm ${c.focus}`,
+      button: `w-full py-3.5 rounded-full font-bold tracking-[0.22em] uppercase text-[10px] transition-colors active:scale-[0.98] ${c.btn}`,
+      pesan: 'space-y-3.5 max-h-[520px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `bg-white/[0.03] p-5 sm:p-6 rounded-2xl border ${c.border}`,
+      name: 'font-serif text-lg text-[#F5F0E6]',
+      badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
+      text: 'text-[#C8C2B8]/80 text-xs sm:text-sm leading-relaxed',
+      tanggal: 'text-[10px] text-[#C8C2B8]/45',
     },
     classic: {
-      section: 'py-24 px-4 bg-transparent',
-      title: 'text-3xl font-serif text-stone-800 uppercase tracking-widest mb-4',
-      container: 'bg-white border border-stone-300 p-8 md:p-12 mb-12 relative overflow-hidden',
-      label: 'text-stone-700 font-serif italic text-xs uppercase tracking-widest',
-      input: `w-full bg-transparent border-b border-stone-300 px-2 py-4 outline-none transition-all text-stone-800 font-serif italic ${c.focus}`,
-      button: `w-full py-4 border font-bold uppercase tracking-[0.3em] text-[10px] transition-all ${c.btn}`,
-      pesan: 'space-y-4 max-h-[600px] border border-stone-200 p-7 overflow-y-auto pr-2 custom-scrollbar',
-      item: 'border-b border-stone-200 py-8 last:border-0 mb-0',
-      name: 'font-serif text-lg text-stone-900',
-      badgeBase: 'text-[9px] px-2.5 py-0.5 font-bold uppercase tracking-tight rounded-md',
-      text: 'text-stone-700 font-serif italic leading-relaxed',
-      tanggal: 'text-[9px] opacity-40 uppercase tracking-tighter font-bold',
+      section: 'px-3.5 sm:px-6 py-3 sm:py-4 bg-transparent',
+      wrap: `max-w-3xl mx-auto border ${c.card} p-2.5 sm:p-3 stationery-card`,
+      innerWrap: `relative border ${c.frame} px-6 sm:px-10 py-12 sm:py-16`,
+      title: `text-3xl sm:text-4xl font-serif ${c.main} mb-2`,
+      sub: `${c.muted} font-serif italic text-xs sm:text-sm`,
+      container: `p-6 sm:p-8 border ${c.inner} mb-8`,
+      label: `${c.accent} font-bold text-[10px] uppercase tracking-[0.26em]`,
+      input: `w-full bg-[#FCFBF7] border ${c.frame} px-3.5 py-3 outline-none transition-colors ${c.main} text-sm`,
+      button: `w-full py-3.5 font-bold uppercase tracking-[0.24em] text-[10px] transition-colors ${c.btn}`,
+      pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `p-5 border ${c.inner}`,
+      name: `font-serif text-lg ${c.main}`,
+      badgeBase: 'text-[9px] px-2 py-0.5 font-semibold uppercase tracking-wider border',
+      text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+      tanggal: `text-[10px] ${c.muted} opacity-60`,
     },
     modern: {
-      section: 'py-24 px-4 bg-transparent',
-      title: 'text-5xl font-black uppercase tracking-tighter italic text-white mb-4',
-      container: 'bg-stone-900 border border-white/10 p-8 md:p-12 mb-12',
-      label: `${c.text} font-black uppercase tracking-[0.2em] text-[10px]`,
-      input: `w-full bg-black border border-white/10 rounded-none px-5 py-4 outline-none transition-all text-white font-bold uppercase text-xs tracking-widest ${c.focus}`,
-      button: `w-full py-5 bg-white text-black font-black uppercase tracking-[0.4em] text-[10px] ${c.bgHover} hover:text-white transition-all shadow-none`,
-      pesan: 'space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar',
-      item: `bg-stone-900/50 border-l-4 ${c.borderL} p-8 mb-6`,
-      name: 'font-black uppercase tracking-tighter text-white text-xl',
-      badgeBase: 'text-[9px] px-2.5 py-0.5 font-bold uppercase tracking-tight rounded-md',
-      text: 'text-white/60 font-medium uppercase tracking-wider text-xs leading-loose',
-      tanggal: 'text-[9px] opacity-70 uppercase tracking-tighter font-bold text-white',
+      section: 'py-20 sm:py-24 px-5 sm:px-6 bg-transparent',
+      wrap: 'max-w-3xl mx-auto',
+      title: 'text-3xl sm:text-5xl font-serif italic text-[#F5F0E6] mb-2',
+      sub: 'text-[#F5F0E6]/55 uppercase text-[10px] tracking-[0.35em]',
+      container: 'border border-white/15 bg-white/[0.025] p-6 sm:p-10 mb-8',
+      label: `${c.text} uppercase tracking-[0.28em] text-[10px] font-semibold`,
+      input: `w-full bg-[#100F0D]/80 border border-white/15 px-4 py-3.5 outline-none transition-colors text-[#F5F0E6] placeholder:text-white/30 text-sm ${c.focus}`,
+      button: 'w-full py-4 bg-[#F5F0E6] text-[#100F0D] font-semibold uppercase tracking-[0.3em] text-[10px] hover:bg-white transition-colors',
+      pesan: 'space-y-4 max-h-[520px] overflow-y-auto pr-1 custom-scrollbar',
+      item: 'border-b border-white/12 pb-5',
+      name: 'font-serif text-lg text-[#F5F0E6]',
+      badgeBase: 'text-[9px] px-2 py-0.5 font-semibold uppercase tracking-wider border border-white/20',
+      text: 'text-[#F5F0E6]/70 text-xs sm:text-sm leading-relaxed',
+      tanggal: 'text-[10px] text-[#F5F0E6]/40',
     },
     botanical: {
-      section: 'py-24 px-6 bg-transparent',
-      title: `text-4xl md:text-5xl font-serif ${c.text} mb-4`,
-      container: `bg-white p-8 md:p-10 rounded-3xl border ${c.border} shadow-sm mb-10`,
-      label: `text-xs font-bold uppercase tracking-widest ${c.accent}`,
-      input: `w-full px-4 py-3.5 bg-stone-50/60 border ${c.border} rounded-xl outline-none ${c.text} text-sm`,
-      button: `w-full py-4 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors ${c.btn}`,
-      pesan: 'space-y-4 max-h-[550px] overflow-y-auto pr-2 custom-scrollbar',
-      item: `bg-white p-6 rounded-2xl border ${c.border} shadow-sm`,
-      name: `font-serif text-lg font-bold ${c.text}`,
-      badgeBase: 'text-[9px] px-2.5 py-0.5 font-bold uppercase tracking-tight rounded-md',
-      text: 'text-slate-600 text-sm leading-relaxed',
-      tanggal: 'text-[10px] text-slate-400 font-semibold',
+      section: 'px-3.5 sm:px-6 py-3 sm:py-4 bg-transparent',
+      wrap: `max-w-3xl mx-auto rounded-[2rem] sm:rounded-[2.5rem] border ${c.card} stationery-card px-6 sm:px-10 py-12 sm:py-16`,
+      title: `text-3xl sm:text-4xl font-serif ${c.text} mb-2`,
+      sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+      container: `${c.inner} p-5 sm:p-8 rounded-2xl border mb-8`,
+      label: `text-[10px] font-bold uppercase tracking-[0.22em] ${c.accent}`,
+      input: `w-full px-4 py-3 bg-white border ${c.border} rounded-xl outline-none ${c.text} text-sm`,
+      button: `w-full py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] transition-colors ${c.btn}`,
+      pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `${c.inner} p-5 rounded-2xl border`,
+      name: `font-serif text-lg font-semibold ${c.text}`,
+      badgeBase: 'text-[9px] px-2 py-0.5 font-semibold uppercase tracking-wider rounded-full',
+      text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+      tanggal: `text-[10px] ${c.muted} opacity-65`,
     },
     heritage: {
-      section: 'py-24 px-6 bg-transparent',
-      title: `text-4xl md:text-5xl font-serif ${theme === 'heritage' && colorVariant === 'ivory-gold' ? 'text-[#2D2216]' : 'text-[#F8EFE2]'} mb-4`,
-      container: `p-8 md:p-10 border ${c.card} mb-10`,
-      label: `text-[11px] font-bold uppercase tracking-[0.2em] ${c.label}`,
-      input: `w-full px-4 py-3.5 border ${c.input} outline-none text-sm`,
-      button: `w-full py-4 text-xs font-bold uppercase tracking-[0.25em] transition-colors ${c.btn}`,
-      pesan: 'space-y-4 max-h-[550px] overflow-y-auto pr-2 custom-scrollbar',
-      item: `p-6 border ${c.card}`,
-      name: 'font-serif text-lg font-bold',
-      badgeBase: 'text-[9px] px-2.5 py-0.5 font-bold uppercase tracking-tight',
-      text: `text-sm leading-relaxed ${c.muted}`,
-      tanggal: `text-[10px] opacity-60`,
+      section: 'py-16 sm:py-24 px-4 sm:px-6 bg-transparent',
+      wrap: 'max-w-3xl mx-auto',
+      title: `text-3xl sm:text-5xl font-serif ${theme === 'heritage' && colorVariant === 'ivory-gold' ? 'text-[#2D2216]' : 'text-[#F8EFE2]'} mb-3`,
+      sub: `${theme === 'heritage' && colorVariant === 'ivory-gold' ? 'text-[#6D5B47]' : 'text-[#CBBBA6]'} font-serif italic text-xs sm:text-sm`,
+      container: `p-6 sm:p-9 border backdrop-blur-[2px] ${c.card} mb-8`,
+      label: `text-[10px] font-bold uppercase tracking-[0.24em] ${c.label}`,
+      input: `w-full px-4 py-3 border ${c.input} outline-none text-sm`,
+      button: `w-full py-3.5 text-[10px] font-bold uppercase tracking-[0.25em] transition-colors ${c.btn}`,
+      pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `p-5 border backdrop-blur-[2px] ${c.card}`,
+      name: 'font-serif text-lg font-semibold',
+      badgeBase: 'text-[9px] px-2 py-0.5 font-semibold uppercase tracking-wider',
+      text: `text-xs sm:text-sm leading-relaxed ${c.muted}`,
+      tanggal: 'text-[10px] opacity-60',
     },
   };
 
   const getBadgeColor = (status, currentTheme) => {
     const map = {
-      luxury: { Hadir: 'bg-green-100 text-green-700', 'Tidak Hadir': 'bg-red-100 text-red-700', 'Masih Ragu': 'bg-amber-100 text-amber-700' },
-      classic: { Hadir: 'bg-stone-100 text-stone-700 border border-stone-200', 'Tidak Hadir': 'bg-stone-50 text-stone-400 border border-stone-200', 'Masih Ragu': 'bg-stone-50 text-stone-500 border border-stone-200' },
-      modern: { Hadir: 'bg-green-500 text-black', 'Tidak Hadir': 'bg-red-500 text-white', 'Masih Ragu': 'bg-stone-500 text-white' },
-      botanical: { Hadir: 'bg-emerald-100 text-emerald-800', 'Tidak Hadir': 'bg-rose-100 text-rose-800', 'Masih Ragu': 'bg-amber-100 text-amber-800' },
-      heritage: { Hadir: 'bg-emerald-900/60 text-emerald-200 border border-emerald-700', 'Tidak Hadir': 'bg-red-900/60 text-red-200 border border-red-700', 'Masih Ragu': 'bg-amber-900/60 text-amber-200 border border-amber-700' },
+      luxury: { Hadir: 'bg-emerald-500/15 text-emerald-200', 'Tidak Hadir': 'bg-rose-500/15 text-rose-200', 'Masih Ragu': 'bg-amber-500/15 text-amber-200' },
+      classic: { Hadir: 'border-stone-300 text-stone-700', 'Tidak Hadir': 'border-stone-300 text-stone-500', 'Masih Ragu': 'border-stone-300 text-stone-600' },
+      modern: { Hadir: 'text-emerald-200', 'Tidak Hadir': 'text-rose-200', 'Masih Ragu': 'text-amber-200' },
+      botanical: { Hadir: 'bg-emerald-100/80 text-emerald-900', 'Tidak Hadir': 'bg-rose-100/80 text-rose-900', 'Masih Ragu': 'bg-amber-100/80 text-amber-900' },
+      heritage: { Hadir: 'bg-emerald-900/50 text-emerald-200 border border-emerald-700/60', 'Tidak Hadir': 'bg-red-900/50 text-red-200 border border-red-700/60', 'Masih Ragu': 'bg-amber-900/50 text-amber-200 border border-amber-700/60' },
     };
-    return map[currentTheme]?.[status] || 'bg-slate-100 text-slate-600';
+    return map[currentTheme]?.[status] || 'opacity-70';
   };
 
   const current = styles[theme] || styles.luxury;
 
+  const content = (
+    <>
+      <div className="text-center mb-10">
+        <h2 className={current.title}>Ucapan &amp; Doa</h2>
+        <p className={current.sub}>Berikan doa restu Anda untuk kedua mempelai</p>
+      </div>
+
+      <div className={current.container}>
+        {statusNote && (
+          <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
+            {statusNote}
+          </div>
+        )}
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className={`block mb-2 ${current.label}`}>Nama Lengkap</label>
+            <input type="text" name="nama" placeholder="Masukkan nama Anda" className={current.input} required />
+          </div>
+
+          <div>
+            <label className={`block mb-2 ${current.label}`}>Konfirmasi Kehadiran</label>
+            <select name="kehadiran" className={current.input} required>
+              <option value="Hadir">Hadir</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+              <option value="Masih Ragu">Masih Ragu</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={`block mb-2 ${current.label}`}>Ucapan &amp; Doa</label>
+            <textarea name="pesan" rows="4" placeholder="Tuliskan ucapan Anda..." className={current.input + ' resize-none'} required />
+          </div>
+
+          <button type="submit" disabled={isSending} className={current.button}>
+            {isSending ? 'Mengirim...' : 'Kirim Ucapan'}
+          </button>
+        </form>
+      </div>
+
+      <div className={current.pesan}>
+        {loading ? (
+          <p className="text-center opacity-55 italic font-serif text-sm">Memuat doa &amp; harapan...</p>
+        ) : listUcapan.length > 0 ? (
+          listUcapan.map((item) => (
+            <div key={item.id} className={current.item}>
+              <div className="flex justify-between items-start mb-2 gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className={current.name}>{item.nama}</h4>
+                  <span className={`${current.badgeBase} ${getBadgeColor(item.kehadiran, theme)}`}>
+                    {item.kehadiran}
+                  </span>
+                </div>
+                <span className={current.tanggal}>{new Date(item.created_at).toLocaleDateString('id-ID')}</span>
+              </div>
+              <p className={current.text}>{item.pesan}</p>
+            </div>
+          ))
+        ) : (
+          <p className="text-center opacity-55 font-serif italic text-sm">Belum ada ucapan. Jadilah yang pertama!</p>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <section id="rsvp" className={current.section}>
-      <div className="max-w-3xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className={current.title}>Ucapan &amp; Doa</h2>
-          <p
-            className={
-              theme === 'modern'
-                ? 'text-white/40 uppercase text-[10px] tracking-[0.4em]'
-                : theme === 'heritage' && colorVariant !== 'ivory-gold'
-                ? 'text-[#CBBBA6] font-serif italic text-sm'
-                : 'text-slate-500 font-light italic'
-            }
-          >
-            Berikan doa restu Anda untuk kedua mempelai
-          </p>
-        </div>
-
-        <div className={current.container}>
-          {theme === 'classic' && <div className="absolute top-0 left-0 w-full h-1 bg-stone-200"></div>}
-          {statusNote && (
-            <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-              {statusNote}
-            </div>
-          )}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className={`block mb-2 px-1 ${current.label}`}>Nama Lengkap</label>
-              <input type="text" name="nama" placeholder="Masukkan nama Anda" className={current.input} required />
-            </div>
-
-            <div>
-              <label className={`block mb-2 px-1 ${current.label}`}>Konfirmasi Kehadiran</label>
-              <select name="kehadiran" className={current.input} required>
-                <option value="Hadir">Hadir</option>
-                <option value="Tidak Hadir">Tidak Hadir</option>
-                <option value="Masih Ragu">Masih Ragu</option>
-              </select>
-            </div>
-
-            <div>
-              <label className={`block mb-2 px-1 ${current.label}`}>Ucapan &amp; Doa</label>
-              <textarea name="pesan" rows="4" placeholder="Tuliskan ucapan Anda..." className={current.input + ' resize-none'} required></textarea>
-            </div>
-
-            <button type="submit" disabled={isSending} className={current.button}>
-              {isSending ? 'Mengirim...' : 'Kirim Ucapan'}
-            </button>
-          </form>
-        </div>
-
-        <div className={current.pesan}>
-          {loading ? (
-            <p className="text-center text-slate-400 italic font-serif">Memuat doa &amp; harapan...</p>
-          ) : listUcapan.length > 0 ? (
-            listUcapan.map((item) => (
-              <div key={item.id} className={current.item}>
-                <div className="flex justify-between items-start mb-3 gap-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className={current.name}>{item.nama}</h4>
-                    <span className={`${current.badgeBase} ${getBadgeColor(item.kehadiran, theme)}`}>
-                      {item.kehadiran}
-                    </span>
-                  </div>
-                  <span className={current.tanggal}>{new Date(item.created_at).toLocaleDateString('id-ID')}</span>
-                </div>
-                <p className={current.text}>{item.pesan}</p>
-              </div>
-            ))
-          ) : (
-            <p className="text-center text-slate-400 font-serif italic">Belum ada ucapan. Jadilah yang pertama!</p>
-          )}
-        </div>
+      <div className={current.wrap}>
+        {theme === 'classic' ? (
+          <div className={current.innerWrap}>
+            <ClassicCornerTicks borderClass={c.tick} />
+            {content}
+          </div>
+        ) : (
+          content
+        )}
       </div>
     </section>
   );

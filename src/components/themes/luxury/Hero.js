@@ -29,9 +29,9 @@ export default function Hero({ data, imgSampul, colorVariant }) {
   const formatDate = (dateString) => new Date(dateString).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <section id="hero" className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-slate-950">
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/45 to-slate-950/85 z-10 pointer-events-none"></div>
-      <div className="absolute inset-x-0 top-1/3 h-64 bg-amber-400/5 blur-3xl z-10 pointer-events-none animate-shimmer-soft"></div>
+    <section id="hero" className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-[#0A0D14]">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0D14]/75 via-[#0A0D14]/40 to-[#0A0D14] z-10 pointer-events-none"></div>
+      <div className="absolute inset-x-0 top-1/3 h-64 bg-amber-300/5 blur-3xl z-10 pointer-events-none animate-shimmer-soft"></div>
       
       <motion.img 
         src={imgSampul} 

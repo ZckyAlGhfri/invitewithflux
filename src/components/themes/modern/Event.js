@@ -1,75 +1,48 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { getModernPalette } from './palette';
 import { getRulesGridClass } from '@/components/ThemeOrnaments';
 
-function generateGCalLink(title, date, time, location) {
-  if (!date || !time) return '#';
-  try {
-    const startDt = new Date(`${date}T${time}:00+07:00`);
-    const endDt = new Date(startDt.getTime() + 2 * 60 * 60 * 1000);
-    const formatDt = (d) => d.toISOString().replace(/-|:|\.\d+/g, '');
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-      title
-    )}&dates=${formatDt(startDt)}/${formatDt(endDt)}&location=${encodeURIComponent(location || '')}`;
-  } catch {
-    return '#';
-  }
-}
-
-function ModernEventCard({
-  title,
-  date,
-  time,
-  loc,
-  link,
-  coupleLabel,
-  allowSaveCalendar,
-  style,
-}) {
-  const parsedDate = date ? new Date(date) : null;
-  const day = parsedDate && !isNaN(parsedDate) ? parsedDate.getDate() : '--';
-  const monthYear =
-    parsedDate && !isNaN(parsedDate)
-      ? parsedDate.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }).toUpperCase()
-      : 'SEGERA';
+function EditorialEventCard({ title, date, time, loc, link, gcalLink, c, showGcal }) {
+  const dObj = date ? new Date(date) : null;
+  const dayNum = dObj ? dObj.getDate() : '--';
+  const monthYear = dObj
+    ? dObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+    : 'Segera';
+  const dayName = dObj
+    ? dObj.toLocaleDateString('id-ID', { weekday: 'long' })
+    : '';
 
   return (
-    <div
-      className={`group relative bg-stone-900 p-7 sm:p-9 border-t-4 ${style.border} border-x border-b border-white/10 transition-all duration-300 h-full flex flex-col`}
-    >
-      <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/50 mb-8">
-        {title}
-      </h3>
-      <div className="flex items-start gap-4 mb-8">
-        <span className="text-6xl sm:text-7xl font-black leading-none tracking-tighter text-white tabular-nums">
-          {day}
-        </span>
-        <div className="flex flex-col pt-1">
-          <span className={`text-base sm:text-lg font-bold ${style.textMain}`}>{monthYear}</span>
-          <span className="text-xs font-medium text-white/60 uppercase tracking-widest mt-0.5">
-            {time || '-'} WIB
-          </span>
-        </div>
-      </div>
-      <p className="text-sm font-medium text-white/85 leading-relaxed mb-10 flex-1">{loc}</p>
-      <div className="flex flex-col gap-2.5 mt-auto">
+    <div className="border border-white/15 bg-white/[0.025] p-7 sm:p-9 text-center h-full flex flex-col">
+      <p className={`text-[10px] uppercase tracking-[0.38em] ${c.accent} mb-5`}>{title}</p>
+      <p className="text-xs uppercase tracking-[0.25em] text-[#F5F0E6]/60 mb-1">{dayName}</p>
+      <p className="text-6xl sm:text-7xl font-serif font-light text-[#F5F0E6] tabular-nums leading-none mb-2">
+        {dayNum}
+      </p>
+      <p className="text-xs uppercase tracking-[0.26em] text-[#F5F0E6]/75 mb-5">{monthYear}</p>
+      <div className="w-10 h-px bg-white/20 mx-auto mb-5" />
+      <p className="text-base font-serif italic text-[#F5F0E6] mb-3">Pukul {time || '-'} WIB</p>
+      <p className="text-xs sm:text-sm text-[#F5F0E6]/65 leading-relaxed mb-8">{loc}</p>
+
+      <div className="mt-auto flex flex-col gap-2.5">
         {link && (
           <a
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block w-full py-3.5 border border-white/25 text-white text-center text-[10px] font-black uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-colors"
+            className={`w-full py-3 border text-[10px] font-semibold uppercase tracking-[0.26em] transition-colors ${c.btnOutline}`}
           >
-            Google Maps
+            Petunjuk Arah
           </a>
         )}
-        {allowSaveCalendar && (
+        {showGcal && (
           <a
-            href={generateGCalLink(`${title} ${coupleLabel}`, date, time, loc)}
+            href={gcalLink}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-block w-full py-3.5 bg-white text-black text-center text-[10px] font-black uppercase tracking-[0.25em] ${style.bgHover} hover:text-white transition-colors`}
+            className={`w-full py-3 text-[10px] font-semibold uppercase tracking-[0.26em] transition-colors ${c.btn}`}
           >
             Simpan Kalender
           </a>
@@ -81,17 +54,8 @@ function ModernEventCard({
 
 export default function Event({ data, timeLeft, colorVariant }) {
   if (!data) return null;
-
-  const themeStyles = {
-    slate: { textMain: 'text-slate-300', border: 'border-slate-400', bgHover: 'hover:bg-slate-600' },
-    indigo: { textMain: 'text-indigo-400', border: 'border-indigo-500', bgHover: 'hover:bg-indigo-600' },
-    rose: { textMain: 'text-rose-400', border: 'border-rose-500', bgHover: 'hover:bg-rose-600' },
-    teal: { textMain: 'text-teal-400', border: 'border-teal-400', bgHover: 'hover:bg-teal-600' },
-    amber: { textMain: 'text-amber-400', border: 'border-amber-500', bgHover: 'hover:bg-amber-600' },
-  };
-  const c = themeStyles[colorVariant] || themeStyles.slate;
+  const c = getModernPalette(colorVariant);
   const tierCfg = getTierConfig(data.tier);
-  const coupleLabel = `${data.nama_wanita || ''} & ${data.nama_pria || ''}`.trim();
 
   let parsedRules = [];
   try {
@@ -104,78 +68,100 @@ export default function Event({ data, timeLeft, colorVariant }) {
     parsedRules = [];
   }
 
-  return (
-    <section
-      id="event"
-      className="py-20 sm:py-28 bg-black texture-editorial-grid text-white px-5 sm:px-6 border-t border-white/10"
-    >
-      <div className="max-w-5xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-          <div className="lg:col-span-1 flex flex-col justify-center">
-            <Reveal direction="down">
-              <h2 className="text-4xl sm:text-5xl font-black uppercase tracking-tighter leading-none mb-8 sm:mb-10">
-                Countdown <br /> <span className="text-white/25">to the day</span>
-              </h2>
-            </Reveal>
-            {timeLeft && (
-              <div className="grid grid-cols-4 lg:grid-cols-2 gap-2.5 sm:gap-3.5">
-                {[
-                  { l: 'Hari', v: timeLeft.days },
-                  { l: 'Jam', v: timeLeft.hours },
-                  { l: 'Menit', v: timeLeft.minutes },
-                  { l: 'Detik', v: timeLeft.seconds },
-                ].map((t, i) => (
-                  <div key={i} className="bg-stone-900 p-3.5 sm:p-5 flex flex-col border border-white/10 text-center lg:text-left">
-                    <span className={`text-2xl sm:text-3xl font-black tabular-nums ${c.textMain}`}>
-                      {String(t.v || 0).padStart(2, '0')}
-                    </span>
-                    <span className="text-[9px] uppercase font-bold tracking-widest text-white/40 mt-0.5">
-                      {t.l}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+  const generateGCalLink = (title, date, time, location) => {
+    if (!date || !time) return '#';
+    try {
+      const startDt = new Date(`${date}T${time}:00+07:00`);
+      const endDt = new Date(startDt.getTime() + 2 * 60 * 60 * 1000);
+      const formatDt = (d) => d.toISOString().replace(/-|:|\.\d+/g, '');
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+        title
+      )}&dates=${formatDt(startDt)}/${formatDt(endDt)}&location=${encodeURIComponent(location || '')}`;
+    } catch {
+      return '#';
+    }
+  };
 
-          <Reveal direction="right" className="lg:col-span-1">
-            <ModernEventCard
+  return (
+    <section id="event" className="py-20 sm:py-28 px-5 sm:px-6 bg-transparent">
+      <div className="max-w-4xl mx-auto">
+        <Reveal direction="down">
+          <div className="text-center mb-12 sm:mb-14">
+            <p className={`text-[10px] uppercase tracking-[0.42em] ${c.accent} mb-3`}>
+              Save The Date
+            </p>
+            <h2 className="text-3xl sm:text-5xl font-serif italic text-[#F5F0E6]">
+              Rangkaian Acara
+            </h2>
+          </div>
+        </Reveal>
+
+        {timeLeft && (
+          <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto mb-14 border-y border-white/15 py-6">
+            {[
+              { label: 'Hari', value: timeLeft.days },
+              { label: 'Jam', value: timeLeft.hours },
+              { label: 'Menit', value: timeLeft.minutes },
+              { label: 'Detik', value: timeLeft.seconds },
+            ].map((item) => (
+              <div key={item.label} className="text-center">
+                <p className={`text-2xl sm:text-4xl font-serif font-light ${c.accent} tabular-nums`}>
+                  {String(item.value || 0).padStart(2, '0')}
+                </p>
+                <p className="text-[9px] uppercase tracking-[0.26em] text-[#F5F0E6]/50 mt-1">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          <Reveal direction="up" delay={0.08}>
+            <EditorialEventCard
               title="Akad Nikah"
               date={data.tanggal_akad}
               time={data.waktu_akad}
               loc={data.tempat_akad}
               link={data.map_link_akad}
-              coupleLabel={coupleLabel}
-              allowSaveCalendar={tierCfg.allowSaveCalendar}
-              style={c}
+              showGcal={tierCfg.allowSaveCalendar}
+              gcalLink={generateGCalLink(
+                `Akad Nikah ${data.nama_wanita} & ${data.nama_pria}`,
+                data.tanggal_akad,
+                data.waktu_akad,
+                data.tempat_akad
+              )}
+              c={c}
             />
           </Reveal>
-          <Reveal direction="right" delay={0.15} className="lg:col-span-1">
-            <ModernEventCard
-              title="Resepsi"
+          <Reveal direction="up" delay={0.16}>
+            <EditorialEventCard
+              title="Resepsi Pernikahan"
               date={data.tanggal_resepsi}
               time={data.waktu_resepsi}
               loc={data.tempat_resepsi}
               link={data.map_link_resepsi}
-              coupleLabel={coupleLabel}
-              allowSaveCalendar={tierCfg.allowSaveCalendar}
-              style={c}
+              showGcal={tierCfg.allowSaveCalendar}
+              gcalLink={generateGCalLink(
+                `Resepsi ${data.nama_wanita} & ${data.nama_pria}`,
+                data.tanggal_resepsi,
+                data.waktu_resepsi,
+                data.tempat_resepsi
+              )}
+              c={c}
             />
           </Reveal>
         </div>
 
         {tierCfg.allowHouseRules && parsedRules.length > 0 && (
-          <div className="mt-16 sm:mt-20 pt-14 border-t border-white/10">
-            <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white text-center mb-8 sm:mb-10">
+          <div className="mt-16 pt-12 border-t border-white/15">
+            <h3 className="text-2xl font-serif italic text-[#F5F0E6] text-center mb-8">
               Tata Tertib Acara
             </h3>
             <div className={getRulesGridClass(parsedRules.length)}>
               {parsedRules.map((rule, idx) => (
-                <div
-                  key={idx}
-                  className="bg-stone-900 border border-white/10 p-4 sm:p-6 text-center flex items-center justify-center"
-                >
-                  <p className="text-xs sm:text-sm text-white/75 leading-relaxed">{rule.text}</p>
+                <div key={idx} className="p-5 border border-white/15 bg-white/[0.02] text-center flex items-center justify-center">
+                  <p className="text-xs sm:text-sm text-[#F5F0E6]/70 leading-relaxed">{rule.text}</p>
                 </div>
               ))}
             </div>

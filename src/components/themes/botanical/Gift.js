@@ -2,12 +2,13 @@
 import { useState } from 'react';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { BotanicalDivider } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
-  sage: { textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]', card: 'bg-[#F4F6F1]', btn: 'bg-[#2E4632] text-white hover:bg-[#3F5E44]' },
-  terracotta: { textMain: 'text-[#4A261A]', textMuted: 'text-[#7E5445]', accent: 'text-[#B55939]', border: 'border-[#E6C7B5]', card: 'bg-[#FAF3EE]', btn: 'bg-[#8F4026] text-white hover:bg-[#A64E31]' },
-  blush: { textMain: 'text-[#4A2934]', textMuted: 'text-[#825966]', accent: 'text-[#B35D76]', border: 'border-[#E8CCD4]', card: 'bg-[#FAF4F5]', btn: 'bg-[#7E3F53] text-white hover:bg-[#944D64]' },
-  olive: { textMain: 'text-[#31361F]', textMuted: 'text-[#666C4D]', accent: 'text-[#6F7B38]', border: 'border-[#D1D5BA]', card: 'bg-[#F5F5EE]', btn: 'bg-[#4B5326] text-white hover:bg-[#5E6831]' },
+  sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', inner: 'bg-[#F5F8F2] border-[#DDE7D8]', textMain: 'text-[#243628]', textMuted: 'text-[#556B59]', accent: 'text-[#4F6E52]', btn: 'bg-[#2E4632] text-white hover:bg-[#3F5E44]' },
+  terracotta: { card: 'bg-[#FFFCFA] border-[#EBD1C1]', inner: 'bg-[#FAF3EE] border-[#EBD4C6]', textMain: 'text-[#4A261A]', textMuted: 'text-[#7E5445]', accent: 'text-[#A85032]', btn: 'bg-[#8F4026] text-white hover:bg-[#A64E31]' },
+  blush: { card: 'bg-[#FFFCFD] border-[#EDD5DC]', inner: 'bg-[#FAF3F5] border-[#EDD5DC]', textMain: 'text-[#4A2934]', textMuted: 'text-[#825966]', accent: 'text-[#A05069]', btn: 'bg-[#7E3F53] text-white hover:bg-[#944D64]' },
+  olive: { card: 'bg-[#FDFDF9] border-[#DCE0C7]', inner: 'bg-[#F5F6EE] border-[#DCE0C7]', textMain: 'text-[#31361F]', textMuted: 'text-[#666C4D]', accent: 'text-[#5E6831]', btn: 'bg-[#4B5326] text-white hover:bg-[#5E6831]' },
 };
 
 export default function BotanicalGift({ data, colorVariant }) {
@@ -40,29 +41,30 @@ export default function BotanicalGift({ data, colorVariant }) {
   };
 
   return (
-    <section id="gift" className="py-24 px-6 bg-white">
-      <div className="max-w-3xl mx-auto text-center">
+    <section id="gift" className="relative px-3.5 sm:px-6 py-3 sm:py-4">
+      <div className={`max-w-3xl mx-auto rounded-[2rem] sm:rounded-[2.5rem] border ${c.card} stationery-card px-6 sm:px-10 py-12 sm:py-16 text-center`}>
         <Reveal direction="down">
-          <span className={`text-[11px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-3`}>
+          <span className={`text-[10px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-2`}>
             Tanda Kasih
           </span>
-          <h2 className={`text-4xl md:text-5xl font-serif ${c.textMain} mb-4`}>Wedding Gift</h2>
-          <p className={`text-sm ${c.textMuted} max-w-lg mx-auto mb-12 leading-relaxed`}>
+          <h2 className={`text-3xl sm:text-4xl font-serif ${c.textMain}`}>Wedding Gift</h2>
+          <BotanicalDivider colorVariant={colorVariant} />
+          <p className={`text-xs sm:text-sm ${c.textMuted} max-w-md mx-auto mb-10 leading-relaxed`}>
             Doa restu Anda adalah hadiah terindah. Namun apabila berkenan memberikan tanda kasih, dapat melalui tautan berikut.
           </p>
         </Reveal>
 
-        <div className="space-y-6">
+        <div className="space-y-4 max-w-xl mx-auto">
           {validBanks.map((bank, idx) => (
             <div
               key={idx}
-              className={`p-7 md:p-8 rounded-3xl border ${c.border} ${c.card} flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left`}
+              className={`p-6 rounded-2xl border ${c.inner} flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left`}
             >
               <div>
-                <p className={`text-xs font-bold uppercase tracking-widest ${c.accent} mb-1`}>
+                <p className={`text-[10px] font-bold uppercase tracking-[0.22em] ${c.accent} mb-1`}>
                   {bank.bank_name}
                 </p>
-                <p className={`text-2xl font-mono font-bold ${c.textMain} tracking-wider break-all`}>
+                <p className={`text-xl sm:text-2xl font-mono font-bold ${c.textMain} tracking-wider break-all`}>
                   {bank.account_number}
                 </p>
                 <p className={`text-xs ${c.textMuted} mt-1`}>A.N. {bank.account_name}</p>
@@ -70,7 +72,7 @@ export default function BotanicalGift({ data, colorVariant }) {
               <button
                 type="button"
                 onClick={() => handleCopy(bank.account_number, `bank-${idx}`)}
-                className={`w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors whitespace-nowrap ${c.btn}`}
+                className={`w-full sm:w-auto px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] transition-colors whitespace-nowrap ${c.btn}`}
               >
                 {copiedId === `bank-${idx}` ? 'Tersalin!' : 'Salin Rekening'}
               </button>
@@ -78,11 +80,11 @@ export default function BotanicalGift({ data, colorVariant }) {
           ))}
 
           {hasQris && (
-            <div className={`p-7 md:p-8 rounded-3xl border ${c.border} ${c.card} text-center space-y-4`}>
-              <p className={`text-xs font-bold uppercase tracking-widest ${c.accent}`}>
+            <div className={`p-6 rounded-2xl border ${c.inner} text-center space-y-3`}>
+              <p className={`text-[10px] font-bold uppercase tracking-[0.22em] ${c.accent}`}>
                 QRIS Digital
               </p>
-              <div className="w-full max-w-[240px] aspect-square mx-auto bg-white p-3 rounded-2xl border border-stone-200 shadow-sm">
+              <div className="w-full max-w-[220px] aspect-square mx-auto bg-white p-3 rounded-2xl border border-stone-200/80 shadow-sm">
                 <img
                   src={data.qris_url}
                   alt="QRIS Tanda Kasih"
@@ -95,15 +97,15 @@ export default function BotanicalGift({ data, colorVariant }) {
           )}
 
           {hasPhysicalAddress && (
-            <div className={`p-7 md:p-8 rounded-3xl border ${c.border} ${c.card} text-center space-y-4`}>
-              <p className={`text-xs font-bold uppercase tracking-widest ${c.accent}`}>
+            <div className={`p-6 rounded-2xl border ${c.inner} text-center space-y-3`}>
+              <p className={`text-[10px] font-bold uppercase tracking-[0.22em] ${c.accent}`}>
                 Alamat Pengiriman Kado
               </p>
-              <p className={`text-sm ${c.textMain} leading-relaxed`}>{data.alamat_kado_fisik}</p>
+              <p className={`text-xs sm:text-sm ${c.textMain} leading-relaxed`}>{data.alamat_kado_fisik}</p>
               <button
                 type="button"
                 onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
-                className={`px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors whitespace-nowrap ${c.btn}`}
+                className={`px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] transition-colors whitespace-nowrap ${c.btn}`}
               >
                 {copiedId === 'addr' ? 'Alamat Tersalin!' : 'Salin Alamat'}
               </button>

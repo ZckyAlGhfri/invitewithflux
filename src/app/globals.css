@@ -24,48 +24,76 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ===== Subtle SVG & CSS Textures (ringan, cepat, & terlihat elegan di mobile) ===== */
+/* ===== Seamless Continuous Background Textures (dipasang pada wrapper utama agar tidak patah!) ===== */
 .texture-paper {
   background-image:
-    url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(110, 88, 66, 0.085) 0.85px, transparent 0.85px);
-  background-size: 160px 160px, 24px 24px;
-  background-position: 0 0, 12px 12px;
+    url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.texture-linen {
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23l)' opacity='0.035'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(120, 108, 90, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 108, 90, 0.03) 1px, transparent 1px);
+  background-size: 140px 140px, 28px 28px, 28px 28px;
 }
 
 .texture-heritage {
-  background-image: url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D6A65A' stroke-opacity='0.18' stroke-width='0.9'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z'/%3E%3Ccircle cx='28' cy='28' r='8'/%3E%3Ccircle cx='28' cy='28' r='2.5' fill='%23D6A65A' fill-opacity='0.14'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='56' cy='0' r='6'/%3E%3Ccircle cx='0' cy='56' r='6'/%3E%3Ccircle cx='56' cy='56' r='6'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 56px 56px;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D6A65A' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z'/%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23D6A65A' fill-opacity='0.12'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3Ccircle cx='64' cy='0' r='7'/%3E%3Ccircle cx='0' cy='64' r='7'/%3E%3Ccircle cx='64' cy='64' r='7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
 }
 
 .texture-heritage-light {
-  background-image: url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%239A7228' stroke-opacity='0.16' stroke-width='0.9'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z'/%3E%3Ccircle cx='28' cy='28' r='8'/%3E%3Ccircle cx='28' cy='28' r='2.5' fill='%239A7228' fill-opacity='0.12'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='56' cy='0' r='6'/%3E%3Ccircle cx='0' cy='56' r='6'/%3E%3Ccircle cx='56' cy='56' r='6'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 56px 56px;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%239A7228' stroke-opacity='0.12' stroke-width='0.9'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z'/%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%239A7228' fill-opacity='0.1'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3Ccircle cx='64' cy='0' r='7'/%3E%3Ccircle cx='0' cy='64' r='7'/%3E%3Ccircle cx='64' cy='64' r='7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+.texture-obsidian {
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 20% 10%, rgba(212, 175, 55, 0.08), transparent 42%),
+    radial-gradient(circle at 80% 55%, rgba(212, 175, 55, 0.05), transparent 46%),
+    radial-gradient(circle at 40% 90%, rgba(212, 175, 55, 0.06), transparent 48%);
+  background-size: 200px 200px, 100% 100%, 100% 100%, 100% 100%;
 }
 
 .texture-editorial-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.085) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ===== Stationery Floating Card Depth (soft, realistic paper lift) ===== */
+.stationery-card {
+  box-shadow:
+    0 20px 50px -24px rgba(45, 38, 28, 0.16),
+    0 4px 16px -6px rgba(45, 38, 28, 0.08);
+}
+
+.stationery-card-dark {
+  box-shadow:
+    0 24px 60px -24px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset;
 }
 
 /* ===== Ambient GPU-only Animations (transform & opacity saja) ===== */
 @keyframes swaySlow {
   0%, 100% {
-    transform: rotate(-2.5deg) translate3d(0, 0, 0);
+    transform: rotate(-1.5deg) translate3d(0, 0, 0);
   }
   50% {
-    transform: rotate(2.5deg) translate3d(0, -4px, 0);
+    transform: rotate(1.5deg) translate3d(0, -3px, 0);
   }
 }
 
 @keyframes swayReverse {
   0%, 100% {
-    transform: rotate(2deg) translate3d(0, 0, 0);
+    transform: rotate(1.2deg) translate3d(0, 0, 0);
   }
   50% {
-    transform: rotate(-2.5deg) translate3d(0, 4px, 0);
+    transform: rotate(-1.5deg) translate3d(0, 3px, 0);
   }
 }
 
@@ -74,36 +102,36 @@ body {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -8px, 0);
+    transform: translate3d(0, -6px, 0);
   }
 }
 
 @keyframes shimmerOpacity {
   0%, 100% {
-    opacity: 0.35;
+    opacity: 0.25;
   }
   50% {
-    opacity: 0.7;
+    opacity: 0.55;
   }
 }
 
 .animate-sway-slow {
-  animation: swaySlow 9s ease-in-out infinite;
+  animation: swaySlow 10s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-sway-reverse {
-  animation: swayReverse 11s ease-in-out infinite;
+  animation: swayReverse 12s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-float-soft {
-  animation: floatSoft 7s ease-in-out infinite;
+  animation: floatSoft 8s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-shimmer-soft {
-  animation: shimmerOpacity 6s ease-in-out infinite;
+  animation: shimmerOpacity 7s ease-in-out infinite;
   will-change: opacity;
 }
 

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { getModernPalette } from './palette';
 
 export default function Gift({ data, colorVariant }) {
   const [copiedId, setCopiedId] = useState(null);
@@ -10,14 +11,7 @@ export default function Gift({ data, colorVariant }) {
   const tierCfg = getTierConfig(data.tier);
   if (!tierCfg.allowDigitalGift && !tierCfg.allowPhysicalGift && !tierCfg.allowQris) return null;
 
-  const themeStyles = {
-    slate: { accent: 'text-slate-400', bgHover: 'hover:bg-slate-500', borderHover: 'group-hover:border-slate-500' },
-    indigo: { accent: 'text-indigo-500', bgHover: 'hover:bg-indigo-500', borderHover: 'group-hover:border-indigo-500' },
-    rose: { accent: 'text-rose-500', bgHover: 'hover:bg-rose-500', borderHover: 'group-hover:border-rose-500' },
-    teal: { accent: 'text-teal-400', bgHover: 'hover:bg-teal-500', borderHover: 'group-hover:border-teal-500' },
-    amber: { accent: 'text-amber-500', bgHover: 'hover:bg-amber-500', borderHover: 'group-hover:border-amber-500' },
-  };
-  const c = themeStyles[colorVariant] || themeStyles.slate;
+  const c = getModernPalette(colorVariant);
 
   const validBanks = tierCfg.allowDigitalGift
     ? (data.bank_accounts?.filter((b) => b.bank_name?.trim() && b.account_number?.trim()) || []).slice(
@@ -40,77 +34,75 @@ export default function Gift({ data, colorVariant }) {
   };
 
   return (
-    <section id="gift" className="py-24 md:py-32 bg-black px-6 border-t border-white/5">
-      <div className="max-w-4xl mx-auto">
+    <section id="gift" className="py-20 sm:py-28 px-5 sm:px-6 bg-transparent">
+      <div className="max-w-3xl mx-auto text-center">
         <Reveal direction="down">
-          <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter text-white mb-14 md:mb-20 text-center">
-            Digital Gift
-          </h2>
+          <p className={`text-[10px] uppercase tracking-[0.42em] ${c.accent} mb-3`}>
+            Wedding Gift
+          </p>
+          <h2 className="text-3xl sm:text-5xl font-serif italic text-[#F5F0E6] mb-4">Tanda Kasih</h2>
+          <p className="text-xs sm:text-sm text-[#F5F0E6]/65 max-w-md mx-auto mb-12 leading-relaxed">
+            Doa restu Anda adalah hadiah terindah bagi kami. Apabila berkenan memberikan tanda kasih, dapat melalui tautan berikut.
+          </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+        <div className="space-y-5">
           {validBanks.map((bank, i) => (
-            <Reveal key={i} direction="up" delay={i * 0.1}>
-              <div className={`bg-stone-900 p-8 md:p-10 border border-white/5 relative group transition-colors ${c.borderHover}`}>
-                <span className="text-[8px] font-black uppercase tracking-[0.5em] text-white/40 mb-6 block">
-                  {bank.bank_name}
-                </span>
-                <p className="text-2xl font-bold text-white tracking-tighter mb-2 break-all">
-                  {bank.account_number}
-                </p>
-                <p className={`text-[10px] font-bold ${c.accent} uppercase tracking-widest mb-8`}>
-                  A.N. {bank.account_name}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(bank.account_number, `bank-${i}`)}
-                  className={`w-full py-4 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] ${c.bgHover} hover:text-white transition-colors`}
-                >
-                  {copiedId === `bank-${i}` ? 'Copied!' : 'Copy Details'}
-                </button>
-              </div>
-            </Reveal>
+            <div key={i} className="p-7 sm:p-9 border border-white/15 bg-white/[0.025] text-center">
+              <p className={`text-[10px] uppercase tracking-[0.34em] ${c.accent} mb-2`}>
+                {bank.bank_name}
+              </p>
+              <p className="text-2xl sm:text-3xl font-serif text-[#F5F0E6] tracking-widest mb-1.5 break-all">
+                {bank.account_number}
+              </p>
+              <p className="text-xs text-[#F5F0E6]/60 uppercase tracking-[0.2em] mb-6">
+                A.N. {bank.account_name}
+              </p>
+              <button
+                type="button"
+                onClick={() => handleCopy(bank.account_number, `bank-${i}`)}
+                className={`px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.28em] transition-colors ${c.btn}`}
+              >
+                {copiedId === `bank-${i}` ? 'Tersalin!' : 'Salin Rekening'}
+              </button>
+            </div>
           ))}
 
           {hasQris && (
-            <Reveal direction="up" className="md:col-span-2">
-              <div className={`bg-stone-900 p-8 md:p-10 border border-white/5 relative group transition-colors ${c.borderHover} text-center`}>
-                <span className="text-[8px] font-black uppercase tracking-[0.5em] text-white/40 mb-6 block">
-                  QRIS Digital
-                </span>
-                <div className="w-full max-w-[240px] aspect-square mx-auto bg-white p-3">
-                  <img
-                    src={data.qris_url}
-                    alt="QRIS Digital Gift"
-                    className="w-full h-full object-contain"
-                    draggable="false"
-                  />
-                </div>
-                <p className="text-[11px] text-white/50 mt-4 uppercase tracking-widest">
-                  Scan via Mobile Banking / E-Wallet
-                </p>
+            <div className="p-7 sm:p-9 border border-white/15 bg-white/[0.025] text-center">
+              <p className={`text-[10px] uppercase tracking-[0.34em] ${c.accent} mb-5`}>
+                QRIS Digital
+              </p>
+              <div className="w-full max-w-[220px] aspect-square mx-auto bg-white p-3">
+                <img
+                  src={data.qris_url}
+                  alt="QRIS Digital Gift"
+                  className="w-full h-full object-contain"
+                  draggable="false"
+                />
               </div>
-            </Reveal>
+              <p className="text-xs text-[#F5F0E6]/60 mt-4">
+                Pindai melalui aplikasi bank atau e-wallet Anda.
+              </p>
+            </div>
           )}
 
           {hasPhysicalAddress && (
-            <Reveal direction="up" className="md:col-span-2">
-              <div className={`bg-stone-900 p-8 md:p-10 border border-white/5 relative group transition-colors ${c.borderHover} text-center`}>
-                <span className="text-[8px] font-black uppercase tracking-[0.5em] text-white/40 mb-6 block">
-                  Physical Gift Address
-                </span>
-                <p className="text-sm font-medium text-white/80 uppercase tracking-widest leading-relaxed max-w-2xl mx-auto mb-8">
-                  {data.alamat_kado_fisik}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
-                  className={`px-12 py-4 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] ${c.bgHover} hover:text-white transition-colors`}
-                >
-                  {copiedId === 'addr' ? 'Address Copied!' : 'Copy Address'}
-                </button>
-              </div>
-            </Reveal>
+            <div className="p-7 sm:p-9 border border-white/15 bg-white/[0.025] text-center">
+              <p className={`text-[10px] uppercase tracking-[0.34em] ${c.accent} mb-4`}>
+                Alamat Pengiriman Kado
+              </p>
+              <p className="text-xs sm:text-sm text-[#F5F0E6]/75 leading-relaxed max-w-lg mx-auto mb-6">
+                {data.alamat_kado_fisik}
+              </p>
+              <button
+                type="button"
+                onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
+                className={`px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.28em] transition-colors ${c.btn}`}
+              >
+                {copiedId === 'addr' ? 'Alamat Tersalin!' : 'Salin Alamat'}
+              </button>
+            </div>
           )}
         </div>
       </div>

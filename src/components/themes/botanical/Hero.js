@@ -1,40 +1,40 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
-import { BotanicalCornerFrame, BotanicalDivider } from '@/components/ThemeOrnaments';
+import { BotanicalWatercolorHeader, BotanicalDivider } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
   sage: {
-    bg: 'bg-[#F4F6F1]',
-    textMain: 'text-[#253629]',
-    textMuted: 'text-[#5A6E5E]',
-    accent: 'text-[#5B7B5E]',
+    card: 'bg-[#FCFDFB] border-[#D7E2D1]',
+    textMain: 'text-[#243628]',
+    textMuted: 'text-[#556B59]',
+    accent: 'text-[#4F6E52]',
     border: 'border-[#CEDBC6]',
-    badgeBg: 'bg-white/80 border-[#CEDBC6]',
+    dateWrap: 'border-[#C6D4BE] text-[#2B3F2F]',
   },
   terracotta: {
-    bg: 'bg-[#FAF3EE]',
+    card: 'bg-[#FFFCFA] border-[#EBD1C1]',
     textMain: 'text-[#4A261A]',
     textMuted: 'text-[#7E5445]',
-    accent: 'text-[#B55939]',
+    accent: 'text-[#A85032]',
     border: 'border-[#E6C7B5]',
-    badgeBg: 'bg-white/80 border-[#E6C7B5]',
+    dateWrap: 'border-[#DFBBA6] text-[#5B2E1E]',
   },
   blush: {
-    bg: 'bg-[#FAF4F5]',
+    card: 'bg-[#FFFCFD] border-[#EDD5DC]',
     textMain: 'text-[#4A2934]',
     textMuted: 'text-[#825966]',
-    accent: 'text-[#B35D76]',
+    accent: 'text-[#A05069]',
     border: 'border-[#E8CCD4]',
-    badgeBg: 'bg-white/80 border-[#E8CCD4]',
+    dateWrap: 'border-[#DFBAC6] text-[#5D3241]',
   },
   olive: {
-    bg: 'bg-[#F5F5EE]',
+    card: 'bg-[#FDFDF9] border-[#DCE0C7]',
     textMain: 'text-[#31361F]',
     textMuted: 'text-[#666C4D]',
-    accent: 'text-[#6F7B38]',
+    accent: 'text-[#5E6831]',
     border: 'border-[#D1D5BA]',
-    badgeBg: 'bg-white/80 border-[#D1D5BA]',
+    dateWrap: 'border-[#C9CFAF] text-[#3C4225]',
   },
 };
 
@@ -54,56 +54,53 @@ export default function BotanicalHero({ data, imgSampul, colorVariant }) {
   };
 
   return (
-    <section
-      id="hero"
-      className={`relative min-h-screen w-full flex flex-col items-center justify-center ${c.bg} texture-paper py-20 sm:py-24 px-5 sm:px-6 overflow-hidden`}
-    >
-      <BotanicalCornerFrame colorVariant={colorVariant} variant="hero" />
-      <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
-        <div className="lg:col-span-6 text-center lg:text-left space-y-6">
+    <section id="hero" className="relative px-3.5 sm:px-6 pt-5 pb-3 sm:pt-8 sm:pb-4">
+      <div className={`max-w-3xl mx-auto rounded-[2rem] sm:rounded-[2.5rem] border ${c.card} stationery-card overflow-hidden relative`}>
+        <BotanicalWatercolorHeader colorVariant={colorVariant} className="-mt-3 sm:-mt-5 -mb-6 sm:-mb-10" />
+
+        <div className="px-6 sm:px-10 md:px-14 pb-12 sm:pb-16 text-center relative z-10 flex flex-col items-center">
           <Reveal direction="down">
-            <p className={`text-[11px] font-bold uppercase tracking-[0.35em] ${c.accent}`}>
+            <p className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.38em] ${c.accent} mb-4`}>
               {preset.kicker}
             </p>
           </Reveal>
 
-          <Reveal delay={0.15}>
-            <h1 className={`text-5xl sm:text-6xl md:text-7xl font-serif ${c.textMain} leading-[1.08]`}>
+          <Reveal delay={0.12}>
+            <h1 className={`text-4xl sm:text-6xl font-serif ${c.textMain} leading-[1.12] tracking-tight`}>
               {data.nama_wanita}
-              <span className={`block italic font-light text-3xl md:text-4xl my-2 ${c.accent}`}>
-                &amp; {data.nama_pria}
+              <span className={`block italic font-light text-2xl sm:text-3xl my-1.5 ${c.accent}`}>
+                &amp;
               </span>
+              {data.nama_pria}
             </h1>
           </Reveal>
 
-          <Reveal direction="up" delay={0.25}>
-            <div className={`inline-block px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl border ${c.badgeBg} text-xs sm:text-sm font-semibold ${c.textMain} backdrop-blur-sm shadow-sm`}>
+          <Reveal direction="up" delay={0.2}>
+            <div className={`mt-6 pt-3.5 pb-3.5 px-6 border-y ${c.dateWrap} text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em]`}>
               {formatDate(data.tanggal_akad)}
             </div>
-            <div className="lg:hidden mt-3">
-              <BotanicalDivider colorVariant={colorVariant} />
+          </Reveal>
+
+          <Reveal direction="up" delay={0.28}>
+            <div className={`mt-8 w-60 sm:w-72 aspect-[3/4] rounded-t-full rounded-b-[1.75rem] p-2.5 border ${c.border} bg-white/80 shadow-md`}>
+              <img
+                src={imgSampul}
+                alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                className="w-full h-full object-cover rounded-t-full rounded-b-[1.25rem]"
+              />
             </div>
           </Reveal>
 
           {data.quotes && (
-            <Reveal delay={0.35}>
-              <blockquote className={`pt-4 border-t ${c.border} text-sm ${c.textMuted} italic font-serif leading-relaxed whitespace-pre-line max-w-lg mx-auto lg:mx-0`}>
-                &ldquo;{data.quotes}&rdquo;
-              </blockquote>
+            <Reveal delay={0.34}>
+              <div className="mt-7 max-w-md mx-auto">
+                <BotanicalDivider colorVariant={colorVariant} />
+                <blockquote className={`text-xs sm:text-sm ${c.textMuted} italic font-serif leading-relaxed whitespace-pre-line`}>
+                  &ldquo;{data.quotes}&rdquo;
+                </blockquote>
+              </div>
             </Reveal>
           )}
-        </div>
-
-        <div className="lg:col-span-6 flex justify-center">
-          <Reveal direction="up" delay={0.2}>
-            <div className={`w-72 sm:w-80 md:w-96 aspect-[3/4] rounded-t-full rounded-b-[2rem] p-3 border ${c.border} bg-white shadow-xl`}>
-              <img
-                src={imgSampul}
-                alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                className="w-full h-full object-cover rounded-t-full rounded-b-[1.5rem]"
-              />
-            </div>
-          </Reveal>
         </div>
       </div>
     </section>

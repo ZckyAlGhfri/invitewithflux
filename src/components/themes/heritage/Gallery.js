@@ -34,7 +34,7 @@ export default function HeritageGallery({ data, colorVariant }) {
   const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
 
   return (
-    <section id="gallery" className={`py-20 sm:py-24 px-5 sm:px-6 ${c.bg} ${textureClass}`}>
+    <section id="gallery" className="py-16 sm:py-24 px-4 sm:px-6 bg-transparent">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-14">
           <Reveal direction="down">

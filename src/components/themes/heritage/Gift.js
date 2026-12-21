@@ -40,7 +40,7 @@ export default function HeritageGift({ data, colorVariant }) {
   };
 
   return (
-    <section id="gift" className={`py-24 px-6 ${c.bg} border-t ${c.border}`}>
+    <section id="gift" className="py-16 sm:py-24 px-4 sm:px-6 bg-transparent">
       <div className="max-w-3xl mx-auto text-center">
         <Reveal direction="down">
           <span className={`text-[11px] font-bold uppercase tracking-[0.4em] ${c.accent} block mb-3`}>
