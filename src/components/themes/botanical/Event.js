@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { BotanicalCornerFrame, BotanicalDivider, getRulesGridClass } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
   sage: { textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]', card: 'bg-[#F4F6F1]', btn: 'bg-[#2E4632] text-white hover:bg-[#3F5E44]', btnOutline: 'border-[#2E4632] text-[#2E4632] hover:bg-[#2E4632] hover:text-white' },
@@ -67,19 +68,21 @@ export default function BotanicalEvent({ data, timeLeft, colorVariant }) {
   ];
 
   return (
-    <section id="event" className="py-24 px-6 bg-white">
-      <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-16">
+    <section id="event" className="py-20 sm:py-24 px-5 sm:px-6 bg-white texture-paper relative overflow-hidden">
+      <BotanicalCornerFrame colorVariant={colorVariant} variant="section" />
+      <div className="max-w-5xl mx-auto relative z-10">
+        <div className="text-center mb-12 sm:mb-16">
           <Reveal direction="down">
             <span className={`text-[11px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-3`}>
               Save The Date
             </span>
-            <h2 className={`text-4xl md:text-5xl font-serif ${c.textMain}`}>Rangkaian Acara</h2>
+            <h2 className={`text-3xl sm:text-4xl md:text-5xl font-serif ${c.textMain}`}>Rangkaian Acara</h2>
+            <BotanicalDivider colorVariant={colorVariant} />
           </Reveal>
         </div>
 
         {timeLeft && (
-          <div className="flex justify-center gap-4 md:gap-6 mb-16">
+          <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto mb-12 sm:mb-16">
             {[
               { label: 'Hari', value: timeLeft.days },
               { label: 'Jam', value: timeLeft.hours },
@@ -88,12 +91,12 @@ export default function BotanicalEvent({ data, timeLeft, colorVariant }) {
             ].map((item) => (
               <div
                 key={item.label}
-                className={`w-20 md:w-24 py-4 rounded-2xl border ${c.border} ${c.card} text-center`}
+                className={`py-3.5 sm:py-4 rounded-2xl border ${c.border} ${c.card} texture-paper text-center shadow-sm`}
               >
-                <p className={`text-2xl md:text-3xl font-serif font-bold ${c.textMain} tabular-nums`}>
+                <p className={`text-xl sm:text-3xl font-serif font-bold ${c.textMain} tabular-nums`}>
                   {String(item.value || 0).padStart(2, '0')}
                 </p>
-                <p className={`text-[10px] uppercase tracking-widest ${c.textMuted} font-bold mt-1`}>
+                <p className={`text-[9px] sm:text-[10px] uppercase tracking-widest ${c.textMuted} font-bold mt-1`}>
                   {item.label}
                 </p>
               </div>
@@ -149,10 +152,10 @@ export default function BotanicalEvent({ data, timeLeft, colorVariant }) {
         {tierCfg.allowHouseRules && parsedRules.length > 0 && (
           <div className={`mt-20 pt-16 border-t ${c.border}`}>
             <h3 className={`text-2xl font-serif ${c.textMain} text-center mb-10`}>Tata Tertib Acara</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+            <div className={getRulesGridClass(parsedRules.length)}>
               {parsedRules.map((rule, idx) => (
-                <div key={idx} className={`p-5 rounded-2xl border ${c.border} ${c.card} text-center`}>
-                  <p className={`text-sm ${c.textMuted} leading-relaxed`}>{rule.text}</p>
+                <div key={idx} className={`p-4 sm:p-5 rounded-2xl border ${c.border} ${c.card} texture-paper text-center flex items-center justify-center shadow-sm`}>
+                  <p className={`text-xs sm:text-sm ${c.textMuted} leading-relaxed`}>{rule.text}</p>
                 </div>
               ))}
             </div>

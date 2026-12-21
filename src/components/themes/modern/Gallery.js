@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { getGalleryContainerClass, getGalleryItemLayout } from '@/components/ThemeOrnaments';
 
 export default function Gallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
@@ -32,8 +33,8 @@ export default function Gallery({ data, colorVariant }) {
     : [];
 
   return (
-    <section id="gallery" className="bg-black py-32 px-6">
-      <div className="max-w-6xl mx-auto">
+    <section id="gallery" className="bg-black texture-editorial-grid py-20 sm:py-28 px-5 sm:px-6 border-t border-white/10">
+      <div className="max-w-5xl mx-auto">
         
         {/* VIDEO YOUTUBE MODERN STYLE */}
         {hasVideo && videoId && (
@@ -66,13 +67,17 @@ export default function Gallery({ data, colorVariant }) {
             <Reveal direction="down">
                <h2 className="text-4xl font-black uppercase tracking-tighter text-white mb-8 text-center">Moments</h2>
             </Reveal>
-            <div className="grid grid-cols-2 md:grid-cols-4 auto-rows-[250px] md:auto-rows-[400px] gap-2">
+            <div className={getGalleryContainerClass(sortedGalleries.length)}>
               {sortedGalleries.map((item, idx) => (
-                <Reveal key={idx} className={`${idx === 0 ? 'col-span-2 row-span-2' : 'col-span-1 row-span-1'} overflow-hidden group relative pointer-events-none`}>
-                  <img 
-                    src={item.image_url} 
-                    alt="Gallery" 
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1000 pointer-events-none select-none" 
+                <Reveal
+                  key={item.id || idx}
+                  delay={idx * 0.06}
+                  className={`${getGalleryItemLayout(idx, sortedGalleries.length)} overflow-hidden group relative pointer-events-none border border-white/10`}
+                >
+                  <img
+                    src={item.image_url}
+                    alt={`Gallery ${idx + 1}`}
+                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1000 pointer-events-none select-none"
                     draggable="false"
                   />
                   <div className={`absolute inset-0 ${c.overlay} opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none`}></div>

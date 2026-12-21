@@ -1,29 +1,37 @@
 'use client';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import Cropper from 'react-easy-crop';
 import getCroppedImg from '@/lib/cropUtils';
 
 // Tambahkan prop aspectRatio, default 3:4 (Portrait)
 export default function ImageUploader({ label, currentImage, onUploadSuccess, aspectRatio = 3/4 }) {
-  const [preview, setPreview] = useState(null);
+  const [blobPreviewUrl, setBlobPreviewUrl] = useState(null);
   const [imageSrc, setImageSrc] = useState(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
-  // Render preview dari database atau file lokal
+  const isBlobInput =
+    typeof Blob !== 'undefined' &&
+    (currentImage instanceof Blob || (typeof File !== 'undefined' && currentImage instanceof File));
+
+  // Kelola object URL hanya untuk file Blob/File lokal
   useEffect(() => {
-    if (!currentImage) {
-      setPreview(null);
-    } else if (typeof currentImage === 'string') {
-      setPreview(currentImage); // URL dari Supabase
-    } else if (currentImage instanceof Blob || currentImage instanceof File) {
-      const objectUrl = URL.createObjectURL(currentImage);
-      setPreview(objectUrl); // File lokal hasil crop
-      return () => URL.revokeObjectURL(objectUrl);
-    }
-  }, [currentImage]);
+    if (!isBlobInput) return undefined;
+    const objectUrl = URL.createObjectURL(currentImage);
+    const id = requestAnimationFrame(() => setBlobPreviewUrl(objectUrl));
+    return () => {
+      cancelAnimationFrame(id);
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [currentImage, isBlobInput]);
+
+  const preview = useMemo(() => {
+    if (!currentImage) return null;
+    if (typeof currentImage === 'string') return currentImage;
+    return isBlobInput ? blobPreviewUrl : null;
+  }, [currentImage, isBlobInput, blobPreviewUrl]);
 
   const onFileChange = async (e) => {
     if (e.target.files && e.target.files.length > 0) {

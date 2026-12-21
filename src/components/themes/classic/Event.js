@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { ClassicOrnamentDivider, getRulesGridClass } from '@/components/ThemeOrnaments';
 
 export default function Event({ data, timeLeft, colorVariant }) {
   if (!data) return null;
@@ -34,22 +35,23 @@ export default function Event({ data, timeLeft, colorVariant }) {
   };
 
   return (
-    <section id="event" className={`py-24 bg-transparent ${c.main} relative`}>
-      <div className="max-w-6xl mx-auto px-6 relative z-10">
+    <section id="event" className={`py-20 sm:py-24 bg-[#FCFBF7] texture-paper ${c.main} relative`}>
+      <div className="max-w-5xl mx-auto px-5 sm:px-6 relative z-10">
         <Reveal direction="down">
-          <div className="text-center mb-16">
-            <span className={`text-[10px] font-bold tracking-[0.4em] uppercase ${c.accent} mb-4 block`}>Save The Date</span>
-            <h2 className={`text-4xl md:text-5xl font-serif ${c.main}`}>Momen Bersejarah</h2>
+          <div className="text-center mb-12 sm:mb-16">
+            <span className={`text-[10px] font-bold tracking-[0.4em] uppercase ${c.accent} mb-3 block`}>Save The Date</span>
+            <h2 className={`text-3xl sm:text-4xl md:text-5xl font-serif ${c.main}`}>Momen Bersejarah</h2>
+            <ClassicOrnamentDivider colorClass={c.accent} />
           </div>
         </Reveal>
 
         {timeLeft && (
-          <div className="flex justify-center gap-4 md:gap-8 mb-24">
+          <div className="grid grid-cols-4 gap-2.5 sm:gap-5 max-w-md mx-auto mb-14 sm:mb-20">
             {[{l: 'Hari', v: timeLeft.days}, {l: 'Jam', v: timeLeft.hours}, {l: 'Menit', v: timeLeft.minutes}, {l: 'Detik', v: timeLeft.seconds}].map((t, i) => (
-              <Reveal key={i} direction="up" delay={i * 0.1}>
-                <div className={`flex flex-col items-center justify-center p-4 border-y ${c.borderDark} w-16 md:w-24 bg-white/50`}>
-                  <span className={`text-3xl md:text-4xl font-serif ${c.main} mb-1`}>{String(t.v).padStart(2, '0')}</span>
-                  <span className={`text-[8px] md:text-[10px] uppercase tracking-widest ${c.muted} font-bold`}>{t.l}</span>
+              <Reveal key={i} direction="up" delay={i * 0.08}>
+                <div className={`flex flex-col items-center justify-center py-3.5 sm:py-4 border-y ${c.borderDark} bg-white/70`}>
+                  <span className={`text-2xl sm:text-4xl font-serif ${c.main} mb-1 tabular-nums`}>{String(t.v || 0).padStart(2, '0')}</span>
+                  <span className={`text-[9px] sm:text-[10px] uppercase tracking-widest ${c.muted} font-bold`}>{t.l}</span>
                 </div>
               </Reveal>
             ))}
@@ -83,11 +85,11 @@ export default function Event({ data, timeLeft, colorVariant }) {
             <Reveal direction="up">
               <h3 className={`text-2xl font-serif ${c.main} text-center mb-12`}>Tata Tertib Acara</h3>
             </Reveal>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-8 max-w-4xl mx-auto text-center">
+            <div className={getRulesGridClass(parsedRules.length)}>
               {parsedRules.map((r, i) => (
-                <Reveal key={i} delay={i*0.1} direction="up">
-                  <div className="flex flex-col items-center">
-                    <p className={`${c.muted} text-sm uppercase tracking-widest border-b ${c.borderDark} pb-2`}>{r.text}</p>
+                <Reveal key={i} delay={i * 0.08} direction="up">
+                  <div className={`flex items-center justify-center text-center p-4 sm:p-6 bg-white/75 border ${c.borderLight} h-full`}>
+                    <p className={`${c.muted} text-xs sm:text-sm leading-relaxed`}>{r.text}</p>
                   </div>
                 </Reveal>
               ))}

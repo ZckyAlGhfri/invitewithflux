@@ -1,4 +1,5 @@
 'use client';
+import { BotanicalCornerFrame, BotanicalDivider } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
   sage: {
@@ -46,7 +47,7 @@ export default function BotanicalCover({ data, isOpened, handleOpen, tamu, imgSa
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[1400ms] ease-in-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[1400ms] ease-in-out texture-paper ${
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       } ${c.bg}`}
     >
@@ -56,11 +57,13 @@ export default function BotanicalCover({ data, isOpened, handleOpen, tamu, imgSa
           alt="Cover"
           className="w-full h-full object-cover opacity-20"
         />
-        <div className={`absolute inset-0 ${c.bg} opacity-80`}></div>
+        <div className={`absolute inset-0 ${c.bg} opacity-80 texture-paper`}></div>
       </div>
 
-      <div className="relative z-10 w-full max-w-md px-6 text-center">
-        <div className={`relative rounded-[2.5rem] border ${c.card} p-10 md:p-12 shadow-xl backdrop-blur-md`}>
+      <BotanicalCornerFrame colorVariant={colorVariant} variant="section" />
+
+      <div className="relative z-10 w-full max-w-md px-5 sm:px-6 text-center">
+        <div className={`relative rounded-[2.25rem] sm:rounded-[2.5rem] border ${c.card} p-8 sm:p-10 md:p-12 shadow-xl backdrop-blur-md`}>
           {/* Botanical Leaf SVG */}
           <svg
             className={`w-12 h-12 mx-auto mb-5 ${c.ornament}`}
@@ -84,7 +87,7 @@ export default function BotanicalCover({ data, isOpened, handleOpen, tamu, imgSa
             {data.nama_pria}
           </h1>
 
-          <div className="w-16 h-px bg-current opacity-20 mx-auto my-6"></div>
+          <BotanicalDivider colorVariant={colorVariant} />
 
           <p className={`text-[10px] uppercase tracking-[0.25em] ${c.textMuted} mb-2`}>
             Kepada Yth.

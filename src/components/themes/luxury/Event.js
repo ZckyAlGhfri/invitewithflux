@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { getRulesGridClass } from '@/components/ThemeOrnaments';
 
 export default function Event({ data, timeLeft, colorVariant }) {
   if (!data) return null;
@@ -98,16 +99,16 @@ export default function Event({ data, timeLeft, colorVariant }) {
         </div>
           
         {timeLeft && (
-          <div className="flex justify-center gap-4 md:gap-10 mb-28">
+          <div className="grid grid-cols-4 gap-2.5 sm:gap-5 max-w-lg mx-auto mb-16 sm:mb-24">
             {[
               { label: 'Hari', value: timeLeft.days }, { label: 'Jam', value: timeLeft.hours },
               { label: 'Menit', value: timeLeft.minutes }, { label: 'Detik', value: timeLeft.seconds }
             ].map((time, idx) => (
-              <Reveal key={idx} direction="up" delay={idx * 0.1}>
-                <div className="w-20 h-24 md:w-32 md:h-36 bg-white/5 backdrop-blur-md border border-white/10 rounded-[2rem] flex flex-col items-center justify-center shadow-2xl relative overflow-hidden group">
+              <Reveal key={idx} direction="up" delay={idx * 0.08}>
+                <div className="py-4 sm:py-6 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl sm:rounded-[2rem] flex flex-col items-center justify-center shadow-2xl relative overflow-hidden group">
                   <div className={`absolute top-0 left-0 w-full h-1 ${currentStyle.divider} transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500`}></div>
-                  <span className={`text-4xl md:text-5xl font-serif ${currentStyle.secondary} mb-2`}>{String(time.value || 0).padStart(2, '0')}</span>
-                  <span className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-white/50 font-bold">{time.label}</span>
+                  <span className={`text-2xl sm:text-4xl md:text-5xl font-serif ${currentStyle.secondary} mb-1 tabular-nums`}>{String(time.value || 0).padStart(2, '0')}</span>
+                  <span className="text-[9px] sm:text-[10px] md:text-xs uppercase tracking-[0.2em] text-white/50 font-bold">{time.label}</span>
                 </div>
               </Reveal>
             ))}
@@ -174,14 +175,14 @@ export default function Event({ data, timeLeft, colorVariant }) {
                 <h3 className="text-3xl md:text-4xl font-serif italic text-white">Tata Tertib Acara</h3>
               </div>
             </Reveal>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+            <div className={getRulesGridClass(parsedRules.length)}>
               {parsedRules.map((rule, idx) => (
-                <Reveal key={idx} delay={idx * 0.1} direction="up">
-                  <div className="flex flex-col items-center text-center p-8 bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-[2rem] hover:bg-slate-800/50 transition-colors h-full">
-                    <div className={`w-12 h-12 mb-5 ${currentStyle.iconSolid} opacity-80`}>
+                <Reveal key={idx} delay={idx * 0.08} direction="up">
+                  <div className="flex flex-col items-center text-center p-5 sm:p-8 bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl sm:rounded-[2rem] hover:bg-slate-800/50 transition-colors h-full">
+                    <div className={`w-9 h-9 sm:w-12 sm:h-12 mb-3.5 sm:mb-5 ${currentStyle.iconSolid} opacity-80`}>
                       {getRuleIcon(rule.icon)}
                     </div>
-                    <p className="text-slate-300 text-sm font-medium leading-relaxed">{rule.text}</p>
+                    <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">{rule.text}</p>
                   </div>
                 </Reveal>
               ))}

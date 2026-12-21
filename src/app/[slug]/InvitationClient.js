@@ -200,7 +200,7 @@ export default function InvitationClient({ data, tamu }) {
           <BotanicalEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
           {showGallery && <BotanicalGallery data={data} colorVariant={colorVariant} />}
           {showGift && <BotanicalGift data={data} colorVariant={colorVariant} />}
-          <div id="rsvp" className={`${bp.rsvpBg} border-t`}>
+          <div id="rsvp" className={`${bp.rsvpBg} texture-paper border-t`}>
             <Reveal direction="up">
               <Guestbook invitationId={data.id} theme="botanical" colorVariant={colorVariant} />
             </Reveal>

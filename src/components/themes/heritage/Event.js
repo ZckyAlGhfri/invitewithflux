@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { getRulesGridClass } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
   teak: { bg: 'bg-[#231A14]', textMain: 'text-[#F8EFE2]', textMuted: 'text-[#CBBBA6]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/40', card: 'bg-[#1D1510]', btn: 'bg-[#C89B54] text-[#1D1510] hover:bg-[#D9AC65]', btnOutline: 'border-[#C89B54] text-[#D6A65A] hover:bg-[#C89B54] hover:text-[#1D1510]' },
@@ -66,31 +67,33 @@ export default function HeritageEvent({ data, timeLeft, colorVariant }) {
     },
   ];
 
+  const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
+
   return (
-    <section id="event" className={`py-24 px-6 ${c.bg}`}>
+    <section id="event" className={`py-20 sm:py-24 px-5 sm:px-6 ${c.bg} ${textureClass}`}>
       <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12 sm:mb-16">
           <Reveal direction="down">
             <span className={`text-[11px] font-bold uppercase tracking-[0.4em] ${c.accent} block mb-3`}>
               Waktu &amp; Tempat
             </span>
-            <h2 className={`text-4xl md:text-5xl font-serif ${c.textMain}`}>Prosesi Acara</h2>
+            <h2 className={`text-3xl sm:text-4xl md:text-5xl font-serif ${c.textMain}`}>Prosesi Acara</h2>
           </Reveal>
         </div>
 
         {timeLeft && (
-          <div className="flex justify-center gap-4 md:gap-6 mb-16">
+          <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto mb-12 sm:mb-16">
             {[
               { label: 'Hari', value: timeLeft.days },
               { label: 'Jam', value: timeLeft.hours },
               { label: 'Menit', value: timeLeft.minutes },
               { label: 'Detik', value: timeLeft.seconds },
             ].map((item) => (
-              <div key={item.label} className={`w-20 md:w-24 py-4 border ${c.border} ${c.card} text-center`}>
-                <p className={`text-2xl md:text-3xl font-serif font-bold ${c.accent} tabular-nums`}>
+              <div key={item.label} className={`py-3.5 sm:py-4 border ${c.border} ${c.card} text-center`}>
+                <p className={`text-xl sm:text-3xl font-serif font-bold ${c.accent} tabular-nums`}>
                   {String(item.value || 0).padStart(2, '0')}
                 </p>
-                <p className={`text-[10px] uppercase tracking-widest ${c.textMuted} font-bold mt-1`}>
+                <p className={`text-[9px] sm:text-[10px] uppercase tracking-widest ${c.textMuted} font-bold mt-1`}>
                   {item.label}
                 </p>
               </div>
@@ -146,10 +149,10 @@ export default function HeritageEvent({ data, timeLeft, colorVariant }) {
         {tierCfg.allowHouseRules && parsedRules.length > 0 && (
           <div className={`mt-20 pt-16 border-t ${c.border}`}>
             <h3 className={`text-2xl font-serif ${c.textMain} text-center mb-10`}>Tata Tertib Acara</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+            <div className={getRulesGridClass(parsedRules.length)}>
               {parsedRules.map((rule, idx) => (
-                <div key={idx} className={`p-5 border ${c.border} ${c.card} text-center`}>
-                  <p className={`text-sm ${c.textMuted} leading-relaxed`}>{rule.text}</p>
+                <div key={idx} className={`p-4 sm:p-5 border ${c.border} ${c.card} text-center flex items-center justify-center`}>
+                  <p className={`text-xs sm:text-sm ${c.textMuted} leading-relaxed`}>{rule.text}</p>
                 </div>
               ))}
             </div>

@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import { getGalleryContainerClass, getGalleryItemLayout } from '@/components/ThemeOrnaments';
 
 export default function Gallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
@@ -61,28 +62,25 @@ export default function Gallery({ data, colorVariant }) {
         
         {/* 2. GRID FOTO GALERI */}
         {hasPhotos && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[250px] md:auto-rows-[300px]">
-            {sortedGalleries.map((item, idx) => {
-              const isFirst = idx === 0;
-              return (
-                <Reveal 
-                  key={item.id || idx} 
-                  delay={idx * 0.15} 
-                  direction={idx % 2 === 0 ? "up" : "down"} 
-                  className={`${isFirst ? "col-span-2 row-span-2" : "col-span-1 row-span-1"}`}
-                >
-                  <div className="w-full h-full rounded-[2rem] overflow-hidden shadow-lg group cursor-pointer border-[8px] border-slate-50 relative pointer-events-none">
-                    <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500 z-10"></div>
-                    <img 
-                       src={item.image_url} 
-                       alt={`Gallery ${idx+1}`} 
-                       className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 pointer-events-none" 
-                       draggable="false"
-                    />
-                  </div>
-                </Reveal>
-              );
-            })}
+          <div className={getGalleryContainerClass(sortedGalleries.length)}>
+            {sortedGalleries.map((item, idx) => (
+              <Reveal
+                key={item.id || idx}
+                delay={idx * 0.08}
+                direction={idx % 2 === 0 ? 'up' : 'down'}
+                className={getGalleryItemLayout(idx, sortedGalleries.length)}
+              >
+                <div className="w-full h-full rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden shadow-lg group cursor-pointer border-4 sm:border-[6px] border-slate-50 relative pointer-events-none">
+                  <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500 z-10"></div>
+                  <img
+                    src={item.image_url}
+                    alt={`Gallery ${idx + 1}`}
+                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 pointer-events-none"
+                    draggable="false"
+                  />
+                </div>
+              </Reveal>
+            ))}
           </div>
         )}
       </div>

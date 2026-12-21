@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { BotanicalCornerFrame, BotanicalDivider } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
   sage: { textMain: 'text-[#253629]', textMuted: 'text-[#5A6E5E]', accent: 'text-[#5B7B5E]', border: 'border-[#CEDBC6]' },
@@ -39,21 +40,25 @@ export default function BotanicalCouple({ data, colorVariant }) {
   ];
 
   return (
-    <section id="couple" className={`py-24 px-6 bg-white border-y ${c.border}`}>
-      <div className="max-w-5xl mx-auto text-center">
+    <section id="couple" className={`relative py-20 sm:py-24 px-5 sm:px-6 bg-white texture-paper border-y ${c.border} overflow-hidden`}>
+      <BotanicalCornerFrame colorVariant={colorVariant} variant="section" />
+      <div className="max-w-5xl mx-auto text-center relative z-10">
         <Reveal direction="down">
           <span className={`text-[11px] font-bold uppercase tracking-[0.35em] ${c.accent} block mb-3`}>
             Mempelai Berbahagia
           </span>
-          <h2 className={`text-4xl md:text-5xl font-serif ${c.textMain} mb-16`}>
+          <h2 className={`text-3xl sm:text-4xl md:text-5xl font-serif ${c.textMain} mb-3`}>
             {preset.greeting}
           </h2>
+          <div className="mb-12 sm:mb-16">
+            <BotanicalDivider colorVariant={colorVariant} />
+          </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
           {people.map((person, idx) => (
             <Reveal key={person.role} direction={idx === 0 ? 'left' : 'right'} delay={0.1 * idx}>
-              <div className={`p-8 rounded-[2.5rem] border ${c.border} bg-[#FCFCFA] flex flex-col items-center`}>
+              <div className={`p-7 sm:p-8 rounded-[2.25rem] sm:rounded-[2.5rem] border ${c.border} bg-[#FCFCFA] texture-paper flex flex-col items-center shadow-sm`}>
                 <div className={`w-48 h-60 rounded-t-full overflow-hidden border-4 border-white shadow-md mb-6`}>
                   <img
                     src={person.foto}

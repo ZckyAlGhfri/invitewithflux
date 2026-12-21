@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { ClassicOrnamentDivider } from '@/components/ThemeOrnaments';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
@@ -18,7 +19,7 @@ export default function Hero({ data, imgSampul, colorVariant }) {
   const formatDate = (dateString) => new Date(dateString).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <section id="hero" className="relative min-h-screen w-full flex flex-col items-center justify-center bg-transparent pt-20 pb-12 overflow-hidden">
+    <section id="hero" className="relative min-h-screen w-full flex flex-col items-center justify-center bg-[#FCFBF7] texture-paper pt-20 pb-16 overflow-hidden">
       
       {/* Garis Ganda Pembingkai Layar */}
       <div className={`absolute top-4 bottom-4 left-4 right-4 border ${currentStyle.border} z-0 pointer-events-none`}></div>
@@ -36,28 +37,31 @@ export default function Hero({ data, imgSampul, colorVariant }) {
         </Reveal>
         
         <Reveal delay={0.2}>
-          <h2 className={`text-5xl md:text-7xl font-serif ${currentStyle.textMain} mb-8 leading-tight`}>
-            {data.nama_wanita} <span className={`italic font-light ${currentStyle.textAccent} mx-1`}>&</span> {data.nama_pria}
+          <h2 className={`text-4xl sm:text-5xl md:text-7xl font-serif ${currentStyle.textMain} mb-4 leading-tight`}>
+            {data.nama_wanita} <span className={`italic font-light ${currentStyle.textAccent} mx-1`}>&amp;</span> {data.nama_pria}
           </h2>
+          <div className="mb-6">
+            <ClassicOrnamentDivider colorClass={currentStyle.textAccent} />
+          </div>
         </Reveal>
 
         <Reveal direction="up" delay={0.4}>
-          <div className={`w-56 h-72 md:w-72 md:h-96 p-2 border ${currentStyle.border} rounded-t-[10rem] mb-10 bg-white shadow-xl`}>
+          <div className={`w-56 h-72 md:w-72 md:h-96 p-2 border ${currentStyle.border} rounded-t-[10rem] mb-8 sm:mb-10 bg-white shadow-xl`}>
             <img src={imgSampul} alt="Mempelai" className="w-full h-full object-cover rounded-t-[10rem]" />
           </div>
         </Reveal>
         
         <Reveal direction="up" delay={0.6}>
-          <p className={`text-sm md:text-base font-medium tracking-[0.2em] uppercase ${currentStyle.textMain} border-y ${currentStyle.border} py-3 px-10 mb-8 bg-white/50`}>
+          <p className={`text-xs sm:text-sm md:text-base font-medium tracking-[0.2em] uppercase ${currentStyle.textMain} border-y ${currentStyle.border} py-3 px-6 sm:px-10 mb-6 bg-white/70`}>
             {formatDate(data.tanggal_akad)}
           </p>
         </Reveal>
 
         {data.quotes && (
           <Reveal delay={0.8}>
-            <div className="max-w-lg mx-auto mt-2 px-6 relative">
+            <div className="max-w-lg mx-auto mt-2 px-4 sm:px-6 relative">
               <p className={`text-xs md:text-sm ${currentStyle.textMuted} italic font-serif leading-relaxed text-center whitespace-pre-line`}>
-                "{data.quotes}"
+                &ldquo;{data.quotes}&rdquo;
               </p>
             </div>
           </Reveal>

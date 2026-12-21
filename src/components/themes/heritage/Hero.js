@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { HeritageFrameCorners } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
   teak: {
@@ -46,13 +47,16 @@ export default function HeritageHero({ data, imgSampul, colorVariant }) {
     });
   };
 
+  const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
+
   return (
     <section
       id="hero"
-      className={`relative min-h-screen w-full flex flex-col items-center justify-center ${c.bg} py-24 px-6 overflow-hidden text-center`}
+      className={`relative min-h-screen w-full flex flex-col items-center justify-center ${c.bg} ${textureClass} py-20 sm:py-24 px-5 sm:px-6 overflow-hidden text-center`}
     >
-      <div className={`max-w-4xl w-full border ${c.border} p-3`}>
-        <div className={`border ${c.border} py-14 px-6 md:px-14 flex flex-col items-center`}>
+      <div className={`relative max-w-4xl w-full border ${c.border} p-2.5 sm:p-3`}>
+        <HeritageFrameCorners colorVariant={colorVariant} />
+        <div className={`relative z-10 border ${c.border} py-12 sm:py-14 px-5 sm:px-6 md:px-14 flex flex-col items-center`}>
           <Reveal direction="down">
             <p className={`text-[11px] font-bold uppercase tracking-[0.4em] ${c.accent} mb-6`}>
               The Wedding Celebration

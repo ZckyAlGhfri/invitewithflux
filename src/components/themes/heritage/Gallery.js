@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
-
 import { getTierConfig } from '@/lib/tierConfig';
+import { getGalleryContainerClass, getGalleryItemLayout } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
   teak: { bg: 'bg-[#1D1510]', textMain: 'text-[#F8EFE2]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/40' },
@@ -30,8 +30,11 @@ export default function HeritageGallery({ data, colorVariant }) {
     ? [...data.galleries].sort((a, b) => a.position - b.position).slice(0, tierCfg.maxGallery)
     : [];
 
+  const total = sortedGalleries.length;
+  const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
+
   return (
-    <section id="gallery" className={`py-24 px-6 ${c.bg}`}>
+    <section id="gallery" className={`py-20 sm:py-24 px-5 sm:px-6 ${c.bg} ${textureClass}`}>
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-14">
           <Reveal direction="down">
@@ -59,10 +62,10 @@ export default function HeritageGallery({ data, colorVariant }) {
         )}
 
         {hasPhotos && (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+          <div className={getGalleryContainerClass(total)}>
             {sortedGalleries.map((item, idx) => (
-              <Reveal key={item.id || idx} delay={idx * 0.08} direction="up">
-                <div className={`aspect-[3/4] p-1.5 border ${c.border}`}>
+              <Reveal key={item.id || idx} delay={idx * 0.06} direction="up" className={getGalleryItemLayout(idx, total)}>
+                <div className={`w-full h-full p-1.5 border ${c.border}`}>
                   <img
                     src={item.image_url}
                     alt={`Galeri ${idx + 1}`}

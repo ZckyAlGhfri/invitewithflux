@@ -1,5 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getGreetingPreset } from '@/lib/tierConfig';
+import { HeritageFrameCorners } from '@/components/ThemeOrnaments';
 
 const PALETTES = {
   teak: { bg: 'bg-[#231A14]', textMain: 'text-[#F8EFE2]', textMuted: 'text-[#CBBBA6]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/35' },
@@ -11,6 +13,8 @@ const PALETTES = {
 export default function HeritageCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
+  const preset = getGreetingPreset(data.salam_pembuka);
+  const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
 
   const fallbackAvatar =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23d6d3d1"/><circle cx="50" cy="38" r="15" fill="%2378716c"/><path d="M22 100c0-18 13-32 28-32s28 14 28 32z" fill="%2378716c"/></svg>';
@@ -37,21 +41,22 @@ export default function HeritageCouple({ data, colorVariant }) {
   ];
 
   return (
-    <section id="couple" className={`py-24 px-6 ${c.bg} border-y ${c.border}`}>
-      <div className="max-w-5xl mx-auto text-center">
+    <section id="couple" className={`relative py-20 sm:py-24 px-5 sm:px-6 ${c.bg} ${textureClass} border-y ${c.border} overflow-hidden`}>
+      <div className="max-w-5xl mx-auto text-center relative z-10">
         <Reveal direction="down">
           <span className={`text-[11px] font-bold uppercase tracking-[0.4em] ${c.accent} block mb-3`}>
             Sang Mempelai
           </span>
-          <h2 className={`text-4xl md:text-5xl font-serif ${c.textMain} mb-16`}>
-            Dengan Memohon Rahmat Tuhan
+          <h2 className={`text-3xl sm:text-4xl md:text-5xl font-serif ${c.textMain} mb-12 sm:mb-16`}>
+            {preset.greeting}
           </h2>
         </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
           {coupleList.map((person, idx) => (
             <Reveal key={person.role} direction={idx === 0 ? 'left' : 'right'} delay={0.1 * idx}>
-              <div className={`p-8 border ${c.border} flex flex-col items-center`}>
+              <div className={`relative p-7 sm:p-8 border ${c.border} ${c.bg} flex flex-col items-center`}>
+                <HeritageFrameCorners colorVariant={colorVariant} />
                 <div className={`w-48 h-60 p-1.5 border ${c.border} mb-6`}>
                   <img
                     src={person.foto}

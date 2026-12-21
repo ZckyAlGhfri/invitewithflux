@@ -1,6 +1,11 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
+import {
+  ClassicOrnamentDivider,
+  getGalleryContainerClass,
+  getGalleryItemLayout,
+} from '@/components/ThemeOrnaments';
 
 export default function Gallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
@@ -32,20 +37,14 @@ export default function Gallery({ data, colorVariant }) {
     : [];
   const total = sortedGalleries.length;
 
-  const getGridClass = (index) => {
-    if (total === 1) return "col-span-2 row-span-2"; 
-    if (total === 2) return "col-span-1 row-span-2"; 
-    if (total >= 3 && index === 0) return "md:col-span-2 md:row-span-2 col-span-2";
-    return "col-span-1 row-span-1";
-  };
-
   return (
-    <section id="gallery" className="py-24 px-6 bg-transparent relative">
-      <div className="max-w-6xl mx-auto select-none">
+    <section id="gallery" className="py-20 sm:py-24 px-5 sm:px-6 bg-[#FCFBF7] texture-paper relative">
+      <div className="max-w-5xl mx-auto select-none">
         <Reveal direction="down">
-          <div className="text-center mb-16">
-            <span className={`text-[10px] font-bold tracking-[0.4em] uppercase ${c.accent} mb-4 block`}>Galeri Kenangan</span>
-            <h2 className={`text-4xl md:text-5xl font-serif ${c.main} italic`}>Momen Bahagia</h2>
+          <div className="text-center mb-12 sm:mb-16">
+            <span className={`text-[10px] font-bold tracking-[0.4em] uppercase ${c.accent} mb-3 block`}>Galeri Kenangan</span>
+            <h2 className={`text-3xl sm:text-4xl md:text-5xl font-serif ${c.main} italic`}>Momen Bahagia</h2>
+            <ClassicOrnamentDivider colorClass={c.accent} />
           </div>
         </Reveal>
 
@@ -72,14 +71,14 @@ export default function Gallery({ data, colorVariant }) {
         )}
 
         {hasPhotos && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[150px] md:auto-rows-[200px]">
+          <div className={getGalleryContainerClass(total)}>
             {sortedGalleries.map((item, idx) => (
-              <Reveal key={item.id || idx} delay={idx * 0.1} direction="up" className={getGridClass(idx)}>
+              <Reveal key={item.id || idx} delay={idx * 0.08} direction="up" className={getGalleryItemLayout(idx, total)}>
                 <div className={`w-full h-full bg-white p-2 border ${c.border} shadow-sm hover:shadow-xl transition-all duration-700 group relative overflow-hidden pointer-events-none`}>
                   <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none"></div>
-                  <img src={item.image_url} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000 pointer-events-none select-none" draggable="false" />
-                  <div className="absolute top-4 left-4 w-3 h-3 border-t border-l border-white/50 z-20"></div>
-                  <div className="absolute bottom-4 right-4 w-3 h-3 border-b border-r border-white/50 z-20"></div>
+                  <img src={item.image_url} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover grayscale-[25%] group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000 pointer-events-none select-none" draggable="false" />
+                  <div className="absolute top-3.5 left-3.5 w-3 h-3 border-t border-l border-white/60 z-20"></div>
+                  <div className="absolute bottom-3.5 right-3.5 w-3 h-3 border-b border-r border-white/60 z-20"></div>
                 </div>
               </Reveal>
             ))}
