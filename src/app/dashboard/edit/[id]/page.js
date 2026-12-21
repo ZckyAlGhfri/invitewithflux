@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getInvitationForAdmin, updateClientByAdmin } from '@/lib/actions';
-import { uploadImage } from '@/lib/cloudinary';
+import { uploadImageFile } from '@/lib/uploadClient';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import Link from 'next/link';
@@ -240,14 +240,7 @@ export default function AdminEditPage() {
     try {
       let finalData = { ...formData };
       const uploadIfFile = async (item) => {
-        if (item instanceof Blob || item instanceof File) {
-          const fd = new FormData();
-          fd.append('file', item);
-          const res = await uploadImage(fd);
-          if (!res.success) throw new Error(res.error || 'Gagal mengunggah foto');
-          return res.url;
-        }
-        return item;
+        return await uploadImageFile(item);
       };
 
       finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);

@@ -478,7 +478,10 @@ export async function submitOnboardingData(token, formData) {
     })
     .eq('id', invite.id);
 
-  if (updateError) throw new Error('Gagal menyimpan data utama.');
+  if (updateError) {
+    console.error('Error update invitations in submitOnboardingData:', updateError);
+    throw new Error('Gagal menyimpan data utama: ' + updateError.message);
+  }
 
   if (sanitized.safeBanks.length > 0) {
     const banksToInsert = sanitized.safeBanks.map((bank) => ({
@@ -487,7 +490,11 @@ export async function submitOnboardingData(token, formData) {
       account_number: bank.accountNumber || bank.account_number,
       account_name: bank.accountName || bank.account_name,
     }));
-    await dbClient.from('bank_accounts').insert(banksToInsert);
+    const { error: bankErr } = await dbClient.from('bank_accounts').insert(banksToInsert);
+    if (bankErr) {
+      console.error('Error insert bank_accounts:', bankErr);
+      throw new Error('Data tersimpan, namun gagal menyimpan rekening: ' + bankErr.message);
+    }
   }
 
   if (sanitized.safeGaleri.length > 0) {
@@ -496,7 +503,11 @@ export async function submitOnboardingData(token, formData) {
       image_url: url,
       position: index,
     }));
-    await dbClient.from('galleries').insert(galleriesToInsert);
+    const { error: galErr } = await dbClient.from('galleries').insert(galleriesToInsert);
+    if (galErr) {
+      console.error('Error insert galleries:', galErr);
+      throw new Error('Data tersimpan, namun gagal menyimpan galeri: ' + galErr.message);
+    }
   }
 
   revalidatePath('/dashboard');

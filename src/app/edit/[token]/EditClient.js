@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { updateClientByToken, deleteRSVP } from '@/lib/actions';
-import { uploadImage } from '@/lib/cloudinary';
+import { uploadImageFile } from '@/lib/uploadClient';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import WhatsAppHelper from '@/components/WhatsAppHelper';
@@ -286,14 +286,7 @@ export default function EditClient({ initialData }) {
     try {
       let finalData = { ...formData };
       const uploadIfFile = async (item) => {
-        if (item instanceof Blob || item instanceof File) {
-          const fd = new FormData();
-          fd.append('file', item);
-          const res = await uploadImage(fd);
-          if (!res.success) throw new Error(res.error || 'Gagal mengunggah foto ke Cloudinary');
-          return res.url;
-        }
-        return item;
+        return await uploadImageFile(item);
       };
 
       finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);

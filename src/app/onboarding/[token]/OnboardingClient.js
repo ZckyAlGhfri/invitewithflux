@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { submitOnboardingData } from '@/lib/actions';
-import { uploadImage } from '@/lib/cloudinary';
+import { uploadImageFile } from '@/lib/uploadClient';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import WhatsAppHelper from '@/components/WhatsAppHelper';
@@ -24,6 +23,7 @@ export default function OnboardingClient({ token, initialTicket }) {
   const [step, setStep] = useState(1);
   const [submitError, setSubmitError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState('');
   const [finalSlug, setFinalSlug] = useState(null);
   const clientTier = initialTier;
 
@@ -162,13 +162,19 @@ export default function OnboardingClient({ token, initialTicket }) {
         finalData.mapLinkResepsi = '';
       }
 
+      const pendingFields = [];
+      if (finalData.fotoSampul instanceof Blob || finalData.fotoSampul instanceof File) pendingFields.push('sampul');
+      if (!skip.wanita && (finalData.fotoWanita instanceof Blob || finalData.fotoWanita instanceof File)) pendingFields.push('wanita');
+      if (!skip.pria && (finalData.fotoPria instanceof Blob || finalData.fotoPria instanceof File)) pendingFields.push('pria');
+      const galleryFiles = (finalData.fotoGaleri || []).filter((f) => f instanceof Blob || f instanceof File);
+      const totalUploads = pendingFields.length + galleryFiles.length;
+      let uploadedCount = 0;
+
       const uploadIfFile = async (item) => {
         if (item instanceof Blob || item instanceof File) {
-          const fd = new FormData();
-          fd.append('file', item);
-          const res = await uploadImage(fd);
-          if (!res.success) throw new Error(res.error || 'Gagal mengunggah foto');
-          return res.url;
+          uploadedCount += 1;
+          setSubmitStatus(`Mengunggah foto (${uploadedCount}/${totalUploads})...`);
+          return await uploadImageFile(item);
         }
         return item;
       };
@@ -179,14 +185,35 @@ export default function OnboardingClient({ token, initialTicket }) {
 
       if (finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
-        finalData.fotoGaleri = await Promise.all(validPhotos.map((foto) => uploadIfFile(foto)));
+        const uploadedGallery = [];
+        for (const foto of validPhotos) {
+          uploadedGallery.push(await uploadIfFile(foto));
+        }
+        finalData.fotoGaleri = uploadedGallery;
       }
 
-      const generatedSlug = await submitOnboardingData(token, finalData);
-      setFinalSlug(generatedSlug);
+      setSubmitStatus('Menyimpan data undangan...');
+      const submitRes = await fetch('/api/onboarding/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, formData: finalData }),
+      });
+
+      const contentType = submitRes.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(`Server mengembalikan respons tak terduga (HTTP ${submitRes.status}).`);
+      }
+
+      const submitJson = await submitRes.json();
+      if (!submitRes.ok || !submitJson?.success || !submitJson?.slug) {
+        throw new Error(submitJson?.error || 'Gagal menyimpan data undangan.');
+      }
+
+      setFinalSlug(submitJson.slug);
     } catch (err) {
       setSubmitError('Gagal menyimpan data: ' + err.message);
     }
+    setSubmitStatus('');
     setIsSubmitting(false);
   };
 
@@ -804,7 +831,7 @@ export default function OnboardingClient({ token, initialTicket }) {
               disabled={isSubmitting}
               className="w-full bg-slate-900 text-white py-4 rounded-xl font-bold tracking-widest uppercase text-sm hover:bg-amber-600 shadow-xl transition-all disabled:opacity-50 flex justify-center items-center gap-2"
             >
-              {isSubmitting ? 'Memproses Data...' : step < totalSteps ? 'Lanjutkan' : 'Selesai & Buat Undangan'}
+              {isSubmitting ? (submitStatus || 'Memproses Data...') : step < totalSteps ? 'Lanjutkan' : 'Selesai & Buat Undangan'}
             </button>
           </div>
         </form>
@@ -830,7 +857,7 @@ export default function OnboardingClient({ token, initialTicket }) {
             disabled={isSubmitting}
             className="flex-1 h-14 rounded-full font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm tracking-widest uppercase"
           >
-            {isSubmitting ? 'Menyimpan...' : step < totalSteps ? 'Lanjut' : 'Selesai & Simpan'}
+            {isSubmitting ? (submitStatus || 'Menyimpan...') : step < totalSteps ? 'Lanjut' : 'Selesai & Simpan'}
           </button>
         </div>
       </div>
