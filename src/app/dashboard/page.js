@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { getDashboardData, getDashboardStats } from '@/lib/actions';
 import CopyButton from '@/components/CopyButton';
 import DeleteButton from '@/components/DeleteButton';
@@ -9,8 +10,13 @@ import SortDropdown from '@/components/SortDropdown';
 import OrderActionButtons from '@/components/OrderActionButtons';
 import { isDateExpired } from '@/lib/tierConfig';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminDashboard(props) {
-  const rawBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+  const headerList = await headers();
+  const host = headerList.get('x-forwarded-host') || headerList.get('host') || 'localhost:3000';
+  const proto = headerList.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+  const rawBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || `${proto}://${host}`;
   const baseUrl = rawBaseUrl.replace(/\/$/, '');
   const searchParams = await props.searchParams;
   const query = searchParams?.q || '';
@@ -40,10 +46,11 @@ export default async function AdminDashboard(props) {
     heritage: { label: 'Heritage', css: 'bg-orange-50 text-amber-900 border border-amber-300' },
   };
 
+  const showPending = stats.pending > 0 || statusFilter === 'pending_order';
   const filterTabs = [
     { id: 'all', label: 'Semua', count: stats.total },
-    { id: 'pending_order', label: 'Order Masuk', count: stats.pending },
-    { id: 'onboarding', label: 'Onboarding', count: stats.onboarding },
+    ...(showPending ? [{ id: 'pending_order', label: 'Order Lama', count: stats.pending }] : []),
+    { id: 'onboarding', label: 'Menunggu Form', count: stats.onboarding },
     { id: 'published', label: 'Aktif', count: stats.published },
     { id: 'locked', label: 'Terkunci', count: stats.locked },
   ];
@@ -84,36 +91,42 @@ export default async function AdminDashboard(props) {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6">
           <div>
             <h1 className="text-3xl font-bold text-slate-900 tracking-tight mb-2">
-              Manajemen Klien & Order
+              Daftar Undangan Klien
             </h1>
             <p className="text-slate-500 text-sm">
-              Kelola pesanan masuk, aktivasi onboarding, masa aktif, dan tema undangan.
+              Buat link onboarding setelah deal via WhatsApp dan kelola undangan klien. Pengaturan demo tersedia di{' '}
+              <Link href="/dashboard/templates" className="font-semibold text-slate-800 underline hover:text-amber-700">
+                Galeri Template
+              </Link>
+              .
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
             <LiveSearch />
-            <CreateTicketModal />
+            <CreateTicketModal baseUrl={baseUrl} />
           </div>
         </div>
 
         {/* STAT CARDS */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        <div className={`grid grid-cols-2 ${showPending ? 'md:grid-cols-5' : 'md:grid-cols-4'} gap-4 mb-8`}>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest mb-1">
               Total Klien
             </p>
             <p className="text-3xl font-bold text-slate-900 tabular-nums">{stats.total}</p>
           </div>
-          <div className="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
-            <p className="text-[11px] text-amber-700 font-bold uppercase tracking-widest mb-1">
-              Order Masuk
-            </p>
-            <p className="text-3xl font-bold text-amber-600 tabular-nums">{stats.pending}</p>
-          </div>
+          {showPending && (
+            <div className="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
+              <p className="text-[11px] text-amber-700 font-bold uppercase tracking-widest mb-1">
+                Order Lama
+              </p>
+              <p className="text-3xl font-bold text-amber-600 tabular-nums">{stats.pending}</p>
+            </div>
+          )}
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest mb-1">
-              Onboarding
+              Menunggu Form
             </p>
             <p className="text-3xl font-bold text-blue-600 tabular-nums">{stats.onboarding}</p>
           </div>
@@ -125,7 +138,7 @@ export default async function AdminDashboard(props) {
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest mb-1">
-              Terkunci
+              Terkunci / Habis
             </p>
             <p className="text-3xl font-bold text-red-600 tabular-nums">{stats.locked}</p>
           </div>

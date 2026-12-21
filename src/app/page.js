@@ -248,9 +248,9 @@ export default function LandingPage() {
           <p className="text-base text-slate-500 mb-14">Proses cepat dari pemesanan hingga siap disebar ke tamu undangan.</p>
           <div className="grid md:grid-cols-3 gap-10">
             {[
-              { step: '1', title: 'Pesan & Pilih Tema', desc: 'Isi formulir order singkat untuk mencatat kode pesanan dan tema pilihan Anda.' },
-              { step: '2', title: 'Lengkapi Data Mandiri', desc: 'Terima tautan onboarding dari admin lalu isi profil mempelai, galeri, acara, dan lagu.' },
-              { step: '3', title: 'Aktif & Siap Disebar', desc: 'Undangan langsung terbit dan dapat dibagikan ke WhatsApp dengan sapaan nama personal.' },
+              { step: '1', title: 'Konsultasi via WhatsApp', desc: 'Pilih paket dan tema favorit Anda lalu hubungi admin untuk konfirmasi jadwal dan pembayaran.' },
+              { step: '2', title: 'Terima Link & Isi Data', desc: 'Setelah deal, admin mengirimkan tautan onboarding pribadi untuk melengkapi foto, acara, dan lagu.' },
+              { step: '3', title: 'Aktif & Siap Disebar', desc: 'Undangan langsung terbit dan dapat dibagikan ke WhatsApp dengan sapaan nama tamu personal.' },
             ].map((item, i) => (
               <div key={i} className="flex flex-col items-center">
                 <div className="w-16 h-16 bg-amber-50 rounded-2xl border border-amber-200 flex items-center justify-center text-2xl font-bold text-amber-700 mb-5">

@@ -4,10 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { THEME_CATALOG, TIER_CONFIG, TIER_ORDER } from '@/lib/tierConfig';
-import { updateTemplateSetting } from '@/lib/actions';
+import { updateTemplateSetting, ensureDemoInvitation } from '@/lib/actions';
 
-export default function TemplatesManager({ initialSettings = [] }) {
+export default function TemplatesManager({ initialSettings = [], demoMap = {} }) {
   const router = useRouter();
+  const [openingDemoId, setOpeningDemoId] = useState(null);
   const [settingsMap, setSettingsMap] = useState(() => {
     const map = {};
     THEME_CATALOG.forEach((tpl) => {
@@ -104,6 +105,23 @@ export default function TemplatesManager({ initialSettings = [] }) {
     }
   };
 
+  const handleEditDemoContent = async (tpl) => {
+    setFeedback(null);
+    const existing = demoMap[tpl.id];
+    if (existing?.id) {
+      router.push(`/dashboard/edit/${existing.id}`);
+      return;
+    }
+    setOpeningDemoId(tpl.id);
+    try {
+      const demoId = await ensureDemoInvitation(tpl.id);
+      router.push(`/dashboard/edit/${demoId}`);
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message || 'Gagal membuka editor konten demo.' });
+      setOpeningDemoId(null);
+    }
+  };
+
   return (
     <main className="p-6 md:p-8 lg:p-10">
       <div className="max-w-7xl mx-auto">
@@ -123,7 +141,7 @@ export default function TemplatesManager({ initialSettings = [] }) {
               <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Galeri Template</h1>
             </div>
             <p className="text-slate-500 text-sm ml-11">
-              Kelola ketersediaan 5 desain undangan, pembagian tier minimum, dan deskripsi katalog.
+              Kelola ketersediaan tema, batas tier minimum, deskripsi katalog, serta konten halaman demo secara terpisah dari data klien.
             </p>
           </div>
 
@@ -291,34 +309,46 @@ export default function TemplatesManager({ initialSettings = [] }) {
                       </div>
 
                       {/* ACTIONS */}
-                      <div className="grid grid-cols-3 gap-2 mt-auto pt-4 border-t border-slate-100">
-                        <Link
-                          href={tpl.demoSlug}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="py-2.5 px-2 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-[10px] font-bold uppercase tracking-wider text-center transition-colors whitespace-nowrap"
-                        >
-                          Demo
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => openEditor(tpl)}
-                          className="py-2.5 px-2 bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap"
-                        >
-                          Atur
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isSaving}
-                          onClick={() => handleToggleActive(tpl)}
-                          className={`py-2.5 px-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border transition-colors whitespace-nowrap disabled:opacity-50 ${
-                            tpl.is_active
-                              ? 'bg-white text-red-600 hover:bg-red-50 border-red-200'
-                              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200'
-                          }`}
-                        >
-                          {isSaving ? '...' : tpl.is_active ? 'Nonaktif' : 'Aktifkan'}
-                        </button>
+                      <div className="space-y-2 mt-auto pt-4 border-t border-slate-100">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Link
+                            href={tpl.demoSlug}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="py-2.5 px-2 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-[10px] font-bold uppercase tracking-wider text-center transition-colors whitespace-nowrap"
+                          >
+                            Lihat Demo
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={openingDemoId === tpl.id}
+                            onClick={() => handleEditDemoContent(tpl)}
+                            className="py-2.5 px-2 bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap disabled:opacity-50"
+                          >
+                            {openingDemoId === tpl.id ? 'Membuka...' : 'Edit Konten'}
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditor(tpl)}
+                            className="py-2 px-2 bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap"
+                          >
+                            Atur Tier
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isSaving}
+                            onClick={() => handleToggleActive(tpl)}
+                            className={`py-2 px-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border transition-colors whitespace-nowrap disabled:opacity-50 ${
+                              tpl.is_active
+                                ? 'bg-white text-red-600 hover:bg-red-50 border-red-200'
+                                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200'
+                            }`}
+                          >
+                            {isSaving ? '...' : tpl.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                          </button>
+                        </div>
                       </div>
                     </>
                   )}

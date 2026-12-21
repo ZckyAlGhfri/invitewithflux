@@ -1,6 +1,6 @@
 'use server';
 
-import { supabase, supabaseAdmin, getBuiltInDemoGuestbook } from '@/lib/supabase';
+import { supabase, supabaseAdmin, getBuiltInDemoGuestbook, getBuiltInDemoInvitation } from '@/lib/supabase';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -117,6 +117,16 @@ function generateOrderCode() {
   return `FLX-${yr}-${rnd}`;
 }
 
+function generateSecureToken(bytes = 8) {
+  const arr = new Uint8Array(bytes);
+  globalThis.crypto.getRandomValues(arr);
+  return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function isDemoInvitation(inv) {
+  return Boolean(inv && typeof inv.slug === 'string' && inv.slug.startsWith('demo-'));
+}
+
 // ==========================================
 // PUBLIC ORDER FLOW
 // ==========================================
@@ -181,81 +191,123 @@ export async function createPublicOrder(orderPayload) {
 // ==========================================
 export async function getDashboardStats() {
   await requireAdminPage();
-  const { data, error } = await dbClient.from('invitations').select('status, is_locked, expires_at');
+  const { data, error } = await dbClient
+    .from('invitations')
+    .select('slug, status, is_locked, expires_at');
   if (error || !data) return { total: 0, pending: 0, onboarding: 0, published: 0, locked: 0 };
 
+  const clientRows = data.filter((d) => !isDemoInvitation(d));
   const now = Date.now();
   return {
-    total: data.length,
-    pending: data.filter((d) => d.status === 'pending_order').length,
-    onboarding: data.filter((d) => d.status === 'onboarding').length,
-    published: data.filter(
+    total: clientRows.length,
+    pending: clientRows.filter((d) => d.status === 'pending_order').length,
+    onboarding: clientRows.filter((d) => d.status === 'onboarding').length,
+    published: clientRows.filter(
       (d) => d.status === 'published' && !d.is_locked && (!d.expires_at || new Date(d.expires_at).getTime() > now)
     ).length,
-    locked: data.filter((d) => d.is_locked || (d.expires_at && new Date(d.expires_at).getTime() <= now)).length,
+    locked: clientRows.filter(
+      (d) => d.is_locked || (d.expires_at && new Date(d.expires_at).getTime() <= now)
+    ).length,
   };
 }
 
-export async function getDashboardData(searchQuery = '', page = 1, limit = 5, sort = 'newest', statusFilter = 'all') {
+export async function getDashboardData(searchQuery = '', page = 1, limit = 8, sort = 'newest', statusFilter = 'all') {
   await requireAdminPage();
-  const from = (page - 1) * limit;
-  const to = from + limit - 1;
+  const { data, error } = await dbClient.from('invitations').select('*');
+  if (error || !data) return { data: [], totalPages: 0, totalItems: 0 };
 
-  let query = dbClient.from('invitations').select('*', { count: 'exact' });
+  const now = Date.now();
+  let rows = data.filter((d) => !isDemoInvitation(d));
 
   if (statusFilter && statusFilter !== 'all') {
     if (statusFilter === 'locked') {
-      query = query.eq('is_locked', true);
+      rows = rows.filter((d) => d.is_locked || (d.expires_at && new Date(d.expires_at).getTime() <= now));
+    } else if (statusFilter === 'published') {
+      rows = rows.filter(
+        (d) => d.status === 'published' && !d.is_locked && (!d.expires_at || new Date(d.expires_at).getTime() > now)
+      );
     } else {
-      query = query.eq('status', statusFilter);
+      rows = rows.filter((d) => d.status === statusFilter);
     }
   }
 
-  if (searchQuery) {
-    query = query.or(
-      `nama_wanita.ilike.%${searchQuery}%,nama_pria.ilike.%${searchQuery}%,slug.ilike.%${searchQuery}%,tier.ilike.%${searchQuery}%,order_code.ilike.%${searchQuery}%,customer_name.ilike.%${searchQuery}%`
-    );
+  const trimmedQuery = String(searchQuery || '').trim().toLowerCase();
+  if (trimmedQuery) {
+    rows = rows.filter((d) => {
+      const fields = [
+        d.nama_wanita,
+        d.nama_pria,
+        d.slug,
+        d.tier,
+        d.order_code,
+        d.customer_name,
+        d.customer_whatsapp,
+      ];
+      return fields.some((f) => typeof f === 'string' && f.toLowerCase().includes(trimmedQuery));
+    });
   }
 
-  switch (sort) {
-    case 'oldest':
-      query = query.order('created_at', { ascending: true });
-      break;
-    case 'updated_new':
-      query = query.order('updated_at', { ascending: false });
-      break;
-    case 'updated_old':
-      query = query.order('updated_at', { ascending: true });
-      break;
-    case 'name_asc':
-      query = query.order('nama_wanita', { ascending: true });
-      break;
-    case 'name_desc':
-      query = query.order('nama_wanita', { ascending: false });
-      break;
-    case 'tier_asc':
-      query = query.order('tier', { ascending: true });
-      break;
-    case 'tier_desc':
-      query = query.order('tier', { ascending: false });
-      break;
-    case 'newest':
-    default:
-      query = query.order('created_at', { ascending: false });
-      break;
-  }
+  const compareStr = (a, b, asc = true) => {
+    const av = String(a || '').toLowerCase();
+    const bv = String(b || '').toLowerCase();
+    if (av < bv) return asc ? -1 : 1;
+    if (av > bv) return asc ? 1 : -1;
+    return 0;
+  };
+  const compareDate = (a, b, asc = true) => {
+    const av = a ? new Date(a).getTime() : 0;
+    const bv = b ? new Date(b).getTime() : 0;
+    return asc ? av - bv : bv - av;
+  };
 
-  const { data, count, error } = await query.range(from, to);
-  if (error) return { data: [], totalPages: 0, totalItems: 0 };
+  rows.sort((a, b) => {
+    switch (sort) {
+      case 'oldest':
+        return compareDate(a.created_at, b.created_at, true);
+      case 'updated_new':
+        return compareDate(a.updated_at, b.updated_at, false);
+      case 'updated_old':
+        return compareDate(a.updated_at, b.updated_at, true);
+      case 'name_asc':
+        return compareStr(a.nama_wanita || a.customer_name, b.nama_wanita || b.customer_name, true);
+      case 'name_desc':
+        return compareStr(a.nama_wanita || a.customer_name, b.nama_wanita || b.customer_name, false);
+      case 'tier_asc':
+        return compareStr(a.tier, b.tier, true);
+      case 'tier_desc':
+        return compareStr(a.tier, b.tier, false);
+      case 'newest':
+      default:
+        return compareDate(a.created_at, b.created_at, false);
+    }
+  });
 
-  return { data: data || [], totalPages: Math.ceil((count || 0) / limit), totalItems: count || 0 };
+  const totalItems = rows.length;
+  const totalPages = Math.ceil(totalItems / limit);
+  const safePage = Math.max(1, page);
+  const from = (safePage - 1) * limit;
+  const paginated = rows.slice(from, from + limit);
+
+  return { data: paginated, totalPages, totalItems };
 }
 
 export async function createTicket(formData) {
   await requireAdmin();
-  const tierPilihan = formData.get('tier') || 'basic';
+  const tierPilihan = ['basic', 'premium', 'exclusive'].includes(formData.get('tier'))
+    ? formData.get('tier')
+    : 'basic';
   const themePilihan = formData.get('theme') || 'luxury';
   const safeTheme = canUseTheme(tierPilihan, themePilihan) ? themePilihan : 'luxury';
+  const customerName = String(formData.get('customer_name') || '').trim() || null;
+  const rawWa = String(formData.get('customer_whatsapp') || '').replace(/[^0-9]/g, '').trim();
+  const customerWhatsapp = rawWa
+    ? rawWa.startsWith('0')
+      ? '62' + rawWa.slice(1)
+      : rawWa
+    : null;
+
+  const onboardToken = generateSecureToken(8);
+  const editToken = generateSecureToken(10);
 
   const { data, error } = await dbClient
     .from('invitations')
@@ -266,6 +318,10 @@ export async function createTicket(formData) {
         theme: safeTheme,
         theme_color: getDefaultColorForTheme(safeTheme),
         order_code: generateOrderCode(),
+        customer_name: customerName,
+        customer_whatsapp: customerWhatsapp,
+        onboard_token: onboardToken,
+        edit_token: editToken,
       },
     ])
     .select()
@@ -273,7 +329,7 @@ export async function createTicket(formData) {
 
   if (error) {
     console.error('Error create ticket:', error);
-    throw new Error('Gagal membuat tiket');
+    throw new Error('Gagal membuat tiket: ' + error.message);
   }
 
   revalidatePath('/dashboard');
@@ -282,8 +338,7 @@ export async function createTicket(formData) {
 
 export async function activateOrderToOnboarding(id) {
   await requireAdmin();
-  const onboardToken =
-    Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 6);
+  const onboardToken = generateSecureToken(8);
 
   const { data, error } = await dbClient
     .from('invitations')
@@ -482,12 +537,13 @@ export async function updateClientByAdmin(id, formData) {
     await Promise.all(publicIds.map((publicId) => deleteImage(publicId)));
   }
 
-  let finalSlug = formData.slug?.trim();
+  const isDemo = isDemoInvitation(invite);
+  let finalSlug = isDemo ? invite.slug : formData.slug?.trim();
   if (!finalSlug) {
     finalSlug = invite.slug || (await generateSecureSlug(formData.namaWanita, formData.namaPria));
   }
 
-  if (finalSlug !== invite.slug) {
+  if (!isDemo && finalSlug !== invite.slug) {
     const { data: existingSlug } = await dbClient
       .from('invitations')
       .select('id')
@@ -563,8 +619,112 @@ export async function updateClientByAdmin(id, formData) {
   }
 
   revalidatePath('/dashboard');
+  if (isDemo) revalidatePath('/dashboard/templates');
   revalidatePath(`/${finalSlug}`);
   return finalSlug;
+}
+
+export async function getInvitationForAdmin(id) {
+  await requireAdmin();
+  if (!id) return null;
+
+  let { data, error } = await dbClient
+    .from('invitations')
+    .select('*, bank_accounts(*), galleries(*)')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error || !data) {
+    const base = await dbClient.from('invitations').select('*').eq('id', id).maybeSingle();
+    if (!base.data) return null;
+    const [{ data: banks }, { data: gals }] = await Promise.all([
+      dbClient.from('bank_accounts').select('*').eq('invitation_id', id),
+      dbClient.from('galleries').select('*').eq('invitation_id', id).order('position', { ascending: true }),
+    ]);
+    data = { ...base.data, bank_accounts: banks || [], galleries: gals || [] };
+  }
+
+  return data;
+}
+
+export async function getDemoInvitationsForAdmin() {
+  await requireAdminPage();
+  const { data } = await dbClient.from('invitations').select('id, slug, theme, nama_wanita, nama_pria, updated_at');
+  const map = {};
+  (data || []).forEach((row) => {
+    if (isDemoInvitation(row)) {
+      const themeId = row.slug.replace(/^demo-/, '');
+      map[themeId] = row;
+    }
+  });
+  return map;
+}
+
+export async function ensureDemoInvitation(themeId) {
+  await requireAdmin();
+  const tpl = THEME_CATALOG.find((t) => t.id === themeId);
+  if (!tpl) throw new Error('Tema tidak ditemukan.');
+
+  const slug = `demo-${themeId}`;
+  const { data: existing } = await dbClient
+    .from('invitations')
+    .select('id, slug')
+    .eq('slug', slug)
+    .maybeSingle();
+
+  if (existing?.id) {
+    return existing.id;
+  }
+
+  const seed = getBuiltInDemoInvitation(slug);
+  const { id: _unusedId, bank_accounts: seedBanks = [], galleries: seedGalleries = [], ...seedFields } = seed || {};
+
+  const insertPayload = {
+    ...seedFields,
+    slug,
+    theme: themeId,
+    status: 'published',
+    is_locked: false,
+    onboard_token: null,
+    edit_token: generateSecureToken(10),
+    order_code: `DEMO-${themeId.toUpperCase()}`,
+  };
+
+  const { data: created, error } = await dbClient
+    .from('invitations')
+    .insert([insertPayload])
+    .select('id')
+    .single();
+
+  if (error || !created) {
+    console.error('Error creating demo invitation:', error);
+    throw new Error('Gagal menyiapkan konten demo: ' + (error?.message || 'unknown error'));
+  }
+
+  if (seedBanks.length > 0) {
+    await dbClient.from('bank_accounts').insert(
+      seedBanks.map((b) => ({
+        invitation_id: created.id,
+        bank_name: b.bank_name,
+        account_number: b.account_number,
+        account_name: b.account_name,
+      }))
+    );
+  }
+
+  if (seedGalleries.length > 0) {
+    await dbClient.from('galleries').insert(
+      seedGalleries.map((g, idx) => ({
+        invitation_id: created.id,
+        image_url: g.image_url,
+        position: typeof g.position === 'number' ? g.position : idx,
+      }))
+    );
+  }
+
+  revalidatePath('/dashboard/templates');
+  revalidatePath(`/${slug}`);
+  return created.id;
 }
 
 export async function updateClientByToken(token, formData) {
@@ -575,6 +735,9 @@ export async function updateClientByToken(token, formData) {
     .single();
 
   if (error || !invite) throw new Error('Token tidak valid.');
+  if (isDemoInvitation(invite)) {
+    throw new Error('Akses Ditolak: Konten demo hanya dapat diubah oleh Admin.');
+  }
   if (invite.is_locked) throw new Error('Akses Ditolak: Undangan ini telah dikunci oleh Admin.');
   if (invite.expires_at && new Date(invite.expires_at).getTime() <= Date.now()) {
     throw new Error('Masa aktif undangan telah habis. Hubungi Admin untuk perpanjangan.');

@@ -1,8 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
-import { updateClientByAdmin } from '@/lib/actions';
+import { getInvitationForAdmin, updateClientByAdmin } from '@/lib/actions';
 import { uploadImage } from '@/lib/cloudinary';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
@@ -25,6 +24,7 @@ export default function AdminEditPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState(1);
   const [statusMessage, setStatusMessage] = useState(null);
+  const [isDemo, setIsDemo] = useState(false);
 
   const [formData, setFormData] = useState({
     tier: 'basic',
@@ -69,15 +69,18 @@ export default function AdminEditPage() {
 
   useEffect(() => {
     async function fetchData() {
-      const { data: invite } = await supabase
-        .from('invitations')
-        .select('*, bank_accounts(*), galleries(*)')
-        .eq('id', id)
-        .single();
+      let invite = null;
+      try {
+        invite = await getInvitationForAdmin(id);
+      } catch (err) {
+        console.error('Gagal memuat data undangan:', err);
+      }
       if (!invite) {
         router.push('/dashboard');
         return;
       }
+
+      setIsDemo(typeof invite.slug === 'string' && invite.slug.startsWith('demo-'));
 
       const fetchedBanks =
         invite.bank_accounts?.length > 0
@@ -256,7 +259,7 @@ export default function AdminEditPage() {
       }
 
       await updateClientByAdmin(id, finalData);
-      router.push('/dashboard');
+      router.push(isDemo ? '/dashboard/templates' : '/dashboard');
     } catch (err) {
       setStatusMessage({ type: 'error', text: 'Gagal menyimpan data: ' + err.message });
       setIsSubmitting(false);
@@ -299,14 +302,23 @@ export default function AdminEditPage() {
         {/* HEADER & KENDALI */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mb-8 bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
           <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-all text-slate-500">
+            <Link
+              href={isDemo ? '/dashboard/templates' : '/dashboard'}
+              className="p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-all text-slate-500"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="m15 18-6-6 6-6" />
               </svg>
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">Admin Data Entry</h1>
-              <p className="text-slate-500 text-sm">Atur paket, tema, dan revisi data klien secara langsung.</p>
+              <h1 className="text-2xl font-bold text-slate-900">
+                {isDemo ? 'Edit Konten Demo' : 'Admin Data Entry'}
+              </h1>
+              <p className="text-slate-500 text-sm">
+                {isDemo
+                  ? 'Perubahan khusus admin — langsung tampil pada halaman preview publik.'
+                  : 'Atur paket, tema, dan revisi data klien secara langsung.'}
+              </p>
             </div>
           </div>
 
@@ -364,20 +376,28 @@ export default function AdminEditPage() {
 
         <div className="mb-8 bg-amber-50 border border-amber-200 p-6 rounded-[2rem] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
           <div>
-            <h2 className="text-sm font-bold text-slate-800">Link Undangan (Slug)</h2>
-            <p className="text-xs text-slate-500 mt-1">Ubah nama tautan undangan klien.</p>
+            <h2 className="text-sm font-bold text-slate-800">
+              {isDemo ? 'Alamat Demo (Terkunci)' : 'Link Undangan (Slug)'}
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              {isDemo
+                ? 'Slug halaman demo dikunci agar tautan Galeri Template tetap konsisten.'
+                : 'Ubah nama tautan undangan klien.'}
+            </p>
           </div>
           <div className="flex items-center w-full md:w-auto bg-white rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-amber-400 transition-all">
             <span className="bg-slate-50 px-4 py-3 text-xs font-bold text-slate-400 border-r border-slate-200 select-none hidden sm:block">
-              fluxwedding.id/
+              /
             </span>
             <input
               type="text"
               name="slug"
               value={formData.slug}
               onChange={handleChange}
+              readOnly={isDemo}
+              disabled={isDemo}
               placeholder="nama-pasangan"
-              className="px-4 py-3 outline-none text-sm font-bold text-slate-800 w-full md:w-48 lowercase"
+              className="px-4 py-3 outline-none text-sm font-bold text-slate-800 w-full md:w-56 lowercase disabled:bg-slate-50 disabled:text-slate-500"
             />
           </div>
         </div>
@@ -726,7 +746,10 @@ export default function AdminEditPage() {
               Mode Admin Bypass Aktif
             </span>
             <div className="flex gap-4 w-full sm:w-auto">
-              <Link href="/dashboard" className="px-6 py-4 rounded-xl font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 transition-colors w-full sm:w-auto text-center">
+              <Link
+                href={isDemo ? '/dashboard/templates' : '/dashboard'}
+                className="px-6 py-4 rounded-xl font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 transition-colors w-full sm:w-auto text-center"
+              >
                 Batal
               </Link>
               <button
@@ -734,7 +757,7 @@ export default function AdminEditPage() {
                 disabled={isSubmitting}
                 className="px-8 py-4 rounded-xl font-bold text-white bg-slate-900 hover:bg-amber-600 shadow-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 w-full sm:w-auto whitespace-nowrap"
               >
-                {isSubmitting ? 'Menyimpan...' : 'Simpan & Terbitkan'}
+                {isSubmitting ? 'Menyimpan...' : isDemo ? 'Simpan Demo' : 'Simpan & Terbitkan'}
               </button>
             </div>
           </div>
