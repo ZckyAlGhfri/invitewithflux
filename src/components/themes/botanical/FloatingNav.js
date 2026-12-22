@@ -6,6 +6,8 @@ const PALETTES = {
   terracotta: 'text-[#7E5445] hover:text-[#4A261A] border-[#E6C7B5]',
   blush: 'text-[#825966] hover:text-[#4A2934] border-[#E8CCD4]',
   olive: 'text-[#666C4D] hover:text-[#31361F] border-[#D1D5BA]',
+  eucalyptus: 'text-[#4F6B6B] hover:text-[#213636] border-[#C4D7D6]',
+  cinnamon: 'text-[#755340] hover:text-[#40281B] border-[#D7C0AD]',
 };
 
 export default function BotanicalFloatingNav({ isOpened, colorVariant }) {

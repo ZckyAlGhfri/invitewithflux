@@ -8,6 +8,7 @@ const PALETTES = {
   'ivory-gold': { bg: 'bg-[#F8F3EA]', textMain: 'text-[#2D2216]', accent: 'text-[#B2832A]', border: 'border-[#C59B43]/40' },
   'indigo-batik': { bg: 'bg-[#101829]', textMain: 'text-[#F3F4F8]', accent: 'text-[#E1B66B]', border: 'border-[#D3A85E]/40' },
   maroon: { bg: 'bg-[#2A1014]', textMain: 'text-[#FAF2EB]', accent: 'text-[#E3B56C]', border: 'border-[#D4A359]/40' },
+  'emerald-keraton': { bg: 'bg-[#10201A]', textMain: 'text-[#F3F2EA]', accent: 'text-[#DFBD78]', border: 'border-[#D8B268]/40' },
 };
 
 export default function HeritageGallery({ data, colorVariant }) {
@@ -31,7 +32,6 @@ export default function HeritageGallery({ data, colorVariant }) {
     : [];
 
   const total = sortedGalleries.length;
-  const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
 
   return (
     <section id="gallery" className="py-16 sm:py-24 px-4 sm:px-6 bg-transparent">

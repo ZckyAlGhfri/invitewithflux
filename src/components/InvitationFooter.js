@@ -69,6 +69,28 @@ function getFooterThemeStyles(theme, colorVariant) {
         btn: 'bg-[#4B5326] text-white hover:bg-[#5E6831]',
         btnGhost: 'border-[#D1D5BA] text-[#4B5326] hover:bg-[#F0F1E7]',
       },
+      eucalyptus: {
+        wrap: 'text-[#213636]',
+        muted: 'text-[#4F6B6B]',
+        link: 'text-[#2E5252] hover:text-[#1A3333]',
+        divider: 'bg-[#B9D0CF]',
+        modal: 'bg-[#FAFCFC] text-[#213636] border-[#CFE0DF]',
+        modalRow: 'bg-[#F1F6F6] border-[#CFE0DF]',
+        icon: 'text-[#3D6666]',
+        btn: 'bg-[#2E5252] text-white hover:bg-[#3B6868]',
+        btnGhost: 'border-[#C4D7D6] text-[#2E5252] hover:bg-[#EBF2F2]',
+      },
+      cinnamon: {
+        wrap: 'text-[#40281B]',
+        muted: 'text-[#755340]',
+        link: 'text-[#633B27] hover:text-[#452718]',
+        divider: 'bg-[#D2B9A5]',
+        modal: 'bg-[#FDFBF9] text-[#40281B] border-[#E0CEBF]',
+        modalRow: 'bg-[#F7F1EC] border-[#E0CEBF]',
+        icon: 'text-[#7A4B33]',
+        btn: 'bg-[#633B27] text-white hover:bg-[#7A4B33]',
+        btnGhost: 'border-[#D7C0AD] text-[#633B27] hover:bg-[#F4ECE4]',
+      },
     };
     return map[colorVariant] || map.sage;
   }
@@ -130,6 +152,28 @@ function getFooterThemeStyles(theme, colorVariant) {
         btn: 'bg-[#242321] text-[#FCFBF7] hover:bg-[#3A3834]',
         btnGhost: 'border-[#C7C4BE] text-[#242321] hover:bg-[#EFEDE8]',
       },
+      mocha: {
+        wrap: 'text-[#3A281D]',
+        muted: 'text-[#6F5848]',
+        link: 'text-[#5C4332] hover:text-[#3A281D]',
+        divider: 'bg-[#C9B7A6]',
+        modal: 'bg-[#FCFBF8] text-[#3A281D] border-[#D4C5B6]',
+        modalRow: 'bg-[#F4EFE9] border-[#DECFC1]',
+        icon: 'text-[#8C6843]',
+        btn: 'bg-[#5C4332] text-[#FCFBF7] hover:bg-[#70533F]',
+        btnGhost: 'border-[#C4B2A0] text-[#5C4332] hover:bg-[#EFE9E2]',
+      },
+      sage: {
+        wrap: 'text-[#283629]',
+        muted: 'text-[#5A6B5B]',
+        link: 'text-[#536655] hover:text-[#283629]',
+        divider: 'bg-[#BFCAB9]',
+        modal: 'bg-[#FBFCFA] text-[#283629] border-[#C9D3C7]',
+        modalRow: 'bg-[#F1F4F0] border-[#D5DDD3]',
+        icon: 'text-[#7F6D45]',
+        btn: 'bg-[#536655] text-[#FCFBF7] hover:bg-[#647B66]',
+        btnGhost: 'border-[#B5C3B3] text-[#536655] hover:bg-[#EAEEE9]',
+      },
     };
     return map[colorVariant] || map.emerald;
   }
@@ -154,6 +198,8 @@ function getFooterThemeStyles(theme, colorVariant) {
         ? 'bg-[#131D31] border-[#D3A85E]/40'
         : colorVariant === 'maroon'
         ? 'bg-[#311318] border-[#D4A359]/40'
+        : colorVariant === 'emerald-keraton'
+        ? 'bg-[#172E25] border-[#D8B268]/40'
         : 'bg-[#231A14] border-[#C89B54]/40';
     return {
       wrap: 'text-[#F8EFE2]',
@@ -182,11 +228,33 @@ function getFooterThemeStyles(theme, colorVariant) {
     };
   }
 
+  if (theme === 'celestial') {
+    const map = {
+      pearl: { wrap: 'text-[#2F2A22]', muted: 'text-[#6D6353]', link: 'text-[#7A6133] hover:text-[#2F2A22]', divider: 'bg-[#D6C6A9]', modal: 'bg-[#FCFBFA] text-[#2F2A22] border-[#E4D9C6]', modalRow: 'bg-[#F6F2EA] border-[#E6DCC9]', icon: 'text-[#967A45]', btn: 'bg-[#2F2A22] text-[#FCFBFA] hover:bg-[#474035]', btnGhost: 'border-[#C9AE7C] text-[#7A6133] hover:bg-[#F5EFE3]' },
+      moonlight: { wrap: 'text-[#202C3A]', muted: 'text-[#5A6C7F]', link: 'text-[#3B5269] hover:text-[#202C3A]', divider: 'bg-[#B8CADB]', modal: 'bg-[#FAFCFE] text-[#202C3A] border-[#CFDCE8]', modalRow: 'bg-[#F1F5F9] border-[#D4E0EC]', icon: 'text-[#4F6882]', btn: 'bg-[#243447] text-[#FAFCFE] hover:bg-[#324861]', btnGhost: 'border-[#6F869D] text-[#3B5269] hover:bg-[#EDF3F8]' },
+      blossom: { wrap: 'text-[#3D242B]', muted: 'text-[#7A5B63]', link: 'text-[#7A4452] hover:text-[#3D242B]', divider: 'bg-[#DEC0C7]', modal: 'bg-[#FFFDFD] text-[#3D242B] border-[#E7D0D5]', modalRow: 'bg-[#F9F2F4] border-[#E9D4D9]', icon: 'text-[#965B69]', btn: 'bg-[#4E2C36] text-[#FFFDFD] hover:bg-[#663A47]', btnGhost: 'border-[#BA8490] text-[#7A4452] hover:bg-[#F8EDF0]' },
+      lavender: { wrap: 'text-[#2B263B]', muted: 'text-[#665F7A]', link: 'text-[#51466B] hover:text-[#2B263B]', divider: 'bg-[#C6BDD7]', modal: 'bg-[#FCFBFE] text-[#2B263B] border-[#D8D2E3]', modalRow: 'bg-[#F3F1F7] border-[#DBD5E6]', icon: 'text-[#615580]', btn: 'bg-[#362E4D] text-[#FCFBFA] hover:bg-[#483E66]', btnGhost: 'border-[#867BA2] text-[#51466B] hover:bg-[#F1EEF6]' },
+    };
+    return map[colorVariant] || map.pearl;
+  }
+
+  if (theme === 'velvet') {
+    const map = {
+      obsidian: { wrap: 'text-[#F5EFE4]', muted: 'text-[#CFC6B8]/70', link: 'text-[#DFBD78] hover:text-[#ECD094]', divider: 'bg-[#C9A45C]/35', modal: 'bg-[#141217] text-[#F5EFE4] border-[#C9A45C]/35', modalRow: 'bg-white/[0.03] border-[#C9A45C]/20', icon: 'text-[#DFBD78]', btn: 'bg-[#DFBD78] text-[#110F14] hover:bg-[#ECD094]', btnGhost: 'border-[#DFBD78]/45 text-[#DFBD78] hover:bg-white/[0.05]' },
+      emerald: { wrap: 'text-[#F3EFE6]', muted: 'text-[#CBD3CC]/70', link: 'text-[#E1C17E] hover:text-[#EED39B]', divider: 'bg-[#C9A863]/35', modal: 'bg-[#0C221B] text-[#F3EFE6] border-[#C9A863]/35', modalRow: 'bg-white/[0.03] border-[#C9A863]/20', icon: 'text-[#E1C17E]', btn: 'bg-[#E1C17E] text-[#081A14] hover:bg-[#EED39B]', btnGhost: 'border-[#E1C17E]/45 text-[#E1C17E] hover:bg-white/[0.05]' },
+      burgundy: { wrap: 'text-[#F7EFE9]', muted: 'text-[#DEC8C5]/70', link: 'text-[#E5BE8B] hover:text-[#F0D1A8]', divider: 'bg-[#D4A770]/35', modal: 'bg-[#260E14] text-[#F7EFE9] border-[#D4A770]/35', modalRow: 'bg-white/[0.03] border-[#D4A770]/20', icon: 'text-[#E5BE8B]', btn: 'bg-[#E5BE8B] text-[#1D0A0F] hover:bg-[#F0D1A8]', btnGhost: 'border-[#E5BE8B]/45 text-[#E5BE8B] hover:bg-white/[0.05]' },
+      plum: { wrap: 'text-[#F5EFF7]', muted: 'text-[#D4C8DA]/70', link: 'text-[#E3C693] hover:text-[#EED7AD]', divider: 'bg-[#D1B07A]/35', modal: 'bg-[#1F1429] text-[#F5EFF7] border-[#D1B07A]/35', modalRow: 'bg-white/[0.03] border-[#D1B07A]/20', icon: 'text-[#E3C693]', btn: 'bg-[#E3C693] text-[#180F20] hover:bg-[#EED7AD]', btnGhost: 'border-[#E3C693]/45 text-[#E3C693] hover:bg-white/[0.05]' },
+    };
+    return map[colorVariant] || map.obsidian;
+  }
+
   // luxury (unified dark obsidian)
   const luxAccents = {
     gold: { link: 'text-amber-300 hover:text-amber-200', icon: 'text-amber-300', btn: 'bg-amber-300 text-[#0B0D14] hover:bg-amber-200', border: 'border-amber-300/25' },
     silver: { link: 'text-slate-200 hover:text-white', icon: 'text-slate-200', btn: 'bg-slate-200 text-[#0B0D14] hover:bg-white', border: 'border-slate-300/25' },
     'rose-gold': { link: 'text-rose-300 hover:text-rose-200', icon: 'text-rose-300', btn: 'bg-rose-300 text-[#0B0D14] hover:bg-rose-200', border: 'border-rose-300/25' },
+    champagne: { link: 'text-[#E5CFA8] hover:text-[#EFE0C3]', icon: 'text-[#E5CFA8]', btn: 'bg-[#E5CFA8] text-[#0B0D14] hover:bg-[#EFE0C3]', border: 'border-[#E5CFA8]/25' },
+    'emerald-noir': { link: 'text-emerald-300 hover:text-emerald-200', icon: 'text-emerald-300', btn: 'bg-emerald-300 text-[#071510] hover:bg-emerald-200', border: 'border-emerald-300/25' },
   };
   const la = luxAccents[colorVariant] || luxAccents.gold;
   return {
@@ -224,23 +292,25 @@ export default function InvitationFooter({
   const visualCredit =
     theme === 'botanical'
       ? 'Ilustrasi botani cat air orisinal oleh FluxWedding Studio'
+      : theme === 'celestial'
+      ? 'Ilustrasi kabut cat air mutiara orisinal oleh FluxWedding Studio'
+      : theme === 'velvet'
+      ? 'Ornamen lengkung kuningan haute-couture oleh FluxWedding Studio'
       : theme === 'heritage'
       ? 'Ornamen geometris Kawung & bingkai klasik oleh FluxWedding Studio'
       : 'Tipografi editorial & tata letak oleh FluxWedding Studio';
 
   const roundedModal =
-    theme === 'botanical'
+    theme === 'botanical' || theme === 'celestial'
       ? 'rounded-[2rem]'
-      : theme === 'luxury'
+      : theme === 'luxury' || theme === 'velvet'
       ? 'rounded-3xl'
       : theme === 'modern'
       ? 'rounded-none'
       : 'rounded-xl';
 
   const roundedBtn =
-    theme === 'botanical'
-      ? 'rounded-full'
-      : theme === 'luxury'
+    theme === 'botanical' || theme === 'celestial' || theme === 'luxury' || theme === 'velvet'
       ? 'rounded-full'
       : theme === 'modern'
       ? 'rounded-none'

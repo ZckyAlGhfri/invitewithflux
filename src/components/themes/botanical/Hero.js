@@ -36,6 +36,22 @@ const PALETTES = {
     border: 'border-[#D1D5BA]',
     dateWrap: 'border-[#C9CFAF] text-[#3C4225]',
   },
+  eucalyptus: {
+    card: 'bg-[#FAFCFC] border-[#CFE0DF]',
+    textMain: 'text-[#213636]',
+    textMuted: 'text-[#4F6B6B]',
+    accent: 'text-[#3D6666]',
+    border: 'border-[#C4D7D6]',
+    dateWrap: 'border-[#BCD1D0] text-[#284545]',
+  },
+  cinnamon: {
+    card: 'bg-[#FDFBF9] border-[#E0CEBF]',
+    textMain: 'text-[#40281B]',
+    textMuted: 'text-[#755340]',
+    accent: 'text-[#7A4B33]',
+    border: 'border-[#D7C0AD]',
+    dateWrap: 'border-[#CFB59F] text-[#4E3121]',
+  },
 };
 
 export default function BotanicalHero({ data, imgSampul, colorVariant }) {

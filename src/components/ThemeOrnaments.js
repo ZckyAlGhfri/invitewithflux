@@ -10,6 +10,8 @@ const BOTANICAL_IMG_TINT = {
   terracotta: 'opacity-90 sepia-[0.22] hue-rotate-[-18deg] saturate-[1.15]',
   blush: 'opacity-90 sepia-[0.15] hue-rotate-[-38deg] saturate-[1.1]',
   olive: 'opacity-90 sepia-[0.18] hue-rotate-[12deg] saturate-[1.05]',
+  eucalyptus: 'opacity-90 hue-rotate-[28deg] saturate-[0.8]',
+  cinnamon: 'opacity-90 sepia-[0.3] hue-rotate-[-12deg] saturate-[1.1]',
 };
 
 const BOTANICAL_STROKE = {
@@ -17,6 +19,8 @@ const BOTANICAL_STROKE = {
   terracotta: '#A85639',
   blush: '#A5546E',
   olive: '#616E32',
+  eucalyptus: '#4E6D6E',
+  cinnamon: '#7A4B33',
 };
 
 /**
@@ -109,6 +113,7 @@ const HERITAGE_ORNAMENT_COLORS = {
   'ivory-gold': '#A97E2E',
   'indigo-batik': '#E1B66B',
   maroon: '#E3B56C',
+  'emerald-keraton': '#D8B268',
 };
 
 function HeritageCorner({ stroke, className = '' }) {
@@ -163,6 +168,82 @@ export function LuxuryGoldHairline({ colorClass = 'via-amber-300/60' }) {
       <div className={`w-14 sm:w-24 h-px bg-gradient-to-r from-transparent ${colorClass} to-transparent`} />
       <div className={`w-1.5 h-1.5 rotate-45 border border-current opacity-60`} />
       <div className={`w-14 sm:w-24 h-px bg-gradient-to-r from-transparent ${colorClass} to-transparent`} />
+    </div>
+  );
+}
+
+const CELESTIAL_WASH_TINT = {
+  pearl: 'opacity-90 saturate-[0.95]',
+  moonlight: 'opacity-90 hue-rotate-[175deg] saturate-[0.65] brightness-[1.03]',
+  blossom: 'opacity-90 hue-rotate-[-30deg] saturate-[0.85] brightness-[1.02]',
+  lavender: 'opacity-90 hue-rotate-[215deg] saturate-[0.65] brightness-[1.02]',
+};
+
+const CELESTIAL_STROKE = {
+  pearl: '#B59863',
+  moonlight: '#6F869D',
+  blossom: '#BA8490',
+  lavender: '#867BA2',
+};
+
+export function CelestialWatercolorHeader({ colorVariant = 'pearl', className = '' }) {
+  const tint = CELESTIAL_WASH_TINT[colorVariant] || CELESTIAL_WASH_TINT.pearl;
+  return (
+    <div className={`w-full pointer-events-none select-none overflow-hidden flex justify-center ${className}`} aria-hidden="true">
+      <img
+        src="/assets/images/celestial/header-wash.jpg"
+        alt=""
+        className={`w-[116%] max-w-2xl h-auto object-contain mix-blend-multiply ${tint}`}
+        draggable="false"
+      />
+    </div>
+  );
+}
+
+export function CelestialWatercolorFooter({ colorVariant = 'pearl', className = '' }) {
+  const tint = CELESTIAL_WASH_TINT[colorVariant] || CELESTIAL_WASH_TINT.pearl;
+  return (
+    <div className={`w-full pointer-events-none select-none overflow-hidden flex justify-center ${className}`} aria-hidden="true">
+      <img
+        src="/assets/images/celestial/footer-wash.jpg"
+        alt=""
+        className={`w-[108%] max-w-2xl h-auto object-contain mix-blend-multiply ${tint}`}
+        draggable="false"
+      />
+    </div>
+  );
+}
+
+export function CelestialPearlDivider({ colorVariant = 'pearl', className = 'my-4' }) {
+  const stroke = CELESTIAL_STROKE[colorVariant] || CELESTIAL_STROKE.pearl;
+  return (
+    <div className={`flex items-center justify-center gap-3 opacity-80 ${className}`} aria-hidden="true">
+      <div className="w-10 sm:w-14 h-px" style={{ backgroundColor: stroke, opacity: 0.45 }} />
+      <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+        <path d="M8 1L10 6L15 8L10 10L8 15L6 10L1 8L6 6L8 1Z" stroke={stroke} strokeWidth="0.9" fill={stroke} fillOpacity="0.25" />
+      </svg>
+      <div className="w-10 sm:w-14 h-px" style={{ backgroundColor: stroke, opacity: 0.45 }} />
+    </div>
+  );
+}
+
+const VELVET_BRASS_STROKE = {
+  obsidian: '#DFBD78',
+  emerald: '#E1C17E',
+  burgundy: '#E5BE8B',
+  plum: '#E3C693',
+};
+
+export function VelvetArchCrest({ colorVariant = 'obsidian', className = 'my-4' }) {
+  const stroke = VELVET_BRASS_STROKE[colorVariant] || VELVET_BRASS_STROKE.obsidian;
+  return (
+    <div className={`flex items-center justify-center gap-3 opacity-85 ${className}`} aria-hidden="true">
+      <div className="w-10 sm:w-16 h-px" style={{ backgroundColor: stroke, opacity: 0.4 }} />
+      <svg className="w-6 h-3.5" viewBox="0 0 28 16" fill="none">
+        <path d="M2 8C7 8 10 2 14 2C18 2 21 8 26 8C21 8 18 14 14 14C10 14 7 8 2 8Z" stroke={stroke} strokeWidth="0.9" />
+        <circle cx="14" cy="8" r="1.8" fill={stroke} />
+      </svg>
+      <div className="w-10 sm:w-16 h-px" style={{ backgroundColor: stroke, opacity: 0.4 }} />
     </div>
   );
 }

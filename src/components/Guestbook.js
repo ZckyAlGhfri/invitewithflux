@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react';
 import { submitRSVP, getGuestbook } from '@/lib/actions';
 import { getClassicPalette } from '@/components/themes/classic/palette';
+import { getCelestialPalette } from '@/components/themes/celestial/palette';
+import { getVelvetPalette } from '@/components/themes/velvet/palette';
 import { ClassicCornerTicks } from '@/components/ThemeOrnaments';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
@@ -50,11 +52,19 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
         gold: { accent: 'text-amber-300', border: 'border-amber-300/20', focus: 'focus:border-amber-300/60', btn: 'bg-amber-300 hover:bg-amber-200 text-[#0B0D14]' },
         silver: { accent: 'text-slate-200', border: 'border-slate-300/20', focus: 'focus:border-slate-300/60', btn: 'bg-slate-200 hover:bg-white text-[#0B0D14]' },
         'rose-gold': { accent: 'text-rose-300', border: 'border-rose-300/20', focus: 'focus:border-rose-300/60', btn: 'bg-rose-300 hover:bg-rose-200 text-[#0B0D14]' },
+        champagne: { accent: 'text-[#E5CFA8]', border: 'border-[#E5CFA8]/22', focus: 'focus:border-[#E5CFA8]/60', btn: 'bg-[#E5CFA8] hover:bg-[#EFE0C3] text-[#0B0D14]' },
+        'emerald-noir': { accent: 'text-emerald-300', border: 'border-emerald-300/20', focus: 'focus:border-emerald-300/60', btn: 'bg-emerald-300 hover:bg-emerald-200 text-[#071510]' },
       };
       return map[v] || map.gold;
     }
     if (t === 'classic') {
       return getClassicPalette(v);
+    }
+    if (t === 'celestial') {
+      return getCelestialPalette(v);
+    }
+    if (t === 'velvet') {
+      return getVelvetPalette(v);
     }
     if (t === 'modern') {
       const map = {
@@ -63,6 +73,8 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
         rose: { text: 'text-[#E5B5C0]', focus: 'focus:border-[#E5B5C0]/70' },
         teal: { text: 'text-[#A6D3CB]', focus: 'focus:border-[#A6D3CB]/70' },
         amber: { text: 'text-[#E2C289]', focus: 'focus:border-[#E2C289]/70' },
+        ivory: { text: 'text-[#EFE8DB]', focus: 'focus:border-[#EFE8DB]/70' },
+        burgundy: { text: 'text-[#D28A96]', focus: 'focus:border-[#D28A96]/70' },
       };
       return map[v] || map.amber;
     }
@@ -72,6 +84,8 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
         terracotta: { card: 'bg-[#FFFCFA] border-[#EBD1C1]', inner: 'bg-[#FAF3EE] border-[#EBD4C6]', border: 'border-[#E6C7B5]', text: 'text-[#4A261A]', muted: 'text-[#7E5445]', accent: 'text-[#A85032]', btn: 'bg-[#8F4026] hover:bg-[#A64E31] text-white' },
         blush: { card: 'bg-[#FFFCFD] border-[#EDD5DC]', inner: 'bg-[#FAF3F5] border-[#EDD5DC]', border: 'border-[#E8CCD4]', text: 'text-[#4A2934]', muted: 'text-[#825966]', accent: 'text-[#A05069]', btn: 'bg-[#7E3F53] hover:bg-[#944D64] text-white' },
         olive: { card: 'bg-[#FDFDF9] border-[#DCE0C7]', inner: 'bg-[#F5F6EE] border-[#DCE0C7]', border: 'border-[#D1D5BA]', text: 'text-[#31361F]', muted: 'text-[#666C4D]', accent: 'text-[#5E6831]', btn: 'bg-[#4B5326] hover:bg-[#5E6831] text-white' },
+        eucalyptus: { card: 'bg-[#FAFCFC] border-[#CFE0DF]', inner: 'bg-[#F1F6F6] border-[#CFE0DF]', border: 'border-[#C4D7D6]', text: 'text-[#213636]', muted: 'text-[#4F6B6B]', accent: 'text-[#3D6666]', btn: 'bg-[#2E5252] hover:bg-[#3B6868] text-white' },
+        cinnamon: { card: 'bg-[#FDFBF9] border-[#E0CEBF]', inner: 'bg-[#F7F1EC] border-[#E0CEBF]', border: 'border-[#D7C0AD]', text: 'text-[#40281B]', muted: 'text-[#755340]', accent: 'text-[#7A4B33]', btn: 'bg-[#633B27] hover:bg-[#7A4B33] text-white' },
       };
       return map[v] || map.sage;
     }
@@ -81,6 +95,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
         'ivory-gold': { card: 'bg-[#FFFDF8]/85 border-[#C59B43]/50 text-[#2D2216]', input: 'bg-[#F8F3EA] border-[#C59B43]/40 text-[#2D2216]', label: 'text-[#B2832A]', btn: 'bg-[#2D2216] hover:bg-[#463624] text-[#F8F3EA]', muted: 'text-[#6D5B47]' },
         'indigo-batik': { card: 'bg-[#151F34]/75 border-[#D3A85E]/40 text-[#F3F4F8]', input: 'bg-[#101829]/80 border-[#D3A85E]/35 text-[#F3F4F8]', label: 'text-[#E1B66B]', btn: 'bg-[#E1B66B] hover:bg-[#ECC57F] text-[#101829]', muted: 'text-[#B0BED4]' },
         maroon: { card: 'bg-[#331419]/75 border-[#D4A359]/40 text-[#FAF2EB]', input: 'bg-[#2A1014]/80 border-[#D4A359]/35 text-[#FAF2EB]', label: 'text-[#E3B56C]', btn: 'bg-[#E3B56C] hover:bg-[#F0C682] text-[#2A1014]', muted: 'text-[#D8BFC2]' },
+        'emerald-keraton': { card: 'bg-[#172E25]/75 border-[#D8B268]/40 text-[#F3F2EA]', input: 'bg-[#10201A]/80 border-[#D8B268]/35 text-[#F3F2EA]', label: 'text-[#DFBD78]', btn: 'bg-[#DFBD78] hover:bg-[#ECD094] text-[#10201A]', muted: 'text-[#BCC9C1]' },
       };
       return map[v] || map.teak;
     }
@@ -171,6 +186,38 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       text: `text-xs sm:text-sm leading-relaxed ${c.muted}`,
       tanggal: 'text-[10px] opacity-60',
     },
+    celestial: {
+      section: 'px-3.5 sm:px-6 py-3 sm:py-4 bg-transparent',
+      wrap: `max-w-3xl mx-auto rounded-[2rem] sm:rounded-[2.5rem] border ${c.card} stationery-card px-6 sm:px-10 py-12 sm:py-16`,
+      title: 'text-3xl sm:text-4xl font-serif italic mb-2',
+      sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+      container: `${c.inner} p-5 sm:p-8 rounded-2xl border mb-8`,
+      label: `text-[10px] font-bold uppercase tracking-[0.24em] ${c.accent}`,
+      input: `w-full px-4 py-3 bg-white border ${c.archBorder} rounded-xl outline-none text-sm`,
+      button: `w-full py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
+      pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `${c.inner} p-5 rounded-2xl border`,
+      name: 'font-serif text-lg font-medium',
+      badgeBase: 'text-[9px] px-2 py-0.5 font-semibold uppercase tracking-wider rounded-full',
+      text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+      tanggal: `text-[10px] ${c.muted} opacity-65`,
+    },
+    velvet: {
+      section: 'px-4 sm:px-6 py-12 sm:py-16 bg-transparent',
+      wrap: 'max-w-3xl mx-auto',
+      title: 'text-3xl sm:text-5xl font-serif italic mb-2',
+      sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+      container: `${c.card} border p-6 sm:p-9 rounded-2xl stationery-card-dark mb-8`,
+      label: `text-[10px] font-bold uppercase tracking-[0.28em] ${c.brass}`,
+      input: `w-full px-4 py-3 bg-black/35 border ${c.border} rounded-xl outline-none text-sm placeholder:opacity-45`,
+      button: `w-full py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
+      pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `${c.card} border p-5 rounded-xl`,
+      name: 'font-serif text-lg',
+      badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
+      text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+      tanggal: `text-[10px] ${c.muted} opacity-60`,
+    },
   };
 
   const getBadgeColor = (status, currentTheme) => {
@@ -179,6 +226,8 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       classic: { Hadir: 'border-stone-300 text-stone-700', 'Tidak Hadir': 'border-stone-300 text-stone-500', 'Masih Ragu': 'border-stone-300 text-stone-600' },
       modern: { Hadir: 'text-emerald-200', 'Tidak Hadir': 'text-rose-200', 'Masih Ragu': 'text-amber-200' },
       botanical: { Hadir: 'bg-emerald-100/80 text-emerald-900', 'Tidak Hadir': 'bg-rose-100/80 text-rose-900', 'Masih Ragu': 'bg-amber-100/80 text-amber-900' },
+      celestial: { Hadir: 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border border-amber-200' },
+      velvet: { Hadir: 'bg-emerald-400/15 text-emerald-200', 'Tidak Hadir': 'bg-rose-400/15 text-rose-200', 'Masih Ragu': 'bg-amber-400/15 text-amber-200' },
       heritage: { Hadir: 'bg-emerald-900/50 text-emerald-200 border border-emerald-700/60', 'Tidak Hadir': 'bg-red-900/50 text-red-200 border border-red-700/60', 'Masih Ragu': 'bg-amber-900/50 text-amber-200 border border-amber-700/60' },
     };
     return map[currentTheme]?.[status] || 'opacity-70';

@@ -28,6 +28,18 @@ export default function Cover({ data, isOpened, handleOpen, tamu, imgSampul, col
       accent: "text-rose-400",
       divider: "bg-rose-400/50",
       button: "bg-rose-600 shadow-[0_10px_40px_rgba(225,29,72,0.5)]"
+    },
+    champagne: {
+      subtext: "text-[#E5CFA8]",
+      accent: "text-[#DFC597]",
+      divider: "bg-[#E5CFA8]/50",
+      button: "bg-[#B89763] shadow-[0_10px_40px_rgba(229,207,168,0.35)]"
+    },
+    'emerald-noir': {
+      subtext: "text-emerald-300",
+      accent: "text-emerald-400",
+      divider: "bg-emerald-400/50",
+      button: "bg-emerald-700 shadow-[0_10px_40px_rgba(16,185,129,0.4)]"
     }
   };
 

@@ -6,6 +6,7 @@ const PALETTES = {
   'ivory-gold': 'bg-white/95 text-[#2D2216] border-[#C59B43]/50',
   'indigo-batik': 'bg-[#18233A]/95 text-[#E1B66B] border-[#D3A85E]/50',
   maroon: 'bg-[#39171C]/95 text-[#E3B56C] border-[#D4A359]/50',
+  'emerald-keraton': 'bg-[#172E25]/95 text-[#DFBD78] border-[#D8B268]/50',
 };
 
 export default function HeritageFloatingNav({ isOpened, colorVariant }) {

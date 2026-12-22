@@ -1,0 +1,270 @@
+'use client';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  THEME_CATALOG,
+  TIER_ORDER,
+  getTierConfig,
+  getThemeById,
+  getTierRank,
+  formatRupiah,
+} from '@/lib/tierConfig';
+
+const TIER_SUMMARY = {
+  basic: '2 foto · 1 rek · Tanpa Love Story/QRIS',
+  premium: '6 foto · QRIS · Love Story & Tata Tertib',
+  exclusive: '12 foto · Video YouTube · Kado Fisik',
+};
+
+const TIER_LABEL_CLASS = {
+  basic: 'text-stone-600 bg-stone-100',
+  premium: 'text-amber-800 bg-amber-100',
+  exclusive: 'text-emerald-800 bg-emerald-100',
+};
+
+export default function DemoSwitcher({
+  currentTheme,
+  currentColor,
+  currentTier,
+  onColorChange,
+  onTierChange,
+}) {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const activeTheme = getThemeById(currentTheme);
+  const activeTierCfg = getTierConfig(currentTier);
+  const themeNeedsHigherTier = getTierRank(currentTier) < getTierRank(activeTheme.minTier);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const handleSelectTheme = (theme) => {
+    if (theme.id === currentTheme) return;
+    setOpen(false);
+    router.push(`${theme.demoSlug}?color=${theme.colors[0].id}&tier=${currentTier}`);
+  };
+
+  const handleSelectColor = (colorId) => {
+    onColorChange(colorId);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('color', colorId);
+      url.searchParams.set('tier', currentTier);
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
+
+  const handleSelectTier = (tierId) => {
+    onTierChange(tierId);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('color', currentColor);
+      url.searchParams.set('tier', tierId);
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Buka Pengaturan Demo"
+        className="fixed top-4 left-4 z-[120] flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#12110F]/88 text-[#F5EFE4] border border-white/20 backdrop-blur-md shadow-xl hover:bg-[#1E1C18] transition-colors cursor-pointer"
+      >
+        <svg className="w-3.5 h-3.5 text-[#E5C687]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+        </svg>
+        <span className="text-[10px] font-bold uppercase tracking-[0.18em]">
+          Demo
+        </span>
+        <span className="w-1 h-1 rounded-full bg-[#E5C687]" aria-hidden="true" />
+        <span className="text-[10px] font-medium text-white/75 capitalize">
+          {currentTier}
+        </span>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[160] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-5"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pengaturan Preview Demo"
+          >
+            <motion.div
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 30, opacity: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full sm:max-w-md bg-[#FCFBF9] text-stone-900 rounded-t-[1.75rem] sm:rounded-[1.75rem] shadow-2xl border border-stone-200 overflow-hidden max-h-[88vh] flex flex-col"
+            >
+              <div className="px-5 pt-5 pb-4 border-b border-stone-200 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-amber-700">
+                    Pratinjau Interaktif
+                  </p>
+                  <h3 className="text-lg font-serif font-semibold text-stone-900">
+                    Tema, Warna &amp; Tier
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Tutup panel demo"
+                  className="w-9 h-9 rounded-full border border-stone-200 flex items-center justify-center text-stone-600 hover:bg-stone-100 cursor-pointer"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="overflow-y-auto px-5 py-5 space-y-6">
+                {/* 1. Tier Simulator */}
+                <div>
+                  <div className="flex items-center justify-between mb-2.5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500">
+                      Simulasi Tier
+                    </p>
+                    <span className="text-xs font-semibold text-stone-800">
+                      {formatRupiah(activeTierCfg.price)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {TIER_ORDER.map((tierId) => {
+                      const cfg = getTierConfig(tierId);
+                      const active = currentTier === tierId;
+                      return (
+                        <button
+                          key={tierId}
+                          type="button"
+                          onClick={() => handleSelectTier(tierId)}
+                          className={`py-2.5 px-2 rounded-xl border text-center transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-stone-900 text-white border-stone-900'
+                              : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
+                          }`}
+                        >
+                          <span className="block text-[11px] font-bold uppercase tracking-wider">
+                            {cfg.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-stone-500 mt-2 leading-relaxed">
+                    {TIER_SUMMARY[currentTier] || TIER_SUMMARY.basic}
+                  </p>
+                  {themeNeedsHigherTier && (
+                    <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2 leading-snug">
+                      Tema <strong>{activeTheme.name}</strong> termasuk paket{' '}
+                      <strong className="capitalize">{activeTheme.minTier}</strong>. Tampilan fitur tetap mengikuti simulasi{' '}
+                      <strong className="capitalize">{currentTier}</strong>.
+                    </p>
+                  )}
+                </div>
+
+                {/* 2. Color Swatches */}
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500 mb-2.5">
+                    Warna · {activeTheme.name}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {activeTheme.colors.map((col) => {
+                      const selected = currentColor === col.id;
+                      return (
+                        <button
+                          key={col.id}
+                          type="button"
+                          onClick={() => handleSelectColor(col.id)}
+                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                            selected
+                              ? 'border-stone-900 bg-stone-100'
+                              : 'border-stone-200 bg-white hover:border-stone-300'
+                          }`}
+                        >
+                          <span className={`w-4 h-4 rounded-full shrink-0 border border-black/15 ${col.swatch}`} />
+                          <span className="text-xs font-medium text-stone-800 truncate">
+                            {col.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 3. Theme Selector */}
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500 mb-2.5">
+                    Pilih Tema ({THEME_CATALOG.length})
+                  </p>
+                  <div className="space-y-1.5">
+                    {THEME_CATALOG.map((theme) => {
+                      const selected = theme.id === currentTheme;
+                      return (
+                        <button
+                          key={theme.id}
+                          type="button"
+                          onClick={() => handleSelectTheme(theme)}
+                          className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                            selected
+                              ? 'border-stone-900 bg-stone-900 text-white'
+                              : 'border-stone-200 bg-white text-stone-800 hover:border-stone-400'
+                          }`}
+                        >
+                          <span className="text-xs font-semibold">{theme.name}</span>
+                          <span
+                            className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                              selected ? 'bg-white/15 text-white' : TIER_LABEL_CLASS[theme.minTier]
+                            }`}
+                          >
+                            {theme.minTier}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-5 py-3.5 border-t border-stone-200 bg-stone-50 flex items-center justify-between gap-3">
+                <Link
+                  href="/"
+                  className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-600 hover:text-stone-900"
+                >
+                  ← Beranda
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="px-5 py-2 rounded-full bg-stone-900 text-white text-[10px] font-bold uppercase tracking-[0.2em] cursor-pointer"
+                >
+                  Terapkan
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

@@ -31,6 +31,13 @@ const PALETTES = {
     accent: 'text-[#E3B56C]',
     border: 'border-[#D4A359]/40',
   },
+  'emerald-keraton': {
+    bg: 'bg-[#10201A]',
+    textMain: 'text-[#F3F2EA]',
+    textMuted: 'text-[#BCC9C1]',
+    accent: 'text-[#DFBD78]',
+    border: 'border-[#D8B268]/40',
+  },
 };
 
 export default function HeritageHero({ data, imgSampul, colorVariant }) {
@@ -46,8 +53,6 @@ export default function HeritageHero({ data, imgSampul, colorVariant }) {
       year: 'numeric',
     });
   };
-
-  const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
 
   return (
     <section

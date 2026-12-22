@@ -8,6 +8,7 @@ const PALETTES = {
   'ivory-gold': { bg: 'bg-white', textMain: 'text-[#2D2216]', textMuted: 'text-[#6D5B47]', accent: 'text-[#B2832A]', border: 'border-[#C59B43]/40', card: 'bg-[#F8F3EA]', btn: 'bg-[#2D2216] text-white hover:bg-[#463624]' },
   'indigo-batik': { bg: 'bg-[#151F34]', textMain: 'text-[#F3F4F8]', textMuted: 'text-[#B0BED4]', accent: 'text-[#E1B66B]', border: 'border-[#D3A85E]/40', card: 'bg-[#101829]', btn: 'bg-[#E1B66B] text-[#101829] hover:bg-[#ECC57F]' },
   maroon: { bg: 'bg-[#331419]', textMain: 'text-[#FAF2EB]', textMuted: 'text-[#D8BFC2]', accent: 'text-[#E3B56C]', border: 'border-[#D4A359]/40', card: 'bg-[#2A1014]', btn: 'bg-[#E3B56C] text-[#2A1014] hover:bg-[#F0C682]' },
+  'emerald-keraton': { bg: 'bg-[#172E25]', textMain: 'text-[#F3F2EA]', textMuted: 'text-[#BCC9C1]', accent: 'text-[#DFBD78]', border: 'border-[#D8B268]/40', card: 'bg-[#10201A]', btn: 'bg-[#DFBD78] text-[#10201A] hover:bg-[#ECD094]' },
 };
 
 export default function HeritageGift({ data, colorVariant }) {

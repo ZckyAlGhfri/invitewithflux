@@ -171,5 +171,5 @@ export default async function InvitationPage({ params, searchParams }) {
       ? unwrappedSearchParams.to
       : 'Tamu Undangan';
 
-  return <InvitationClient data={finalData} tamu={tamu} />;
+  return <InvitationClient data={finalData} tamu={tamu} isDemo={isDemoUrl} />;
 }

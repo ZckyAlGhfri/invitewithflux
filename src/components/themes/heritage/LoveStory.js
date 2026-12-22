@@ -7,6 +7,7 @@ const PALETTES = {
   'ivory-gold': { bg: 'bg-[#F8F3EA]', textMain: 'text-[#2D2216]', textMuted: 'text-[#6D5B47]', accent: 'text-[#B2832A]', border: 'border-[#C59B43]/40', card: 'bg-white' },
   'indigo-batik': { bg: 'bg-[#101829]', textMain: 'text-[#F3F4F8]', textMuted: 'text-[#B0BED4]', accent: 'text-[#E1B66B]', border: 'border-[#D3A85E]/35', card: 'bg-[#18233A]' },
   maroon: { bg: 'bg-[#2A1014]', textMain: 'text-[#FAF2EB]', textMuted: 'text-[#D8BFC2]', accent: 'text-[#E3B56C]', border: 'border-[#D4A359]/35', card: 'bg-[#39171C]' },
+  'emerald-keraton': { bg: 'bg-[#10201A]', textMain: 'text-[#F3F2EA]', textMuted: 'text-[#BCC9C1]', accent: 'text-[#DFBD78]', border: 'border-[#D8B268]/35', card: 'bg-[#172E25]' },
 };
 
 export default function HeritageLoveStory({ data, colorVariant }) {

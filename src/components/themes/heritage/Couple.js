@@ -8,13 +8,13 @@ const PALETTES = {
   'ivory-gold': { bg: 'bg-white', textMain: 'text-[#2D2216]', textMuted: 'text-[#6D5B47]', accent: 'text-[#B2832A]', border: 'border-[#C59B43]/40' },
   'indigo-batik': { bg: 'bg-[#151F34]', textMain: 'text-[#F3F4F8]', textMuted: 'text-[#B0BED4]', accent: 'text-[#E1B66B]', border: 'border-[#D3A85E]/35' },
   maroon: { bg: 'bg-[#331419]', textMain: 'text-[#FAF2EB]', textMuted: 'text-[#D8BFC2]', accent: 'text-[#E3B56C]', border: 'border-[#D4A359]/35' },
+  'emerald-keraton': { bg: 'bg-[#172E25]', textMain: 'text-[#F3F2EA]', textMuted: 'text-[#BCC9C1]', accent: 'text-[#DFBD78]', border: 'border-[#D8B268]/35' },
 };
 
 export default function HeritageCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
   const preset = getGreetingPreset(data.salam_pembuka);
-  const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
 
   const fallbackAvatar =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23d6d3d1"/><circle cx="50" cy="38" r="15" fill="%2378716c"/><path d="M22 100c0-18 13-32 28-32s28 14 28 32z" fill="%2378716c"/></svg>';

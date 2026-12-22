@@ -1,0 +1,73 @@
+'use client';
+import Reveal from '@/components/Reveal';
+import { getVelvetPalette } from './palette';
+import { VelvetArchCrest } from '@/components/ThemeOrnaments';
+import { getGreetingPreset } from '@/lib/tierConfig';
+
+export default function VelvetHero({ data, imgSampul, colorVariant }) {
+  if (!data) return null;
+  const v = getVelvetPalette(colorVariant);
+  const preset = getGreetingPreset(data.salam_pembuka);
+
+  const formattedDate = data.tanggal_akad
+    ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : '';
+
+  return (
+    <section id="hero" className="relative px-4 sm:px-6 pt-6 sm:pt-10 pb-8 sm:pb-12 overflow-hidden">
+      <div className={`absolute inset-x-0 top-0 h-96 bg-gradient-to-b ${v.glow} pointer-events-none`} />
+
+      <div className={`relative max-w-3xl mx-auto border p-2 ${v.border} rounded-t-[10rem] sm:rounded-t-[16rem] rounded-b-2xl stationery-card-dark`}>
+        <div className={`relative border ${v.border} rounded-t-[9.5rem] sm:rounded-t-[15.5rem] rounded-b-xl ${v.card} px-6 sm:px-10 pt-14 sm:pt-16 pb-12 sm:pb-16 text-center`}>
+          <Reveal direction="down" delay={0.1}>
+            <p className={`text-[10px] font-bold uppercase tracking-[0.4em] mb-6 ${v.brass}`}>
+              {preset.kicker}
+            </p>
+          </Reveal>
+
+          <Reveal direction="up" delay={0.18}>
+            <div className={`w-52 h-68 sm:w-64 sm:h-80 mx-auto mb-8 p-2 rounded-t-full rounded-b-2xl border ${v.borderStrong}`}>
+              <img
+                src={imgSampul}
+                alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                className="w-full h-full object-cover rounded-t-full rounded-b-xl"
+                draggable="false"
+              />
+            </div>
+          </Reveal>
+
+          <Reveal direction="up" delay={0.28}>
+            <h2 className="text-4xl sm:text-6xl font-serif italic leading-[1.08] mb-3">
+              {data.nama_wanita}{' '}
+              <span className={`not-italic font-light mx-1 ${v.brassSoft}`}>&amp;</span>{' '}
+              {data.nama_pria}
+            </h2>
+          </Reveal>
+
+          {formattedDate && (
+            <Reveal direction="up" delay={0.34}>
+              <p className={`text-xs sm:text-sm font-medium uppercase tracking-[0.22em] ${v.brass}`}>
+                {formattedDate}
+              </p>
+            </Reveal>
+          )}
+
+          <VelvetArchCrest colorVariant={colorVariant} className="my-5" />
+
+          {data.quotes && (
+            <Reveal direction="up" delay={0.4}>
+              <p className={`text-xs sm:text-sm font-serif italic leading-relaxed max-w-md mx-auto whitespace-pre-line ${v.muted}`}>
+                &ldquo;{data.quotes}&rdquo;
+              </p>
+            </Reveal>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -21,6 +21,16 @@ export default function Hero({ data, imgSampul, colorVariant }) {
       primary: "text-rose-400",
       secondary: "text-rose-300",
       quote: "text-rose-500/30"
+    },
+    champagne: {
+      primary: "text-[#DFC597]",
+      secondary: "text-[#E5CFA8]",
+      quote: "text-[#E5CFA8]/30"
+    },
+    'emerald-noir': {
+      primary: "text-emerald-400",
+      secondary: "text-emerald-300",
+      quote: "text-emerald-500/30"
     }
   };
   const currentStyle = themeStyles[colorVariant] || themeStyles.gold;

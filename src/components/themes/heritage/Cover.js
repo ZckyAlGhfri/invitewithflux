@@ -33,6 +33,14 @@ const PALETTES = {
     accent: 'text-[#E3B56C]',
     btn: 'bg-[#E3B56C] hover:bg-[#F0C682] text-[#2A1014]',
   },
+  'emerald-keraton': {
+    bg: 'bg-[#10201A]',
+    card: 'bg-[#172E25] border-[#D8B268]/40',
+    textMain: 'text-[#F3F2EA]',
+    textMuted: 'text-[#BCC9C1]',
+    accent: 'text-[#DFBD78]',
+    btn: 'bg-[#DFBD78] hover:bg-[#ECD094] text-[#10201A]',
+  },
 };
 
 export default function HeritageCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {

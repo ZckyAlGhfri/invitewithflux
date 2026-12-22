@@ -8,6 +8,7 @@ const PALETTES = {
   'ivory-gold': { bg: 'bg-white', textMain: 'text-[#2D2216]', textMuted: 'text-[#6D5B47]', accent: 'text-[#B2832A]', border: 'border-[#C59B43]/45', card: 'bg-[#F8F3EA]', btn: 'bg-[#2D2216] text-[#F8F3EA] hover:bg-[#463624]', btnOutline: 'border-[#2D2216] text-[#2D2216] hover:bg-[#2D2216] hover:text-white' },
   'indigo-batik': { bg: 'bg-[#151F34]', textMain: 'text-[#F3F4F8]', textMuted: 'text-[#B0BED4]', accent: 'text-[#E1B66B]', border: 'border-[#D3A85E]/40', card: 'bg-[#101829]', btn: 'bg-[#E1B66B] text-[#101829] hover:bg-[#ECC57F]', btnOutline: 'border-[#E1B66B] text-[#E1B66B] hover:bg-[#E1B66B] hover:text-[#101829]' },
   maroon: { bg: 'bg-[#331419]', textMain: 'text-[#FAF2EB]', textMuted: 'text-[#D8BFC2]', accent: 'text-[#E3B56C]', border: 'border-[#D4A359]/40', card: 'bg-[#2A1014]', btn: 'bg-[#E3B56C] text-[#2A1014] hover:bg-[#F0C682]', btnOutline: 'border-[#E3B56C] text-[#E3B56C] hover:bg-[#E3B56C] hover:text-[#2A1014]' },
+  'emerald-keraton': { bg: 'bg-[#172E25]', textMain: 'text-[#F3F2EA]', textMuted: 'text-[#BCC9C1]', accent: 'text-[#DFBD78]', border: 'border-[#D8B268]/40', card: 'bg-[#10201A]', btn: 'bg-[#DFBD78] text-[#10201A] hover:bg-[#ECD094]', btnOutline: 'border-[#DFBD78] text-[#DFBD78] hover:bg-[#DFBD78] hover:text-[#10201A]' },
 };
 
 export default function HeritageEvent({ data, timeLeft, colorVariant }) {
@@ -66,8 +67,6 @@ export default function HeritageEvent({ data, timeLeft, colorVariant }) {
       link: data.map_link_resepsi,
     },
   ];
-
-  const textureClass = colorVariant === 'ivory-gold' ? 'texture-heritage-light' : 'texture-heritage';
 
   return (
     <section id="event" className="py-16 sm:py-24 px-4 sm:px-6 bg-transparent">

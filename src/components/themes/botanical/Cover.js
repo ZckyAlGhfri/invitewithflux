@@ -6,6 +6,8 @@ const PALETTES = {
   terracotta: { bg: 'bg-[#F2E5DC]', card: 'bg-[#FFFCFA] border-[#EBD1C1]', textMain: 'text-[#4A261A]', textMuted: 'text-[#7E5445]', accent: 'text-[#A85032]', btn: 'bg-[#8F4026] hover:bg-[#A64E31] text-white' },
   blush: { bg: 'bg-[#F3E6EA]', card: 'bg-[#FFFCFD] border-[#EDD5DC]', textMain: 'text-[#4A2934]', textMuted: 'text-[#825966]', accent: 'text-[#A05069]', btn: 'bg-[#7E3F53] hover:bg-[#944D64] text-white' },
   olive: { bg: 'bg-[#ECEEE2]', card: 'bg-[#FDFDF9] border-[#DCE0C7]', textMain: 'text-[#31361F]', textMuted: 'text-[#666C4D]', accent: 'text-[#5E6831]', btn: 'bg-[#4B5326] hover:bg-[#5E6831] text-white' },
+  eucalyptus: { bg: 'bg-[#E6EEED]', card: 'bg-[#FAFCFC] border-[#CFE0DF]', textMain: 'text-[#213636]', textMuted: 'text-[#4F6B6B]', accent: 'text-[#3D6666]', btn: 'bg-[#2E5252] hover:bg-[#3B6868] text-white' },
+  cinnamon: { bg: 'bg-[#F0E6DE]', card: 'bg-[#FDFBF9] border-[#E0CEBF]', textMain: 'text-[#40281B]', textMuted: 'text-[#755340]', accent: 'text-[#7A4B33]', btn: 'bg-[#633B27] hover:bg-[#7A4B33] text-white' },
 };
 
 export default function BotanicalCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {

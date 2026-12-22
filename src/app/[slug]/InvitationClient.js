@@ -4,10 +4,13 @@ import Reveal from '@/components/Reveal';
 import Guestbook from '@/components/Guestbook';
 import ClosingSection from '@/components/ClosingSection';
 import InvitationFooter from '@/components/InvitationFooter';
+import DemoSwitcher from '@/components/DemoSwitcher';
 import useSecurity from '@/hooks/useSecurity';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getClassicPalette } from '@/components/themes/classic/palette';
 import { getLuxuryPalette } from '@/components/themes/luxury/palette';
+import { getCelestialPalette } from '@/components/themes/celestial/palette';
+import { getVelvetPalette } from '@/components/themes/velvet/palette';
 
 // IMPORT COMPONENT TEMA LUXURY
 import Cover from '@/components/themes/luxury/Cover';
@@ -59,12 +62,34 @@ import HeritageLoveStory from '@/components/themes/heritage/LoveStory';
 import HeritageGift from '@/components/themes/heritage/Gift';
 import HeritageFloatingNav from '@/components/themes/heritage/FloatingNav';
 
-export default function InvitationClient({ data, tamu }) {
+// IMPORT COMPONENT TEMA CELESTIAL
+import CelestialCover from '@/components/themes/celestial/Cover';
+import CelestialHero from '@/components/themes/celestial/Hero';
+import CelestialCouple from '@/components/themes/celestial/Couple';
+import CelestialEvent from '@/components/themes/celestial/Event';
+import CelestialGallery from '@/components/themes/celestial/Gallery';
+import CelestialLoveStory from '@/components/themes/celestial/LoveStory';
+import CelestialGift from '@/components/themes/celestial/Gift';
+import CelestialFloatingNav from '@/components/themes/celestial/FloatingNav';
+
+// IMPORT COMPONENT TEMA VELVET NOIR
+import VelvetCover from '@/components/themes/velvet/Cover';
+import VelvetHero from '@/components/themes/velvet/Hero';
+import VelvetCouple from '@/components/themes/velvet/Couple';
+import VelvetEvent from '@/components/themes/velvet/Event';
+import VelvetGallery from '@/components/themes/velvet/Gallery';
+import VelvetLoveStory from '@/components/themes/velvet/LoveStory';
+import VelvetGift from '@/components/themes/velvet/Gift';
+import VelvetFloatingNav from '@/components/themes/velvet/FloatingNav';
+
+export default function InvitationClient({ data, tamu, isDemo = false }) {
   useSecurity();
 
   const [isOpened, setIsOpened] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [demoColor, setDemoColor] = useState(data?.theme_color || 'default');
+  const [demoTier, setDemoTier] = useState(data?.tier || 'basic');
   const audioRef = useRef(null);
 
   useEffect(() => {
@@ -137,11 +162,23 @@ export default function InvitationClient({ data, tamu }) {
     'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000';
 
   const currentTheme = data.theme || 'luxury';
-  const colorVariant = data.theme_color || 'default';
-  const tierCfg = getTierConfig(data.tier);
+  const colorVariant = isDemo ? demoColor : data.theme_color || 'default';
+  const activeTier = isDemo ? demoTier : data.tier || 'basic';
+  const activeData = isDemo ? { ...data, tier: activeTier, theme_color: colorVariant } : data;
+  const tierCfg = getTierConfig(activeTier);
   const showLoveStory = tierCfg.allowLoveStory;
   const showGallery = tierCfg.maxGallery > 0 || tierCfg.allowVideoPrewedding;
   const showGift = tierCfg.allowDigitalGift || tierCfg.allowPhysicalGift || tierCfg.allowQris;
+
+  const demoControl = isDemo ? (
+    <DemoSwitcher
+      currentTheme={currentTheme}
+      currentColor={colorVariant}
+      currentTier={activeTier}
+      onColorChange={setDemoColor}
+      onTierChange={setDemoTier}
+    />
+  ) : null;
 
   // 1. TEMA BOTANICAL (1 continuous soft tinted paper canvas + floating watercolor stationery cards)
   if (currentTheme === 'botanical') {
@@ -150,13 +187,16 @@ export default function InvitationClient({ data, tamu }) {
       terracotta: { shell: 'bg-[#F0E2D8] text-[#4A261A]', border: 'border-[#E6C7B5]' },
       blush: { shell: 'bg-[#F2E4E8] text-[#4A2934]', border: 'border-[#E8CCD4]' },
       olive: { shell: 'bg-[#EAECE0] text-[#31361F]', border: 'border-[#D1D5BA]' },
+      eucalyptus: { shell: 'bg-[#E6EEED] text-[#213636]', border: 'border-[#C4D7D6]' },
+      cinnamon: { shell: 'bg-[#F0E6DE] text-[#40281B]', border: 'border-[#D7C0AD]' },
     };
     const bp = botPalettes[colorVariant] || botPalettes.sage;
 
     return (
       <div className={`${bp.shell} texture-paper min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
         <BotanicalCover
-          data={data}
+          data={activeData}
           isOpened={isOpened}
           handleOpen={handleOpen}
           tamu={tamu}
@@ -177,17 +217,17 @@ export default function InvitationClient({ data, tamu }) {
         </button>
 
         <div className="relative w-full">
-          <BotanicalHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
-          <BotanicalCouple data={data} colorVariant={colorVariant} />
-          {showLoveStory && <BotanicalLoveStory data={data} colorVariant={colorVariant} />}
-          <BotanicalEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-          {showGallery && <BotanicalGallery data={data} colorVariant={colorVariant} />}
-          {showGift && <BotanicalGift data={data} colorVariant={colorVariant} />}
+          <BotanicalHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <BotanicalCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <BotanicalLoveStory data={activeData} colorVariant={colorVariant} />}
+          <BotanicalEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <BotanicalGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <BotanicalGift data={activeData} colorVariant={colorVariant} />}
           <Reveal direction="up">
             <Guestbook invitationId={data.id} theme="botanical" colorVariant={colorVariant} />
           </Reveal>
-          <ClosingSection data={data} theme="botanical" colorVariant={colorVariant} />
-          <InvitationFooter data={data} theme="botanical" colorVariant={colorVariant} />
+          <ClosingSection data={activeData} theme="botanical" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="botanical" colorVariant={colorVariant} />
         </div>
         <BotanicalFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
       </div>
@@ -203,14 +243,17 @@ export default function InvitationClient({ data, tamu }) {
         ? 'bg-[#101829] text-[#F3F4F8]'
         : colorVariant === 'maroon'
         ? 'bg-[#2A1014] text-[#FAF2EB]'
+        : colorVariant === 'emerald-keraton'
+        ? 'bg-[#10201A] text-[#F3F2EA]'
         : isLightHeritage
         ? 'bg-[#F8F3EA] text-[#2D2216]'
         : 'bg-[#1D1510] text-[#F8EFE2]';
 
     return (
       <div className={`${heritageBg} ${heritageTexture} min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
         <HeritageCover
-          data={data}
+          data={activeData}
           isOpened={isOpened}
           handleOpen={handleOpen}
           tamu={tamu}
@@ -231,17 +274,17 @@ export default function InvitationClient({ data, tamu }) {
         </button>
 
         <div className="relative w-full">
-          <HeritageHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
-          <HeritageCouple data={data} colorVariant={colorVariant} />
-          {showLoveStory && <HeritageLoveStory data={data} colorVariant={colorVariant} />}
-          <HeritageEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-          {showGallery && <HeritageGallery data={data} colorVariant={colorVariant} />}
-          {showGift && <HeritageGift data={data} colorVariant={colorVariant} />}
+          <HeritageHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <HeritageCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <HeritageLoveStory data={activeData} colorVariant={colorVariant} />}
+          <HeritageEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <HeritageGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <HeritageGift data={activeData} colorVariant={colorVariant} />}
           <Reveal direction="up">
             <Guestbook invitationId={data.id} theme="heritage" colorVariant={colorVariant} />
           </Reveal>
-          <ClosingSection data={data} theme="heritage" colorVariant={colorVariant} />
-          <InvitationFooter data={data} theme="heritage" colorVariant={colorVariant} />
+          <ClosingSection data={activeData} theme="heritage" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="heritage" colorVariant={colorVariant} />
         </div>
         <HeritageFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
       </div>
@@ -253,8 +296,9 @@ export default function InvitationClient({ data, tamu }) {
     const c = getClassicPalette(colorVariant);
     return (
       <div className={`${c.canvas} texture-linen min-h-screen font-sans ${c.main} overflow-x-hidden relative`}>
+        {demoControl}
         <ClassicCover
-          data={data}
+          data={activeData}
           isOpened={isOpened}
           handleOpen={handleOpen}
           tamu={tamu}
@@ -275,17 +319,17 @@ export default function InvitationClient({ data, tamu }) {
         </button>
 
         <div className="relative w-full">
-          <ClassicHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
-          <ClassicCouple data={data} colorVariant={colorVariant} />
-          {showLoveStory && <ClassicLoveStory data={data} colorVariant={colorVariant} />}
-          <ClassicEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-          {showGallery && <ClassicGallery data={data} colorVariant={colorVariant} />}
-          {showGift && <ClassicGift data={data} colorVariant={colorVariant} />}
+          <ClassicHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <ClassicCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <ClassicLoveStory data={activeData} colorVariant={colorVariant} />}
+          <ClassicEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <ClassicGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <ClassicGift data={activeData} colorVariant={colorVariant} />}
           <Reveal direction="up">
             <Guestbook invitationId={data.id} theme="classic" colorVariant={colorVariant} />
           </Reveal>
-          <ClosingSection data={data} theme="classic" colorVariant={colorVariant} />
-          <InvitationFooter data={data} theme="classic" colorVariant={colorVariant} />
+          <ClosingSection data={activeData} theme="classic" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="classic" colorVariant={colorVariant} />
         </div>
         <ClassicFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
       </div>
@@ -296,8 +340,9 @@ export default function InvitationClient({ data, tamu }) {
   if (currentTheme === 'modern') {
     return (
       <div className="bg-[#100F0D] text-[#F5F0E6] min-h-screen font-sans overflow-x-hidden relative">
+        {demoControl}
         <ModernCover
-          data={data}
+          data={activeData}
           isOpened={isOpened}
           handleOpen={handleOpen}
           tamu={tamu}
@@ -318,29 +363,120 @@ export default function InvitationClient({ data, tamu }) {
         </button>
 
         <div className="relative w-full">
-          <ModernHero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
-          <ModernCouple data={data} colorVariant={colorVariant} />
-          {showLoveStory && <ModernLoveStory data={data} colorVariant={colorVariant} />}
-          <ModernEvent data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-          {showGallery && <ModernGallery data={data} colorVariant={colorVariant} />}
-          {showGift && <ModernGift data={data} colorVariant={colorVariant} />}
+          <ModernHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <ModernCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <ModernLoveStory data={activeData} colorVariant={colorVariant} />}
+          <ModernEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <ModernGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <ModernGift data={activeData} colorVariant={colorVariant} />}
           <Reveal direction="up">
             <Guestbook invitationId={data.id} theme="modern" colorVariant={colorVariant} />
           </Reveal>
-          <ClosingSection data={data} theme="modern" colorVariant={colorVariant} />
-          <InvitationFooter data={data} theme="modern" colorVariant={colorVariant} />
+          <ClosingSection data={activeData} theme="modern" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="modern" colorVariant={colorVariant} />
         </div>
         <ModernFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
       </div>
     );
   }
 
-  // 5. TEMA LUXURY (Unified full dark midnight obsidian + metallic accents)
+  // 5. TEMA CELESTIAL PEARL (Pearlescent watercolor wash + floating arch stationery cards)
+  if (currentTheme === 'celestial') {
+    const cel = getCelestialPalette(colorVariant);
+    return (
+      <div className={`${cel.shell} texture-paper min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
+        <CelestialCover
+          data={activeData}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        <button
+          type="button"
+          onClick={toggleAudio}
+          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${cel.musicBtn} backdrop-blur-md border rounded-full flex items-center justify-center shadow-md transition-all ${
+            isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
+          } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className="text-[11px] font-bold">{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <div className="relative w-full">
+          <CelestialHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <CelestialCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <CelestialLoveStory data={activeData} colorVariant={colorVariant} />}
+          <CelestialEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <CelestialGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <CelestialGift data={activeData} colorVariant={colorVariant} />}
+          <Reveal direction="up">
+            <Guestbook invitationId={data.id} theme="celestial" colorVariant={colorVariant} />
+          </Reveal>
+          <ClosingSection data={activeData} theme="celestial" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="celestial" colorVariant={colorVariant} />
+        </div>
+        <CelestialFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 6. TEMA VELVET NOIR (Haute-couture dark satin ballroom + antique brass arches)
+  if (currentTheme === 'velvet') {
+    const vel = getVelvetPalette(colorVariant);
+    return (
+      <div className={`${vel.shell} texture-obsidian min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
+        <VelvetCover
+          data={activeData}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        <button
+          type="button"
+          onClick={toggleAudio}
+          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${vel.musicBtn} backdrop-blur-md border rounded-full flex items-center justify-center shadow-xl transition-all ${
+            isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
+          } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className="text-[11px] font-bold">{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <div className="relative w-full">
+          <VelvetHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <VelvetCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <VelvetLoveStory data={activeData} colorVariant={colorVariant} />}
+          <VelvetEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <VelvetGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <VelvetGift data={activeData} colorVariant={colorVariant} />}
+          <Reveal direction="up">
+            <Guestbook invitationId={data.id} theme="velvet" colorVariant={colorVariant} />
+          </Reveal>
+          <ClosingSection data={activeData} theme="velvet" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="velvet" colorVariant={colorVariant} />
+        </div>
+        <VelvetFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 7. TEMA LUXURY (Unified full dark midnight obsidian + metallic accents)
   const lx = getLuxuryPalette(colorVariant);
   return (
     <div className={`bg-[#0A0D14] texture-obsidian min-h-screen font-sans text-[#F5F0E6] overflow-x-hidden relative ${lx.selection}`}>
+      {demoControl}
       <Cover
-        data={data}
+        data={activeData}
         isOpened={isOpened}
         handleOpen={handleOpen}
         tamu={tamu}
@@ -361,17 +497,17 @@ export default function InvitationClient({ data, tamu }) {
       </button>
 
       <div className="relative w-full">
-        <Hero data={data} imgSampul={imgSampul} colorVariant={colorVariant} />
-        <Couple data={data} colorVariant={colorVariant} />
-        {showLoveStory && <LoveStory data={data} colorVariant={colorVariant} />}
-        <Event data={data} timeLeft={timeLeft} colorVariant={colorVariant} />
-        {showGallery && <Gallery data={data} imgSampul={imgSampul} colorVariant={colorVariant} />}
-        {showGift && <Gift data={data} colorVariant={colorVariant} />}
+        <Hero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+        <Couple data={activeData} colorVariant={colorVariant} />
+        {showLoveStory && <LoveStory data={activeData} colorVariant={colorVariant} />}
+        <Event data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+        {showGallery && <Gallery data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />}
+        {showGift && <Gift data={activeData} colorVariant={colorVariant} />}
         <Reveal direction="up">
           <Guestbook invitationId={data.id} theme="luxury" colorVariant={colorVariant} />
         </Reveal>
-        <ClosingSection data={data} theme="luxury" colorVariant={colorVariant} />
-        <InvitationFooter data={data} theme="luxury" colorVariant={colorVariant} />
+        <ClosingSection data={activeData} theme="luxury" colorVariant={colorVariant} />
+        <InvitationFooter data={activeData} theme="luxury" colorVariant={colorVariant} />
       </div>
 
       <FloatingNav isOpened={isOpened} colorVariant={colorVariant} />
