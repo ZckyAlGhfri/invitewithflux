@@ -14,8 +14,8 @@ import {
 
 const TIER_SUMMARY = {
   basic: '2 foto · 1 rek · Tanpa Love Story/QRIS',
-  premium: '6 foto · QRIS · Love Story & Tata Tertib',
-  exclusive: '12 foto · Video YouTube · Kado Fisik',
+  premium: '6 foto · 5 rek · QRIS · 3 Story · 4 Rules',
+  exclusive: '12 foto · 10 rek · Video · Kado Fisik',
 };
 
 const TIER_LABEL_CLASS = {

@@ -1,10 +1,12 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 import { getLuxuryPalette } from './palette';
 import { LuxuryGoldHairline } from '@/components/ThemeOrnaments';
 
 export default function LoveStory({ data, colorVariant }) {
-  if (!data || !data.love_story) return null;
+  const tierCfg = getTierConfig(data?.tier);
+  if (!data || !data.love_story || !tierCfg.allowLoveStory) return null;
 
   let parsedStory = [];
   try {
@@ -12,7 +14,8 @@ export default function LoveStory({ data, colorVariant }) {
   } catch {
     parsedStory = [];
   }
-  if (!Array.isArray(parsedStory) || parsedStory.length === 0) return null;
+  const stories = Array.isArray(parsedStory) ? parsedStory.slice(0, tierCfg.maxLoveStory || 99) : [];
+  if (stories.length === 0) return null;
 
   const c = getLuxuryPalette(colorVariant);
 
@@ -31,7 +34,7 @@ export default function LoveStory({ data, colorVariant }) {
 
         <div className="relative pl-7 sm:pl-9 space-y-6">
           <div className={`absolute left-[6px] sm:left-[8px] top-3 bottom-3 w-px ${c.line}`} aria-hidden="true" />
-          {parsedStory.map((story, idx) => (
+          {stories.map((story, idx) => (
             <Reveal key={idx} direction="up" delay={idx * 0.08}>
               <div className={`relative p-6 sm:p-8 rounded-3xl bg-white/[0.03] backdrop-blur-sm border ${c.border} stationery-card-dark`}>
                 <span

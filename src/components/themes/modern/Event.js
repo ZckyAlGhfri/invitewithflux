@@ -67,6 +67,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
   } catch {
     parsedRules = [];
   }
+  const rules = Array.isArray(parsedRules) ? parsedRules.slice(0, tierCfg.maxHouseRules || 0) : [];
 
   const generateGCalLink = (title, date, time, location) => {
     if (!date || !time) return '#';
@@ -153,13 +154,13 @@ export default function Event({ data, timeLeft, colorVariant }) {
           </Reveal>
         </div>
 
-        {tierCfg.allowHouseRules && parsedRules.length > 0 && (
+        {tierCfg.allowHouseRules && rules.length > 0 && (
           <div className="mt-16 pt-12 border-t border-white/15">
             <h3 className="text-2xl font-serif italic text-[#F5F0E6] text-center mb-8">
               Tata Tertib Acara
             </h3>
-            <div className={getRulesGridClass(parsedRules.length)}>
-              {parsedRules.map((rule, idx) => (
+            <div className={getRulesGridClass(rules.length)}>
+              {rules.map((rule, idx) => (
                 <div key={idx} className="p-5 border border-white/15 bg-white/[0.02] text-center flex items-center justify-center">
                   <p className="text-xs sm:text-sm text-[#F5F0E6]/70 leading-relaxed">{rule.text}</p>
                 </div>

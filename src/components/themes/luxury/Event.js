@@ -29,6 +29,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
   } catch {
     parsedRules = [];
   }
+  const rules = Array.isArray(parsedRules) ? parsedRules.slice(0, tierCfg.maxHouseRules || 0) : [];
 
   const generateGCalLink = (title, date, time, location) => {
     if (!date || !time) return '#';
@@ -134,7 +135,7 @@ export default function Event({ data, timeLeft, colorVariant }) {
           ))}
         </div>
 
-        {tierCfg.allowHouseRules && parsedRules.length > 0 && (
+        {tierCfg.allowHouseRules && rules.length > 0 && (
           <div className={`mt-16 pt-12 border-t ${c.border}`}>
             <div className="text-center mb-8">
               <p className={`text-[10px] font-bold tracking-[0.38em] uppercase ${c.accent} mb-2`}>
@@ -144,8 +145,8 @@ export default function Event({ data, timeLeft, colorVariant }) {
                 Tata Tertib Acara
               </h3>
             </div>
-            <div className={getRulesGridClass(parsedRules.length)}>
-              {parsedRules.map((rule, idx) => (
+            <div className={getRulesGridClass(rules.length)}>
+              {rules.map((rule, idx) => (
                 <div
                   key={idx}
                   className={`p-5 rounded-2xl bg-white/[0.03] border ${c.border} text-center flex items-center justify-center`}

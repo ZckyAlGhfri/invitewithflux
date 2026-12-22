@@ -30,11 +30,80 @@ const supabaseServiceKey = cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const hasSupabasePublic = Boolean(supabaseUrl && supabaseAnonKey);
 
+const DEMO_VIDEO_URL = 'https://youtu.be/UAS_I8IrFyg';
+
+const DEMO_QRIS_DATA_URI =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+      <rect width="240" height="240" rx="16" fill="#FFFFFF"/>
+      <rect x="10" y="10" width="220" height="220" rx="10" fill="none" stroke="#1E293B" stroke-width="2" stroke-opacity="0.14"/>
+      <text x="120" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="3" fill="#0F172A">QRIS</text>
+      <text x="120" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" letter-spacing="1.5" fill="#64748B">CONTOH KODE DEMO</text>
+      <g fill="#0F172A">
+        <rect x="34" y="60" width="44" height="44" rx="4"/><rect x="41" y="67" width="30" height="30" rx="2" fill="#FFF"/><rect x="48" y="74" width="16" height="16" rx="1"/>
+        <rect x="162" y="60" width="44" height="44" rx="4"/><rect x="169" y="67" width="30" height="30" rx="2" fill="#FFF"/><rect x="176" y="74" width="16" height="16" rx="1"/>
+        <rect x="34" y="160" width="44" height="44" rx="4"/><rect x="41" y="167" width="30" height="30" rx="2" fill="#FFF"/><rect x="48" y="174" width="16" height="16" rx="1"/>
+        <rect x="92" y="62" width="10" height="10"/><rect x="110" y="62" width="10" height="10"/><rect x="128" y="62" width="10" height="10"/><rect x="144" y="62" width="10" height="10"/>
+        <rect x="92" y="78" width="10" height="10"/><rect x="118" y="78" width="18" height="10"/><rect x="144" y="78" width="10" height="10"/>
+        <rect x="92" y="96" width="18" height="10"/><rect x="120" y="96" width="10" height="10"/><rect x="138" y="96" width="16" height="10"/>
+        <rect x="34" y="114" width="12" height="12"/><rect x="54" y="114" width="18" height="12"/><rect x="80" y="114" width="12" height="12"/>
+        <rect x="102" y="114" width="36" height="36" rx="5" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+        <text x="120" y="136" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#B45309">FW</text>
+        <rect x="148" y="114" width="12" height="12"/><rect x="168" y="114" width="18" height="12"/><rect x="194" y="114" width="12" height="12"/>
+        <rect x="34" y="136" width="22" height="12"/><rect x="64" y="136" width="28" height="12"/>
+        <rect x="148" y="136" width="22" height="12"/><rect x="180" y="136" width="26" height="12"/>
+        <rect x="92" y="162" width="14" height="10"/><rect x="114" y="162" width="10" height="10"/><rect x="134" y="162" width="20" height="10"/><rect x="164" y="162" width="12" height="10"/><rect x="184" y="162" width="22" height="10"/>
+        <rect x="92" y="178" width="10" height="12"/><rect x="110" y="178" width="26" height="12"/><rect x="144" y="178" width="12" height="12"/><rect x="164" y="178" width="20" height="12"/><rect x="194" y="178" width="12" height="12"/>
+        <rect x="92" y="196" width="22" height="10"/><rect x="122" y="196" width="14" height="10"/><rect x="144" y="196" width="26" height="10"/><rect x="178" y="196" width="28" height="10"/>
+      </g>
+    </svg>`
+  );
+
+const DEMO_GALLERY_POOL = [
+  'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=900',
+  'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=900',
+  'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=900',
+  'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=900',
+  'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=900',
+  'https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=900',
+  'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=900',
+  'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=900',
+  'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?q=80&w=900',
+  'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=900',
+  'https://images.unsplash.com/photo-1537633552985-df8429e8048b?q=80&w=900',
+  'https://images.unsplash.com/photo-1591604466107-ec97de577aff?q=80&w=900',
+];
+
+function makeDemoGalleries(invitationId, startOffset = 0) {
+  return Array.from({ length: 12 }, (_, idx) => ({
+    id: `${invitationId}-g-${idx + 1}`,
+    invitation_id: invitationId,
+    image_url: DEMO_GALLERY_POOL[(idx + startOffset) % DEMO_GALLERY_POOL.length],
+    position: idx,
+  }));
+}
+
+function makeDemoBanks(invitationId, brideName, groomName, seed = 1000) {
+  const s = (n) => String(seed + n);
+  return [
+    { id: `${invitationId}-b-1`, invitation_id: invitationId, bank_name: 'BCA', account_number: `882019${s(11)}`, account_name: brideName },
+    { id: `${invitationId}-b-2`, invitation_id: invitationId, bank_name: 'Mandiri', account_number: `124009876${s(22)}`, account_name: groomName },
+    { id: `${invitationId}-b-3`, invitation_id: invitationId, bank_name: 'BNI', account_number: `044812${s(33)}`, account_name: brideName },
+    { id: `${invitationId}-b-4`, invitation_id: invitationId, bank_name: 'BRI', account_number: `03410100${s(44)}503`, account_name: groomName },
+    { id: `${invitationId}-b-5`, invitation_id: invitationId, bank_name: 'BSI', account_number: `719283${s(55)}`, account_name: brideName },
+    { id: `${invitationId}-b-6`, invitation_id: invitationId, bank_name: 'CIMB Niaga', account_number: `705819${s(66)}`, account_name: groomName },
+    { id: `${invitationId}-b-7`, invitation_id: invitationId, bank_name: 'Bank Permata', account_number: `412890${s(77)}`, account_name: brideName },
+    { id: `${invitationId}-b-8`, invitation_id: invitationId, bank_name: 'GoPay', account_number: `08123456${s(88)}`, account_name: brideName },
+    { id: `${invitationId}-b-9`, invitation_id: invitationId, bank_name: 'OVO', account_number: `08571122${s(99)}`, account_name: groomName },
+    { id: `${invitationId}-b-10`, invitation_id: invitationId, bank_name: 'DANA', account_number: `08139988${s(10)}`, account_name: brideName },
+  ];
+}
+
 function createInitialMockStore() {
   const now = new Date().toISOString();
   const futureDate = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   const expiresOneYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
-  const expiresSixMonths = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString();
 
   return {
     invitations: [
@@ -70,18 +139,24 @@ function createInitialMockStore() {
         tempat_resepsi: 'Grand Ballroom Kempinski, Jakarta Pusat',
         map_link_resepsi: 'https://maps.google.com',
         alamat_kado_fisik: 'Jl. Kemang Raya No. 88, Jakarta Selatan 12730',
+        qris_url: DEMO_QRIS_DATA_URI,
         music_url: '/music/DieWithASmile.mp3',
-        video_prewedding: 'https://youtu.be/dQw4w9WgXcQ',
+        video_prewedding: DEMO_VIDEO_URL,
         quotes: 'Cinta tidak berupa tatapan satu sama lain, tetapi memandang ke luar bersama ke arah yang sama.',
         house_rules: JSON.stringify([
           { icon: 'clock', text: 'Mohon hadir 15 menit sebelum acara dimulai' },
           { icon: 'dress', text: 'Dress code: Formal / Batik Elegan' },
-          { icon: 'camera', text: 'Abadikan momen dengan tagar #SarahNaufal' }
+          { icon: 'camera', text: 'Abadikan momen dengan tagar #SarahNaufal' },
+          { icon: 'phone', text: 'Mohon atur ponsel ke mode hening saat akad' },
+          { icon: 'heart', text: 'Doa restu Anda merupakan kado terindah' },
+          { icon: 'users', text: 'Konfirmasi kehadiran melalui kolom RSVP di bawah' }
         ]),
         love_story: JSON.stringify([
-          { year: '2021', title: 'Pertama Bertemu', text: 'Dipertemukan dalam sebuah proyek kolaborasi di Jakarta.' },
-          { year: '2023', title: 'Komitmen Bersama', text: 'Memutuskan untuk melangkah ke jenjang yang lebih serius.' },
-          { year: '2025', title: 'Lamaran', text: 'Dihadiri keluarga tercinta dalam suasana hangat dan penuh syukur.' }
+          { year: '2020', title: 'Pertama Bertemu', text: 'Dipertemukan dalam sebuah proyek kolaborasi di Jakarta Selatan.' },
+          { year: '2021', title: 'Menjadi Sahabat', text: 'Berbagai diskusi ringan berkembang menjadi rasa saling percaya.' },
+          { year: '2022', title: 'Komitmen Bersama', text: 'Memutuskan untuk melangkah serius dengan restu kedua pihak.' },
+          { year: '2024', title: 'Pertunangan', text: 'Keluarga besar bertemu dalam suasana hangat dan penuh syukur.' },
+          { year: '2026', title: 'Hari Bahagia', text: 'Mengikat janji suci pernikahan untuk menua bersama.' }
         ]),
         created_at: now,
         updated_at: now,
@@ -118,16 +193,24 @@ function createInitialMockStore() {
         tempat_resepsi: 'Kasultanan Ballroom, Yogyakarta',
         map_link_resepsi: 'https://maps.google.com',
         alamat_kado_fisik: 'Jl. Malioboro No. 45, Yogyakarta 55271',
+        qris_url: DEMO_QRIS_DATA_URI,
         music_url: '/music/AThousandYears.mp3',
-        video_prewedding: null,
+        video_prewedding: DEMO_VIDEO_URL,
         quotes: 'Di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu agar kamu merasa tenteram kepadanya. (QS. Ar-Rum: 21)',
         house_rules: JSON.stringify([
           { icon: 'clock', text: 'Acara dimulai tepat waktu pukul 09.00 WIB' },
-          { icon: 'dress', text: 'Busana: Kebaya / Batik Tradisional' }
+          { icon: 'dress', text: 'Busana: Kebaya / Batik Tradisional Elegan' },
+          { icon: 'camera', text: 'Mohon tidak menghalangi jalur fotografer saat akad' },
+          { icon: 'phone', text: 'Atur ponsel dalam mode getar selama prosesi' },
+          { icon: 'heart', text: 'Kehadiran dan doa restu Anda amat berarti' },
+          { icon: 'users', text: 'Silakan mengisi buku tamu digital sebelum hadir' }
         ]),
         love_story: JSON.stringify([
-          { year: '2020', title: 'Kampus Biru', text: 'Kisah bermula dari pertemuan singkat di perpustakaan kampus.' },
-          { year: '2024', title: 'Restu Orang Tua', text: 'Dua keluarga bersatu merestui niat suci kami.' }
+          { year: '2019', title: 'Kampus Biru', text: 'Kisah bermula dari pertemuan singkat di perpustakaan kampus.' },
+          { year: '2021', title: 'Wisuda Bersama', text: 'Saling mendampingi hingga menyelesaikan masa studi dengan bangga.' },
+          { year: '2023', title: 'Menata Karier', text: 'Menjalani hari-hari dewasa sambil terus menjaga komunikasi.' },
+          { year: '2025', title: 'Restu Orang Tua', text: 'Dua keluarga bersatu merestui niat suci kami.' },
+          { year: '2026', title: 'Akad & Resepsi', text: 'Memulai lembaran baru sebagai keluarga yang sakinah.' }
         ]),
         created_at: now,
         updated_at: now,
@@ -137,13 +220,13 @@ function createInitialMockStore() {
         slug: 'demo-botanical',
         order_code: 'FLX-DEMO-003',
         status: 'published',
-        tier: 'premium',
+        tier: 'exclusive',
         theme: 'botanical',
         theme_color: 'sage',
         is_locked: false,
         onboard_token: null,
         edit_token: 'demo-edit-botanical',
-        expires_at: expiresSixMonths,
+        expires_at: expiresOneYear,
         nama_wanita: 'Nadia',
         nama_lengkap_wanita: 'Nadia Larasati, S.Ars.',
         nama_ayah_wanita: 'Agus Salim',
@@ -163,17 +246,25 @@ function createInitialMockStore() {
         waktu_resepsi: '12:30',
         tempat_resepsi: 'Glasshouse Conservatory, Sentul',
         map_link_resepsi: 'https://maps.google.com',
-        alamat_kado_fisik: null,
+        alamat_kado_fisik: 'Jl. Padjajaran Indah No. 17, Bogor 16143',
+        qris_url: DEMO_QRIS_DATA_URI,
         music_url: '/music/LaguPernikahanKita.mp3',
-        video_prewedding: null,
+        video_prewedding: DEMO_VIDEO_URL,
         quotes: 'Seperti akar yang saling menguatkan dalam diam, cinta tumbuh menjadi rumah yang teduh.',
         house_rules: JSON.stringify([
           { icon: 'dress', text: 'Garden Attire: Sage, Cream, atau Earth Tones' },
-          { icon: 'clock', text: 'Pintu taman dibuka 20 menit sebelum akad' }
+          { icon: 'clock', text: 'Pintu taman dibuka 20 menit sebelum akad' },
+          { icon: 'camera', text: 'Bagikan momen dengan tagar #NadiaDimas' },
+          { icon: 'phone', text: 'Mode hening selama pembacaan janji suci' },
+          { icon: 'heart', text: 'Alas kaki nyaman disarankan untuk area taman' },
+          { icon: 'users', text: 'Mohon konfirmasi kehadiran melalui RSVP' }
         ]),
         love_story: JSON.stringify([
-          { year: '2021', title: 'Pameran Arsitektur', text: 'Bertemu saat mendiskusikan desain ruang terbuka hijau.' },
-          { year: '2024', title: 'Taman Hutan Kota', text: 'Berjanji untuk tumbuh bersama di setiap musim.' }
+          { year: '2020', title: 'Pameran Arsitektur', text: 'Bertemu saat mendiskusikan desain ruang terbuka hijau.' },
+          { year: '2022', title: 'Proyek Taman Kota', text: 'Bekerja bersama merancang ruang publik di Bogor.' },
+          { year: '2023', title: 'Hujan Pertama', text: 'Menyadari bahwa kenyamanan terbesar adalah pulang ke satu sama lain.' },
+          { year: '2025', title: 'Lamaran Hangat', text: 'Berjanji untuk tumbuh bersama di setiap musim.' },
+          { year: '2026', title: 'Awal Rumah Baru', text: 'Menyambut babak baru bersama seluruh keluarga tercinta.' }
         ]),
         created_at: now,
         updated_at: now,
@@ -210,16 +301,24 @@ function createInitialMockStore() {
         tempat_resepsi: 'Cliffside Sunset Pavilion, Uluwatu, Bali',
         map_link_resepsi: 'https://maps.google.com',
         alamat_kado_fisik: 'Jl. Pantai Indah No. 12, Jakarta Utara 14450',
+        qris_url: DEMO_QRIS_DATA_URI,
         music_url: '/music/UntilIFoundYou.mp3',
-        video_prewedding: null,
+        video_prewedding: DEMO_VIDEO_URL,
         quotes: 'Dua jiwa namun satu pikiran, dua hati namun satu detak.',
         house_rules: JSON.stringify([
-          { icon: 'dress', text: 'Cocktail Attire / Earth Tones' },
-          { icon: 'phone', text: 'Unplugged ceremony during vows' }
+          { icon: 'dress', text: 'Cocktail Attire / Warm Earth Tones' },
+          { icon: 'phone', text: 'Unplugged ceremony during vows' },
+          { icon: 'clock', text: 'Arrival & welcome drink at 14.30 WIB' },
+          { icon: 'camera', text: 'Share your candid shots with #ClaraKevin' },
+          { icon: 'heart', text: 'Your presence is the greatest gift of all' },
+          { icon: 'users', text: 'Kindly RSVP before the reception date' }
         ]),
         love_story: JSON.stringify([
-          { year: '2022', title: 'First Coffee', text: 'Met at a specialty coffee shop in Senopati.' },
-          { year: '2024', title: 'She Said Yes', text: 'Proposed under the sunset sky in Bali.' }
+          { year: '2021', title: 'First Coffee', text: 'Met at a specialty coffee shop in Senopati on a rainy afternoon.' },
+          { year: '2022', title: 'City Lights', text: 'Weekend art gallery visits and late-night architectural walks.' },
+          { year: '2023', title: 'First Journey', text: 'Traveled across Kyoto together and learned the art of slowing down.' },
+          { year: '2025', title: 'She Said Yes', text: 'Proposed under the golden sunset sky in Uluwatu, Bali.' },
+          { year: '2026', title: 'Forever Begins', text: 'Celebrating our vows with family and closest friends.' }
         ]),
         created_at: now,
         updated_at: now,
@@ -256,17 +355,24 @@ function createInitialMockStore() {
         tempat_resepsi: 'Pendopo Sasono Utomo, Solo',
         map_link_resepsi: 'https://maps.google.com',
         alamat_kado_fisik: 'Jl. Diponegoro No. 21, Surakarta 57131',
+        qris_url: DEMO_QRIS_DATA_URI,
         music_url: '/music/chrisye-untukmu.mp3',
-        video_prewedding: 'https://youtu.be/dQw4w9WgXcQ',
+        video_prewedding: DEMO_VIDEO_URL,
         quotes: 'Tresno jalaran soko kulino, mugi tansah pinaringan berkah lan katentreman.',
         house_rules: JSON.stringify([
           { icon: 'dress', text: 'Busana Adat / Batik Tulis / Kebaya' },
-          { icon: 'clock', text: 'Prosesi Panggih dimulai pukul 09.30 WIB' }
+          { icon: 'clock', text: 'Prosesi Panggih dimulai pukul 09.30 WIB' },
+          { icon: 'phone', text: 'Mohon menjaga kekhidmatan selama prosesi adat' },
+          { icon: 'camera', text: 'Tagar resmi acara #SekarAryaHeritage' },
+          { icon: 'heart', text: 'Doa pangestu Bapak/Ibu sungguh kami harapkan' },
+          { icon: 'users', text: 'Konfirmasi rawuh melalui buku tamu digital' }
         ]),
         love_story: JSON.stringify([
           { year: '2019', title: 'Pertemuan Pertama', text: 'Berkenalan dalam acara pelestarian budaya di Surakarta.' },
-          { year: '2022', title: 'Menyatukan Langkah', text: 'Menjalin hubungan jarak jauh Jakarta - Yogyakarta.' },
-          { year: '2025', title: 'Srah-Srahan', text: 'Keluarga besar berkumpul mengikat janji suci.' }
+          { year: '2021', title: 'Jarak & Doa', text: 'Menjalin hubungan jarak jauh Jakarta dan Yogyakarta dengan penuh kesabaran.' },
+          { year: '2023', title: 'Silaturahmi Keluarga', text: 'Saling mengenal tradisi dan hangatnya dua keluarga besar.' },
+          { year: '2025', title: 'Srah-Srahan', text: 'Keluarga besar berkumpul mengikat janji suci adat Jawa.' },
+          { year: '2026', title: 'Pawiwahan Agung', text: 'Memulai kehidupan rumah tangga yang tenteram dan berkah.' }
         ]),
         created_at: now,
         updated_at: now,
@@ -303,19 +409,24 @@ function createInitialMockStore() {
         tempat_resepsi: 'Skyline Glass Terrace, Ubud, Bali',
         map_link_resepsi: 'https://maps.google.com',
         alamat_kado_fisik: 'Jl. Dharmawangsa Raya No. 8, Jakarta Selatan',
+        qris_url: DEMO_QRIS_DATA_URI,
         music_url: '/music/AThousandYears.mp3',
-        video_prewedding: 'https://youtu.be/dQw4w9WgXcQ',
+        video_prewedding: DEMO_VIDEO_URL,
         quotes: 'Di bawah langit yang sama, dua cahaya lembut menemukan rumahnya satu sama lain.',
         house_rules: JSON.stringify([
           { icon: 'dress', text: 'Soft Pastel, Pearl Ivory, atau Champagne' },
           { icon: 'clock', text: 'Registrasi tamu dibuka pukul 09.30 WIB' },
           { icon: 'camera', text: 'Abadikan momen dengan tagar #AureliaJulian' },
-          { icon: 'heart', text: 'Doa restu Anda adalah kado terindah' }
+          { icon: 'heart', text: 'Doa restu Anda adalah kado terindah' },
+          { icon: 'phone', text: 'Mohon atur ponsel ke mode hening saat janji suci' },
+          { icon: 'users', text: 'Konfirmasi kehadiran Anda pada formulir RSVP' }
         ]),
         love_story: JSON.stringify([
-          { year: '2021', title: 'Senja Pertama', text: 'Berkenalan di pameran seni kontemporer saat hujan reda.' },
-          { year: '2023', title: 'Menata Harapan', text: 'Saling menemani dalam setiap langkah dan mimpi baru.' },
-          { year: '2025', title: 'Janji Mutiara', text: 'Mengikat komitmen di hadapan kedua keluarga tercinta.' }
+          { year: '2020', title: 'Senja Pertama', text: 'Berkenalan di pameran seni kontemporer saat hujan reda.' },
+          { year: '2022', title: 'Langkah Searah', text: 'Belajar saling memahami dan mendukung impian masing-masing.' },
+          { year: '2023', title: 'Menata Harapan', text: 'Merencanakan masa depan dengan sederhana namun penuh makna.' },
+          { year: '2025', title: 'Janji Mutiara', text: 'Mengikat komitmen di hadapan kedua keluarga tercinta.' },
+          { year: '2026', title: 'Hari Penyatuan', text: 'Merayakan cinta lembut yang menjadi rumah selamanya.' }
         ]),
         created_at: now,
         updated_at: now,
@@ -352,19 +463,24 @@ function createInitialMockStore() {
         tempat_resepsi: 'Crystal Gala Hall, Senayan, Jakarta',
         map_link_resepsi: 'https://maps.google.com',
         alamat_kado_fisik: 'Tower Residence Lt. 18, SCBD, Jakarta Selatan',
+        qris_url: DEMO_QRIS_DATA_URI,
         music_url: '/music/DieWithASmile.mp3',
-        video_prewedding: 'https://youtu.be/dQw4w9WgXcQ',
+        video_prewedding: DEMO_VIDEO_URL,
         quotes: 'Cinta sejati tidak pernah terburu-buru; ia tenang, dalam, dan abadi seperti malam berbintang.',
         house_rules: JSON.stringify([
           { icon: 'dress', text: 'Black Tie / Evening Gown / Dark Velvet' },
           { icon: 'clock', text: 'Gala dinner dimulai tepat pukul 19.00 WIB' },
           { icon: 'phone', text: 'Mohon atur ponsel ke mode hening saat prosesi' },
-          { icon: 'heart', text: 'Kehadiran Anda merupakan kehormatan terbesar' }
+          { icon: 'heart', text: 'Kehadiran Anda merupakan kehormatan terbesar' },
+          { icon: 'camera', text: 'Gunakan tagar #BiancaAdrianGala saat berbagi foto' },
+          { icon: 'users', text: 'Harap konfirmasi kursi Anda pada menu RSVP' }
         ]),
         love_story: JSON.stringify([
           { year: '2020', title: 'Malam Pertama di Jakarta', text: 'Dipertemukan dalam jamuan amal tahunan di kawasan Senayan.' },
-          { year: '2023', title: 'Satu Arah', text: 'Memutuskan merencanakan masa depan bersama di tengah kesibukan masing-masing.' },
-          { year: '2025', title: 'Lamaran Malam', text: 'Mengikat janji suci di bawah cahaya lilin dan restu keluarga.' }
+          { year: '2021', title: 'Percakapan Panjang', text: 'Berjam-jam berbagi cerita tentang arsitektur dan musik klasik.' },
+          { year: '2023', title: 'Satu Arah', text: 'Memutuskan merencanakan masa depan bersama di tengah kesibukan.' },
+          { year: '2025', title: 'Lamaran Malam', text: 'Mengikat janji suci di bawah cahaya lilin dan restu keluarga.' },
+          { year: '2026', title: 'Gala Pernikahan', text: 'Mengundang kerabat terdekat merayakan malam penuh keanggunan.' }
         ]),
         created_at: now,
         updated_at: now,
@@ -408,40 +524,22 @@ function createInitialMockStore() {
       }
     ],
     bank_accounts: [
-      { id: 'b-1', invitation_id: 'demo-luxury-id', bank_name: 'BCA', account_number: '8820192837', account_name: 'Sarah Anderson' },
-      { id: 'b-2', invitation_id: 'demo-luxury-id', bank_name: 'Mandiri', account_number: '1240098765432', account_name: 'Naufal Farrel' },
-      { id: 'b-3', invitation_id: 'demo-classic-id', bank_name: 'BNI', account_number: '0448129012', account_name: 'Ayu Lestari' },
-      { id: 'b-4', invitation_id: 'demo-botanical-id', bank_name: 'BCA', account_number: '7182901122', account_name: 'Nadia Larasati' },
-      { id: 'b-5', invitation_id: 'demo-modern-id', bank_name: 'BCA', account_number: '5271908821', account_name: 'Clara Wijaya' },
-      { id: 'b-6', invitation_id: 'demo-heritage-id', bank_name: 'Mandiri', account_number: '1370009911882', account_name: 'Sekar Arum' },
-      { id: 'b-7', invitation_id: 'demo-celestial-id', bank_name: 'BCA', account_number: '6410283746', account_name: 'Aurelia Kirana' },
-      { id: 'b-8', invitation_id: 'demo-celestial-id', bank_name: 'Mandiri', account_number: '1240081927364', account_name: 'Julian Mahendra' },
-      { id: 'b-9', invitation_id: 'demo-velvet-id', bank_name: 'BCA', account_number: '7719203847', account_name: 'Bianca Natalia' },
-      { id: 'b-10', invitation_id: 'demo-velvet-id', bank_name: 'BNI', account_number: '0819283746', account_name: 'Adrian Darmawan' },
+      ...makeDemoBanks('demo-luxury-id', 'Sarah Anderson', 'Naufal Farrel', 1100),
+      ...makeDemoBanks('demo-classic-id', 'Ayu Lestari', 'Bagas Prasetyo', 2200),
+      ...makeDemoBanks('demo-botanical-id', 'Nadia Larasati', 'Dimas Anggara', 3300),
+      ...makeDemoBanks('demo-modern-id', 'Clara Wijaya', 'Kevin Hartono', 4400),
+      ...makeDemoBanks('demo-heritage-id', 'Sekar Arum', 'Arya Prabowo', 5500),
+      ...makeDemoBanks('demo-celestial-id', 'Aurelia Kirana', 'Julian Mahendra', 6600),
+      ...makeDemoBanks('demo-velvet-id', 'Bianca Natalia', 'Adrian Darmawan', 7700),
     ],
     galleries: [
-      { id: 'g-1', invitation_id: 'demo-luxury-id', image_url: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800', position: 0 },
-      { id: 'g-2', invitation_id: 'demo-luxury-id', image_url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800', position: 1 },
-      { id: 'g-3', invitation_id: 'demo-luxury-id', image_url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=800', position: 2 },
-      { id: 'g-4', invitation_id: 'demo-classic-id', image_url: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=800', position: 0 },
-      { id: 'g-5', invitation_id: 'demo-classic-id', image_url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=800', position: 1 },
-      { id: 'g-6', invitation_id: 'demo-botanical-id', image_url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=800', position: 0 },
-      { id: 'g-7', invitation_id: 'demo-botanical-id', image_url: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=800', position: 1 },
-      { id: 'g-8', invitation_id: 'demo-botanical-id', image_url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800', position: 2 },
-      { id: 'g-9', invitation_id: 'demo-modern-id', image_url: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=800', position: 0 },
-      { id: 'g-10', invitation_id: 'demo-modern-id', image_url: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=800', position: 1 },
-      { id: 'g-11', invitation_id: 'demo-heritage-id', image_url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=800', position: 0 },
-      { id: 'g-12', invitation_id: 'demo-heritage-id', image_url: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800', position: 1 },
-      { id: 'g-13', invitation_id: 'demo-heritage-id', image_url: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=800', position: 2 },
-      { id: 'g-14', invitation_id: 'demo-celestial-id', image_url: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=800', position: 0 },
-      { id: 'g-15', invitation_id: 'demo-celestial-id', image_url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=800', position: 1 },
-      { id: 'g-16', invitation_id: 'demo-celestial-id', image_url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800', position: 2 },
-      { id: 'g-17', invitation_id: 'demo-celestial-id', image_url: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800', position: 3 },
-      { id: 'g-18', invitation_id: 'demo-velvet-id', image_url: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=800', position: 0 },
-      { id: 'g-19', invitation_id: 'demo-velvet-id', image_url: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800', position: 1 },
-      { id: 'g-20', invitation_id: 'demo-velvet-id', image_url: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=800', position: 2 },
-      { id: 'g-21', invitation_id: 'demo-velvet-id', image_url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=800', position: 3 },
-      { id: 'g-22', invitation_id: 'demo-velvet-id', image_url: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=800', position: 4 },
+      ...makeDemoGalleries('demo-luxury-id', 0),
+      ...makeDemoGalleries('demo-classic-id', 3),
+      ...makeDemoGalleries('demo-botanical-id', 2),
+      ...makeDemoGalleries('demo-modern-id', 6),
+      ...makeDemoGalleries('demo-heritage-id', 4),
+      ...makeDemoGalleries('demo-celestial-id', 5),
+      ...makeDemoGalleries('demo-velvet-id', 7),
     ],
     guestbook: [
       { id: 'gb-1', invitation_id: 'demo-luxury-id', nama: 'Raka Pratama', kehadiran: 'Hadir', pesan: 'Selamat menempuh hidup baru Sarah & Naufal! Semoga sakinah mawaddah warahmah.', created_at: now },

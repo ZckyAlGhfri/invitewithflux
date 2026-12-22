@@ -135,16 +135,81 @@ body {
   will-change: opacity;
 }
 
+@keyframes goldSweep {
+  0% {
+    transform: translate3d(-135%, 0, 0) skewX(-20deg);
+  }
+  55%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+}
+
+@keyframes sheenSweepDark {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ambientBreath {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06);
+  }
+}
+
+.animate-gold-sweep {
+  animation: goldSweep 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+.animate-sheen-dark {
+  animation: sheenSweepDark 8s cubic-bezier(0.22, 1, 0.36, 1) 1.6s infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ambient-breath {
+  animation: ambientBreath 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sway-slow,
   .animate-sway-reverse,
   .animate-float-soft,
-  .animate-shimmer-soft {
+  .animate-shimmer-soft,
+  .animate-gold-sweep,
+  .animate-sheen-dark,
+  .animate-ambient-breath {
     animation: none !important;
   }
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Sembunyikan scrollbar horizontal untuk carousel mobile yang rapi */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Tambahan untuk scrollbar & utilitas rapi */

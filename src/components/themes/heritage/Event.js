@@ -36,6 +36,7 @@ export default function HeritageEvent({ data, timeLeft, colorVariant }) {
   } catch {
     parsedRules = [];
   }
+  const rules = Array.isArray(parsedRules) ? parsedRules.slice(0, tierCfg.maxHouseRules || 0) : [];
 
   const generateGCalLink = (title, date, time, location) => {
     if (!date || !time) return '#';
@@ -145,11 +146,11 @@ export default function HeritageEvent({ data, timeLeft, colorVariant }) {
           ))}
         </div>
 
-        {tierCfg.allowHouseRules && parsedRules.length > 0 && (
+        {tierCfg.allowHouseRules && rules.length > 0 && (
           <div className={`mt-20 pt-16 border-t ${c.border}`}>
             <h3 className={`text-2xl font-serif ${c.textMain} text-center mb-10`}>Tata Tertib Acara</h3>
-            <div className={getRulesGridClass(parsedRules.length)}>
-              {parsedRules.map((rule, idx) => (
+            <div className={getRulesGridClass(rules.length)}>
+              {rules.map((rule, idx) => (
                 <div key={idx} className={`p-4 sm:p-5 border ${c.border} ${c.card} text-center flex items-center justify-center`}>
                   <p className={`text-xs sm:text-sm ${c.textMuted} leading-relaxed`}>{rule.text}</p>
                 </div>

@@ -13,7 +13,8 @@ const PALETTES = {
 };
 
 export default function BotanicalLoveStory({ data, colorVariant }) {
-  if (!data || !data.love_story || !getTierConfig(data.tier).allowLoveStory) return null;
+  const tierCfg = getTierConfig(data?.tier);
+  if (!data || !data.love_story || !tierCfg.allowLoveStory) return null;
 
   let parsedStory = [];
   try {
@@ -21,7 +22,8 @@ export default function BotanicalLoveStory({ data, colorVariant }) {
   } catch {
     parsedStory = [];
   }
-  if (!Array.isArray(parsedStory) || parsedStory.length === 0) return null;
+  const stories = Array.isArray(parsedStory) ? parsedStory.slice(0, tierCfg.maxLoveStory || 99) : [];
+  if (stories.length === 0) return null;
 
   const c = PALETTES[colorVariant] || PALETTES.sage;
 
@@ -40,7 +42,7 @@ export default function BotanicalLoveStory({ data, colorVariant }) {
 
         <div className="relative max-w-xl mx-auto pl-7 sm:pl-9 space-y-8">
           <div className={`absolute left-[7px] sm:left-[9px] top-2 bottom-2 w-px ${c.line}`} aria-hidden="true" />
-          {parsedStory.map((story, idx) => (
+          {stories.map((story, idx) => (
             <Reveal key={idx} direction="up" delay={idx * 0.08}>
               <div className="relative">
                 <span

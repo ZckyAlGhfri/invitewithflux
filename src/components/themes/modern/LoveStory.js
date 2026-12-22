@@ -1,16 +1,19 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { getTierConfig } from '@/lib/tierConfig';
 import { getModernPalette } from './palette';
 
 export default function LoveStory({ data, colorVariant }) {
-  if (!data || !data.love_story) return null;
+  const tierCfg = getTierConfig(data?.tier);
+  if (!data || !data.love_story || !tierCfg.allowLoveStory) return null;
   let parsedStory = [];
   try {
     parsedStory = typeof data.love_story === 'string' ? JSON.parse(data.love_story) : data.love_story;
   } catch {
     parsedStory = [];
   }
-  if (!Array.isArray(parsedStory) || parsedStory.length === 0) return null;
+  const stories = Array.isArray(parsedStory) ? parsedStory.slice(0, tierCfg.maxLoveStory || 99) : [];
+  if (stories.length === 0) return null;
 
   const c = getModernPalette(colorVariant);
 
@@ -27,7 +30,7 @@ export default function LoveStory({ data, colorVariant }) {
         </Reveal>
 
         <div className="border-t border-white/15">
-          {parsedStory.map((story, idx) => (
+          {stories.map((story, idx) => (
             <Reveal key={idx} direction="up" delay={idx * 0.08}>
               <div className="py-8 border-b border-white/15 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline">
                 <p className={`sm:col-span-3 text-xs font-serif italic tracking-widest ${c.accent}`}>

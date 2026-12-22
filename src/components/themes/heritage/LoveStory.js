@@ -11,7 +11,8 @@ const PALETTES = {
 };
 
 export default function HeritageLoveStory({ data, colorVariant }) {
-  if (!data || !data.love_story || !getTierConfig(data.tier).allowLoveStory) return null;
+  const tierCfg = getTierConfig(data?.tier);
+  if (!data || !data.love_story || !tierCfg.allowLoveStory) return null;
 
   let parsedStory = [];
   try {
@@ -19,7 +20,8 @@ export default function HeritageLoveStory({ data, colorVariant }) {
   } catch {
     parsedStory = [];
   }
-  if (!Array.isArray(parsedStory) || parsedStory.length === 0) return null;
+  const stories = Array.isArray(parsedStory) ? parsedStory.slice(0, tierCfg.maxLoveStory || 99) : [];
+  if (stories.length === 0) return null;
 
   const c = PALETTES[colorVariant] || PALETTES.teak;
 
@@ -36,7 +38,7 @@ export default function HeritageLoveStory({ data, colorVariant }) {
         </div>
 
         <div className="space-y-6">
-          {parsedStory.map((story, idx) => (
+          {stories.map((story, idx) => (
             <Reveal key={idx} direction="up" delay={idx * 0.08}>
               <div className={`${c.card} border ${c.border} p-7 md:p-8 flex flex-col md:flex-row gap-4 md:gap-8 items-start`}>
                 <span className={`text-xs font-bold uppercase tracking-[0.25em] ${c.accent} border ${c.border} px-4 py-2 shrink-0`}>
