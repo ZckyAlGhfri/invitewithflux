@@ -827,7 +827,14 @@ export default function LandingClient({ templateSettings = [] }) {
             })}
           </div>
 
-          <SectionReveal reduced={shouldReduceMotion} delay={0.18} className="mt-12 text-center">
+          <SectionReveal reduced={shouldReduceMotion} delay={0.18} className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7">
+            <Link
+              href="/fitur"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 text-[#F2D58A] hover:bg-[#D4AF37]/20 text-xs font-semibold tracking-wide transition-colors whitespace-nowrap"
+            >
+              Detail Fitur &amp; Perbandingan Paket
+              <span aria-hidden="true">→</span>
+            </Link>
             <a
               href={`https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`}
               target="_blank"
@@ -929,19 +936,27 @@ export default function LandingClient({ templateSettings = [] }) {
                   <div className="grid grid-cols-2 gap-2">
                     {previewTheme.colors.map((col) => {
                       const active = col.id === previewActiveColor.id;
+                      const isSignatureLocked = Boolean(col.minTier && col.minTier !== previewTheme.minTier);
                       return (
                         <button
                           key={col.id}
                           type="button"
                           onClick={() => setPreviewColorId(col.id)}
-                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                          className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                             active
                               ? 'border-[#0E0D0B] bg-[#0E0D0B]/5 text-[#0E0D0B]'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
                           }`}
                         >
-                          <span className={`w-4 h-4 rounded-full border border-black/15 shrink-0 ${col.swatch}`} />
-                          <span className="text-xs font-medium truncate">{col.name}</span>
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span className={`w-4 h-4 rounded-full border border-black/15 shrink-0 ${col.swatch}`} />
+                            <span className="text-xs font-medium truncate">{col.name}</span>
+                          </span>
+                          {isSignatureLocked && (
+                            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-[#8A6619]">
+                              {col.minTier === 'exclusive' ? 'Excl' : 'Prem'}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -954,7 +969,7 @@ export default function LandingClient({ templateSettings = [] }) {
 
               <div className="p-4 sm:p-5 border-t border-slate-200 bg-white grid grid-cols-2 gap-3 shrink-0">
                 <Link
-                  href={`${previewTheme.demoSlug}?color=${previewActiveColor.id}&tier=${previewTheme.minTier}`}
+                  href={`${previewTheme.demoSlug}?color=${previewActiveColor.id}&tier=${previewActiveColor.minTier || previewTheme.minTier}`}
                   onClick={() => setPreviewTheme(null)}
                   className="py-3 px-4 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors text-center whitespace-nowrap"
                 >
@@ -963,7 +978,7 @@ export default function LandingClient({ templateSettings = [] }) {
                 <button
                   type="button"
                   onClick={() => {
-                    const targetTier = previewTheme.minTier;
+                    const targetTier = previewActiveColor.minTier || previewTheme.minTier;
                     const targetTheme = previewTheme.id;
                     setPreviewTheme(null);
                     openOrderModal(targetTier, targetTheme);

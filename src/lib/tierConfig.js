@@ -108,8 +108,8 @@ export const TIER_CONFIG = {
     allowAdminSetup: true,
     features: [
       { label: 'Aktif 1 tahun', included: true },
-      { label: 'Semua 7 Tema (+Heritage & Velvet Noir)', included: true },
-      { label: '12 Foto Galeri & Video Pre-Wedding YouTube', included: true },
+      { label: 'Semua 7 Tema + Warna Signature Exclusive', included: true },
+      { label: '12 Foto Galeri & Video (YouTube, TikTok, Reels)', included: true },
       { label: 'Love Story & Tata Tertib Tanpa Batas', included: true },
       { label: 'Multi-Rekening, QRIS & Alamat Kado Fisik', included: true },
       { label: 'Ekspor PDF Resmi & Preview WA Personal', included: true },
@@ -185,9 +185,9 @@ export const THEME_CATALOG = [
     colors: [
       { id: 'gold', name: 'Gold', swatch: 'bg-amber-400' },
       { id: 'silver', name: 'Silver', swatch: 'bg-slate-300' },
-      { id: 'rose-gold', name: 'Rose Gold', swatch: 'bg-rose-400' },
       { id: 'champagne', name: 'Champagne', swatch: 'bg-[#E5CFA8]' },
-      { id: 'emerald-noir', name: 'Emerald Noir', swatch: 'bg-emerald-500' },
+      { id: 'rose-gold', name: 'Rose Gold', swatch: 'bg-rose-400', minTier: 'premium' },
+      { id: 'emerald-noir', name: 'Emerald Noir', swatch: 'bg-emerald-500', minTier: 'exclusive' },
     ],
   },
   {
@@ -201,11 +201,11 @@ export const THEME_CATALOG = [
     colors: [
       { id: 'emerald', name: 'Deep Forest', swatch: 'bg-[#1D3B2E]' },
       { id: 'sapphire', name: 'Royal Navy', swatch: 'bg-[#1D3252]' },
-      { id: 'ruby', name: 'Burgundy', swatch: 'bg-[#562430]' },
       { id: 'gold', name: 'Warm Gold', swatch: 'bg-[#8C6A2E]' },
       { id: 'monochrome', name: 'Charcoal', swatch: 'bg-[#262421]' },
-      { id: 'mocha', name: 'Warm Mocha', swatch: 'bg-[#5C4332]' },
-      { id: 'sage', name: 'Antique Sage', swatch: 'bg-[#536655]' },
+      { id: 'sage', name: 'Antique Sage', swatch: 'bg-[#536655]', minTier: 'premium' },
+      { id: 'mocha', name: 'Warm Mocha', swatch: 'bg-[#5C4332]', minTier: 'premium' },
+      { id: 'ruby', name: 'Burgundy', swatch: 'bg-[#562430]', minTier: 'exclusive' },
     ],
   },
   {
@@ -221,8 +221,8 @@ export const THEME_CATALOG = [
       { id: 'terracotta', name: 'Terracotta', swatch: 'bg-[#A85032]' },
       { id: 'blush', name: 'Dusty Blush', swatch: 'bg-[#A05069]' },
       { id: 'olive', name: 'Deep Olive', swatch: 'bg-[#5E6831]' },
-      { id: 'eucalyptus', name: 'Eucalyptus', swatch: 'bg-[#4E6D6E]' },
-      { id: 'cinnamon', name: 'Cinnamon', swatch: 'bg-[#7A4B33]' },
+      { id: 'eucalyptus', name: 'Eucalyptus', swatch: 'bg-[#4E6D6E]', minTier: 'exclusive' },
+      { id: 'cinnamon', name: 'Cinnamon', swatch: 'bg-[#7A4B33]', minTier: 'exclusive' },
     ],
   },
   {
@@ -238,9 +238,9 @@ export const THEME_CATALOG = [
       { id: 'slate', name: 'Mist Slate', swatch: 'bg-[#C8D1DC]' },
       { id: 'indigo', name: 'Soft Indigo', swatch: 'bg-[#B5C0F0]' },
       { id: 'rose', name: 'Dusty Rose', swatch: 'bg-[#E5B5C0]' },
-      { id: 'teal', name: 'Sea Glass', swatch: 'bg-[#A6D3CB]' },
       { id: 'ivory', name: 'Warm Ivory', swatch: 'bg-[#EFE8DB]' },
-      { id: 'burgundy', name: 'Velvet Wine', swatch: 'bg-[#D28A96]' },
+      { id: 'teal', name: 'Sea Glass', swatch: 'bg-[#A6D3CB]', minTier: 'exclusive' },
+      { id: 'burgundy', name: 'Velvet Wine', swatch: 'bg-[#D28A96]', minTier: 'exclusive' },
     ],
   },
   {
@@ -254,8 +254,8 @@ export const THEME_CATALOG = [
     colors: [
       { id: 'pearl', name: 'Pearl Gold', swatch: 'bg-[#C9AE7C]' },
       { id: 'moonlight', name: 'Moonlight Blue', swatch: 'bg-[#6F869D]' },
-      { id: 'blossom', name: 'Silk Blush', swatch: 'bg-[#BA8490]' },
-      { id: 'lavender', name: 'Misty Lavender', swatch: 'bg-[#867BA2]' },
+      { id: 'blossom', name: 'Silk Blush', swatch: 'bg-[#BA8490]', minTier: 'exclusive' },
+      { id: 'lavender', name: 'Misty Lavender', swatch: 'bg-[#867BA2]', minTier: 'exclusive' },
     ],
   },
   {
@@ -371,6 +371,35 @@ export function getThemeById(themeId) {
 export function getDefaultColorForTheme(themeId) {
   const theme = getThemeById(themeId);
   return theme.colors[0]?.id || 'gold';
+}
+
+export function getColorMeta(themeId, colorId) {
+  const theme = getThemeById(themeId);
+  return theme.colors.find((c) => c.id === colorId) || theme.colors[0] || null;
+}
+
+export function getColorMinTier(themeId, colorId, dbSettings = null) {
+  const theme = dbSettings
+    ? mergeThemeSettings(dbSettings).find((t) => t.id === themeId) || getThemeById(themeId)
+    : getThemeById(themeId);
+  const color = theme.colors.find((c) => c.id === colorId);
+  if (!color || !color.minTier) return theme.minTier;
+  return getTierRank(color.minTier) >= getTierRank(theme.minTier) ? color.minTier : theme.minTier;
+}
+
+export function canUseColor(tier, themeId, colorId, dbSettings = null) {
+  const reqTier = getColorMinTier(themeId, colorId, dbSettings);
+  return getTierRank(tier) >= getTierRank(reqTier);
+}
+
+export function getAllowedColorsForTier(tier, themeId, dbSettings = null) {
+  const theme = getThemeById(themeId);
+  return theme.colors.filter((c) => canUseColor(tier, themeId, c.id, dbSettings));
+}
+
+export function getDefaultColorForTier(tier, themeId, dbSettings = null) {
+  const allowed = getAllowedColorsForTier(tier, themeId, dbSettings);
+  return allowed[0]?.id || getDefaultColorForTheme(themeId);
 }
 
 export function computeExpiryDate(tier, fromDate = new Date()) {

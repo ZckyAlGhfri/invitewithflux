@@ -547,14 +547,14 @@ export default function AdminEditPage() {
 
                     {tierCfg.allowVideoPrewedding && (
                       <div className="bg-amber-50/50 p-6 rounded-2xl border border-amber-200 mb-8">
-                        <h3 className="font-bold text-slate-800 mb-2">Video Pre-Wedding (YouTube)</h3>
-                        <p className="text-xs text-slate-500 mb-4">Tempel tautan YouTube Pre-Wedding untuk ditampilkan di bagian galeri.</p>
+                        <h3 className="font-bold text-slate-800 mb-2">Video Pre-Wedding (YouTube / Shorts / TikTok / Reels)</h3>
+                        <p className="text-xs text-slate-500 mb-4">YouTube &amp; Shorts diputar langsung di galeri; TikTok &amp; Instagram Reels tampil sebagai kartu poster rapi.</p>
                         <input
                           type="url"
                           name="videoPrewedding"
                           value={formData.videoPrewedding}
                           onChange={handleChange}
-                          placeholder="https://youtu.be/xxxxxxx"
+                          placeholder="https://youtu.be/... atau link Shorts / TikTok / Reels"
                           className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm"
                         />
                       </div>

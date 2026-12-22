@@ -15,7 +15,9 @@ import { deleteCloudinaryUrls } from '@/lib/cloudinary';
 import {
   getTierConfig,
   canUseTheme,
+  canUseColor,
   getDefaultColorForTheme,
+  getDefaultColorForTier,
   computeExpiryDate,
   THEME_CATALOG,
   GREETING_PRESETS,
@@ -97,7 +99,10 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateS
     : canUseTheme(tier, fallbackTheme, templateSettings)
     ? fallbackTheme
     : 'luxury';
-  const safeColor = formData.themeColor || getDefaultColorForTheme(safeTheme);
+  const requestedColor = formData.themeColor || getDefaultColorForTier(tier, safeTheme, templateSettings);
+  const safeColor = canUseColor(tier, safeTheme, requestedColor, templateSettings)
+    ? requestedColor
+    : getDefaultColorForTier(tier, safeTheme, templateSettings);
 
   const validGreetingIds = new Set(GREETING_PRESETS.map((p) => p.id));
   const safeSalamPembuka = validGreetingIds.has(formData.salamPembuka)

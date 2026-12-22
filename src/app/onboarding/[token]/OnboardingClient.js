@@ -11,7 +11,10 @@ import {
   mergeThemeSettings,
   getTierConfig,
   canUseTheme,
+  canUseColor,
+  getColorMinTier,
   getDefaultColorForTheme,
+  getDefaultColorForTier,
   getThemeById,
 } from '@/lib/tierConfig';
 
@@ -80,7 +83,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
   const totalSteps = 5;
 
   const handleThemeSelect = (selectedTheme) => {
-    const defaultColorForTheme = getDefaultColorForTheme(selectedTheme);
+    const defaultColorForTheme = getDefaultColorForTier(clientTier, selectedTheme, templateSettings);
     setFormData({ ...formData, theme: selectedTheme, themeColor: defaultColorForTheme });
   };
 
@@ -456,21 +459,36 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   </h3>
 
                   <div className="flex flex-wrap justify-center gap-3 md:gap-4 mb-8">
-                    {activeThemeMeta.colors.map((color) => (
-                      <button
-                        key={color.id}
-                        type="button"
-                        onClick={() => setFormData({ ...formData, themeColor: color.id })}
-                        className={`flex items-center gap-2 px-5 py-3 rounded-full font-bold text-xs transition-all ${
-                          formData.themeColor === color.id
-                            ? 'bg-white shadow-md border-2 border-slate-800 text-slate-900 scale-105'
-                            : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-100'
-                        }`}
-                      >
-                        <span className={`w-3 h-3 rounded-full ${color.swatch}`}></span>
-                        {color.name}
-                      </button>
-                    ))}
+                    {activeThemeMeta.colors.map((color) => {
+                      const colorAllowed = canUseColor(clientTier, formData.theme, color.id, templateSettings);
+                      const reqTier = getColorMinTier(formData.theme, color.id, templateSettings);
+                      return (
+                        <button
+                          key={color.id}
+                          type="button"
+                          onClick={() => {
+                            if (!colorAllowed) return;
+                            setFormData({ ...formData, themeColor: color.id });
+                          }}
+                          title={colorAllowed ? color.name : `Tersedia mulai paket ${reqTier}`}
+                          className={`flex items-center gap-2 px-5 py-3 rounded-full font-bold text-xs transition-all ${
+                            !colorAllowed
+                              ? 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed'
+                              : formData.themeColor === color.id
+                              ? 'bg-white shadow-md border-2 border-slate-800 text-slate-900 scale-105 cursor-pointer'
+                              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer'
+                          }`}
+                        >
+                          <span className={`w-3 h-3 rounded-full ${color.swatch} ${!colorAllowed ? 'opacity-50' : ''}`}></span>
+                          <span>{color.name}</span>
+                          {!colorAllowed && (
+                            <span className="text-[9px] uppercase tracking-wider text-amber-700">
+                              · {reqTier === 'exclusive' ? 'Excl' : 'Prem'}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
 
                   <div className="text-center pt-6 border-t border-slate-200">
@@ -559,16 +577,19 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   </h3>
                   <div className="bg-amber-50 p-6 rounded-2xl border border-amber-200">
                     <label className="block text-[11px] font-bold text-amber-700 uppercase tracking-widest mb-2">
-                      Link Video YouTube
+                      Link Video (YouTube, Shorts, TikTok, atau Instagram Reels)
                     </label>
                     <input
                       type="url"
                       name="videoPrewedding"
                       value={formData.videoPrewedding}
                       onChange={handleChange}
-                      placeholder="Paste link YouTube (Ex: https://youtu.be/...)"
+                      placeholder="https://youtu.be/... atau link Shorts / TikTok / Reels"
                       className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm"
                     />
+                    <p className="text-[11px] text-amber-800/80 mt-2 leading-relaxed">
+                      Video YouTube/Shorts diputar langsung di undangan. Link TikTok &amp; Instagram Reels tampil sebagai kartu poster rapi yang membuka aplikasinya.
+                    </p>
                   </div>
                 </div>
               )}
@@ -579,9 +600,17 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                     Galeri Foto Pre-Wedding
                   </h3>
                   <div className="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-slate-700 text-sm">Jumlah Foto Galeri</h4>
-                      <p className="text-[11px] text-slate-500 mt-1">Maksimal: {maxFoto} foto</p>
+                      <p className="text-[11px] text-slate-500 mt-1">
+                        Kuota terpakai: {Math.min(formData.fotoGaleri.filter(Boolean).length, maxFoto)} / {maxFoto} foto
+                      </p>
+                      <div className="w-full max-w-[200px] h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+                        <div
+                          className="h-full bg-amber-600 rounded-full transition-all duration-300"
+                          style={{ width: `${Math.min(100, Math.round((formData.fotoGaleri.filter(Boolean).length / Math.max(1, maxFoto)) * 100))}%` }}
+                        />
+                      </div>
                     </div>
                     <div className="flex items-center gap-3 bg-white p-2 rounded-xl border border-slate-200 shadow-sm w-fit">
                       <button type="button" onClick={() => setJumlahFoto(Math.max(1, jumlahFoto - 1))} className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold">-</button>

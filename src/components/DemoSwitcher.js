@@ -9,6 +9,7 @@ import {
   getTierConfig,
   getThemeById,
   getTierRank,
+  getColorMinTier,
   formatRupiah,
 } from '@/lib/tierConfig';
 
@@ -191,21 +192,30 @@ export default function DemoSwitcher({
                   <div className="grid grid-cols-2 gap-2">
                     {activeTheme.colors.map((col) => {
                       const selected = currentColor === col.id;
+                      const reqTier = getColorMinTier(currentTheme, col.id);
+                      const locked = getTierRank(currentTier) < getTierRank(reqTier);
                       return (
                         <button
                           key={col.id}
                           type="button"
                           onClick={() => handleSelectColor(col.id)}
-                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                          className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                             selected
                               ? 'border-stone-900 bg-stone-100'
                               : 'border-stone-200 bg-white hover:border-stone-300'
                           }`}
                         >
-                          <span className={`w-4 h-4 rounded-full shrink-0 border border-black/15 ${col.swatch}`} />
-                          <span className="text-xs font-medium text-stone-800 truncate">
-                            {col.name}
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span className={`w-4 h-4 rounded-full shrink-0 border border-black/15 ${col.swatch}`} />
+                            <span className="text-xs font-medium text-stone-800 truncate">
+                              {col.name}
+                            </span>
                           </span>
+                          {locked && (
+                            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-amber-800">
+                              {reqTier === 'exclusive' ? 'Excl' : 'Prem'}
+                            </span>
+                          )}
                         </button>
                       );
                     })}

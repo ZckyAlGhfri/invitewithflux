@@ -4,24 +4,28 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const FAQ_ITEMS = [
   {
-    q: 'Berapa lama proses pembuatan undangan hingga siap disebar?',
-    a: 'Setelah pesanan dikonfirmasi via WhatsApp, Anda langsung menerima tautan formulir pengisian data. Begitu data dan foto selesai diisi, undangan langsung aktif saat itu juga tanpa menunggu berhari-hari.',
+    q: 'Apa yang dimaksud dengan Slug / Link Undangan?',
+    a: 'Slug adalah bagian akhir alamat tautan undangan Anda — misalnya nama-pasangan pada alamat website. Di paket Basic dan Premium link dibuat otomatis agar rapi, sedangkan di paket Exclusive Anda bebas menentukan nama link pilihan sendiri (Custom Slug).',
   },
   {
-    q: 'Apakah data seperti tanggal, foto, atau rekening bisa diubah nanti?',
-    a: 'Bisa. Untuk paket Premium dan Exclusive, Anda mendapat akses Magic Edit 24/7 untuk memperbarui foto, jadwal acara, rekening, QRIS, hingga lokasi kapan saja. Pada paket Basic, revisi bisa dibantu admin.',
+    q: 'Apa itu Magic Edit? Apakah saya harus login atau bikin akun?',
+    a: 'Tidak perlu membuat akun atau mengingat password. Magic Edit adalah satu tautan rahasia khusus milik Anda untuk mengubah foto, jam acara, lokasi, rekening, hingga warna tema kapan saja selama masa aktif undangan berlangsung (tersedia di paket Premium & Exclusive).',
   },
   {
-    q: 'Bagaimana cara tamu mengirim tanda kasih melalui QRIS?',
-    a: 'Pada paket Premium dan Exclusive, bagian Wedding Gift menyediakan tab khusus QRIS lengkap dengan tombol Unduh Kartu QRIS (berdesain rapi sesuai tema), Bagikan QRIS, dan Perbesar — jadi tamu tidak perlu repot screenshot.',
+    q: 'Apa gunanya Dashboard RSVP & Ekspor PDF untuk acara saya?',
+    a: 'Setiap kali tamu mengisi konfirmasi kehadiran dan doa di undangan, datanya otomatis terkumpul rapi di satu halaman. Anda bisa langsung melihat berapa tamu yang pasti hadir atau berhalangan, lalu mengunduhnya menjadi daftar resmi PDF (paket Exclusive) atau CSV untuk panitia penerima tamu.',
   },
   {
-    q: 'Apakah nama tamu yang diundang bisa tampil otomatis di undangan?',
-    a: 'Ya, semua paket sudah mendukung sapaan nama tamu personal via parameter link (?to=Nama+Tamu). Khusus Premium dan Exclusive, nama tamu juga ikut tampil pada pratinjau kartu WhatsApp saat link dikirim.',
+    q: 'Bagaimana cara mengirim undangan dengan nama tamu yang berbeda-beda?',
+    a: 'Di dalam panel pengiriman Anda cukup mengetik nama tamu (misalnya “Budi & Keluarga”), lalu sistem otomatis menyiapkan link personal beserta pesan WhatsApp yang siap dikirim. Nama tamu akan langsung muncul di sampul undangan saat mereka membukanya.',
+  },
+  {
+    q: 'Bagaimana alur pemesanan sampai undangan siap disebarkan?',
+    a: 'Pilih paket dan tema favorit lalu hubungi admin via WhatsApp untuk konfirmasi. Setelah itu Anda menerima link formulir pengisian data yang mudah diisi dari HP. Begitu data dan foto selesai disimpan, undangan langsung aktif saat itu juga.',
   },
   {
     q: 'Apakah masa aktif undangan bisa diperpanjang jika acara mundur?',
-    a: 'Tentu bisa. Masa aktif mulai dari 3 bulan (Basic), 6 bulan (Premium), hingga 1 tahun (Exclusive), dan dapat diperpanjang kapan saja cukup dengan menghubungi admin melalui WhatsApp.',
+    a: 'Tentu bisa. Masa aktif mulai dari 3 bulan (Basic), 6 bulan (Premium), hingga 1 tahun (Exclusive). Jika acara berubah jadwal atau Anda ingin menyimpan undangan lebih lama, cukup hubungi admin WhatsApp kapan saja.',
   },
 ];
 

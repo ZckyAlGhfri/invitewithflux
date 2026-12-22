@@ -12,7 +12,10 @@ import {
   mergeThemeSettings,
   getTierConfig,
   canUseTheme,
+  canUseColor,
+  getColorMinTier,
   getDefaultColorForTheme,
+  getDefaultColorForTier,
   getThemeById,
 } from '@/lib/tierConfig';
 
@@ -22,6 +25,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState(1);
   const [toast, setToast] = useState(null);
+  const [hasUnsaved, setHasUnsaved] = useState(false);
 
   const notify = (text, type = 'success') => {
     setToast({ text, type });
@@ -133,17 +137,21 @@ export default function EditClient({ initialData, templateSettings = [] }) {
       })
     : null;
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setHasUnsaved(true);
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
   const handleSelectTheme = (themeId) => {
     if (!canUseTheme(formData.tier, themeId, templateSettings)) {
       notify('Tema ini tersedia pada paket lebih tinggi. Hubungi admin untuk upgrade.', 'error');
       return;
     }
+    setHasUnsaved(true);
     setFormData({
       ...formData,
       theme: themeId,
-      themeColor: getDefaultColorForTheme(themeId),
+      themeColor: getDefaultColorForTier(formData.tier, themeId, templateSettings),
     });
   };
 
@@ -336,6 +344,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
         throw new Error(json?.error || 'Gagal menyimpan perubahan data.');
       }
 
+      setHasUnsaved(false);
       notify('Perubahan data undangan berhasil disimpan.');
       router.refresh();
     } catch (err) {
@@ -414,7 +423,10 @@ export default function EditClient({ initialData, templateSettings = [] }) {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 className={`px-4 sm:px-5 py-3 sm:py-4 text-xs md:text-sm font-bold uppercase tracking-wide whitespace-nowrap transition-all relative ${
                   activeTab === tab.id ? 'text-amber-600' : 'text-slate-400 hover:text-slate-600'
                 }`}
@@ -478,21 +490,39 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                     <span className="text-xs font-bold text-slate-600 uppercase tracking-wider mr-2">
                       Warna {activeThemeMeta.name}:
                     </span>
-                    {activeThemeMeta.colors.map((color) => (
-                      <button
-                        key={color.id}
-                        type="button"
-                        onClick={() => setFormData({ ...formData, themeColor: color.id })}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                          formData.themeColor === color.id
-                            ? 'bg-slate-900 text-white shadow-sm'
-                            : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-                        }`}
-                      >
-                        <span className={`w-3 h-3 rounded-full ${color.swatch}`}></span>
-                        {color.name}
-                      </button>
-                    ))}
+                    {activeThemeMeta.colors.map((color) => {
+                      const colorAllowed = canUseColor(formData.tier, formData.theme, color.id, templateSettings);
+                      const reqTier = getColorMinTier(formData.theme, color.id, templateSettings);
+                      return (
+                        <button
+                          key={color.id}
+                          type="button"
+                          onClick={() => {
+                            if (!colorAllowed) {
+                              notify(`Warna ${color.name} tersedia mulai paket ${reqTier}. Hubungi admin untuk upgrade.`, 'error');
+                              return;
+                            }
+                            setHasUnsaved(true);
+                            setFormData({ ...formData, themeColor: color.id });
+                          }}
+                          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                            !colorAllowed
+                              ? 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed'
+                              : formData.themeColor === color.id
+                              ? 'bg-slate-900 text-white shadow-sm cursor-pointer'
+                              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer'
+                          }`}
+                        >
+                          <span className={`w-3 h-3 rounded-full ${color.swatch} ${!colorAllowed ? 'opacity-50' : ''}`}></span>
+                          <span>{color.name}</span>
+                          {!colorAllowed && (
+                            <span className="text-[9px] uppercase tracking-wider text-amber-700">
+                              · {reqTier === 'exclusive' ? 'Excl' : 'Prem'}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -600,23 +630,34 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                     {tierCfg.allowVideoPrewedding && (
                       <div className="bg-amber-50 p-6 rounded-2xl border border-amber-200">
                         <label className="block text-xs font-bold text-amber-800 uppercase tracking-wider mb-2">
-                          Video Pre-Wedding (YouTube - Khusus Exclusive)
+                          Video Pre-Wedding (YouTube, Shorts, TikTok, Reels)
                         </label>
                         <input
                           type="url"
                           name="videoPrewedding"
                           value={formData.videoPrewedding}
                           onChange={handleChange}
-                          placeholder="https://youtu.be/..."
+                          placeholder="https://youtu.be/... atau link Shorts / TikTok / Reels"
                           className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm"
                         />
+                        <p className="text-[11px] text-amber-800/80 mt-2 leading-relaxed">
+                          YouTube/Shorts diputar langsung di halaman. Link TikTok &amp; Instagram Reels tampil sebagai kartu poster yang membuka aplikasi aslinya.
+                        </p>
                       </div>
                     )}
 
                     <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <h3 className="font-bold text-slate-800">Jumlah Slot Foto</h3>
-                        <p className="text-xs text-slate-500 mt-1">Batas maksimal: {maxFoto} foto</p>
+                        <p className="text-xs text-slate-500 mt-1">
+                          Terpasang: {Math.min(formData.fotoGaleri.filter(Boolean).length, maxFoto)} / {maxFoto} foto
+                        </p>
+                        <div className="w-full max-w-[220px] h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+                          <div
+                            className="h-full bg-amber-600 rounded-full transition-all duration-300"
+                            style={{ width: `${Math.min(100, Math.round((formData.fotoGaleri.filter(Boolean).length / Math.max(1, maxFoto)) * 100))}%` }}
+                          />
+                        </div>
                       </div>
                       <div className="flex items-center gap-3 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
                         <button type="button" onClick={() => setJumlahFoto(Math.max(1, jumlahFoto - 1))} className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-lg">-</button>
@@ -1093,15 +1134,32 @@ export default function EditClient({ initialData, templateSettings = [] }) {
           </div>
         </form>
 
-        <div className="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 pb-5 flex items-center justify-center z-[100] sm:hidden">
-          <button
-            type="button"
-            onClick={() => document.querySelector('form').requestSubmit()}
-            disabled={isSubmitting}
-            className="w-full h-14 rounded-full font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2.5 text-base tracking-widest uppercase"
-          >
-            {isSubmitting ? 'Menyimpan...' : 'Simpan & Upload'}
-          </button>
+        <div className="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 pb-4 flex flex-col gap-2 z-[100] sm:hidden">
+          {hasUnsaved && (
+            <p className="text-[11px] font-semibold text-amber-700 text-center">
+              Ada perubahan yang belum disimpan
+            </p>
+          )}
+          <div className="flex items-center gap-2.5 w-full">
+            {initialData.slug && (
+              <a
+                href={`/${initialData.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-12 px-4 rounded-full border border-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider flex items-center justify-center shrink-0 whitespace-nowrap"
+              >
+                Lihat
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => document.querySelector('form')?.requestSubmit()}
+              disabled={isSubmitting}
+              className="flex-1 h-12 rounded-full font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-xs tracking-widest uppercase cursor-pointer"
+            >
+              {isSubmitting ? 'Menyimpan...' : 'Simpan & Upload'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -344,7 +344,7 @@ export default function InvitationFooter({
               onClick={() => setOpen(true)}
               className={`font-medium tracking-wide transition-colors underline-offset-4 hover:underline cursor-pointer ${s.link}`}
             >
-              Kredit &amp; Dukungan
+              Credit &amp; Support
             </button>
           </div>
         </div>
@@ -369,12 +369,12 @@ export default function InvitationFooter({
               exit={{ opacity: 0, y: 12, scale: 0.97 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full max-w-md border p-6 sm:p-8 shadow-2xl relative ${s.modal} ${roundedModal}`}
+              className={`w-full max-w-md border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${s.modal} ${roundedModal}`}
             >
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Tutup jendela kredit"
+                aria-label="Tutup jendela credit & support"
                 className={`absolute top-5 right-5 w-9 h-9 border flex items-center justify-center transition-colors cursor-pointer ${s.btnGhost} ${roundedBtn}`}
               >
                 <IconClose />
@@ -385,14 +385,14 @@ export default function InvitationFooter({
                   Atribusi &amp; Info
                 </p>
                 <h3 id="attribution-modal-title" className="text-2xl font-serif italic">
-                  Kredit &amp; Dukungan
+                  Credit &amp; Support
                 </h3>
               </div>
 
               <div className="space-y-3 mb-7">
                 <div className={`p-4 border flex items-start gap-3.5 ${s.modalRow} ${roundedModal}`}>
                   <IconCode className={`w-4 h-4 mt-0.5 shrink-0 ${s.icon}`} />
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.muted}`}>
                       Platform Undangan
                     </p>
@@ -400,12 +400,25 @@ export default function InvitationFooter({
                     <p className={`text-xs mt-0.5 leading-relaxed ${s.muted}`}>
                       Undangan pernikahan digital interaktif untuk {coupleLabel}.
                     </p>
+                    <a
+                      href="https://instagram.com/invitewithflux"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold mt-2 underline-offset-4 hover:underline ${s.link}`}
+                    >
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <circle cx="12" cy="12" r="4" />
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                      </svg>
+                      @invitewithflux
+                    </a>
                   </div>
                 </div>
 
                 <div className={`p-4 border flex items-start gap-3.5 ${s.modalRow} ${roundedModal}`}>
                   <IconPalette className={`w-4 h-4 mt-0.5 shrink-0 ${s.icon}`} />
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.muted}`}>
                       Desain &amp; Ornamen
                     </p>
@@ -418,11 +431,25 @@ export default function InvitationFooter({
 
                 <div className={`p-4 border flex items-start gap-3.5 ${s.modalRow} ${roundedModal}`}>
                   <IconSparkles className={`w-4 h-4 mt-0.5 shrink-0 ${s.icon}`} />
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.muted}`}>
-                      Bantuan &amp; Pemesanan
+                      Pengembang
                     </p>
-                    <p className={`text-xs leading-relaxed ${s.muted}`}>
+                    <p className="text-sm font-semibold">Zacky Alghifari</p>
+                    <a
+                      href="https://instagram.com/_alghifaarii_"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium mt-1 underline-offset-4 hover:underline ${s.link}`}
+                    >
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <circle cx="12" cy="12" r="4" />
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                      </svg>
+                      @_alghifaarii_
+                    </a>
+                    <p className={`text-xs mt-2 leading-relaxed ${s.muted}`}>
                       Ingin membuat undangan serupa atau butuh bantuan teknis terkait tampilan ini? Hubungi tim FluxWedding.
                     </p>
                   </div>

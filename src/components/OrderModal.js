@@ -7,7 +7,10 @@ import {
   mergeThemeSettings,
   getTierConfig,
   canUseTheme,
+  canUseColor,
+  getColorMinTier,
   getDefaultColorForTheme,
+  getDefaultColorForTier,
   getThemeById,
   formatRupiah,
 } from '@/lib/tierConfig';
@@ -56,7 +59,9 @@ export default function OrderModal({
       const allowed = activeThemes.find((t) => canUseTheme(nextTier, t.id, templateSettings));
       const nextThemeId = allowed?.id || fallbackTheme;
       setTheme(nextThemeId);
-      setThemeColor(getDefaultColorForTheme(nextThemeId));
+      setThemeColor(getDefaultColorForTier(nextTier, nextThemeId, templateSettings));
+    } else if (!canUseColor(nextTier, theme, themeColor, templateSettings)) {
+      setThemeColor(getDefaultColorForTier(nextTier, theme, templateSettings));
     }
   };
 
@@ -204,21 +209,37 @@ export default function OrderModal({
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {themeMeta.colors.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setThemeColor(c.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
-                    themeColor === c.id
-                      ? 'border-[#0E0D0B] bg-[#0E0D0B] text-[#FAF6EE]'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'
-                  }`}
-                >
-                  <span className={`w-2.5 h-2.5 rounded-full border border-white/60 ${c.swatch}`} />
-                  {c.name}
-                </button>
-              ))}
+              {themeMeta.colors.map((c) => {
+                const allowedColor = canUseColor(tier, theme, c.id, templateSettings);
+                const reqTier = getColorMinTier(theme, c.id, templateSettings);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      if (!allowedColor) {
+                        setTier(reqTier);
+                      }
+                      setThemeColor(c.id);
+                    }}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                      themeColor === c.id
+                        ? 'border-[#0E0D0B] bg-[#0E0D0B] text-[#FAF6EE]'
+                        : allowedColor
+                        ? 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'
+                        : 'border-amber-200/80 bg-amber-50/60 text-amber-900 hover:border-amber-400'
+                    }`}
+                  >
+                    <span className={`w-2.5 h-2.5 rounded-full border border-white/60 ${c.swatch}`} />
+                    <span>{c.name}</span>
+                    {!allowedColor && (
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700">
+                        · {reqTier === 'exclusive' ? 'Exclusive' : 'Premium'}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

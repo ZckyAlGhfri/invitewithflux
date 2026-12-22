@@ -3,23 +3,16 @@ import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getLuxuryPalette } from './palette';
 import { LuxuryGoldHairline, getGalleryContainerClass, getGalleryItemLayout } from '@/components/ThemeOrnaments';
+import VideoEmbed from '@/components/VideoEmbed';
 
 export default function Gallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
   const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
-  const hasVideo = tierCfg.allowVideoPrewedding && videoUrl;
+  const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);
 
   if (!data || (!hasPhotos && !hasVideo)) return null;
   const c = getLuxuryPalette(colorVariant);
-
-  const getYouTubeID = (url) => {
-    if (!url) return null;
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = url.match(regExp);
-    return match && match[2].length === 11 ? match[2] : null;
-  };
-  const videoId = getYouTubeID(videoUrl);
 
   const sortedGalleries = hasPhotos
     ? [...data.galleries].sort((a, b) => a.position - b.position).slice(0, tierCfg.maxGallery)
@@ -38,20 +31,15 @@ export default function Gallery({ data, colorVariant }) {
           </Reveal>
         </div>
 
-        {hasVideo && videoId && (
-          <Reveal direction="up">
-            <div className={`w-full max-w-3xl mx-auto mb-10 p-2 rounded-[1.75rem] border ${c.border} bg-white/[0.03]`}>
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black">
-                <iframe
-                  className="absolute inset-0 w-full h-full"
-                  src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
-                  title="Pre-Wedding Video"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                ></iframe>
-              </div>
-            </div>
-          </Reveal>
+        {hasVideo && (
+          <div className="w-full max-w-3xl mx-auto mb-10">
+            <VideoEmbed
+              url={videoUrl}
+              coverImage={sortedGalleries[0]?.image_url || data.foto_sampul || ''}
+              variant="dark"
+              frameClass={`w-full p-2 rounded-[1.75rem] border ${c.border} bg-white/[0.03]`}
+            />
+          </div>
         )}
 
         {hasPhotos && (
