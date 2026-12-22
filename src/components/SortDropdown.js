@@ -26,7 +26,7 @@ export default function SortDropdown({ defaultSort }) {
       <select 
         defaultValue={defaultSort} 
         onChange={handleChange}
-        className="text-xs font-bold bg-white border border-slate-200 px-3 py-2 rounded-lg outline-none cursor-pointer focus:ring-2 focus:ring-purple-400"
+        className="text-xs font-bold bg-white border border-slate-200 px-3 py-2 rounded-lg outline-none cursor-pointer focus:ring-2 focus:ring-[#D4AF37]/50 focus:border-[#B5892E]"
       >
         <option value="newest">Tanggal Dibuat (Terbaru)</option>
         <option value="oldest">Tanggal Dibuat (Terlama)</option>

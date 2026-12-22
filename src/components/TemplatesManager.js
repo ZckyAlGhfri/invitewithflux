@@ -312,10 +312,10 @@ export default function TemplatesManager({ initialSettings = [], demoMap = {} })
                       <div className="space-y-2 mt-auto pt-4 border-t border-slate-100">
                         <div className="grid grid-cols-2 gap-2">
                           <Link
-                            href={tpl.demoSlug}
+                            href={`${tpl.demoSlug}?color=${tpl.colors[0]?.id || ''}&tier=exclusive`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="py-2.5 px-2 bg-slate-900 text-white hover:bg-slate-800 rounded-xl text-[10px] font-bold uppercase tracking-wider text-center transition-colors whitespace-nowrap"
+                            className="py-2.5 px-2 bg-[#0E0D0B] text-[#FAF6EE] hover:bg-[#B5892E] rounded-xl text-[10px] font-bold uppercase tracking-wider text-center transition-colors whitespace-nowrap"
                           >
                             Lihat Demo
                           </Link>

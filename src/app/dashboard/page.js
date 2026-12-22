@@ -219,8 +219,8 @@ export default async function AdminDashboard(props) {
                                   {inv.order_code || 'ORDER'}
                                 </span>
                                 {inv.referral_code && (
-                                  <span className="text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded">
-                                    Ref: {inv.referral_code}
+                                  <span className="text-[11px] font-medium text-[#8A6619]">
+                                    · Ref: {inv.referral_code}
                                   </span>
                                 )}
                               </div>

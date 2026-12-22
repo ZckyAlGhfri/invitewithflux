@@ -1,5 +1,7 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
+import FluxMonogram from '@/components/BrandMark';
 
 export default function LoginForm({ initialError = '' }) {
   const [errorMsg, setErrorMsg] = useState(initialError);
@@ -35,60 +37,80 @@ export default function LoginForm({ initialError = '' }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 font-sans selection:bg-purple-200">
-      <div className="w-full max-w-md bg-white p-8 md:p-10 rounded-[2.5rem] shadow-2xl shadow-slate-200/50 border border-slate-100">
+    <div className="min-h-screen bg-[#0B0A08] flex items-center justify-center p-5 sm:p-6 font-sans selection:bg-amber-200 relative overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[110%] max-w-2xl h-[420px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.14)_0%,transparent_72%)] blur-3xl pointer-events-none"
+      />
+
+      <div className="relative z-10 w-full max-w-md bg-[#FCFBF9] p-7 sm:p-10 rounded-3xl shadow-2xl border border-[#D4AF37]/25">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-purple-500/30 text-2xl font-bold text-white">
-            FW
+          <div className="flex justify-center mb-5">
+            <FluxMonogram size={48} dark />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-1">FluxWedding Admin</h1>
-          <p className="text-sm text-slate-500">Silakan masuk ke ruang kendali.</p>
+          <h1 className="text-2xl font-serif font-semibold text-[#0E0D0B] tracking-tight mb-1">
+            Flux<span className="italic text-[#B5892E]">Wedding</span> Admin
+          </h1>
+          <p className="text-sm text-slate-500">Masuk ke ruang kendali undangan.</p>
         </div>
 
         {errorMsg && (
-          <div className="mb-6 p-4 bg-red-50 text-red-600 border border-red-100 rounded-xl text-xs font-bold text-center">
+          <div className="mb-6 p-3.5 bg-red-50 text-red-700 border border-red-200 rounded-xl text-xs font-semibold text-center">
             {errorMsg}
           </div>
         )}
 
-        <form action="/api/auth/login" method="POST" onSubmit={handleLogin} className="space-y-5">
+        <form action="/api/auth/login" method="POST" onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2 px-1">
+            <label
+              htmlFor="login-username"
+              className="block text-xs font-semibold text-slate-600 mb-1.5"
+            >
               Username
             </label>
             <input
+              id="login-username"
               type="text"
               name="username"
               required
               autoComplete="username"
-              className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-400 focus:bg-white transition-colors text-sm font-medium text-slate-800"
+              className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#B5892E] focus:bg-white transition-colors text-sm font-medium text-slate-900"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2 px-1">
+            <label
+              htmlFor="login-password"
+              className="block text-xs font-semibold text-slate-600 mb-1.5"
+            >
               Password
             </label>
             <input
+              id="login-password"
               type="password"
               name="password"
               required
               autoComplete="current-password"
-              className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-400 focus:bg-white transition-colors text-sm font-medium text-slate-800"
+              className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#B5892E] focus:bg-white transition-colors text-sm font-medium text-slate-900"
             />
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full mt-2 bg-slate-900 text-white py-4 rounded-xl font-bold tracking-widest uppercase text-sm hover:bg-purple-600 shadow-xl shadow-slate-200 transition-all active:scale-95 disabled:opacity-70 flex justify-center items-center gap-2"
+            className="w-full mt-2 bg-[#0E0D0B] text-[#FAF6EE] py-3.5 rounded-xl font-semibold tracking-[0.1em] text-xs uppercase hover:bg-[#B5892E] transition-colors active:scale-[0.98] disabled:opacity-70 flex justify-center items-center gap-2 cursor-pointer"
           >
             {isLoading ? 'Memproses...' : 'Masuk Sistem'}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-[10px] font-bold uppercase tracking-widest text-slate-400">
-          Secure Area • v1.0
-        </p>
+        <div className="mt-7 pt-5 border-t border-slate-200 text-center">
+          <Link
+            href="/"
+            className="text-xs font-medium text-slate-500 hover:text-[#0E0D0B] transition-colors"
+          >
+            ← Kembali ke Beranda
+          </Link>
+        </div>
       </div>
     </div>
   );

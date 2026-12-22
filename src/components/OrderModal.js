@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import FluxMonogram from '@/components/BrandMark';
 import {
   TIER_ORDER,
   TIER_CONFIG,
@@ -34,6 +35,15 @@ export default function OrderModal({
   const [tanggalAcara, setTanggalAcara] = useState('');
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const tierCfg = getTierConfig(tier);
@@ -63,7 +73,7 @@ export default function OrderModal({
 
   const buildWaMessage = () => {
     return [
-      `Halo Admin FluxWedding, saya tertarik memesan undangan digital:`,
+      'Halo Admin FluxWedding, saya tertarik memesan undangan digital:',
       `- Paket: ${tierCfg.name} (${formatRupiah(tierCfg.price)})`,
       `- Tema: ${themeMeta.name} (${selectedColorLabel})`,
       customerName.trim() ? `- Nama Pemesan: ${customerName.trim()}` : null,
@@ -71,10 +81,10 @@ export default function OrderModal({
         ? `- Mempelai: ${namaWanita.trim() || '-'} & ${namaPria.trim() || '-'}`
         : null,
       tanggalAcara ? `- Perkiraan Tanggal Acara: ${tanggalAcara}` : null,
-      ``,
-      `Mohon info pembayaran dan langkah pengisian data undangannya. Terima kasih!`,
+      '',
+      'Mohon info pembayaran dan langkah pengisian data undangannya. Terima kasih!',
     ]
-      .filter(Boolean)
+      .filter((line) => line !== null)
       .join('\n');
   };
 
@@ -91,34 +101,48 @@ export default function OrderModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full my-8 overflow-hidden">
-        <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-slate-100 bg-slate-50/70">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-600">
-              Konsultasi & Pemesanan
-            </p>
-            <h2 className="text-xl font-serif text-slate-900">
-              Pilih Paket & Hubungi Admin via WhatsApp
-            </h2>
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#0B0A08]/75 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Konsultasi dan Pemesanan FluxWedding"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#FCFBF9] rounded-t-[1.75rem] sm:rounded-3xl shadow-2xl border border-[#D4AF37]/25 max-w-2xl w-full max-h-[92vh] sm:max-h-[88vh] flex flex-col overflow-hidden"
+      >
+        <div className="flex items-center justify-between px-5 sm:px-7 py-4 sm:py-5 border-b border-slate-200 bg-[#0E0D0B] text-[#FAF6EE] shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <FluxMonogram size={34} dark />
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium tracking-[0.18em] text-[#D4AF37]">
+                Konsultasi &amp; Pemesanan
+              </p>
+              <h2 className="text-base sm:text-lg font-serif truncate">
+                Pilih Paket &amp; Hubungi Admin
+              </h2>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors"
-            aria-label="Tutup modal"
+            className="w-9 h-9 rounded-full border border-white/20 text-[#CFC7B9] hover:text-white hover:border-[#D4AF37]/60 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            aria-label="Tutup modal pemesanan"
           >
-            ✕
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
-        <div className="p-6 sm:p-8 space-y-6 max-h-[80vh] overflow-y-auto">
+        <div className="p-5 sm:p-7 space-y-6 overflow-y-auto flex-1">
           {/* 1. PILIH PAKET */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2.5">
+            <p className="text-xs font-semibold text-slate-700 mb-2.5">
               1. Pilih Paket Layanan
-            </label>
-            <div className="grid grid-cols-3 gap-3">
+            </p>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {TIER_ORDER.map((tId) => {
                 const cfg = TIER_CONFIG[tId];
                 const active = tier === tId;
@@ -127,17 +151,21 @@ export default function OrderModal({
                     key={tId}
                     type="button"
                     onClick={() => handleTierSelect(tId)}
-                    className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-colors cursor-pointer ${
                       active
-                        ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-200'
-                        : 'border-slate-200 bg-white hover:border-slate-300'
+                        ? 'border-[#0E0D0B] bg-[#0E0D0B] text-[#FAF6EE]'
+                        : 'border-slate-200 bg-white text-slate-800 hover:border-slate-400'
                     }`}
                   >
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-900">{cfg.name}</p>
-                    <p className="text-sm font-bold text-amber-700 tabular-nums mt-1">
+                    <p className={`text-xs font-semibold ${active ? 'text-[#F2D58A]' : 'text-slate-900'}`}>
+                      {cfg.name}
+                    </p>
+                    <p className={`text-sm font-bold tabular-nums mt-1 ${active ? 'text-white' : 'text-[#8A6619]'}`}>
                       {formatRupiah(cfg.price)}
                     </p>
-                    <p className="text-[10px] text-slate-500 mt-0.5">{cfg.durationLabel}</p>
+                    <p className={`text-[10px] mt-0.5 ${active ? 'text-[#C8C0B2]' : 'text-slate-500'}`}>
+                      {cfg.durationLabel}
+                    </p>
                   </button>
                 );
               })}
@@ -146,10 +174,10 @@ export default function OrderModal({
 
           {/* 2. PILIH TEMA & WARNA */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2.5">
-              2. Pilih Desain & Warna
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-3">
+            <p className="text-xs font-semibold text-slate-700 mb-2.5">
+              2. Pilih Desain &amp; Warna
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
               {activeThemes.map((item) => {
                 const allowed = canUseTheme(tier, item.id, templateSettings);
                 const selected = theme === item.id;
@@ -158,17 +186,17 @@ export default function OrderModal({
                     key={item.id}
                     type="button"
                     onClick={() => handleThemeSelect(item)}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                       selected
-                        ? 'border-slate-900 bg-slate-900 text-white'
+                        ? 'border-[#B5892E] bg-[#FAF4E6] text-[#0E0D0B]'
                         : allowed
                         ? 'border-slate-200 bg-white text-slate-800 hover:border-slate-400'
-                        : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-amber-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-[#D4AF37]/60'
                     }`}
                   >
-                    <p className="text-xs font-bold truncate">{item.name}</p>
-                    <p className={`text-[10px] mt-0.5 ${selected ? 'text-amber-300' : 'text-slate-400'}`}>
-                      {allowed ? 'Tersedia di paket ini' : `Upgrade ke ${item.minTier}`}
+                    <p className="text-xs font-semibold truncate">{item.name}</p>
+                    <p className={`text-[10px] mt-0.5 ${selected ? 'text-[#8A6619]' : 'text-slate-400'}`}>
+                      {allowed ? 'Termasuk paket' : `Min. ${item.minTier}`}
                     </p>
                   </button>
                 );
@@ -181,13 +209,13 @@ export default function OrderModal({
                   key={c.id}
                   type="button"
                   onClick={() => setThemeColor(c.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
                     themeColor === c.id
-                      ? 'border-slate-900 bg-slate-100 text-slate-900'
-                      : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
+                      ? 'border-[#0E0D0B] bg-[#0E0D0B] text-[#FAF6EE]'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'
                   }`}
                 >
-                  <span className={`w-2.5 h-2.5 rounded-full ${c.swatch}`}></span>
+                  <span className={`w-2.5 h-2.5 rounded-full border border-white/60 ${c.swatch}`} />
                   {c.name}
                 </button>
               ))}
@@ -195,9 +223,9 @@ export default function OrderModal({
           </div>
 
           {/* 3. INFO SINGKAT OPSIONAL */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
                 Nama Anda (Opsional)
               </label>
               <input
@@ -205,22 +233,22 @@ export default function OrderModal({
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Nama pemesan"
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500 focus:bg-white"
+                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:border-[#B5892E]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
                 Perkiraan Tanggal Acara (Opsional)
               </label>
               <input
                 type="date"
                 value={tanggalAcara}
                 onChange={(e) => setTanggalAcara(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500 focus:bg-white"
+                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:border-[#B5892E]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
                 Panggilan Mempelai Wanita
               </label>
               <input
@@ -228,11 +256,11 @@ export default function OrderModal({
                 value={namaWanita}
                 onChange={(e) => setNamaWanita(e.target.value)}
                 placeholder="Contoh: Nadia"
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500 focus:bg-white"
+                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:border-[#B5892E]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
                 Panggilan Mempelai Pria
               </label>
               <input
@@ -240,37 +268,39 @@ export default function OrderModal({
                 value={namaPria}
                 onChange={(e) => setNamaPria(e.target.value)}
                 placeholder="Contoh: Arga"
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-500 focus:bg-white"
+                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:border-[#B5892E]"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl bg-amber-50/70 border border-amber-200 px-4 py-3 text-xs text-amber-900 leading-relaxed">
-            Setelah Anda mengonfirmasi pesanan &amp; pembayaran melalui WhatsApp, admin akan mengirimkan tautan khusus untuk mengisi seluruh data dan foto undangan Anda.
-          </div>
+          <p className="rounded-xl bg-[#FAF4E6] border border-[#D4AF37]/35 px-4 py-3 text-xs text-[#5E471A] leading-relaxed">
+            Setelah konfirmasi pesanan dan pembayaran via WhatsApp, admin mengirimkan tautan khusus agar Anda dapat melengkapi foto dan data undangan.
+          </p>
+        </div>
 
-          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] text-slate-500">Estimasi paket {tierCfg.name}</p>
-              <p className="text-xl font-bold text-slate-900 tabular-nums">{formatRupiah(tierCfg.price)}</p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={handleCopyMessage}
-                className="px-5 py-3.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-widest hover:bg-slate-200 transition-colors whitespace-nowrap"
-              >
-                {copied ? 'Pesan Disalin' : 'Salin Pesan'}
-              </button>
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-7 py-3.5 rounded-xl bg-emerald-600 text-white text-xs font-bold uppercase tracking-widest hover:bg-emerald-700 transition-colors shadow-sm text-center whitespace-nowrap"
-              >
-                Chat &amp; Pesan via WhatsApp
-              </a>
-            </div>
+        <div className="px-5 sm:px-7 py-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+          <div className="flex items-baseline justify-between sm:block">
+            <p className="text-[11px] text-slate-500">Paket {tierCfg.name}</p>
+            <p className="text-xl font-serif font-semibold text-[#0E0D0B] tabular-nums">
+              {formatRupiah(tierCfg.price)}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:flex gap-2.5">
+            <button
+              type="button"
+              onClick={handleCopyMessage}
+              className="px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {copied ? 'Disalin' : 'Salin Pesan'}
+            </button>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 sm:px-6 py-3 rounded-xl bg-[#0E0D0B] text-[#F2D58A] text-xs font-semibold hover:bg-[#B5892E] hover:text-white transition-colors text-center whitespace-nowrap"
+            >
+              Pesan via WhatsApp
+            </a>
           </div>
         </div>
       </div>
