@@ -1,6 +1,13 @@
 'use server';
 
-import { supabase, supabaseAdmin, getBuiltInDemoGuestbook, getBuiltInDemoInvitation } from '@/lib/supabase';
+import {
+  supabase,
+  supabaseAdmin,
+  getBuiltInDemoGuestbook,
+  getBuiltInDemoInvitation,
+  getBuiltInMasterDemo,
+  DEMO_QRIS_DATA_URI,
+} from '@/lib/supabase';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -44,7 +51,7 @@ async function requireAdminPage() {
   return session;
 }
 
-const OPTIONAL_NEW_COLUMNS = ['salam_pembuka', 'qris_url', 'closing_text'];
+const OPTIONAL_NEW_COLUMNS = ['salam_pembuka', 'qris_url', 'closing_text', 'map_link_kado_fisik'];
 
 function isMissingOptionalColumnError(error) {
   const msg = String(error?.message || '').toLowerCase();
@@ -64,6 +71,21 @@ async function updateInvitationWithOptionalColumns(id, payload) {
     error = retry.error;
   }
   return { error };
+}
+
+function sanitizeOptionalMapUrl(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateSettings = null) {
@@ -135,6 +157,7 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateS
     safeGaleri,
     safeBanks,
     safePhysicalGift: cfg.allowPhysicalGift ? formData.alamatKadoFisik || null : null,
+    safePhysicalGiftMap: cfg.allowPhysicalGift ? sanitizeOptionalMapUrl(formData.mapLinkKadoFisik) : null,
     safeVideoPrewedding: cfg.allowVideoPrewedding ? formData.videoPrewedding || null : null,
   };
 }
@@ -162,18 +185,21 @@ function generateSecureToken(bytes = 8) {
 }
 
 function isDemoInvitation(inv) {
-  return Boolean(inv && typeof inv.slug === 'string' && inv.slug.startsWith('demo-'));
+  return Boolean(
+    inv && typeof inv.slug === 'string' && (inv.slug === 'master-demo' || inv.slug.startsWith('demo-'))
+  );
 }
 
 // ==========================================
 // PUBLIC ORDER FLOW
 // ==========================================
 export async function createPublicOrder(orderPayload) {
+  const templateSettings = await getPublicTemplateSettings();
   const tier = ['basic', 'premium', 'exclusive'].includes(orderPayload?.tier)
     ? orderPayload.tier
     : 'premium';
   const requestedTheme = orderPayload?.theme || 'luxury';
-  const safeTheme = canUseTheme(tier, requestedTheme) ? requestedTheme : 'luxury';
+  const safeTheme = canUseTheme(tier, requestedTheme, templateSettings) ? requestedTheme : 'luxury';
   const safeColor = orderPayload?.themeColor || getDefaultColorForTheme(safeTheme);
 
   const customerName = String(orderPayload?.customerName || '').trim();
@@ -331,11 +357,12 @@ export async function getDashboardData(searchQuery = '', page = 1, limit = 8, so
 
 export async function createTicket(formData) {
   await requireAdmin();
+  const templateSettings = await getPublicTemplateSettings();
   const tierPilihan = ['basic', 'premium', 'exclusive'].includes(formData.get('tier'))
     ? formData.get('tier')
     : 'basic';
   const themePilihan = formData.get('theme') || 'luxury';
-  const safeTheme = canUseTheme(tierPilihan, themePilihan) ? themePilihan : 'luxury';
+  const safeTheme = canUseTheme(tierPilihan, themePilihan, templateSettings) ? themePilihan : 'luxury';
   const customerName = String(formData.get('customer_name') || '').trim() || null;
   const rawWa = String(formData.get('customer_whatsapp') || '').replace(/[^0-9]/g, '').trim();
   const customerWhatsapp = rawWa
@@ -423,18 +450,22 @@ export async function deleteTicket(id) {
   let invite = null;
   const withQris = await dbClient
     .from('invitations')
-    .select('foto_wanita, foto_pria, foto_sampul, qris_url')
+    .select('slug, foto_wanita, foto_pria, foto_sampul, qris_url')
     .eq('id', id)
     .maybeSingle();
   if (withQris.error && isMissingOptionalColumnError(withQris.error)) {
     const withoutQris = await dbClient
       .from('invitations')
-      .select('foto_wanita, foto_pria, foto_sampul')
+      .select('slug, foto_wanita, foto_pria, foto_sampul')
       .eq('id', id)
       .maybeSingle();
     invite = withoutQris.data;
   } else {
     invite = withQris.data;
+  }
+
+  if (invite && isDemoInvitation(invite)) {
+    throw new Error('Data demo tidak dapat dihapus dari Ruang Kendali.');
   }
 
   const { data: galleries } = await dbClient
@@ -516,6 +547,7 @@ export async function submitOnboardingData(token, formData) {
     foto_pria: formData.fotoPria,
     foto_sampul: formData.fotoSampul,
     alamat_kado_fisik: sanitized.safePhysicalGift,
+    map_link_kado_fisik: sanitized.safePhysicalGiftMap,
     music_url: formData.musicUrl,
     quotes: formData.quotes,
     house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
@@ -604,8 +636,15 @@ export async function updateClientByAdmin(id, formData) {
     if (existingSlug) throw new Error(`Link /${finalSlug} sudah dipakai oleh klien lain!`);
   }
 
-  const newTier = formData.tier || 'basic';
-  const sanitized = sanitizeTierPayload(newTier, formData, formData.theme || 'luxury');
+  const isMasterDemo = invite?.slug === 'master-demo';
+  const templateSettings = await getPublicTemplateSettings();
+  const newTier = isMasterDemo ? 'exclusive' : formData.tier || 'basic';
+  const sanitized = sanitizeTierPayload(
+    newTier,
+    isMasterDemo ? { ...formData, theme: 'luxury', themeColor: 'gold', qrisUrl: DEMO_QRIS_DATA_URI } : formData,
+    isMasterDemo ? 'luxury' : formData.theme || 'luxury',
+    templateSettings
+  );
   const nextExpiry =
     invite.tier !== newTier || !invite.expires_at ? computeExpiryDate(newTier) : invite.expires_at;
 
@@ -620,7 +659,7 @@ export async function updateClientByAdmin(id, formData) {
     theme: sanitized.safeTheme,
     theme_color: sanitized.safeColor,
     salam_pembuka: sanitized.safeSalamPembuka,
-    qris_url: sanitized.safeQrisUrl,
+    qris_url: isMasterDemo ? DEMO_QRIS_DATA_URI : sanitized.safeQrisUrl,
     closing_text: sanitized.safeClosingText,
     slug: finalSlug,
     nama_wanita: formData.namaWanita,
@@ -643,6 +682,7 @@ export async function updateClientByAdmin(id, formData) {
     foto_pria: formData.fotoPria,
     foto_sampul: formData.fotoSampul,
     alamat_kado_fisik: sanitized.safePhysicalGift,
+    map_link_kado_fisik: sanitized.safePhysicalGiftMap,
     music_url: formData.musicUrl,
     quotes: formData.quotes,
     house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
@@ -693,7 +733,10 @@ export async function updateClientByAdmin(id, formData) {
   await deleteCloudinaryUrls(urlsToDelete);
 
   revalidatePath('/dashboard');
-  if (isDemo) revalidatePath('/dashboard/templates');
+  if (isDemo) {
+    revalidatePath('/dashboard/templates');
+    THEME_CATALOG.forEach((t) => revalidatePath(t.demoSlug));
+  }
   revalidatePath(`/${finalSlug}`);
   return finalSlug;
 }
@@ -734,6 +777,83 @@ export async function getDemoInvitationsForAdmin() {
   return map;
 }
 
+export async function getMasterDemoForAdmin() {
+  await requireAdminPage();
+  const { data } = await dbClient
+    .from('invitations')
+    .select('id, slug, nama_wanita, nama_pria, updated_at')
+    .eq('slug', 'master-demo')
+    .maybeSingle();
+  return data || null;
+}
+
+export async function ensureMasterDemoInvitation() {
+  await requireAdmin();
+  const { data: existing } = await dbClient
+    .from('invitations')
+    .select('id, slug')
+    .eq('slug', 'master-demo')
+    .maybeSingle();
+
+  if (existing?.id) {
+    return existing.id;
+  }
+
+  const seed = getBuiltInMasterDemo();
+  const { id: _unusedId, bank_accounts: seedBanks = [], galleries: seedGalleries = [], ...seedFields } = seed || {};
+
+  const insertPayload = {
+    ...seedFields,
+    slug: 'master-demo',
+    tier: 'exclusive',
+    theme: 'luxury',
+    theme_color: 'gold',
+    qris_url: DEMO_QRIS_DATA_URI,
+    status: 'published',
+    is_locked: false,
+    onboard_token: null,
+    edit_token: generateSecureToken(10),
+    order_code: 'FLX-MASTER-DEMO',
+  };
+
+  let createdRes = await dbClient.from('invitations').insert([insertPayload]).select('id').single();
+  if (createdRes.error && isMissingOptionalColumnError(createdRes.error)) {
+    const fallbackPayload = { ...insertPayload };
+    OPTIONAL_NEW_COLUMNS.forEach((col) => delete fallbackPayload[col]);
+    createdRes = await dbClient.from('invitations').insert([fallbackPayload]).select('id').single();
+  }
+
+  if (createdRes.error || !createdRes.data) {
+    console.error('Error creating master demo:', createdRes.error);
+    throw new Error('Gagal menyiapkan Data Demo Utama: ' + (createdRes.error?.message || 'unknown error'));
+  }
+
+  const createdId = createdRes.data.id;
+  if (seedBanks.length > 0) {
+    await dbClient.from('bank_accounts').insert(
+      seedBanks.map((b) => ({
+        invitation_id: createdId,
+        bank_name: b.bank_name,
+        account_number: b.account_number,
+        account_name: b.account_name,
+      }))
+    );
+  }
+  if (seedGalleries.length > 0) {
+    await dbClient.from('galleries').insert(
+      seedGalleries.map((g, idx) => ({
+        invitation_id: createdId,
+        image_url: g.image_url,
+        position: typeof g.position === 'number' ? g.position : idx,
+      }))
+    );
+  }
+
+  revalidatePath('/dashboard/templates');
+  THEME_CATALOG.forEach((t) => revalidatePath(t.demoSlug));
+  return createdId;
+}
+
 export async function ensureDemoInvitation(themeId) {
   await requireAdmin();
   const tpl = THEME_CATALOG.find((t) => t.id === themeId);
@@ -764,16 +884,22 @@ export async function ensureDemoInvitation(themeId) {
     order_code: `DEMO-${themeId.toUpperCase()}`,
   };
 
-  const { data: created, error } = await dbClient
+  let createdRes = await dbClient
     .from('invitations')
     .insert([insertPayload])
     .select('id')
     .single();
-
-  if (error || !created) {
-    console.error('Error creating demo invitation:', error);
-    throw new Error('Gagal menyiapkan konten demo: ' + (error?.message || 'unknown error'));
+  if (createdRes.error && isMissingOptionalColumnError(createdRes.error)) {
+    const fallbackPayload = { ...insertPayload };
+    OPTIONAL_NEW_COLUMNS.forEach((col) => delete fallbackPayload[col]);
+    createdRes = await dbClient.from('invitations').insert([fallbackPayload]).select('id').single();
   }
+
+  if (createdRes.error || !createdRes.data) {
+    console.error('Error creating demo invitation:', createdRes.error);
+    throw new Error('Gagal menyiapkan konten demo: ' + (createdRes.error?.message || 'unknown error'));
+  }
+  const created = createdRes.data;
 
   if (seedBanks.length > 0) {
     await dbClient.from('bank_accounts').insert(
@@ -870,6 +996,7 @@ export async function updateClientByToken(token, formData) {
     foto_pria: formData.fotoPria,
     foto_sampul: formData.fotoSampul,
     alamat_kado_fisik: sanitized.safePhysicalGift,
+    map_link_kado_fisik: sanitized.safePhysicalGiftMap,
     music_url: formData.musicUrl,
     quotes: formData.quotes,
     house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
@@ -949,7 +1076,7 @@ export async function submitRSVP(invitationId, formData) {
     .eq('id', invitationId)
     .maybeSingle();
 
-  if (inv && inv.slug && inv.slug.startsWith('demo-')) {
+  if (inv && isDemoInvitation(inv)) {
     await new Promise((resolve) => setTimeout(resolve, 400));
     return {
       success: true,
@@ -975,8 +1102,19 @@ export async function submitRSVP(invitationId, formData) {
 }
 
 export async function getGuestbook(invitationId) {
-  if (String(invitationId).startsWith('demo-')) {
-    return getBuiltInDemoGuestbook(invitationId);
+  const idStr = String(invitationId || '');
+  if (!idStr) return [];
+  if (idStr.startsWith('demo-') || idStr === 'master-demo-id') {
+    return getBuiltInDemoGuestbook(idStr);
+  }
+
+  const { data: invCheck } = await dbClient
+    .from('invitations')
+    .select('slug')
+    .eq('id', invitationId)
+    .maybeSingle();
+  if (invCheck && isDemoInvitation(invCheck)) {
+    return getBuiltInDemoGuestbook(idStr);
   }
 
   const { data, error } = await dbClient

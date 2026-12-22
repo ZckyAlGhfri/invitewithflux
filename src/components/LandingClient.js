@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import OrderModal from '@/components/OrderModal';
 import FluxMonogram from '@/components/BrandMark';
+import LandingFaq from '@/components/LandingFaq';
 import {
   TIER_ORDER,
   TIER_CONFIG,
@@ -838,6 +839,9 @@ export default function LandingClient({ templateSettings = [] }) {
           </SectionReveal>
         </div>
       </section>
+
+      {/* ================= FAQ ================= */}
+      <LandingFaq shouldReduceMotion={shouldReduceMotion} />
 
       {/* ================= FOOTER ================= */}
       <footer className="bg-white py-14 border-t border-slate-200/75 text-center px-6">

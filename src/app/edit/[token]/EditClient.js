@@ -108,6 +108,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
     tempatResepsi: initialData.tempat_resepsi || '',
     mapLinkResepsi: initialData.map_link_resepsi || '',
     alamatKadoFisik: initialData.alamat_kado_fisik || '',
+    mapLinkKadoFisik: initialData.map_link_kado_fisik || '',
     musicUrl: initialData.music_url || MUSIC_CATALOG[0].url,
     videoPrewedding: initialData.video_prewedding || '',
     quotes: initialData.quotes || '',
@@ -728,6 +729,20 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                       <div className="mt-10 pt-8 border-t border-slate-200">
                         <h3 className="font-bold text-slate-800 mb-4">Alamat Kirim Kado Fisik (Khusus Exclusive)</h3>
                         <textarea name="alamatKadoFisik" value={formData.alamatKadoFisik} onChange={handleChange} placeholder="Tuliskan alamat lengkap pengiriman kado..." rows="3" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-amber-400 focus:bg-white text-sm transition-colors"></textarea>
+                        <label className="block text-xs font-semibold text-slate-600 mt-4 mb-1.5">
+                          Link Google Maps Pengiriman Kado (Opsional)
+                        </label>
+                        <input
+                          type="url"
+                          name="mapLinkKadoFisik"
+                          value={formData.mapLinkKadoFisik}
+                          onChange={handleChange}
+                          placeholder="https://maps.google.com/..."
+                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-amber-400 focus:bg-white text-sm text-blue-600 transition-colors"
+                        />
+                        <p className="text-[11px] text-slate-400 mt-1">
+                          Tombol “Buka Maps” hanya tampil di undangan jika link diisi.
+                        </p>
                       </div>
                     )}
                   </>

@@ -3,9 +3,16 @@ import { useState } from 'react';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getModernPalette } from './palette';
+import GiftQrisExperience from '@/components/GiftQrisExperience';
+
+function isValidMapUrl(raw) {
+  if (!raw || typeof raw !== 'string') return false;
+  return /^https?:\/\/.+/i.test(raw.trim());
+}
 
 export default function Gift({ data, colorVariant }) {
   const [copiedId, setCopiedId] = useState(null);
+  const [activeTab, setActiveTab] = useState('bank');
 
   if (!data) return null;
   const tierCfg = getTierConfig(data.tier);
@@ -22,8 +29,16 @@ export default function Gift({ data, colorVariant }) {
   const hasQris = tierCfg.allowQris && Boolean(data.qris_url && String(data.qris_url).trim());
   const hasPhysicalAddress =
     tierCfg.allowPhysicalGift && Boolean(data.alamat_kado_fisik && data.alamat_kado_fisik.trim());
+  const hasPhysicalMap = hasPhysicalAddress && isValidMapUrl(data.map_link_kado_fisik);
 
   if (validBanks.length === 0 && !hasQris && !hasPhysicalAddress) return null;
+
+  const methods = [
+    ...(validBanks.length > 0 ? [{ id: 'bank', label: `Transfer (${validBanks.length})` }] : []),
+    ...(hasQris ? [{ id: 'qris', label: 'QRIS' }] : []),
+    ...(hasPhysicalAddress ? [{ id: 'physical', label: 'Kado Fisik' }] : []),
+  ];
+  const currentTab = methods.some((m) => m.id === activeTab) ? activeTab : methods[0].id;
 
   const handleCopy = (value, id) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -41,70 +56,99 @@ export default function Gift({ data, colorVariant }) {
             Wedding Gift
           </p>
           <h2 className="text-3xl sm:text-5xl font-serif italic text-[#F5F0E6] mb-4">Tanda Kasih</h2>
-          <p className="text-xs sm:text-sm text-[#F5F0E6]/65 max-w-md mx-auto mb-12 leading-relaxed">
-            Doa restu Anda adalah hadiah terindah bagi kami. Apabila berkenan memberikan tanda kasih, dapat melalui tautan berikut.
+          <p className="text-xs sm:text-sm text-[#F5F0E6]/65 max-w-md mx-auto mb-9 leading-relaxed">
+            Doa restu Anda adalah hadiah terindah bagi kami. Apabila berkenan memberikan tanda kasih, dapat memilih metode berikut.
           </p>
         </Reveal>
 
-        <div className="space-y-5">
-          {validBanks.map((bank, i) => (
-            <div key={i} className="p-7 sm:p-9 border border-white/15 bg-white/[0.025] text-center">
-              <p className={`text-[10px] uppercase tracking-[0.34em] ${c.accent} mb-2`}>
-                {bank.bank_name}
-              </p>
-              <p className="text-2xl sm:text-3xl font-serif text-[#F5F0E6] tracking-widest mb-1.5 break-all">
-                {bank.account_number}
-              </p>
-              <p className="text-xs text-[#F5F0E6]/60 uppercase tracking-[0.2em] mb-6">
-                A.N. {bank.account_name}
-              </p>
-              <button
-                type="button"
-                onClick={() => handleCopy(bank.account_number, `bank-${i}`)}
-                className={`px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.28em] transition-colors ${c.btn}`}
-              >
-                {copiedId === `bank-${i}` ? 'Tersalin!' : 'Salin Rekening'}
-              </button>
-            </div>
-          ))}
+        {methods.length > 1 && (
+          <div className="inline-flex flex-wrap justify-center gap-1.5 p-1.5 border border-white/15 bg-white/[0.025] mb-8">
+            {methods.map((m) => {
+              const active = currentTab === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setActiveTab(m.id)}
+                  className={`px-4 sm:px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors cursor-pointer whitespace-nowrap ${
+                    active ? c.btn : 'text-[#F5F0E6]/65 hover:text-[#F5F0E6]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-          {hasQris && (
-            <div className="p-7 sm:p-9 border border-white/15 bg-white/[0.025] text-center">
-              <p className={`text-[10px] uppercase tracking-[0.34em] ${c.accent} mb-5`}>
-                QRIS Digital
-              </p>
-              <div className="w-full max-w-[220px] aspect-square mx-auto bg-white p-3">
-                <img
-                  src={data.qris_url}
-                  alt="QRIS Digital Gift"
-                  className="w-full h-full object-contain"
-                  draggable="false"
-                />
+        {currentTab === 'bank' && validBanks.length > 0 && (
+          <div className={`grid gap-4 ${validBanks.length > 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 max-w-md mx-auto'}`}>
+            {validBanks.map((bank, i) => (
+              <div key={i} className="p-6 border border-white/15 bg-white/[0.025] text-center flex flex-col justify-between gap-3">
+                <div>
+                  <p className={`text-[10px] uppercase tracking-[0.3em] ${c.accent} mb-1.5`}>
+                    {bank.bank_name}
+                  </p>
+                  <p className="text-xl sm:text-2xl font-serif text-[#F5F0E6] tracking-widest break-all tabular-nums">
+                    {bank.account_number}
+                  </p>
+                  <p className="text-[11px] text-[#F5F0E6]/60 uppercase tracking-[0.18em] mt-1">
+                    A.N. {bank.account_name}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(bank.account_number, `bank-${i}`)}
+                  className={`mt-2 w-full px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.24em] transition-colors cursor-pointer ${c.btn}`}
+                >
+                  {copiedId === `bank-${i}` ? 'Tersalin!' : 'Salin Rekening'}
+                </button>
               </div>
-              <p className="text-xs text-[#F5F0E6]/60 mt-4">
-                Pindai melalui aplikasi bank atau e-wallet Anda.
-              </p>
-            </div>
-          )}
+            ))}
+          </div>
+        )}
 
-          {hasPhysicalAddress && (
-            <div className="p-7 sm:p-9 border border-white/15 bg-white/[0.025] text-center">
-              <p className={`text-[10px] uppercase tracking-[0.34em] ${c.accent} mb-4`}>
-                Alamat Pengiriman Kado
-              </p>
-              <p className="text-xs sm:text-sm text-[#F5F0E6]/75 leading-relaxed max-w-lg mx-auto mb-6">
-                {data.alamat_kado_fisik}
-              </p>
+        {currentTab === 'qris' && hasQris && (
+          <GiftQrisExperience
+            data={data}
+            theme="modern"
+            containerClass="p-7 sm:p-9 border border-white/15 bg-white/[0.025] max-w-md mx-auto"
+            accentClass={c.accent}
+            mutedClass="text-[#F5F0E6]/65"
+            btnClass={c.btn}
+            btnOutlineClass="border-white/25 text-[#F5F0E6] hover:bg-white/10"
+          />
+        )}
+
+        {currentTab === 'physical' && hasPhysicalAddress && (
+          <div className="p-7 sm:p-9 border border-white/15 bg-white/[0.025] text-center max-w-md mx-auto space-y-5">
+            <p className={`text-[10px] uppercase tracking-[0.34em] ${c.accent}`}>
+              Alamat Pengiriman Kado
+            </p>
+            <p className="text-xs sm:text-sm text-[#F5F0E6]/75 leading-relaxed">
+              {data.alamat_kado_fisik}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <button
                 type="button"
                 onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
-                className={`px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.28em] transition-colors ${c.btn}`}
+                className={`flex-1 px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.24em] transition-colors cursor-pointer ${c.btn}`}
               >
                 {copiedId === 'addr' ? 'Alamat Tersalin!' : 'Salin Alamat'}
               </button>
+              {hasPhysicalMap && (
+                <a
+                  href={data.map_link_kado_fisik}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 px-6 py-3 border border-white/25 text-[#F5F0E6] hover:bg-white/10 text-[10px] font-semibold uppercase tracking-[0.24em] transition-colors text-center"
+                >
+                  Buka Maps
+                </a>
+              )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

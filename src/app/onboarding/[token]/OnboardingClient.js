@@ -59,6 +59,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
     tempatResepsi: '',
     mapLinkResepsi: '',
     alamatKadoFisik: '',
+    mapLinkKadoFisik: '',
     musicUrl: MUSIC_CATALOG[0].url,
     videoPrewedding: '',
     quotes: '',
@@ -827,6 +828,20 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                       placeholder="Tuliskan alamat lengkap rumah/gedung penerima kado..."
                       className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-400"
                     />
+                    <label className="block text-xs font-semibold text-slate-600 mt-4 mb-1.5">
+                      Link Google Maps Pengiriman Kado (Opsional)
+                    </label>
+                    <input
+                      type="url"
+                      name="mapLinkKadoFisik"
+                      value={formData.mapLinkKadoFisik}
+                      onChange={handleChange}
+                      placeholder="https://maps.google.com/..."
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-blue-600 outline-none focus:border-amber-400"
+                    />
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      Tombol “Buka Maps” hanya tampil di undangan jika link diisi.
+                    </p>
                   </div>
                 )}
               </div>

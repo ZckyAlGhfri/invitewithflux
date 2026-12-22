@@ -46,25 +46,25 @@ export default function SettingsPage() {
   };
 
   return (
-    <main className="p-6 md:p-8 lg:p-10">
+    <main className="p-4 sm:p-6 md:p-8 lg:p-10">
       <div className="max-w-5xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6">
+        <div className="flex flex-col md:flex-row justify-between items-stretch md:items-end mb-6 sm:mb-8 gap-4 sm:gap-6">
           <div>
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex items-center gap-3 mb-1.5">
               <Link
                 href="/dashboard"
                 aria-label="Kembali ke Dashboard"
-                className="p-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 transition-colors"
+                className="p-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 transition-colors shrink-0"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="m15 18-6-6 6-6" />
                 </svg>
               </Link>
-              <h1 className="text-3xl font-serif font-semibold text-[#0E0D0B] tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-[#0E0D0B] tracking-tight">
                 Pengaturan Sistem
               </h1>
             </div>
-            <p className="text-slate-500 text-sm ml-11">
+            <p className="text-slate-500 text-xs sm:text-sm sm:ml-11">
               Kelola profil admin dan konfigurasi keamanan akun Anda.
             </p>
           </div>
@@ -72,7 +72,7 @@ export default function SettingsPage() {
             type="button"
             onClick={() => document.getElementById('settingsForm')?.requestSubmit()}
             disabled={isSaving}
-            className="px-7 py-3 bg-[#0E0D0B] text-[#FAF6EE] text-xs font-semibold tracking-[0.12em] uppercase rounded-xl hover:bg-[#B5892E] transition-colors active:scale-[0.98] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="w-full md:w-auto px-7 py-3 bg-[#0E0D0B] text-[#FAF6EE] text-xs font-semibold tracking-[0.12em] uppercase rounded-xl hover:bg-[#B5892E] transition-colors active:scale-[0.98] disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
           </button>

@@ -26,6 +26,7 @@ export default function AdminEditPage() {
   const [activeTab, setActiveTab] = useState(1);
   const [statusMessage, setStatusMessage] = useState(null);
   const [isDemo, setIsDemo] = useState(false);
+  const [isMasterDemo, setIsMasterDemo] = useState(false);
 
   const [formData, setFormData] = useState({
     tier: 'basic',
@@ -55,6 +56,7 @@ export default function AdminEditPage() {
     tempatResepsi: '',
     mapLinkResepsi: '',
     alamatKadoFisik: '',
+    mapLinkKadoFisik: '',
     musicUrl: MUSIC_CATALOG[0].url,
     videoPrewedding: '',
     bankAccounts: [{ bankName: '', accountNumber: '', accountName: '' }],
@@ -85,7 +87,9 @@ export default function AdminEditPage() {
         return;
       }
 
-      setIsDemo(typeof invite.slug === 'string' && invite.slug.startsWith('demo-'));
+      const masterFlag = invite.slug === 'master-demo';
+      setIsMasterDemo(masterFlag);
+      setIsDemo(masterFlag || (typeof invite.slug === 'string' && invite.slug.startsWith('demo-')));
 
       const fetchedBanks =
         invite.bank_accounts?.length > 0
@@ -122,7 +126,7 @@ export default function AdminEditPage() {
 
       const loadedTheme = invite.theme || 'luxury';
       setFormData({
-        tier: invite.tier || 'basic',
+        tier: masterFlag ? 'exclusive' : invite.tier || 'basic',
         theme: loadedTheme,
         themeColor: invite.theme_color || getDefaultColorForTheme(loadedTheme),
         salamPembuka: invite.salam_pembuka || 'universal',
@@ -149,6 +153,7 @@ export default function AdminEditPage() {
         tempatResepsi: invite.tempat_resepsi || '',
         mapLinkResepsi: invite.map_link_resepsi || '',
         alamatKadoFisik: invite.alamat_kado_fisik || '',
+        mapLinkKadoFisik: invite.map_link_kado_fisik || '',
         musicUrl: invite.music_url || MUSIC_CATALOG[0].url,
         videoPrewedding: invite.video_prewedding || '',
         bankAccounts:
@@ -264,9 +269,9 @@ export default function AdminEditPage() {
       finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
       finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
       finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
-      if (tierCfg.allowQris) {
+      if (tierCfg.allowQris && !isDemo) {
         finalData.qrisUrl = await uploadIfFile(finalData.qrisUrl);
-      } else {
+      } else if (!tierCfg.allowQris) {
         finalData.qrisUrl = '';
       }
       if (finalData.fotoGaleri?.length > 0) {
@@ -343,66 +348,79 @@ export default function AdminEditPage() {
             </Link>
             <div>
               <h1 className="text-2xl font-bold text-slate-900">
-                {isDemo ? 'Edit Konten Demo' : 'Admin Data Entry'}
+                {isMasterDemo ? 'Data Demo Utama' : isDemo ? 'Edit Konten Demo' : 'Admin Data Entry'}
               </h1>
               <p className="text-slate-500 text-sm">
-                {isDemo
+                {isMasterDemo
+                  ? 'Satu sumber data penuh (Exclusive) yang dipakai bersama oleh seluruh 7 tema demo.'
+                  : isDemo
                   ? 'Perubahan khusus admin — langsung tampil pada halaman preview publik.'
                   : 'Atur paket, tema, dan revisi data klien secara langsung.'}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-wrap">
-            <div className="flex items-center justify-between sm:justify-start gap-3 bg-slate-50 p-2 sm:px-4 rounded-2xl border border-slate-100 flex-1">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-2">Paket:</span>
-              <select
-                name="tier"
-                value={formData.tier}
-                onChange={handleTierChange}
-                className="bg-white text-slate-900 px-3 py-2 rounded-xl border border-slate-200 outline-none font-bold text-xs sm:text-sm cursor-pointer focus:ring-2 focus:ring-amber-400 transition-all w-full sm:w-auto"
-              >
-                <option value="basic">Basic</option>
-                <option value="premium">Premium</option>
-                <option value="exclusive">Exclusive</option>
-              </select>
+          {isDemo ? (
+            <div className="bg-[#0E0D0B] text-[#FAF6EE] px-4 py-3 rounded-2xl border border-[#D4AF37]/30 shrink-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
+                Mode Exclusive Penuh
+              </p>
+              <p className="text-xs text-[#CFC7B9] mt-0.5">
+                Paket, tema &amp; warna diatur fleksibel oleh pengunjung di Demo Switcher.
+              </p>
             </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-wrap">
+              <div className="flex items-center justify-between sm:justify-start gap-3 bg-slate-50 p-2 sm:px-4 rounded-2xl border border-slate-100 flex-1">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-2">Paket:</span>
+                <select
+                  name="tier"
+                  value={formData.tier}
+                  onChange={handleTierChange}
+                  className="bg-white text-slate-900 px-3 py-2 rounded-xl border border-slate-200 outline-none font-bold text-xs sm:text-sm cursor-pointer focus:ring-2 focus:ring-amber-400 transition-all w-full sm:w-auto"
+                >
+                  <option value="basic">Basic</option>
+                  <option value="premium">Premium</option>
+                  <option value="exclusive">Exclusive</option>
+                </select>
+              </div>
 
-            <div className="flex items-center justify-between sm:justify-start gap-3 bg-slate-50 p-2 sm:px-4 rounded-2xl border border-slate-100 flex-1">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-2">Tema:</span>
-              <select
-                name="theme"
-                value={formData.theme}
-                onChange={handleThemeChangeAdmin}
-                className="bg-white text-slate-900 px-3 py-2 rounded-xl border border-slate-200 outline-none font-bold text-xs sm:text-sm cursor-pointer focus:ring-2 focus:ring-amber-400 transition-all w-full sm:w-auto"
-              >
-                {THEME_CATALOG.map((t) => {
-                  const allowed = canUseTheme(formData.tier, t.id);
-                  return (
-                    <option key={t.id} value={t.id} disabled={!allowed}>
-                      {t.name} {!allowed ? `(Min. ${t.minTier})` : ''}
+              <div className="flex items-center justify-between sm:justify-start gap-3 bg-slate-50 p-2 sm:px-4 rounded-2xl border border-slate-100 flex-1">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-2">Tema:</span>
+                <select
+                  name="theme"
+                  value={formData.theme}
+                  onChange={handleThemeChangeAdmin}
+                  className="bg-white text-slate-900 px-3 py-2 rounded-xl border border-slate-200 outline-none font-bold text-xs sm:text-sm cursor-pointer focus:ring-2 focus:ring-amber-400 transition-all w-full sm:w-auto"
+                >
+                  {THEME_CATALOG.map((t) => {
+                    const allowed = canUseTheme(formData.tier, t.id);
+                    return (
+                      <option key={t.id} value={t.id} disabled={!allowed}>
+                        {t.name} {!allowed ? `(Min. ${t.minTier})` : ''}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <div className="flex items-center justify-between sm:justify-start gap-3 bg-slate-50 p-2 sm:px-4 rounded-2xl border border-slate-100 flex-1">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-2">Warna:</span>
+                <select
+                  name="themeColor"
+                  value={formData.themeColor}
+                  onChange={handleChange}
+                  className="bg-white text-slate-900 px-3 py-2 rounded-xl border border-slate-200 outline-none font-bold text-xs sm:text-sm cursor-pointer focus:ring-2 focus:ring-amber-400 transition-all w-full sm:w-auto"
+                >
+                  {activeThemeMeta.colors.map((color) => (
+                    <option key={color.id} value={color.id}>
+                      {color.name}
                     </option>
-                  );
-                })}
-              </select>
+                  ))}
+                </select>
+              </div>
             </div>
-
-            <div className="flex items-center justify-between sm:justify-start gap-3 bg-slate-50 p-2 sm:px-4 rounded-2xl border border-slate-100 flex-1">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-2">Warna:</span>
-              <select
-                name="themeColor"
-                value={formData.themeColor}
-                onChange={handleChange}
-                className="bg-white text-slate-900 px-3 py-2 rounded-xl border border-slate-200 outline-none font-bold text-xs sm:text-sm cursor-pointer focus:ring-2 focus:ring-amber-400 transition-all w-full sm:w-auto"
-              >
-                {activeThemeMeta.colors.map((color) => (
-                  <option key={color.id} value={color.id}>
-                    {color.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+          )}
         </div>
 
         <div className="mb-8 bg-amber-50 border border-amber-200 p-6 rounded-[2rem] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
@@ -412,7 +430,7 @@ export default function AdminEditPage() {
             </h2>
             <p className="text-xs text-slate-500 mt-1">
               {isDemo
-                ? 'Slug halaman demo dikunci agar tautan Galeri Template tetap konsisten.'
+                ? 'ID data demo dikunci agar seluruh tautan Galeri Template tetap terhubung konsisten.'
                 : 'Ubah nama tautan undangan klien.'}
             </p>
           </div>
@@ -629,33 +647,75 @@ export default function AdminEditPage() {
                     )}
                     {tierCfg.allowQris && (
                       <div className="mt-8 pt-8 border-t border-slate-200">
-                        <div className="flex items-center justify-between mb-3">
-                          <div>
-                            <h3 className="font-bold text-slate-800">Gambar QRIS / QR Bank (Opsional)</h3>
-                            <p className="text-xs text-slate-500">Maksimal 1 gambar QRIS (Premium &amp; Exclusive).</p>
+                        {isDemo ? (
+                          <div className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 flex flex-col sm:flex-row items-center gap-5">
+                            <div className="w-24 h-24 rounded-xl bg-white border border-amber-200 p-2 shrink-0">
+                              {formData.qrisUrl ? (
+                                <img
+                                  src={formData.qrisUrl}
+                                  alt="QRIS Demo Tertanam"
+                                  className="w-full h-full object-contain"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-[10px] font-bold text-slate-400 text-center">
+                                  QRIS DEMO
+                                </div>
+                              )}
+                            </div>
+                            <div className="text-center sm:text-left">
+                              <h3 className="font-bold text-slate-800 text-sm">
+                                QRIS Demo Tertanam Otomatis
+                              </h3>
+                              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Khusus halaman demo, gambar QRIS dikunci otomatis menggunakan kode contoh agar aman dan tidak memakan ruang Cloudinary.
+                              </p>
+                            </div>
                           </div>
-                          {formData.qrisUrl && (
-                            <button
-                              type="button"
-                              onClick={() => setFormData({ ...formData, qrisUrl: '' })}
-                              className="text-xs font-bold text-red-500 hover:underline"
-                            >
-                              Hapus QRIS
-                            </button>
-                          )}
-                        </div>
-                        <ImageUploader
-                          label="Upload Gambar QRIS (Rasio 1:1)"
-                          aspectRatio={1}
-                          currentImage={formData.qrisUrl}
-                          onUploadSuccess={(url) => setFormData({ ...formData, qrisUrl: url })}
-                        />
+                        ) : (
+                          <>
+                            <div className="flex items-center justify-between mb-3">
+                              <div>
+                                <h3 className="font-bold text-slate-800">Gambar QRIS / QR Bank (Opsional)</h3>
+                                <p className="text-xs text-slate-500">Maksimal 1 gambar QRIS (Premium &amp; Exclusive).</p>
+                              </div>
+                              {formData.qrisUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => setFormData({ ...formData, qrisUrl: '' })}
+                                  className="text-xs font-bold text-red-500 hover:underline"
+                                >
+                                  Hapus QRIS
+                                </button>
+                              )}
+                            </div>
+                            <ImageUploader
+                              label="Upload Gambar QRIS (Rasio 1:1)"
+                              aspectRatio={1}
+                              currentImage={formData.qrisUrl}
+                              onUploadSuccess={(url) => setFormData({ ...formData, qrisUrl: url })}
+                            />
+                          </>
+                        )}
                       </div>
                     )}
                     {tierCfg.allowPhysicalGift && (
                       <div className="mt-10 pt-8 border-t border-slate-200">
                         <h3 className="font-bold text-slate-800 mb-4">Alamat Kirim Kado Fisik (Exclusive)</h3>
                         <textarea name="alamatKadoFisik" value={formData.alamatKadoFisik} onChange={handleChange} placeholder="Tuliskan alamat lengkap pengiriman kado..." rows="3" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-amber-400 focus:bg-white text-sm transition-colors"></textarea>
+                        <label className="block text-xs font-semibold text-slate-600 mt-4 mb-1.5">
+                          Link Google Maps Pengiriman Kado (Opsional)
+                        </label>
+                        <input
+                          type="url"
+                          name="mapLinkKadoFisik"
+                          value={formData.mapLinkKadoFisik}
+                          onChange={handleChange}
+                          placeholder="https://maps.google.com/..."
+                          className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-amber-400 focus:bg-white text-sm text-blue-600 transition-colors"
+                        />
+                        <p className="text-[11px] text-slate-400 mt-1">
+                          Tombol “Buka Maps” hanya tampil di undangan jika link diisi.
+                        </p>
                       </div>
                     )}
                   </>

@@ -60,7 +60,7 @@ async function authorizeUploadRequest(token) {
     .maybeSingle();
 
   if (editRow?.id) {
-    if (editRow.slug && editRow.slug.startsWith('demo-')) {
+    if (editRow.slug && (editRow.slug === 'master-demo' || editRow.slug.startsWith('demo-'))) {
       return { authorized: false, error: 'Konten demo hanya dapat diubah oleh Admin.' };
     }
     if (editRow.is_locked) {

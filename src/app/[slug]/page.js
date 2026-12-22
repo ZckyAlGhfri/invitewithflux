@@ -1,9 +1,15 @@
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
 import Link from 'next/link';
-import { supabase, supabaseAdmin, getBuiltInDemoInvitation } from '@/lib/supabase';
+import {
+  supabase,
+  supabaseAdmin,
+  getBuiltInDemoInvitation,
+  getBuiltInMasterDemo,
+  hydrateDemoInvitation,
+} from '@/lib/supabase';
 import InvitationClient from './InvitationClient';
-import { getTierConfig, isDateExpired } from '@/lib/tierConfig';
+import { getTierConfig, isDateExpired, THEME_CATALOG, getDefaultColorForTheme } from '@/lib/tierConfig';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -23,7 +29,7 @@ async function resolveBaseUrl() {
   return 'http://localhost:3000';
 }
 
-async function fetchInvitationBySlug(slug) {
+async function fetchRowWithRelations(slug) {
   const db = supabaseAdmin || supabase;
   const { data, error } = await db
     .from('invitations')
@@ -34,18 +40,45 @@ async function fetchInvitationBySlug(slug) {
   if (data) return data;
 
   if (error) {
-    // Fallback query without relational join in case relation metadata isn't cached yet
     const { data: plainData } = await db
       .from('invitations')
       .select('*')
       .eq('slug', slug)
       .maybeSingle();
     if (plainData) {
-      return { ...plainData, bank_accounts: [], galleries: [] };
+      const [{ data: banks }, { data: galleries }] = await Promise.all([
+        db.from('bank_accounts').select('*').eq('invitation_id', plainData.id),
+        db.from('galleries').select('*').eq('invitation_id', plainData.id),
+      ]);
+      return { ...plainData, bank_accounts: banks || [], galleries: galleries || [] };
     }
   }
+  return null;
+}
 
-  return getBuiltInDemoInvitation(slug);
+function resolveThemeFromDemoSlug(slug) {
+  const normalized = String(slug || '').toLowerCase();
+  const matched = THEME_CATALOG.find((t) => `demo-${t.id}` === normalized);
+  return matched?.id || null;
+}
+
+async function fetchInvitationBySlug(slug) {
+  const normalized = String(slug || '').toLowerCase();
+  const isDemoSlug = normalized === 'master-demo' || normalized.startsWith('demo-');
+
+  if (isDemoSlug) {
+    const masterRow = await fetchRowWithRelations('master-demo');
+    if (masterRow) {
+      return hydrateDemoInvitation(masterRow, slug);
+    }
+    const slugRow = await fetchRowWithRelations(slug);
+    if (slugRow) {
+      return hydrateDemoInvitation(slugRow, slug);
+    }
+    return hydrateDemoInvitation(getBuiltInMasterDemo() || getBuiltInDemoInvitation(slug), slug);
+  }
+
+  return fetchRowWithRelations(slug);
 }
 
 export async function generateMetadata({ params, searchParams }) {
@@ -66,7 +99,7 @@ export async function generateMetadata({ params, searchParams }) {
     : 'Segera';
   const baseUrl = await resolveBaseUrl();
 
-  const tierCfg = getTierConfig(data.tier);
+  const tierCfg = getTierConfig(unwrappedSearchParams.tier || data.tier);
   const namaTamu =
     tierCfg.allowOgGuestName && unwrappedSearchParams.to
       ? String(unwrappedSearchParams.to).slice(0, 80)
@@ -124,15 +157,23 @@ export default async function InvitationPage({ params, searchParams }) {
 
   let finalData = { ...data };
   const isDemoUrl =
-    unwrappedSearchParams.isDemo === 'true' || slug.toLowerCase().includes('demo');
+    unwrappedSearchParams.isDemo === 'true' ||
+    slug.toLowerCase() === 'master-demo' ||
+    slug.toLowerCase().includes('demo');
 
   if (isDemoUrl) {
-    if (unwrappedSearchParams.color) {
-      finalData.theme_color = unwrappedSearchParams.color;
+    finalData = hydrateDemoInvitation(finalData, slug);
+    const slugTheme = resolveThemeFromDemoSlug(slug);
+    if (slugTheme) {
+      finalData.theme = slugTheme;
     }
-    if (unwrappedSearchParams.tier) {
-      finalData.tier = unwrappedSearchParams.tier;
-    }
+    const validThemeId = finalData.theme || 'luxury';
+    finalData.theme_color =
+      unwrappedSearchParams.color || getDefaultColorForTheme(validThemeId);
+    const requestedTier = String(unwrappedSearchParams.tier || 'exclusive').toLowerCase();
+    finalData.tier = ['basic', 'premium', 'exclusive'].includes(requestedTier)
+      ? requestedTier
+      : 'exclusive';
   } else {
     const isExpired = isDateExpired(finalData.expires_at);
     if (finalData.is_locked || isExpired) {

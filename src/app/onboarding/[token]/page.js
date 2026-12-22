@@ -1,9 +1,72 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { supabase, supabaseAdmin } from '@/lib/supabase';
 import { getPublicTemplateSettings } from '@/lib/actions';
 import OnboardingClient from './OnboardingClient';
 
 export const dynamic = 'force-dynamic';
+
+const DEFAULT_OG_IMAGE =
+  'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200';
+
+async function resolveBaseUrl() {
+  if (process.env.NEXT_PUBLIC_BASE_URL) {
+    return process.env.NEXT_PUBLIC_BASE_URL.replace(/\/$/, '');
+  }
+  try {
+    const h = await headers();
+    const host = h.get('x-forwarded-host') || h.get('host');
+    const proto = h.get('x-forwarded-proto') || (host?.includes('localhost') ? 'http' : 'https');
+    if (host) return `${proto}://${host}`;
+  } catch {}
+  return 'http://localhost:3000';
+}
+
+export async function generateMetadata({ params }) {
+  const unwrapped = await params;
+  const token = unwrapped?.token ? String(unwrapped.token).trim() : '';
+  const baseUrl = await resolveBaseUrl();
+
+  let customerLabel = '';
+  if (token) {
+    const dbClient = supabaseAdmin || supabase;
+    const { data } = await dbClient
+      .from('invitations')
+      .select('customer_name, nama_wanita, nama_pria')
+      .eq('onboard_token', token)
+      .maybeSingle();
+    if (data?.nama_wanita && data?.nama_pria) {
+      customerLabel = ` — ${data.nama_wanita} & ${data.nama_pria}`;
+    } else if (data?.customer_name) {
+      customerLabel = ` — ${data.customer_name}`;
+    }
+  }
+
+  const title = `Form Data Pernikahan${customerLabel} | FluxWedding`;
+  const description =
+    'Lengkapi detail mempelai, jadwal acara, galeri foto, dan tanda kasih agar undangan digital Anda segera aktif.';
+
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      url: `${baseUrl}/onboarding/${token}`,
+      siteName: 'FluxWedding',
+      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: title }],
+      locale: 'id_ID',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [DEFAULT_OG_IMAGE],
+    },
+  };
+}
 
 export default async function OnboardingPage(props) {
   const params = await props.params;

@@ -30,9 +30,10 @@ const supabaseServiceKey = cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const hasSupabasePublic = Boolean(supabaseUrl && supabaseAnonKey);
 
-const DEMO_VIDEO_URL = 'https://youtu.be/UAS_I8IrFyg';
+export const DEMO_VIDEO_URL = 'https://youtu.be/UAS_I8IrFyg';
+export const DEMO_MAP_LINK = 'https://maps.google.com/?q=-6.2607,106.8142';
 
-const DEMO_QRIS_DATA_URI =
+export const DEMO_QRIS_DATA_URI =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
@@ -851,12 +852,158 @@ export function getBuiltInDemoInvitation(slug) {
   if (!inv) return null;
   return {
     ...inv,
+    map_link_kado_fisik: inv.map_link_kado_fisik || DEMO_MAP_LINK,
     bank_accounts: store.bank_accounts.filter((b) => b.invitation_id === inv.id),
     galleries: store.galleries.filter((g) => g.invitation_id === inv.id),
   };
 }
 
+export function getBuiltInMasterDemo() {
+  const base = getBuiltInDemoInvitation('demo-luxury');
+  if (!base) return null;
+  return {
+    ...base,
+    id: 'master-demo-id',
+    slug: 'master-demo',
+    order_code: 'FLX-MASTER-DEMO',
+    tier: 'exclusive',
+    theme: 'luxury',
+    theme_color: 'gold',
+    qris_url: DEMO_QRIS_DATA_URI,
+    video_prewedding: DEMO_VIDEO_URL,
+    map_link_kado_fisik: base.map_link_kado_fisik || DEMO_MAP_LINK,
+  };
+}
+
 export function getBuiltInDemoGuestbook(invitationId) {
   const store = createInitialMockStore();
-  return store.guestbook.filter((g) => g.invitation_id === invitationId);
+  const matched = store.guestbook.filter((g) => g.invitation_id === invitationId);
+  if (matched.length > 0) return matched;
+  return [
+    {
+      id: 'gb-master-1',
+      invitation_id: invitationId || 'master-demo-id',
+      nama: 'Raka Pratama',
+      kehadiran: 'Hadir',
+      pesan: 'Selamat menempuh hidup baru! Semoga menjadi keluarga yang sakinah, mawaddah, dan warahmah.',
+      created_at: new Date().toISOString(),
+    },
+    {
+      id: 'gb-master-2',
+      invitation_id: invitationId || 'master-demo-id',
+      nama: 'Dinda Kirana',
+      kehadiran: 'Hadir',
+      pesan: 'Bahagia selalu untuk kalian berdua, lancar sampai hari H ya!',
+      created_at: new Date().toISOString(),
+    },
+    {
+      id: 'gb-master-3',
+      invitation_id: invitationId || 'master-demo-id',
+      nama: 'Arif Wibowo',
+      kehadiran: 'Tidak Hadir',
+      pesan: 'Mohon maaf belum bisa hadir langsung, doa terbaik selalu menyertai perjalanan baru kalian.',
+      created_at: new Date().toISOString(),
+    },
+  ];
+}
+
+function parseJsonArraySafe(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function hydrateDemoInvitation(inv, slug = 'demo-luxury') {
+  const fallbackSeed = getBuiltInDemoInvitation(slug) || getBuiltInMasterDemo();
+  if (!inv) return fallbackSeed;
+  if (!fallbackSeed) return inv;
+
+  const existingGalleries = Array.isArray(inv.galleries)
+    ? [...inv.galleries]
+        .filter((g) => g && typeof g.image_url === 'string' && g.image_url.trim())
+        .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+    : [];
+  const usedGalleryUrls = new Set(existingGalleries.map((g) => g.image_url.trim()));
+  const mergedGalleries = [...existingGalleries];
+  for (const seedGal of fallbackSeed.galleries || []) {
+    if (mergedGalleries.length >= 12) break;
+    if (seedGal?.image_url && !usedGalleryUrls.has(seedGal.image_url)) {
+      usedGalleryUrls.add(seedGal.image_url);
+      mergedGalleries.push({ ...seedGal, id: seedGal.id || `pad-g-${mergedGalleries.length}` });
+    }
+  }
+  const normalizedGalleries = mergedGalleries.slice(0, 12).map((g, idx) => ({
+    ...g,
+    position: idx,
+  }));
+
+  const existingBanks = Array.isArray(inv.bank_accounts)
+    ? inv.bank_accounts.filter(
+        (b) => b && String(b.bank_name || '').trim() && String(b.account_number || '').trim()
+      )
+    : [];
+  const usedBankKeys = new Set(
+    existingBanks.map((b) => `${String(b.bank_name).trim().toLowerCase()}|${String(b.account_number).trim()}`)
+  );
+  const mergedBanks = [...existingBanks];
+  for (const seedBank of fallbackSeed.bank_accounts || []) {
+    if (mergedBanks.length >= 10) break;
+    const key = `${String(seedBank.bank_name).trim().toLowerCase()}|${String(seedBank.account_number).trim()}`;
+    if (!usedBankKeys.has(key)) {
+      usedBankKeys.add(key);
+      mergedBanks.push(seedBank);
+    }
+  }
+
+  const existingStories = parseJsonArraySafe(inv.love_story).filter(
+    (s) => s && (String(s.title || '').trim() || String(s.text || '').trim())
+  );
+  const seedStories = parseJsonArraySafe(fallbackSeed.love_story);
+  const mergedStories = [...existingStories];
+  for (const st of seedStories) {
+    if (mergedStories.length >= 5) break;
+    if (!mergedStories.some((e) => e.year === st.year && e.title === st.title)) {
+      mergedStories.push(st);
+    }
+  }
+
+  const existingRules = parseJsonArraySafe(inv.house_rules).filter(
+    (r) => r && String(r.text || '').trim()
+  );
+  const seedRules = parseJsonArraySafe(fallbackSeed.house_rules);
+  const mergedRules = [...existingRules];
+  for (const rl of seedRules) {
+    if (mergedRules.length >= 6) break;
+    if (!mergedRules.some((e) => String(e.text).trim().toLowerCase() === String(rl.text).trim().toLowerCase())) {
+      mergedRules.push(rl);
+    }
+  }
+
+  const rawVideo = typeof inv.video_prewedding === 'string' ? inv.video_prewedding.trim() : '';
+  const safeVideo =
+    rawVideo && !rawVideo.includes('dQw4w9WgXcQ') ? rawVideo : DEMO_VIDEO_URL;
+
+  return {
+    ...fallbackSeed,
+    ...inv,
+    galleries: normalizedGalleries,
+    bank_accounts: mergedBanks.slice(0, 10),
+    love_story: JSON.stringify(mergedStories),
+    house_rules: JSON.stringify(mergedRules),
+    qris_url: DEMO_QRIS_DATA_URI,
+    alamat_kado_fisik:
+      inv.alamat_kado_fisik && String(inv.alamat_kado_fisik).trim()
+        ? inv.alamat_kado_fisik
+        : fallbackSeed.alamat_kado_fisik,
+    map_link_kado_fisik:
+      inv.map_link_kado_fisik && String(inv.map_link_kado_fisik).trim()
+        ? inv.map_link_kado_fisik
+        : fallbackSeed.map_link_kado_fisik || DEMO_MAP_LINK,
+    video_prewedding: safeVideo,
+  };
 }
