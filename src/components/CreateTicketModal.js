@@ -5,13 +5,14 @@ import { useRouter } from 'next/navigation';
 import { createTicket } from '@/lib/actions';
 import { THEME_CATALOG, canUseTheme, TIER_CONFIG } from '@/lib/tierConfig';
 
-export default function CreateTicketModal({ baseUrl = '' }) {
+export default function CreateTicketModal({ baseUrl = '', resellerOptions = [] }) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [tier, setTier] = useState('premium');
   const [theme, setTheme] = useState('luxury');
   const [customerName, setCustomerName] = useState('');
   const [customerWhatsapp, setCustomerWhatsapp] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [createdTicket, setCreatedTicket] = useState(null);
@@ -33,6 +34,7 @@ export default function CreateTicketModal({ baseUrl = '' }) {
       setCreatedTicket(null);
       setCustomerName('');
       setCustomerWhatsapp('');
+      setReferralCode('');
       router.refresh();
     }
   };
@@ -48,6 +50,9 @@ export default function CreateTicketModal({ baseUrl = '' }) {
       formData.set('theme', theme);
       formData.set('customer_name', customerName);
       formData.set('customer_whatsapp', customerWhatsapp);
+      if (referralCode.trim()) {
+        formData.set('referral_code', referralCode.trim().toUpperCase());
+      }
 
       const ticket = await createTicket(formData);
       if (!ticket?.onboard_token) {
@@ -79,7 +84,7 @@ export default function CreateTicketModal({ baseUrl = '' }) {
     const nameGreeting = createdTicket.customer_name ? ` ${createdTicket.customer_name}` : '';
     const tierName = TIER_CONFIG[createdTicket.tier]?.name || createdTicket.tier;
     const text = [
-      `Halo${nameGreeting}, terima kasih sudah memesan undangan digital di FluxWedding.`,
+      `Halo${nameGreeting}, terima kasih sudah memesan undangan digital di InviteWithFlux.`,
       ``,
       `Paket: ${tierName}`,
       `Kode Order: ${createdTicket.order_code || '-'}`,
@@ -197,6 +202,38 @@ export default function CreateTicketModal({ baseUrl = '' }) {
                         ))}
                       </select>
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">
+                      Kode Referral Mitra (Opsional)
+                    </label>
+                    {resellerOptions.length > 0 ? (
+                      <select
+                        name="referral_code"
+                        value={referralCode}
+                        onChange={(e) => setReferralCode(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-3 rounded-xl outline-none focus:ring-2 focus:ring-amber-400 font-medium text-sm"
+                      >
+                        <option value="">Tanpa Mitra (Order Langsung)</option>
+                        {resellerOptions.map((r) => (
+                          <option key={r.id || r.code} value={r.code}>
+                            {r.name} ({r.code})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        name="referral_code"
+                        value={referralCode}
+                        onChange={(e) =>
+                          setReferralCode(e.target.value.toUpperCase().replace(/\s+/g, ''))
+                        }
+                        placeholder="Contoh: HARMONI10"
+                        className="w-full bg-slate-50 border border-slate-200 text-slate-800 px-4 py-3 rounded-xl outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white font-mono uppercase text-sm"
+                      />
+                    )}
                   </div>
 
                   <div className="flex gap-3 pt-4">

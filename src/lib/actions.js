@@ -340,6 +340,7 @@ export async function getDashboardData(searchQuery = '', page = 1, limit = 8, so
         d.order_code,
         d.customer_name,
         d.customer_whatsapp,
+        d.referral_code,
       ];
       return fields.some((f) => typeof f === 'string' && f.toLowerCase().includes(trimmedQuery));
     });
@@ -405,6 +406,11 @@ export async function createTicket(formData) {
       : rawWa
     : null;
 
+  const referralCode = String(formData.get('referral_code') || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '') || null;
+
   const onboardToken = generateSecureToken(8);
   const editToken = getTierConfig(tierPilihan).allowMagicEdit ? generateSecureToken(10) : null;
 
@@ -419,6 +425,7 @@ export async function createTicket(formData) {
         order_code: generateOrderCode(),
         customer_name: customerName,
         customer_whatsapp: customerWhatsapp,
+        referral_code: referralCode,
         onboard_token: onboardToken,
         edit_token: editToken,
       },
@@ -432,6 +439,7 @@ export async function createTicket(formData) {
   }
 
   revalidatePath('/dashboard');
+  revalidatePath('/dashboard/resellers');
   return data;
 }
 
@@ -730,6 +738,12 @@ export async function updateClientByAdmin(id, formData) {
     onboard_token: null,
     edit_token: nextEditToken,
     expires_at: nextExpiry,
+    referral_code: isDemo
+      ? null
+      : String(formData.referralCode || '')
+          .trim()
+          .toUpperCase()
+          .replace(/\s+/g, '') || null,
   });
 
   if (updateError) throw new Error('Error DB: ' + updateError.message);
@@ -771,6 +785,7 @@ export async function updateClientByAdmin(id, formData) {
   await deleteCloudinaryUrls(urlsToDelete);
 
   revalidatePath('/dashboard');
+  revalidatePath('/dashboard/resellers');
   if (isDemo) {
     revalidatePath('/dashboard/templates');
     THEME_CATALOG.forEach((t) => revalidatePath(t.demoSlug));
@@ -1238,26 +1253,51 @@ export async function updateTemplateSetting(themeId, updates) {
   return true;
 }
 
+export async function getActiveResellerOptions() {
+  await requireAdminPage();
+  const { data } = await dbClient
+    .from('resellers')
+    .select('id, name, code, commission_rate, status')
+    .order('name', { ascending: true });
+  return (data || []).filter((r) => r.status === 'Active');
+}
+
 export async function getResellersData() {
   await requireAdminPage();
   const [{ data: resellers }, { data: invites }] = await Promise.all([
     dbClient.from('resellers').select('*').order('created_at', { ascending: false }),
-    dbClient.from('invitations').select('referral_code, status'),
+    dbClient
+      .from('invitations')
+      .select('id, slug, order_code, nama_wanita, nama_pria, customer_name, tier, status, referral_code, created_at')
+      .order('created_at', { ascending: false }),
   ]);
 
   const safeResellers = resellers || [];
-  const safeInvites = invites || [];
+  const safeInvites = (invites || []).filter((i) => !isDemoInvitation(i));
 
   return safeResellers.map((r) => {
     const matched = safeInvites.filter(
       (i) => i.referral_code && i.referral_code.toUpperCase() === r.code.toUpperCase()
     );
-    const salesCount = matched.filter((i) => i.status !== 'pending_order').length;
+    const confirmed = matched.filter((i) => i.status !== 'pending_order');
+    const pending = matched.filter((i) => i.status === 'pending_order');
     return {
       ...r,
-      sales: salesCount,
-      pending_sales: matched.filter((i) => i.status === 'pending_order').length,
-      total_commission: salesCount * (r.commission_rate || 20000),
+      sales: confirmed.length,
+      pending_sales: pending.length,
+      total_commission: confirmed.length * (Number(r.commission_rate) || 0),
+      referrals: matched.map((i) => ({
+        id: i.id,
+        slug: i.slug,
+        order_code: i.order_code,
+        label:
+          i.nama_wanita && i.nama_pria
+            ? `${i.nama_wanita} & ${i.nama_pria}`
+            : i.customer_name || i.order_code || 'Klien Undangan',
+        tier: i.tier,
+        status: i.status,
+        created_at: i.created_at,
+      })),
     };
   });
 }
@@ -1265,24 +1305,83 @@ export async function getResellersData() {
 export async function createReseller(formData) {
   await requireAdmin();
   const name = String(formData.get('name') || '').trim();
-  const code = String(formData.get('code') || '').trim().toUpperCase();
-  const commissionRate = Number(formData.get('commission_rate')) || 25000;
+  const code = String(formData.get('code') || '').trim().toUpperCase().replace(/\s+/g, '');
+  const rawRate = Number(formData.get('commission_rate'));
+  const commissionRate = Number.isFinite(rawRate) && rawRate >= 0 ? rawRate : 25000;
   const whatsapp = String(formData.get('whatsapp') || '').trim();
 
   if (!name || !code) throw new Error('Nama mitra dan kode kupon wajib diisi.');
 
-  const { error } = await dbClient.from('resellers').insert([
-    {
+  const { data: existing } = await dbClient
+    .from('resellers')
+    .select('id')
+    .eq('code', code)
+    .maybeSingle();
+  if (existing) throw new Error(`Kode referral ${code} sudah dipakai mitra lain.`);
+
+  const { data, error } = await dbClient
+    .from('resellers')
+    .insert([
+      {
+        name,
+        code,
+        commission_rate: commissionRate,
+        whatsapp,
+        status: 'Active',
+      },
+    ])
+    .select()
+    .single();
+
+  if (error) throw new Error('Gagal menambah mitra: ' + error.message);
+  revalidatePath('/dashboard/resellers');
+  revalidatePath('/dashboard');
+  return data;
+}
+
+export async function updateReseller(id, formData) {
+  await requireAdmin();
+  const name = String(formData.get('name') || '').trim();
+  const code = String(formData.get('code') || '').trim().toUpperCase().replace(/\s+/g, '');
+  const rawRate = Number(formData.get('commission_rate'));
+  const commissionRate = Number.isFinite(rawRate) && rawRate >= 0 ? rawRate : 25000;
+  const whatsapp = String(formData.get('whatsapp') || '').trim();
+
+  if (!name || !code) throw new Error('Nama mitra dan kode kupon wajib diisi.');
+
+  const { data: conflict } = await dbClient
+    .from('resellers')
+    .select('id')
+    .eq('code', code)
+    .maybeSingle();
+  if (conflict && String(conflict.id) !== String(id)) {
+    throw new Error(`Kode referral ${code} sudah dipakai mitra lain.`);
+  }
+
+  const { data, error } = await dbClient
+    .from('resellers')
+    .update({
       name,
       code,
       commission_rate: commissionRate,
       whatsapp,
-      status: 'Active',
-    },
-  ]);
+    })
+    .eq('id', id)
+    .select()
+    .single();
 
-  if (error) throw new Error('Gagal menambah mitra: ' + error.message);
+  if (error) throw new Error('Gagal memperbarui data mitra: ' + error.message);
   revalidatePath('/dashboard/resellers');
+  revalidatePath('/dashboard');
+  return data;
+}
+
+export async function deleteReseller(id) {
+  await requireAdmin();
+  const { error } = await dbClient.from('resellers').delete().eq('id', id);
+  if (error) throw new Error('Gagal menghapus mitra: ' + error.message);
+  revalidatePath('/dashboard/resellers');
+  revalidatePath('/dashboard');
   return true;
 }
 
@@ -1295,6 +1394,7 @@ export async function toggleResellerStatus(id, currentStatus) {
     .eq('id', id);
   if (error) throw new Error('Gagal mengubah status mitra.');
   revalidatePath('/dashboard/resellers');
+  revalidatePath('/dashboard');
   return nextStatus;
 }
 

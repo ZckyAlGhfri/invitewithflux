@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { headers } from 'next/headers';
-import { getDashboardData, getDashboardStats } from '@/lib/actions';
+import { getDashboardData, getDashboardStats, getActiveResellerOptions } from '@/lib/actions';
 import CopyButton from '@/components/CopyButton';
 import DeleteButton from '@/components/DeleteButton';
 import LockButton from '@/components/LockButton';
@@ -25,9 +25,10 @@ export default async function AdminDashboard(props) {
   const statusFilter = searchParams?.status || 'all';
   const limit = 8;
 
-  const [tableData, stats] = await Promise.all([
+  const [tableData, stats, resellerOptions] = await Promise.all([
     getDashboardData(query, currentPage, limit, sortParam, statusFilter),
     getDashboardStats(),
+    getActiveResellerOptions(),
   ]);
 
   const { data: invitations, totalPages } = tableData;
@@ -145,7 +146,7 @@ export default async function AdminDashboard(props) {
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
             <LiveSearch />
-            <CreateTicketModal baseUrl={baseUrl} />
+            <CreateTicketModal baseUrl={baseUrl} resellerOptions={resellerOptions} />
           </div>
         </div>
 
@@ -258,6 +259,11 @@ export default async function AdminDashboard(props) {
                             <p className="text-[11px] text-slate-400 font-mono mt-0.5">
                               {inv.order_code ? `${inv.order_code} · ` : ''}
                               {inv.onboard_token?.substring(0, 8)}
+                              {inv.referral_code ? (
+                                <span className="text-amber-700 font-sans font-semibold">
+                                  {' '}· Ref: {inv.referral_code}
+                                </span>
+                              ) : null}
                             </p>
                           </>
                         ) : (
@@ -287,6 +293,11 @@ export default async function AdminDashboard(props) {
                               >
                                 /{inv.slug} ↗
                               </a>
+                              {inv.referral_code && (
+                                <span className="ml-2 text-[10px] font-semibold text-amber-700">
+                                  Ref: {inv.referral_code}
+                                </span>
+                              )}
                             </div>
                           </div>
                         )}
@@ -418,6 +429,11 @@ export default async function AdminDashboard(props) {
                               <p className="text-[11px] text-slate-400 font-mono mt-0.5">
                                 {inv.order_code ? `${inv.order_code} · ` : ''}Token:{' '}
                                 {inv.onboard_token?.substring(0, 8)}
+                                {inv.referral_code ? (
+                                  <span className="text-amber-700 font-sans font-semibold">
+                                    {' '}· Ref: {inv.referral_code}
+                                  </span>
+                                ) : null}
                               </p>
                             </div>
                           ) : (
@@ -447,6 +463,11 @@ export default async function AdminDashboard(props) {
                                 >
                                   /{inv.slug} ↗
                                 </a>
+                                {inv.referral_code && (
+                                  <span className="ml-2 text-[10px] font-semibold text-amber-700 uppercase tracking-wider">
+                                    · Ref: {inv.referral_code}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           )}

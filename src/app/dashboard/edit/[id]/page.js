@@ -38,6 +38,7 @@ export default function AdminEditPage() {
     qrisUrl: '',
     fotoSampul: '',
     slug: '',
+    referralCode: '',
     namaWanita: '',
     namaLengkapWanita: '',
     ayahWanita: '',
@@ -134,6 +135,7 @@ export default function AdminEditPage() {
         closingText: invite.closing_text || '',
         qrisUrl: invite.qris_url || '',
         slug: invite.slug || '',
+        referralCode: invite.referral_code || '',
         fotoSampul: invite.foto_sampul || '',
         namaWanita: invite.nama_wanita || '',
         namaLengkapWanita: invite.nama_lengkap_wanita || '',
@@ -435,20 +437,43 @@ export default function AdminEditPage() {
                 : 'Ubah nama tautan undangan klien.'}
             </p>
           </div>
-          <div className="flex items-center w-full md:w-auto bg-white rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-amber-400 transition-all">
-            <span className="bg-slate-50 px-4 py-3 text-xs font-bold text-slate-400 border-r border-slate-200 select-none hidden sm:block">
-              /
-            </span>
-            <input
-              type="text"
-              name="slug"
-              value={formData.slug}
-              onChange={handleChange}
-              readOnly={isDemo}
-              disabled={isDemo}
-              placeholder="nama-pasangan"
-              className="px-4 py-3 outline-none text-sm font-bold text-slate-800 w-full md:w-56 lowercase disabled:bg-slate-50 disabled:text-slate-500"
-            />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+            <div className="flex items-center bg-white rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-amber-400 transition-all">
+              <span className="bg-slate-50 px-4 py-3 text-xs font-bold text-slate-400 border-r border-slate-200 select-none hidden sm:block">
+                /
+              </span>
+              <input
+                type="text"
+                name="slug"
+                value={formData.slug}
+                onChange={handleChange}
+                readOnly={isDemo}
+                disabled={isDemo}
+                placeholder="nama-pasangan"
+                className="px-4 py-3 outline-none text-sm font-bold text-slate-800 w-full md:w-52 lowercase disabled:bg-slate-50 disabled:text-slate-500"
+              />
+            </div>
+
+            {!isDemo && (
+              <div className="flex items-center bg-white rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-amber-400 transition-all">
+                <span className="bg-slate-50 px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-r border-slate-200 select-none whitespace-nowrap">
+                  Ref Mitra
+                </span>
+                <input
+                  type="text"
+                  name="referralCode"
+                  value={formData.referralCode}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      referralCode: e.target.value.toUpperCase().replace(/\s+/g, ''),
+                    })
+                  }
+                  placeholder="KODE"
+                  className="px-3.5 py-3 outline-none text-sm font-mono font-bold text-amber-800 w-full sm:w-32 uppercase"
+                />
+              </div>
+            )}
           </div>
         </div>
 
