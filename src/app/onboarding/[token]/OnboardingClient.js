@@ -42,6 +42,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
     themeColor: initialTicket?.theme_color || getDefaultColorForTheme(initialTheme),
     salamPembuka: 'universal',
     closingText: '',
+    portfolioConsent: 'none',
     qrisUrl: '',
     fotoSampul: '',
     fotoWanita: '',
@@ -269,6 +270,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
           slug={finalSlug}
           namaWanita={formData.namaWanita || 'Wanita'}
           namaPria={formData.namaPria || 'Pria'}
+          allowBulk={clientTier !== 'basic'}
         />
         <div className="mt-10 flex gap-4">
           <a
@@ -986,6 +988,35 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                 )}
               </div>
               )}
+            </div>
+          )}
+
+          {/* IZIN PORTOFOLIO (OPT-IN OPSIONAL) */}
+          {step === totalSteps && (
+            <div className="pt-6 border-t border-slate-100">
+              <div className="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Izin Tampil Portofolio (Opsional)
+                  </label>
+                  <span className="text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
+                    Default: Privat
+                  </span>
+                </div>
+                <select
+                  name="portfolioConsent"
+                  value={formData.portfolioConsent}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-semibold text-sm cursor-pointer hover:border-amber-400"
+                >
+                  <option value="none">Tidak ditampilkan di portofolio (Default / Paling Privat)</option>
+                  <option value="card_only">Izinkan kartu sampul saja (Tanpa link undangan)</option>
+                  <option value="with_link">Izinkan kartu sampul &amp; tautan undangan</option>
+                </select>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  Tenang, semua pilihan tetap melalui kurasi admin terlebih dahulu dan bisa Anda ubah kapan saja.
+                </p>
+              </div>
             </div>
           )}
 

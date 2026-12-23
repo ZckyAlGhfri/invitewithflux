@@ -5,6 +5,7 @@ import Link from 'next/link';
 import OrderModal from '@/components/OrderModal';
 import FluxMonogram from '@/components/BrandMark';
 import LandingFaq from '@/components/LandingFaq';
+import PortfolioSection from '@/components/PortfolioSection';
 import {
   TIER_ORDER,
   TIER_CONFIG,
@@ -67,7 +68,7 @@ function SectionReveal({ children, className = '', delay = 0, y = 22, reduced = 
   );
 }
 
-export default function LandingClient({ templateSettings = [] }) {
+export default function LandingClient({ templateSettings = [], portfolioItems = [] }) {
   const shouldReduceMotion = useReducedMotion();
   const waNumber = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || '6283168283392';
   const waText = 'Halo FluxWedding, saya ingin berkonsultasi mengenai pembuatan undangan digital.';
@@ -848,6 +849,9 @@ export default function LandingClient({ templateSettings = [] }) {
         </div>
       </section>
 
+      {/* ================= PORTOFOLIO & ULASAN ================= */}
+      <PortfolioSection items={portfolioItems} shouldReduceMotion={shouldReduceMotion} />
+
       {/* ================= FAQ ================= */}
       <LandingFaq shouldReduceMotion={shouldReduceMotion} />
 
@@ -864,7 +868,7 @@ export default function LandingClient({ templateSettings = [] }) {
             Membantu pasangan membagikan kabar bahagia dengan cara yang elegan, praktis, dan rapi.
           </p>
           <p className="text-xs text-slate-400">
-            © {new Date().getFullYear()} FluxWedding.id
+            © {new Date().getFullYear()} InviteWithFlux
           </p>
         </SectionReveal>
       </footer>

@@ -20,24 +20,33 @@ export const viewport = {
 export const metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "FluxWedding — Undangan Pernikahan Digital Berkelas",
-    template: "%s | FluxWedding",
+    default: "InviteWithFlux — Undangan Pernikahan Digital Berkelas",
+    template: "%s | InviteWithFlux",
   },
   description:
-    "Platform undangan pernikahan digital dengan 7 tema eksklusif, palet warna lengkap, buku tamu & RSVP real-time, sapa nama tamu personal, dan edit mandiri 24 jam.",
+    "Platform undangan pernikahan digital dari Flux Collective dengan tema eksklusif, palet warna lengkap, buku tamu & RSVP real-time, sapa nama tamu personal, dan edit mandiri 24 jam.",
   openGraph: {
-    title: "FluxWedding — Undangan Pernikahan Digital Berkelas",
+    title: "InviteWithFlux — Undangan Pernikahan Digital Berkelas",
     description:
-      "Pilih dari 7 tema undangan pernikahan eksklusif mulai Rp 49.000. Lengkap dengan RSVP real-time, kado digital & QRIS, serta edit mandiri kapan saja.",
+      "Undangan pernikahan digital berkelas mulai Rp 49.000. Lengkap dengan RSVP real-time, kado digital & QRIS, serta edit mandiri kapan saja.",
     type: "website",
     locale: "id_ID",
-    siteName: "FluxWedding",
+    siteName: "InviteWithFlux",
+    images: [
+      {
+        url: "/og-invitewithflux.png",
+        width: 1200,
+        height: 630,
+        alt: "InviteWithFlux — FluxWedding by Flux Collective",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "FluxWedding — Undangan Pernikahan Digital Berkelas",
+    title: "InviteWithFlux — Undangan Pernikahan Digital Berkelas",
     description:
-      "7 tema undangan pernikahan eksklusif mulai Rp 49.000 dengan RSVP real-time dan edit mandiri 24 jam.",
+      "Undangan pernikahan digital berkelas mulai Rp 49.000 dengan RSVP real-time dan edit mandiri 24 jam.",
+    images: ["/og-invitewithflux.png"],
   },
 };
 

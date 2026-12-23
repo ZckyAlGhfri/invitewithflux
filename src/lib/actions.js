@@ -53,13 +53,42 @@ async function requireAdminPage() {
   return session;
 }
 
-const OPTIONAL_NEW_COLUMNS = ['salam_pembuka', 'qris_url', 'closing_text', 'map_link_kado_fisik'];
+const OPTIONAL_NEW_COLUMNS = [
+  'salam_pembuka',
+  'qris_url',
+  'closing_text',
+  'map_link_kado_fisik',
+  'portfolio_consent',
+  'show_in_portfolio',
+  'testimonial_text',
+  'testimonial_rating',
+];
 
 function isMissingOptionalColumnError(error) {
   const msg = String(error?.message || '').toLowerCase();
   if (!msg) return false;
   const mentionsColumn = OPTIONAL_NEW_COLUMNS.some((col) => msg.includes(col));
   return mentionsColumn && (msg.includes('does not exist') || msg.includes('schema cache') || msg.includes('could not find'));
+}
+
+function sanitizePortfolioConsent(raw) {
+  if (raw === 'card_only' || raw === 'with_link') return raw;
+  return 'none';
+}
+
+function sanitizeTestimonialText(raw) {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim().slice(0, 280);
+  return trimmed || null;
+}
+
+function sanitizeTestimonialRating(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return null;
+  const clamped = Math.round(num);
+  if (clamped < 1 || clamped > 5) return null;
+  return clamped;
 }
 
 async function updateInvitationWithOptionalColumns(id, payload) {
@@ -558,6 +587,10 @@ export async function submitOnboardingData(token, formData) {
     house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
     video_prewedding: sanitized.safeVideoPrewedding,
     love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
+    portfolio_consent: sanitizePortfolioConsent(formData.portfolioConsent),
+    show_in_portfolio: false,
+    testimonial_text: sanitizeTestimonialText(formData.testimonialText),
+    testimonial_rating: sanitizeTestimonialRating(formData.testimonialRating),
     slug: secureSlug,
     status: 'published',
     onboard_token: null,
@@ -1007,6 +1040,9 @@ export async function updateClientByToken(token, formData) {
     house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
     video_prewedding: sanitized.safeVideoPrewedding,
     love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
+    portfolio_consent: sanitizePortfolioConsent(formData.portfolioConsent),
+    testimonial_text: sanitizeTestimonialText(formData.testimonialText),
+    testimonial_rating: sanitizeTestimonialRating(formData.testimonialRating),
     updated_at: new Date().toISOString(),
   });
 
@@ -1397,4 +1433,85 @@ export async function logoutAdmin() {
     maxAge: 0,
     path: '/',
   });
+}
+
+// ==========================================
+// 11. PORTOFOLIO & TESTIMONI TERKURASI
+// ==========================================
+export async function getPublishedPortfolio() {
+  try {
+    const { data, error } = await dbClient
+      .from('invitations')
+      .select('id, slug, nama_wanita, nama_pria, theme, tier, foto_sampul, portfolio_consent, testimonial_text, testimonial_rating, updated_at')
+      .eq('status', 'published')
+      .eq('show_in_portfolio', true)
+      .in('portfolio_consent', ['card_only', 'with_link'])
+      .order('updated_at', { ascending: false })
+      .limit(9);
+
+    if (error) {
+      if (isMissingOptionalColumnError(error)) return [];
+      console.error('Error getPublishedPortfolio:', error);
+      return [];
+    }
+
+    return (data || []).map((row) => ({
+      ...row,
+      slug: row.portfolio_consent === 'with_link' ? row.slug : null,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function getPortfolioAdminData() {
+  await requireAdminPage();
+  const { data, error } = await dbClient
+    .from('invitations')
+    .select('id, slug, nama_wanita, nama_pria, theme, tier, foto_sampul, status, portfolio_consent, show_in_portfolio, testimonial_text, testimonial_rating, created_at')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  if (error) {
+    if (isMissingOptionalColumnError(error)) {
+      return { items: [], missingColumns: true };
+    }
+    console.error('Error getPortfolioAdminData:', error);
+    return { items: [], missingColumns: false };
+  }
+
+  return { items: data || [], missingColumns: false };
+}
+
+export async function updatePortfolioSettings(id, payload = {}) {
+  await requireAdminSession();
+  const safeConsent = sanitizePortfolioConsent(payload.portfolioConsent);
+  const safeText = sanitizeTestimonialText(payload.testimonialText);
+  const safeRating = sanitizeTestimonialRating(payload.testimonialRating);
+  const safeShow = safeConsent === 'none' ? false : Boolean(payload.showInPortfolio);
+
+  const { error } = await dbClient
+    .from('invitations')
+    .update({
+      portfolio_consent: safeConsent,
+      show_in_portfolio: safeShow,
+      testimonial_text: safeText,
+      testimonial_rating: safeRating,
+    })
+    .eq('id', id);
+
+  if (error) {
+    if (isMissingOptionalColumnError(error)) {
+      return {
+        success: false,
+        error: 'Kolom portofolio belum ada di Supabase. Jalankan skrip SQL tambahan terlebih dahulu.',
+      };
+    }
+    return { success: false, error: error.message || 'Gagal menyimpan pengaturan portofolio.' };
+  }
+
+  revalidatePath('/');
+  revalidatePath('/dashboard/portfolio');
+  return { success: true };
 }

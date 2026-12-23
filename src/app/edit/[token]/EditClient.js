@@ -121,6 +121,9 @@ export default function EditClient({ initialData, templateSettings = [] }) {
     loveStory: parsedStory,
     bankAccounts: mappedBanks,
     fotoGaleri: initialGaleri,
+    portfolioConsent: initialData.portfolio_consent || 'none',
+    testimonialText: initialData.testimonial_text || '',
+    testimonialRating: initialData.testimonial_rating ? String(initialData.testimonial_rating) : '',
   });
 
   const [jumlahFoto, setJumlahFoto] = useState(initialGaleri.length > 0 ? initialGaleri.length : 1);
@@ -991,6 +994,91 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                   )}
                 </div>
 
+                {/* PORTOFOLIO & ULASAN (OPT-IN) */}
+                <div className="bg-slate-50 p-5 sm:p-7 md:p-8 rounded-[2rem] border border-slate-200 shadow-sm space-y-5">
+                  <div className="border-b border-slate-200 pb-4">
+                    <h2 className="text-xl font-bold text-slate-800">Izin Portofolio &amp; Ulasan (Opsional)</h2>
+                    <p className="text-sm text-slate-500 mt-1">
+                      Default terkunci demi privasi Anda. Undangan hanya akan ditampilkan jika Anda mengizinkan dan sudah dikurasi admin.
+                    </p>
+                  </div>
+
+                  <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3">
+                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                      Pilihan Privasi Portofolio
+                    </label>
+                    <select
+                      name="portfolioConsent"
+                      value={formData.portfolioConsent}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3.5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-semibold text-sm cursor-pointer hover:border-amber-400 transition-colors"
+                    >
+                      <option value="none">Tidak ditampilkan di portofolio (Default / Paling Privat)</option>
+                      <option value="card_only">Izinkan kartu sampul &amp; ulasan saja (Tanpa tautan undangan)</option>
+                      <option value="with_link">Izinkan kartu sampul, ulasan &amp; tautan undangan</option>
+                    </select>
+                  </div>
+
+                  {formData.portfolioConsent !== 'none' && (
+                    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">
+                          Penilaian Pengalaman (Opsional)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          {[1, 2, 3, 4, 5].map((star) => {
+                            const active = Number(formData.testimonialRating) >= star;
+                            return (
+                              <button
+                                key={star}
+                                type="button"
+                                onClick={() =>
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    testimonialRating: prev.testimonialRating === String(star) ? '' : String(star),
+                                  }))
+                                }
+                                className="p-1 cursor-pointer transition-transform hover:scale-110"
+                                aria-label={`Beri ${star} bintang`}
+                              >
+                                <svg
+                                  className={`w-6 h-6 ${active ? 'text-amber-500' : 'text-slate-200'}`}
+                                  viewBox="0 0 24 24"
+                                  fill="currentColor"
+                                >
+                                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                                </svg>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">
+                          Cerita Singkat Anda (Maks. 280 karakter)
+                        </label>
+                        <textarea
+                          name="testimonialText"
+                          value={formData.testimonialText}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              testimonialText: e.target.value.slice(0, 280),
+                            }))
+                          }
+                          rows="3"
+                          placeholder="Contoh: Desainnya elegan, revisi cepat lewat Magic Edit, dan tamu suka banget sama tampilan undangannya!"
+                          className="w-full p-4 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm text-slate-700 leading-relaxed"
+                        />
+                        <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                          Untuk saran perbaikan atau keluhan pribadi, silakan hubungi WhatsApp Admin langsung agar segera kami bantu.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* LOVE STORY */}
                 <div className="bg-slate-50 p-6 md:p-8 rounded-[2rem] border border-slate-200 shadow-sm">
                   <div className="border-b border-slate-200 pb-4 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -1193,6 +1281,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                       slug={initialData.slug}
                       namaWanita={formData.namaWanita}
                       namaPria={formData.namaPria}
+                      allowBulk={formData.tier !== 'basic'}
                     />
                   </>
                 )}
