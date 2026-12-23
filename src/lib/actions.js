@@ -19,6 +19,7 @@ import {
   getDefaultColorForTheme,
   getDefaultColorForTier,
   computeExpiryDate,
+  isDateExpired,
   THEME_CATALOG,
   GREETING_PRESETS,
 } from '@/lib/tierConfig';
@@ -27,6 +28,7 @@ import {
   verifyAdminToken,
   hashPassword,
   verifyPassword,
+  needsPasswordRehash,
 } from '@/lib/auth';
 
 const dbClient = supabaseAdmin || supabase;
@@ -1107,12 +1109,41 @@ export async function updateClientByToken(token, formData) {
 // ==========================================
 // GUESTBOOK & RSVP
 // ==========================================
+const ALLOWED_RSVP_STATUSES = ['Hadir', 'Masih Ragu', 'Tidak Hadir'];
+
+function getRsvpCooldownMap() {
+  if (!globalThis.__fluxRsvpCooldown) {
+    globalThis.__fluxRsvpCooldown = new Map();
+  }
+  return globalThis.__fluxRsvpCooldown;
+}
+
 export async function submitRSVP(invitationId, formData) {
+  // Honeypot anti-bot: silently accept if filled
+  const honeypot = String(formData.get('website') || '').trim();
+  if (honeypot) {
+    return { success: true, isDemo: false };
+  }
+
+  const rawNama = String(formData.get('nama') || '').replace(/\s+/g, ' ').trim();
+  const rawKehadiran = String(formData.get('kehadiran') || '').trim();
+  const rawPesan = String(formData.get('pesan') || '').trim();
+
+  if (!rawNama || rawNama.length > 80) {
+    throw new Error('Nama harus diisi (maksimal 80 karakter).');
+  }
+  if (!ALLOWED_RSVP_STATUSES.includes(rawKehadiran)) {
+    throw new Error('Pilihan konfirmasi kehadiran tidak valid.');
+  }
+  if (!rawPesan || rawPesan.length > 500) {
+    throw new Error('Ucapan harus diisi (maksimal 500 karakter).');
+  }
+
   const newData = {
     id: Math.random().toString(),
-    nama: formData.get('nama'),
-    kehadiran: formData.get('kehadiran'),
-    pesan: formData.get('pesan'),
+    nama: rawNama,
+    kehadiran: rawKehadiran,
+    pesan: rawPesan,
     created_at: new Date().toISOString(),
   };
 
@@ -1128,11 +1159,15 @@ export async function submitRSVP(invitationId, formData) {
 
   const { data: inv } = await dbClient
     .from('invitations')
-    .select('slug')
+    .select('slug, is_locked, expires_at')
     .eq('id', invitationId)
     .maybeSingle();
 
-  if (inv && isDemoInvitation(inv)) {
+  if (!inv) {
+    throw new Error('Undangan tidak ditemukan.');
+  }
+
+  if (isDemoInvitation(inv)) {
     await new Promise((resolve) => setTimeout(resolve, 400));
     return {
       success: true,
@@ -1141,6 +1176,25 @@ export async function submitRSVP(invitationId, formData) {
       message: 'Pesan tersampaikan! (Demo Mode)',
     };
   }
+
+  if (inv.is_locked || isDateExpired(inv.expires_at)) {
+    throw new Error('Buku tamu undangan ini sudah ditutup.');
+  }
+
+  // Light duplicate/double-submit guard (15s window)
+  const cooldownMap = getRsvpCooldownMap();
+  const now = Date.now();
+  const cooldownKey = `${invitationId}:${rawNama.toLowerCase()}:${rawPesan.slice(0, 60).toLowerCase()}`;
+  const lastTs = cooldownMap.get(cooldownKey);
+  if (lastTs && now - lastTs < 15000) {
+    throw new Error('Ucapan yang sama baru saja dikirim. Mohon tunggu sebentar.');
+  }
+  if (cooldownMap.size > 500) {
+    for (const [k, ts] of cooldownMap.entries()) {
+      if (now - ts > 60000) cooldownMap.delete(k);
+    }
+  }
+  cooldownMap.set(cooldownKey, now);
 
   const { error } = await dbClient.from('guestbook').insert([
     {
@@ -1490,6 +1544,18 @@ export async function loginAdmin(username, password) {
     const isMatch = cleanUser === data.username && (await verifyPassword(cleanPass, data.password));
     if (!isMatch) {
       return { success: false, error: 'Username atau Password salah!' };
+    }
+
+    if (needsPasswordRehash(data.password)) {
+      try {
+        const upgradedHash = await hashPassword(cleanPass);
+        await dbClient
+          .from('admin_settings')
+          .update({ password: upgradedHash })
+          .eq('username', data.username);
+      } catch (rehashErr) {
+        console.warn('Password rehash skipped:', rehashErr?.message);
+      }
     }
 
     const token = await createAdminToken(data.username);

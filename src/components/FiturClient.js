@@ -1053,6 +1053,10 @@ export default function FiturClient() {
 
       <footer className="bg-white py-8 px-6 text-center border-t border-slate-200/75 text-xs text-slate-400">
         © {new Date().getFullYear()} InviteWithFlux ·{' '}
+        <Link href="/ketentuan" className="hover:text-[#0E0D0B] underline underline-offset-4">
+          Syarat &amp; Ketentuan
+        </Link>{' '}
+        ·{' '}
         <Link href="/" className="hover:text-[#0E0D0B] underline underline-offset-4">
           Kembali ke Beranda
         </Link>

@@ -868,7 +868,10 @@ export default function LandingClient({ templateSettings = [], portfolioItems = 
             Membantu pasangan membagikan kabar bahagia dengan cara yang elegan, praktis, dan rapi.
           </p>
           <p className="text-xs text-slate-400">
-            © {new Date().getFullYear()} InviteWithFlux
+            © {new Date().getFullYear()} InviteWithFlux ·{' '}
+            <Link href="/ketentuan" className="hover:text-[#0E0D0B] underline underline-offset-4 transition-colors">
+              Syarat &amp; Ketentuan
+            </Link>
           </p>
         </SectionReveal>
       </footer>

@@ -133,13 +133,22 @@ export default function EditClient({ initialData, templateSettings = [] }) {
   const maxLoveStory = tierCfg.maxLoveStory;
   const maxHouseRules = tierCfg.maxHouseRules;
 
-  const expiryText = initialData.expires_at
-    ? new Date(initialData.expires_at).toLocaleDateString('id-ID', {
+  const [mountNow] = useState(() => Date.now());
+  const expiryDateObj = initialData.expires_at ? new Date(initialData.expires_at) : null;
+  const expiryText = expiryDateObj
+    ? expiryDateObj.toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
       })
     : null;
+  const daysRemaining = expiryDateObj
+    ? Math.ceil((expiryDateObj.getTime() - mountNow) / (1000 * 60 * 60 * 24))
+    : null;
+  const adminWaDigits = (process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || '6283168283392').replace(/\D/g, '');
+  const renewalWaHref = `https://wa.me/${adminWaDigits}?text=${encodeURIComponent(
+    `Halo Admin InviteWithFlux, saya ingin memperpanjang masa aktif undangan ${initialData.nama_wanita || ''} & ${initialData.nama_pria || ''} (/${initialData.slug || ''}).`
+  )}`;
 
   const handleChange = (e) => {
     setHasUnsaved(true);
@@ -406,9 +415,29 @@ export default function EditClient({ initialData, templateSettings = [] }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {expiryText && (
-              <span className="bg-slate-50 text-slate-600 px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold">
-                Aktif s/d {expiryText}
+              <span
+                className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold ${
+                  daysRemaining !== null && daysRemaining <= 0
+                    ? 'bg-red-50 text-red-700 border-red-200'
+                    : daysRemaining !== null && daysRemaining <= 14
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'bg-slate-50 text-slate-600 border-slate-200'
+                }`}
+              >
+                {daysRemaining !== null && daysRemaining <= 0
+                  ? `Berakhir ${expiryText}`
+                  : `Aktif s/d ${expiryText}`}
               </span>
+            )}
+            {daysRemaining !== null && daysRemaining <= 14 && (
+              <a
+                href={renewalWaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors whitespace-nowrap"
+              >
+                Perpanjang via WA
+              </a>
             )}
             <div className="flex items-center gap-2 bg-slate-50 px-3 md:px-4 py-1.5 rounded-xl border border-slate-200">
               <span className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest">

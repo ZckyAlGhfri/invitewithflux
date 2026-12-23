@@ -312,9 +312,20 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
           </div>
         )}
         <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor={`website-${invitationId}`}>Website</label>
+            <input
+              id={`website-${invitationId}`}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
           <div>
             <label className={`block mb-2 ${current.label}`}>Nama Lengkap</label>
-            <input type="text" name="nama" placeholder="Masukkan nama Anda" className={current.input} required />
+            <input type="text" name="nama" maxLength={80} placeholder="Masukkan nama Anda" className={current.input} required />
           </div>
 
           <div>
@@ -328,7 +339,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
 
           <div>
             <label className={`block mb-2 ${current.label}`}>Ucapan &amp; Doa</label>
-            <textarea name="pesan" rows="4" placeholder="Tuliskan ucapan Anda..." className={current.input + ' resize-none'} required />
+            <textarea name="pesan" rows="4" maxLength={500} placeholder="Tuliskan ucapan Anda..." className={current.input + ' resize-none'} required />
           </div>
 
           <button type="submit" disabled={isSending} className={current.button}>

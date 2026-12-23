@@ -81,18 +81,68 @@ export async function verifyAdminToken(token) {
   }
 }
 
+const PBKDF2_ITERATIONS = 120000;
+
+function timingSafeEqualStr(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function derivePbkdf2Hex(password, saltBytes, iterations = PBKDF2_ITERATIONS) {
+  const keyMaterial = await globalThis.crypto.subtle.importKey(
+    'raw',
+    encoder.encode(password),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits']
+  );
+  const derivedBits = await globalThis.crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: saltBytes,
+      iterations,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    256
+  );
+  return toHex(derivedBits);
+}
+
+function fromHex(hex) {
+  const clean = String(hex || '');
+  const bytes = new Uint8Array(Math.floor(clean.length / 2));
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
 export async function hashPassword(password) {
   const saltBytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const saltHex = toHex(saltBytes);
-  const digest = await globalThis.crypto.subtle.digest(
-    'SHA-256',
-    encoder.encode(`${saltHex}:${password}`)
-  );
-  return `sha256$${saltHex}$${toHex(digest)}`;
+  const hashHex = await derivePbkdf2Hex(password, saltBytes, PBKDF2_ITERATIONS);
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${saltHex}$${hashHex}`;
+}
+
+export function needsPasswordRehash(storedPassword) {
+  if (!storedPassword || typeof storedPassword !== 'string') return false;
+  return !storedPassword.startsWith(`pbkdf2$${PBKDF2_ITERATIONS}$`);
 }
 
 export async function verifyPassword(inputPassword, storedPassword) {
-  if (!storedPassword) return false;
+  if (!storedPassword || typeof inputPassword !== 'string') return false;
+  if (storedPassword.startsWith('pbkdf2$')) {
+    const [, iterStr, saltHex, hashHex] = storedPassword.split('$');
+    const iterations = Number(iterStr);
+    if (!Number.isFinite(iterations) || iterations < 10000 || !saltHex || !hashHex) return false;
+    const derivedHex = await derivePbkdf2Hex(inputPassword, fromHex(saltHex), iterations);
+    return timingSafeEqualStr(derivedHex, hashHex);
+  }
   if (storedPassword.startsWith('sha256$')) {
     const [, saltHex, hashHex] = storedPassword.split('$');
     if (!saltHex || !hashHex) return false;
@@ -100,7 +150,7 @@ export async function verifyPassword(inputPassword, storedPassword) {
       'SHA-256',
       encoder.encode(`${saltHex}:${inputPassword}`)
     );
-    return toHex(digest) === hashHex;
+    return timingSafeEqualStr(toHex(digest), hashHex);
   }
-  return inputPassword === storedPassword;
+  return timingSafeEqualStr(inputPassword, storedPassword);
 }
