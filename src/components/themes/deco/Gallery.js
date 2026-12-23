@@ -1,8 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
-import { getDecoPalette } from './palette';
-import { getGalleryContainerClass, getGalleryItemLayout } from '@/components/ThemeOrnaments';
+import { getDecoPalette, OCTAGON_CLIP } from './palette';
 import VideoEmbed from '@/components/VideoEmbed';
 
 export default function DecoGallery({ data, colorVariant }) {
@@ -19,48 +18,45 @@ export default function DecoGallery({ data, colorVariant }) {
     : [];
 
   return (
-    <section id="gallery" className="relative px-4 sm:px-6 py-12 sm:py-16">
-      <div className="max-w-4xl mx-auto">
+    <section id="gallery" className={`relative w-full ${d.marble} py-20 sm:py-28`}>
+      <div className="pointer-events-none absolute inset-y-0 left-3 sm:left-6 w-px opacity-40" style={{ backgroundColor: d.stroke }} aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 right-3 sm:right-6 w-px opacity-40" style={{ backgroundColor: d.stroke }} aria-hidden="true" />
+
+      <div className="relative z-10 max-w-5xl mx-auto px-8 sm:px-12">
         <Reveal direction="up">
           <div className="text-center mb-12">
-            <p className={`text-[10px] font-semibold uppercase tracking-[0.4em] mb-2 ${d.brass}`}>
-              Potret Abadi
+            <p className={`text-[10px] font-bold uppercase tracking-[0.42em] mb-2 ${d.accent}`}>
+              Dokumentasi
             </p>
-            <h2 className="text-3xl sm:text-5xl font-serif tracking-wide">Galeri Kami</h2>
-            <svg viewBox="0 0 140 24" className="w-32 h-6 mx-auto mt-4" fill="none" aria-hidden="true">
-              <path d="M4 12h44M92 12h44" stroke={d.stroke} strokeWidth="1" opacity="0.55" />
-              <path d="M56 12L70 2l14 10-14 10-14-10z" stroke={d.stroke} strokeWidth="1.2" />
-              <path d="M63 12L70 7l7 5-7 5-7-5z" fill={d.stroke} opacity="0.85" />
-            </svg>
+            <h2 className="text-3xl sm:text-5xl font-serif tracking-wide">Galeri Atelier</h2>
           </div>
         </Reveal>
 
         {hasVideo && (
-          <div className="w-full max-w-3xl mx-auto mb-10">
+          <div className="w-full max-w-3xl mx-auto mb-12 p-[2px]" style={{ backgroundColor: d.stroke, clipPath: OCTAGON_CLIP }}>
             <VideoEmbed
               url={videoUrl}
               coverImage={sortedGalleries[0]?.image_url || data.foto_sampul || ''}
-              variant="dark"
-              frameClass={`w-full p-2 border ${d.borderStrong} ${d.card}`}
+              variant="light"
+              frameClass="w-full overflow-hidden"
             />
           </div>
         )}
 
         {hasPhotos && (
-          <div className={getGalleryContainerClass(sortedGalleries.length)}>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
             {sortedGalleries.map((item, idx) => (
-              <Reveal
-                key={item.id || idx}
-                delay={idx * 0.05}
-                direction="up"
-                className={getGalleryItemLayout(idx, sortedGalleries.length)}
-              >
-                <div className={`w-full h-full p-1.5 border ${d.border} ${d.card}`}>
+              <Reveal key={item.id || idx} delay={idx * 0.05} direction="up">
+                <div
+                  className="p-[2px] aspect-[4/5] w-full shadow-md"
+                  style={{ backgroundColor: d.stroke, clipPath: OCTAGON_CLIP }}
+                >
                   <img
                     src={item.image_url}
                     alt={`Galeri ${idx + 1}`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
+                    style={{ clipPath: OCTAGON_CLIP }}
                     draggable="false"
                   />
                 </div>

@@ -1,6 +1,6 @@
 'use client';
 import { motion } from 'framer-motion';
-import { getDecoPalette } from './palette';
+import { getDecoPalette, OCTAGON_CLIP_SM } from './palette';
 
 export default function DecoFloatingNav({ isOpened, colorVariant }) {
   const d = getDecoPalette(colorVariant);
@@ -19,12 +19,15 @@ export default function DecoFloatingNav({ isOpened, colorVariant }) {
       transition={{ delay: 0.4, duration: 0.5 }}
       className="fixed bottom-4 left-1/2 z-[90] -translate-x-1/2"
     >
-      <div className={`flex items-center gap-0.5 backdrop-blur-md px-2 py-1.5 shadow-2xl border ${d.nav}`}>
+      <div
+        className={`flex items-center gap-0.5 backdrop-blur-md px-3 py-1.5 border shadow-2xl ${d.nav}`}
+        style={{ clipPath: OCTAGON_CLIP_SM }}
+      >
         {navItems.map((item) => (
           <a
             key={item.name}
             href={item.link}
-            className="px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] transition-colors whitespace-nowrap"
+            className="px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] transition-colors whitespace-nowrap"
           >
             {item.name}
           </a>

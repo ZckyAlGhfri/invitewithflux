@@ -1,17 +1,6 @@
 'use client';
-import { getDecoPalette } from './palette';
+import { getDecoPalette, OCTAGON_CLIP, OCTAGON_CLIP_SM } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
-
-function DecoCrest({ stroke, className = '' }) {
-  return (
-    <svg viewBox="0 0 140 24" className={`w-32 h-6 mx-auto ${className}`} fill="none" aria-hidden="true">
-      <path d="M4 12h44M92 12h44" stroke={stroke} strokeWidth="1" opacity="0.55" />
-      <path d="M56 12L70 2l14 10-14 10-14-10z" stroke={stroke} strokeWidth="1.2" />
-      <path d="M63 12L70 7l7 5-7 5-7-5z" fill={stroke} opacity="0.85" />
-      <path d="M44 8l6 4-6 4M96 8l-6 4 6 4" stroke={stroke} strokeWidth="1" opacity="0.7" />
-    </svg>
-  );
-}
 
 export default function DecoCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
@@ -21,54 +10,73 @@ export default function DecoCover({ data, isOpened, handleOpen, tamu, imgSampul,
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-4 py-6 ${d.shell} transition-opacity duration-[1200ms] ease-out ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-5 py-6 ${d.marble} transition-opacity duration-[1050ms] ease-out ${
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      <img
-        src={imgSampul}
-        alt=""
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover opacity-20 scale-105"
-        draggable="false"
-      />
+      {/* Full-Viewport Art Deco Sunburst Fan SVG */}
+      <svg
+        viewBox="0 0 1000 700"
+        preserveAspectRatio="xMidYMax slice"
+        className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.13]"
+        fill="none"
+        aria-hidden="true"
+      >
+        {Array.from({ length: 19 }).map((_, idx) => {
+          const angle = (-90 + idx * 10) * (Math.PI / 180);
+          const x = 500 + Math.sin(angle) * 900;
+          const y = 700 - Math.cos(angle) * 900;
+          return <line key={idx} x1="500" y1="700" x2={x} y2={y} stroke={d.stroke} strokeWidth="1.2" />;
+        })}
+        <circle cx="500" cy="700" r="240" stroke={d.stroke} strokeWidth="1.4" />
+        <circle cx="500" cy="700" r="360" stroke={d.stroke} strokeWidth="1" />
+        <circle cx="500" cy="700" r="490" stroke={d.stroke} strokeWidth="0.8" />
+      </svg>
 
-      <div className={`relative z-10 w-full max-w-md border p-2 ${d.borderStrong} ${d.card} shadow-2xl`}>
-        <div className={`relative border ${d.border} px-6 sm:px-9 py-9 text-center`}>
-          {/* Stepped geometric corners */}
-          <span className={`absolute -top-px -left-px w-4 h-4 border-t-2 border-l-2 ${d.borderStrong}`} />
-          <span className={`absolute -top-px -right-px w-4 h-4 border-t-2 border-r-2 ${d.borderStrong}`} />
-          <span className={`absolute -bottom-px -left-px w-4 h-4 border-b-2 border-l-2 ${d.borderStrong}`} />
-          <span className={`absolute -bottom-px -right-px w-4 h-4 border-b-2 border-r-2 ${d.borderStrong}`} />
+      {/* Architectural flanking pinstripes */}
+      <div className="pointer-events-none absolute inset-y-4 left-3 sm:left-6 w-px opacity-45" style={{ backgroundColor: d.stroke }} aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-4 right-3 sm:right-6 w-px opacity-45" style={{ backgroundColor: d.stroke }} aria-hidden="true" />
 
-          <p className={`text-[10px] font-semibold uppercase tracking-[0.38em] mb-4 ${d.brass}`}>
+      {/* Chamfered Octagonal Jewel Poster Card on Sunlit Marble */}
+      <div
+        className={`relative z-10 w-full max-w-sm p-[3px] shadow-2xl`}
+        style={{ backgroundColor: d.stroke, clipPath: OCTAGON_CLIP }}
+      >
+        <div
+          className={`${d.lacquer} px-6 sm:px-9 py-9 sm:py-11 text-center`}
+          style={{ clipPath: OCTAGON_CLIP }}
+        >
+          <p className={`text-[10px] font-semibold uppercase tracking-[0.42em] mb-5 ${d.lacquerAccent}`}>
             {preset.kicker}
           </p>
 
-          <div className={`w-40 h-48 mx-auto mb-5 p-1.5 border ${d.borderStrong}`}>
+          {/* Octagonal Portrait Cutout */}
+          <div
+            className="w-40 h-48 mx-auto mb-6 p-[2px]"
+            style={{ backgroundColor: d.strokeLight, clipPath: OCTAGON_CLIP }}
+          >
             <img
               src={imgSampul}
               alt="Sampul Undangan"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
+              style={{ clipPath: OCTAGON_CLIP }}
               draggable="false"
             />
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-serif tracking-wide leading-[1.08] mb-1">
-            {data.nama_wanita}{' '}
-            <span className={`font-light italic ${d.brassSoft}`}>&amp;</span>{' '}
+          <h1 className="text-4xl sm:text-5xl font-serif tracking-wide leading-[1.06] mb-1">
+            {data.nama_wanita}
+            <span className={`block text-2xl font-serif italic my-1 ${d.lacquerAccent}`}>&amp;</span>
             {data.nama_pria}
           </h1>
 
-          <DecoCrest stroke={d.stroke} className="my-4" />
-
-          <div className={`border ${d.border} px-5 py-4 mb-6 ${d.inner}`}>
-            <p className={`text-[9px] uppercase tracking-[0.28em] mb-1.5 ${d.muted}`}>
-              Kepada Yth. Bapak/Ibu/Saudara/i
+          <div className={`my-6 py-4 border-y ${d.lacquerBorder}`}>
+            <p className={`text-[10px] uppercase tracking-[0.28em] mb-1.5 ${d.lacquerMuted}`}>
+              Kepada Yth.
             </p>
-            <p className="text-xl font-serif font-medium capitalize leading-snug">{tamu}</p>
-            <p className={`text-[10px] italic mt-1.5 ${d.muted}`}>
+            <p className="text-xl font-serif capitalize leading-snug">{tamu}</p>
+            <p className={`text-[11px] italic mt-1.5 ${d.lacquerMuted}`}>
               {isSpecificGuest
                 ? 'Mohon maaf apabila ada kesalahan penulisan nama atau gelar'
                 : 'Merupakan kehormatan bagi kami atas kehadiran Anda'}
@@ -78,7 +86,8 @@ export default function DecoCover({ data, isOpened, handleOpen, tamu, imgSampul,
           <button
             type="button"
             onClick={handleOpen}
-            className={`w-full sm:w-auto px-10 py-3.5 text-[11px] font-bold uppercase tracking-[0.26em] transition-transform active:scale-95 cursor-pointer ${d.btn}`}
+            className={`w-full py-3.5 text-[11px] font-bold uppercase tracking-[0.28em] transition-colors cursor-pointer ${d.lacquerBtn}`}
+            style={{ clipPath: OCTAGON_CLIP_SM }}
           >
             Buka Undangan
           </button>

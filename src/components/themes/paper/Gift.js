@@ -50,26 +50,33 @@ export default function PaperGift({ data, colorVariant }) {
   const p = getPaperPalette(colorVariant);
 
   return (
-    <section id="gift" className="relative px-4 sm:px-6 py-12 sm:py-16">
-      <div className="max-w-3xl mx-auto text-center">
+    <section id="gift" className={`relative w-full ${p.band} py-16 sm:py-24`}>
+      <div className="max-w-5xl mx-auto px-6 sm:px-10">
         <Reveal direction="up">
-          <p className={`text-[10px] uppercase tracking-[0.34em] mb-2 ${p.accent}`}>Tanda Kasih</p>
-          <h2 className="text-3xl sm:text-5xl font-serif font-normal">Wedding Gift</h2>
-          <div className={`w-12 h-px mx-auto my-5 ${p.line}`} />
-          <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-8 ${p.muted}`}>
-            Doa restu Anda merupakan karunia terindah. Bagi yang ingin memberikan tanda kasih, dapat melalui opsi berikut.
-          </p>
+          <div className={`pb-8 border-b ${p.rule} mb-10 grid grid-cols-1 md:grid-cols-12 gap-4 items-end`}>
+            <div className="md:col-span-7">
+              <p className={`text-[10px] font-semibold uppercase tracking-[0.3em] mb-2 ${p.accent}`}>
+                05 · Tanda Kasih
+              </p>
+              <h2 className="text-3xl sm:text-5xl font-serif font-normal tracking-[-0.02em]">
+                Wedding Gift
+              </h2>
+            </div>
+            <p className={`md:col-span-5 text-xs sm:text-sm leading-relaxed ${p.muted}`}>
+              Doa restu Anda merupakan karunia terindah. Bagi yang berkenan mengirim tanda kasih, tersedia pilihan berikut.
+            </p>
+          </div>
         </Reveal>
 
         {methods.length > 1 && (
-          <div className={`inline-flex flex-wrap justify-center gap-1 p-1 border mb-8 ${p.sheet} ${p.rule}`}>
+          <div className={`flex flex-wrap gap-6 border-b ${p.rule} mb-10`}>
             {methods.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setActiveTab(m.id)}
-                className={`px-4 sm:px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors cursor-pointer whitespace-nowrap ${
-                  currentTab === m.id ? p.btn : p.muted
+                className={`pb-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
+                  currentTab === m.id ? `${p.accent} border-current` : `${p.muted} border-transparent`
                 }`}
               >
                 {m.label}
@@ -83,7 +90,7 @@ export default function PaperGift({ data, colorVariant }) {
             banks={validBanks}
             copiedId={copiedId}
             onCopy={handleCopy}
-            cardClass={`border ${p.sheet} ${p.rule}`}
+            cardClass={`border-b border-t ${p.canvas} ${p.rule}`}
             accentClass={p.accent}
             numberClass={p.ink}
             mutedClass={p.muted}
@@ -100,7 +107,7 @@ export default function PaperGift({ data, colorVariant }) {
           <GiftQrisExperience
             data={data}
             theme="paper"
-            containerClass={`border p-7 max-w-md mx-auto ${p.sheet} ${p.rule}`}
+            containerClass={`border p-7 max-w-md ${p.canvas} ${p.rule}`}
             accentClass={p.accent}
             mutedClass={p.muted}
             btnClass={p.btn}
@@ -109,14 +116,16 @@ export default function PaperGift({ data, colorVariant }) {
         )}
 
         {currentTab === 'physical' && hasPhysicalAddress && (
-          <div className={`border p-7 text-center space-y-4 max-w-md mx-auto ${p.sheet} ${p.rule}`}>
-            <p className={`text-[10px] uppercase tracking-[0.28em] ${p.accent}`}>Kirim Kado Fisik</p>
-            <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{data.alamat_kado_fisik}</p>
-            <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className={`border-t border-b py-8 max-w-xl ${p.rule} space-y-5`}>
+            <p className={`text-[10px] font-semibold uppercase tracking-[0.28em] ${p.accent}`}>
+              Alamat Pengiriman Kado
+            </p>
+            <p className={`text-sm sm:text-base leading-relaxed ${p.ink}`}>{data.alamat_kado_fisik}</p>
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
-                className={`flex-1 px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors cursor-pointer ${p.btn}`}
+                className={`px-7 py-3 text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors cursor-pointer ${p.btn}`}
               >
                 {copiedId === 'addr' ? 'Alamat Tersalin!' : 'Salin Alamat'}
               </button>
@@ -125,9 +134,9 @@ export default function PaperGift({ data, colorVariant }) {
                   href={data.map_link_kado_fisik}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex-1 px-6 py-3 border text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors text-center ${p.btnOutline}`}
+                  className={`px-7 py-3 border text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors text-center ${p.btnOutline}`}
                 >
-                  Buka Maps
+                  Buka Maps →
                 </a>
               )}
             </div>

@@ -50,30 +50,26 @@ export default function CoastalGift({ data, colorVariant }) {
   const c = getCoastalPalette(colorVariant);
 
   return (
-    <section id="gift" className="relative px-4 sm:px-6 py-12 sm:py-16">
-      <div className="max-w-3xl mx-auto text-center">
+    <section id="gift" className={`relative w-full ${c.seaBand} pt-16 sm:pt-24`}>
+      <div className="max-w-4xl mx-auto px-6 sm:px-10 pb-16 sm:pb-24 text-center">
         <Reveal direction="up">
-          <p className={`text-[10px] font-semibold uppercase tracking-[0.36em] mb-2 ${c.accent}`}>
+          <p className={`text-[10px] font-semibold uppercase tracking-[0.38em] mb-2 ${c.accent}`}>
             Tanda Kasih
           </p>
-          <h2 className="text-3xl sm:text-5xl font-serif italic">Wedding Gift</h2>
-          <svg viewBox="0 0 120 14" className="w-28 h-3.5 mx-auto my-5" fill="none" aria-hidden="true">
-            <path d="M2 7c12-6 24-6 36 0s24 6 36 0 24-6 44 0" stroke={c.wave} strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
-            <circle cx="60" cy="7" r="2" fill={c.wave} opacity="0.85" />
-          </svg>
-          <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-8 ${c.muted}`}>
-            Kehadiran dan doa restu Anda adalah karunia terindah. Bagi yang berkenan mengirimkan tanda kasih, dapat memilih metode berikut.
+          <h2 className="text-3xl sm:text-5xl font-serif italic mb-3">Wedding Gift</h2>
+          <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-10 ${c.muted}`}>
+            Doa restu Anda merupakan karunia terindah. Bagi yang ingin memberikan tanda kasih, dapat melalui opsi berikut.
           </p>
         </Reveal>
 
         {methods.length > 1 && (
-          <div className={`inline-flex flex-wrap justify-center gap-1.5 p-1.5 rounded-full border mb-8 ${c.card}`}>
+          <div className={`inline-flex flex-wrap justify-center gap-1 p-1 rounded-full border mb-10 ${c.soft}`}>
             {methods.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setActiveTab(m.id)}
-                className={`px-4 sm:px-5 py-2 rounded-full text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-5 py-2 rounded-full text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors cursor-pointer whitespace-nowrap ${
                   currentTab === m.id ? c.btn : c.muted
                 }`}
               >
@@ -94,7 +90,7 @@ export default function CoastalGift({ data, colorVariant }) {
             mutedClass={c.muted}
             btnClass={c.btn}
             arrowClass={c.btnOutline}
-            dotActiveClass="bg-current opacity-90"
+            dotActiveClass="bg-current opacity-85"
             dotInactiveClass="bg-current opacity-20"
             roundedCard="rounded-3xl"
             roundedBtn="rounded-full"
@@ -108,14 +104,16 @@ export default function CoastalGift({ data, colorVariant }) {
             containerClass={`border rounded-3xl p-7 max-w-md mx-auto ${c.card}`}
             accentClass={c.accent}
             mutedClass={c.muted}
-            btnClass={`rounded-full ${c.btn}`}
-            btnOutlineClass={`rounded-full ${c.btnOutline}`}
+            btnClass={c.btn}
+            btnOutlineClass={c.btnOutline}
           />
         )}
 
         {currentTab === 'physical' && hasPhysicalAddress && (
-          <div className={`border rounded-3xl p-7 text-center space-y-4 max-w-md mx-auto ${c.card}`}>
-            <p className={`text-[10px] font-semibold uppercase tracking-[0.28em] ${c.accent}`}>Kirim Kado Fisik</p>
+          <div className={`border rounded-3xl p-8 text-center space-y-4 max-w-md mx-auto ${c.card}`}>
+            <p className={`text-[10px] font-semibold uppercase tracking-[0.28em] ${c.accent}`}>
+              Kirim Kado Fisik
+            </p>
             <p className={`text-xs sm:text-sm leading-relaxed ${c.muted}`}>{data.alamat_kado_fisik}</p>
             <div className="flex flex-col sm:flex-row gap-2.5">
               <button
@@ -138,6 +136,14 @@ export default function CoastalGift({ data, colorVariant }) {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Wave seam rising cleanly into white RSVP band */}
+      <div className="relative w-full h-14 sm:h-20 -mb-px leading-[0]">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+          <path d="M0,45 C320,108 660,12 1000,72 C1200,104 1340,38 1440,56 L1440,120 L0,120 Z" fill={c.waveFill} opacity="0.28" />
+          <path d="M0,68 C380,14 740,112 1120,46 C1260,22 1360,64 1440,56 L1440,120 L0,120 Z" fill={c.canvasHex} />
+        </svg>
       </div>
     </section>
   );

@@ -6,9 +6,9 @@ const THEME_FRAMES = {
   heritage: { start: '#3A271B', end: '#1E140D', accent: '#C89B54', ink: '#261A12', badgeBg: '#F6EDE0', badgeInk: '#7A5420' },
   celestial: { start: '#334E68', end: '#1D2F42', accent: '#7FA3C2', ink: '#1D2F42', badgeBg: '#EDF3F8', badgeInk: '#2F4D6B' },
   velvet: { start: '#3A141D', end: '#1E080D', accent: '#D4A770', ink: '#260E14', badgeBg: '#F8EEF0', badgeInk: '#6B2435' },
-  paper: { start: '#3B352E', end: '#23201C', accent: '#9A886D', ink: '#23201C', badgeBg: '#F5F2EC', badgeInk: '#544B3E' },
-  coastal: { start: '#2B5670', end: '#1A3547', accent: '#7FA5BC', ink: '#1E3545', badgeBg: '#ECF3F7', badgeInk: '#2B5670' },
-  deco: { start: '#262018', end: '#100E0C', accent: '#D4AF5A', ink: '#171310', badgeBg: '#F7F1E2', badgeInk: '#7A5B18' },
+  paper: { start: '#10233F', end: '#0A1629', accent: '#9EC0EA', ink: '#10233F', badgeBg: '#EDF2F7', badgeInk: '#1E4B85' },
+  coastal: { start: '#245675', end: '#17364A', accent: '#9EC6DF', ink: '#17364A', badgeBg: '#E9F1F6', badgeInk: '#245675' },
+  deco: { start: '#0F3A3B', end: '#082425', accent: '#E3BE75', ink: '#0F3A3B', badgeBg: '#F7F3EC', badgeInk: '#9E752B' },
 };
 
 function drawRoundRect(ctx, x, y, w, h, r) {

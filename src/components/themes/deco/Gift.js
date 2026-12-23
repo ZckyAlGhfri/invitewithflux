@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
-import { getDecoPalette } from './palette';
+import { getDecoPalette, OCTAGON_CLIP, OCTAGON_CLIP_SM } from './palette';
 import GiftQrisExperience from '@/components/GiftQrisExperience';
 import GiftBankCarousel from '@/components/GiftBankCarousel';
 
@@ -50,33 +50,32 @@ export default function DecoGift({ data, colorVariant }) {
   const d = getDecoPalette(colorVariant);
 
   return (
-    <section id="gift" className="relative px-4 sm:px-6 py-12 sm:py-16">
-      <div className="max-w-3xl mx-auto text-center">
+    <section id="gift" className={`relative w-full ${d.lacquer} py-20 sm:py-28`}>
+      <div className="pointer-events-none absolute inset-y-0 left-3 sm:left-6 w-px opacity-35" style={{ backgroundColor: d.strokeLight }} aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 right-3 sm:right-6 w-px opacity-35" style={{ backgroundColor: d.strokeLight }} aria-hidden="true" />
+
+      <div className="relative z-10 max-w-4xl mx-auto px-8 sm:px-12 text-center">
         <Reveal direction="up">
-          <p className={`text-[10px] font-semibold uppercase tracking-[0.4em] mb-2 ${d.brass}`}>
+          <p className={`text-[10px] font-bold uppercase tracking-[0.42em] mb-2 ${d.lacquerAccent}`}>
             Tanda Kasih
           </p>
-          <h2 className="text-3xl sm:text-5xl font-serif tracking-wide">Wedding Gift</h2>
-          <svg viewBox="0 0 140 24" className="w-32 h-6 mx-auto my-5" fill="none" aria-hidden="true">
-            <path d="M4 12h44M92 12h44" stroke={d.stroke} strokeWidth="1" opacity="0.55" />
-            <path d="M56 12L70 2l14 10-14 10-14-10z" stroke={d.stroke} strokeWidth="1.2" />
-            <path d="M63 12L70 7l7 5-7 5-7-5z" fill={d.stroke} opacity="0.85" />
-          </svg>
-          <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-8 ${d.muted}`}>
-            Tanpa mengurangi rasa hormat, bagi Anda yang ingin mengirimkan tanda kasih dapat memilih metode berikut.
+          <h2 className="text-3xl sm:text-5xl font-serif tracking-wide mb-3">Wedding Gift</h2>
+          <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-10 ${d.lacquerMuted}`}>
+            Kehadiran dan doa restu Anda adalah hadiah terindah. Bagi yang berkenan memberikan tanda kasih, dapat melalui pilihan berikut.
           </p>
         </Reveal>
 
         {methods.length > 1 && (
-          <div className={`inline-flex flex-wrap justify-center gap-1.5 p-1.5 border mb-8 ${d.card}`}>
+          <div className={`inline-flex flex-wrap justify-center gap-1.5 p-1.5 border mb-10 ${d.lacquerBorder}`}>
             {methods.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setActiveTab(m.id)}
-                className={`px-4 sm:px-5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer whitespace-nowrap ${
-                  currentTab === m.id ? d.btn : d.muted
+                className={`px-5 py-2 text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer whitespace-nowrap ${
+                  currentTab === m.id ? d.lacquerBtn : d.lacquerMuted
                 }`}
+                style={currentTab === m.id ? { clipPath: OCTAGON_CLIP_SM } : undefined}
               >
                 {m.label}
               </button>
@@ -89,14 +88,14 @@ export default function DecoGift({ data, colorVariant }) {
             banks={validBanks}
             copiedId={copiedId}
             onCopy={handleCopy}
-            cardClass={`border ${d.card}`}
-            accentClass={d.brass}
-            numberClass="text-current"
+            cardClass={`${d.marble} border ${d.border}`}
+            accentClass={d.accent}
+            numberClass={d.ink}
             mutedClass={d.muted}
             btnClass={d.btn}
-            arrowClass={d.btnOutline}
-            dotActiveClass="bg-current opacity-90"
-            dotInactiveClass="bg-current opacity-20"
+            arrowClass={d.lacquerBtnOutline}
+            dotActiveClass="bg-white opacity-90"
+            dotInactiveClass="bg-white opacity-25"
             roundedCard="rounded-none"
             roundedBtn="rounded-none"
           />
@@ -106,8 +105,8 @@ export default function DecoGift({ data, colorVariant }) {
           <GiftQrisExperience
             data={data}
             theme="deco"
-            containerClass={`border p-7 max-w-md mx-auto ${d.card}`}
-            accentClass={d.brass}
+            containerClass={`${d.marble} border ${d.border} p-7 max-w-md mx-auto`}
+            accentClass={d.accent}
             mutedClass={d.muted}
             btnClass={d.btn}
             btnOutlineClass={d.btnOutline}
@@ -115,27 +114,34 @@ export default function DecoGift({ data, colorVariant }) {
         )}
 
         {currentTab === 'physical' && hasPhysicalAddress && (
-          <div className={`border p-7 text-center space-y-4 max-w-md mx-auto ${d.card}`}>
-            <p className={`text-[10px] font-bold uppercase tracking-[0.28em] ${d.brass}`}>Kirim Kado Fisik</p>
-            <p className={`text-xs sm:text-sm leading-relaxed ${d.muted}`}>{data.alamat_kado_fisik}</p>
-            <div className="flex flex-col sm:flex-row gap-2.5">
-              <button
-                type="button"
-                onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
-                className={`flex-1 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${d.btn}`}
-              >
-                {copiedId === 'addr' ? 'Alamat Tersalin!' : 'Salin Alamat'}
-              </button>
-              {hasPhysicalMap && (
-                <a
-                  href={data.map_link_kado_fisik}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex-1 px-6 py-3 border text-[10px] font-bold uppercase tracking-[0.22em] transition-colors text-center ${d.btnOutline}`}
+          <div
+            className="p-[2px] max-w-md mx-auto"
+            style={{ backgroundColor: d.strokeLight, clipPath: OCTAGON_CLIP }}
+          >
+            <div className={`${d.marble} p-8 text-center space-y-4`} style={{ clipPath: OCTAGON_CLIP }}>
+              <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${d.accent}`}>
+                Kirim Kado Fisik
+              </p>
+              <p className={`text-xs sm:text-sm leading-relaxed ${d.muted}`}>{data.alamat_kado_fisik}</p>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
+                  className={`flex-1 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${d.btn}`}
                 >
-                  Buka Maps
-                </a>
-              )}
+                  {copiedId === 'addr' ? 'Alamat Tersalin!' : 'Salin Alamat'}
+                </button>
+                {hasPhysicalMap && (
+                  <a
+                    href={data.map_link_kado_fisik}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`flex-1 px-6 py-3 border text-[10px] font-bold uppercase tracking-[0.22em] transition-colors text-center ${d.btnOutline}`}
+                  >
+                    Buka Maps
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         )}

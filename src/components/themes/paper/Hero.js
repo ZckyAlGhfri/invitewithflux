@@ -18,55 +18,62 @@ export default function PaperHero({ data, imgSampul, colorVariant }) {
     : '';
 
   return (
-    <section id="hero" className="relative px-4 sm:px-6 pt-8 sm:pt-12 pb-10 sm:pb-14">
-      <div className={`max-w-3xl mx-auto border p-2 ${p.rule} ${p.sheet}`}>
-        <div className={`border ${p.sheet} px-6 sm:px-12 py-12 sm:py-16 text-center`}>
-          <Reveal direction="down" delay={0.1}>
-            <div className={`flex items-center justify-center gap-4 text-[10px] uppercase tracking-[0.34em] mb-8 ${p.accent}`}>
-              <span className={`w-8 h-px ${p.line}`} />
-              <span>{preset.kicker}</span>
-              <span className={`w-8 h-px ${p.line}`} />
-            </div>
+    <section id="hero" className={`relative w-full ${p.canvas} pt-14 sm:pt-16 pb-16 sm:pb-24`}>
+      <div className="max-w-5xl mx-auto px-6 sm:px-10">
+        {/* Horizontal Ruled Masthead Bar */}
+        <Reveal direction="down" delay={0.06}>
+          <div className={`flex flex-wrap items-center justify-between gap-2 pb-4 border-b ${p.rule} text-[10px] uppercase tracking-[0.26em] ${p.muted}`}>
+            <span className={p.accent}>{preset.kicker}</span>
+            {formattedDate && <span className="tabular-nums">{formattedDate}</span>}
+          </div>
+        </Reveal>
+
+        {/* Asymmetric Broadsheet Headline */}
+        <div className="py-10 sm:py-14 grid grid-cols-1 md:grid-cols-[1fr_auto] items-end gap-6">
+          <Reveal direction="up" delay={0.12}>
+            <h1 className="text-[3.1rem] sm:text-7xl md:text-[5.5rem] font-serif font-normal tracking-[-0.03em] leading-[0.95] text-left">
+              {data.nama_wanita}
+              <span className={`font-serif italic font-light mx-3 text-4xl sm:text-6xl ${p.accent}`}>&amp;</span>
+              <span className="block sm:inline">{data.nama_pria}</span>
+            </h1>
           </Reveal>
 
-          <Reveal direction="up" delay={0.16}>
-            <h2 className="text-4xl sm:text-6xl font-serif font-normal tracking-tight leading-[1.06] mb-3">
-              {data.nama_wanita}{' '}
-              <span className={`font-serif italic font-light ${p.accent}`}>&amp;</span>{' '}
-              {data.nama_pria}
-            </h2>
-          </Reveal>
-
-          {formattedDate && (
-            <Reveal direction="up" delay={0.22}>
-              <p className={`text-xs uppercase tracking-[0.26em] mb-9 ${p.muted}`}>
-                {formattedDate}
+          <Reveal direction="fade" delay={0.2}>
+            <div className="text-left md:text-right max-w-[200px]">
+              <p className={`text-[10px] uppercase tracking-[0.24em] mb-1.5 ${p.accent}`}>Lokasi Utama</p>
+              <p className={`text-xs leading-relaxed ${p.muted}`}>
+                {data.tempat_akad || data.tempat_resepsi || 'Undangan Pernikahan'}
               </p>
-            </Reveal>
-          )}
-
-          <Reveal direction="up" delay={0.28}>
-            <div className={`w-full max-w-md mx-auto aspect-[4/3] border p-1.5 mb-9 ${p.rule}`}>
-              <img
-                src={imgSampul}
-                alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-                draggable="false"
-              />
             </div>
           </Reveal>
-
-          {data.quotes && (
-            <Reveal direction="up" delay={0.34}>
-              <div className={`max-w-md mx-auto border-t border-b py-6 ${p.rule}`}>
-                <p className={`text-sm font-serif italic leading-relaxed whitespace-pre-line ${p.muted}`}>
-                  &ldquo;{data.quotes}&rdquo;
-                </p>
-              </div>
-            </Reveal>
-          )}
         </div>
+
+        {/* Full-Width Sharp Edge Editorial Photo */}
+        <Reveal direction="up" delay={0.22}>
+          <div className="w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden">
+            <img
+              src={imgSampul}
+              alt={`${data.nama_wanita} & ${data.nama_pria}`}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+              draggable="false"
+            />
+          </div>
+        </Reveal>
+
+        {/* Editorial Caption & Quote Split */}
+        {data.quotes && (
+          <Reveal direction="up" delay={0.28}>
+            <div className={`mt-8 pt-6 border-t ${p.rule} grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-3 sm:gap-8 items-start`}>
+              <span className={`text-[10px] font-medium uppercase tracking-[0.24em] ${p.accent}`}>
+                Kutipan
+              </span>
+              <p className={`text-base sm:text-xl font-serif font-normal leading-relaxed max-w-2xl whitespace-pre-line ${p.ink}`}>
+                &ldquo;{data.quotes}&rdquo;
+              </p>
+            </div>
+          </Reveal>
+        )}
       </div>
     </section>
   );

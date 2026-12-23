@@ -222,34 +222,47 @@ export default function DemoSwitcher({
                   </div>
                 </div>
 
-                {/* 3. Theme Selector */}
+                {/* 3. Theme Selector (grouped strictly by tier) */}
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500 mb-2.5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500 mb-3">
                     Pilih Tema ({THEME_CATALOG.length})
                   </p>
-                  <div className="space-y-1.5">
-                    {THEME_CATALOG.map((theme) => {
-                      const selected = theme.id === currentTheme;
+                  <div className="space-y-4">
+                    {TIER_ORDER.map((tierId) => {
+                      const groupThemes = THEME_CATALOG.filter((t) => t.minTier === tierId);
+                      if (groupThemes.length === 0) return null;
                       return (
-                        <button
-                          key={theme.id}
-                          type="button"
-                          onClick={() => handleSelectTheme(theme)}
-                          className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                            selected
-                              ? 'border-stone-900 bg-stone-900 text-white'
-                              : 'border-stone-200 bg-white text-stone-800 hover:border-stone-400'
-                          }`}
-                        >
-                          <span className="text-xs font-semibold">{theme.name}</span>
-                          <span
-                            className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                              selected ? 'bg-white/15 text-white' : TIER_LABEL_CLASS[theme.minTier]
-                            }`}
-                          >
-                            {theme.minTier}
-                          </span>
-                        </button>
+                        <div key={tierId}>
+                          <p className="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.2em] mb-1.5 px-1">
+                            {getTierConfig(tierId).name} · {groupThemes.length} Tema
+                          </p>
+                          <div className="space-y-1.5">
+                            {groupThemes.map((theme) => {
+                              const selected = theme.id === currentTheme;
+                              return (
+                                <button
+                                  key={theme.id}
+                                  type="button"
+                                  onClick={() => handleSelectTheme(theme)}
+                                  className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                                    selected
+                                      ? 'border-stone-900 bg-stone-900 text-white'
+                                      : 'border-stone-200 bg-white text-stone-800 hover:border-stone-400'
+                                  }`}
+                                >
+                                  <span className="text-xs font-semibold">{theme.name}</span>
+                                  <span
+                                    className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                                      selected ? 'bg-white/15 text-white' : TIER_LABEL_CLASS[theme.minTier]
+                                    }`}
+                                  >
+                                    {theme.minTier}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       );
                     })}
                   </div>

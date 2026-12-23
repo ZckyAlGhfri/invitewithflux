@@ -18,60 +18,83 @@ export default function CoastalHero({ data, imgSampul, colorVariant }) {
     : '';
 
   return (
-    <section id="hero" className="relative px-4 sm:px-6 pt-6 sm:pt-10 pb-10 sm:pb-14">
-      <div className={`max-w-3xl mx-auto rounded-t-[10rem] sm:rounded-t-[14rem] rounded-b-[2rem] border shadow-sm px-6 sm:px-12 pt-14 sm:pt-16 pb-12 sm:pb-16 text-center ${c.card}`}>
-        <Reveal direction="down" delay={0.08}>
-          <p className={`text-[10px] font-semibold uppercase tracking-[0.36em] mb-6 ${c.accent}`}>
-            {preset.kicker}
-          </p>
-        </Reveal>
+    <section id="hero" className={`relative w-full ${c.canvas} overflow-hidden pt-12 sm:pt-16`}>
+      {/* Subtle Mediterranean compass radial rings */}
+      <svg
+        viewBox="0 0 600 600"
+        className="pointer-events-none absolute -top-36 -right-36 w-[440px] h-[440px] opacity-[0.07]"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle cx="300" cy="300" r="240" stroke={c.wave} strokeWidth="1" />
+        <circle cx="300" cy="300" r="185" stroke={c.wave} strokeWidth="1" strokeDasharray="4 6" />
+        <path d="M300 30v540M30 300h540M110 110l380 380M490 110L110 490" stroke={c.wave} strokeWidth="0.8" />
+      </svg>
 
-        <Reveal direction="up" delay={0.16}>
-          <div className={`w-56 h-72 sm:w-64 sm:h-80 mx-auto mb-8 p-2 rounded-t-full rounded-b-2xl border ${c.soft}`}>
-            <img
-              src={imgSampul}
-              alt={`${data.nama_wanita} & ${data.nama_pria}`}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover rounded-t-full rounded-b-xl"
-              draggable="false"
+      <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 pb-10 sm:pb-16 grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-12 items-center">
+        {/* Left: Sunlit Full Arch Window Photo */}
+        <Reveal direction="up" delay={0.1} className="md:col-span-6 flex justify-center md:justify-start">
+          <div className="relative w-full max-w-[340px] sm:max-w-[390px]">
+            <div className="w-full aspect-[3/4] rounded-t-full overflow-hidden">
+              <img
+                src={imgSampul}
+                alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+                draggable="false"
+              />
+            </div>
+            {/* Decorative floating offset arc line */}
+            <div
+              className="pointer-events-none absolute -bottom-3 -right-3 w-full h-full rounded-t-full border opacity-45"
+              style={{ borderColor: c.wave }}
+              aria-hidden="true"
             />
           </div>
         </Reveal>
 
-        <Reveal direction="up" delay={0.24}>
-          <h2 className="text-4xl sm:text-6xl font-serif italic leading-[1.08] mb-3">
-            {data.nama_wanita}{' '}
-            <span className={`not-italic font-light mx-1 ${c.accent}`}>&amp;</span>{' '}
-            {data.nama_pria}
-          </h2>
-        </Reveal>
-
-        {formattedDate && (
-          <Reveal direction="up" delay={0.3}>
-            <p className={`text-xs sm:text-sm font-medium uppercase tracking-[0.22em] ${c.accent}`}>
-              {formattedDate}
+        {/* Right: Airy Coastal Editorial Copy */}
+        <div className="md:col-span-6 text-center md:text-left">
+          <Reveal direction="down" delay={0.14}>
+            <p className={`text-[10px] font-semibold uppercase tracking-[0.38em] mb-4 ${c.accent}`}>
+              {preset.kicker}
             </p>
           </Reveal>
-        )}
 
-        <svg viewBox="0 0 120 14" className="w-28 h-3.5 mx-auto my-6" fill="none" aria-hidden="true">
-          <path
-            d="M2 7c12-6 24-6 36 0s24 6 36 0 24-6 44 0"
-            stroke={c.wave}
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            opacity="0.7"
-          />
-          <circle cx="60" cy="7" r="2" fill={c.wave} opacity="0.85" />
+          <Reveal direction="up" delay={0.2}>
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-serif italic leading-[1.03] mb-4">
+              {data.nama_wanita}
+              <span className={`block not-italic font-light text-3xl sm:text-4xl my-1 ${c.accent}`}>
+                &amp;
+              </span>
+              {data.nama_pria}
+            </h1>
+          </Reveal>
+
+          {formattedDate && (
+            <Reveal direction="up" delay={0.26}>
+              <p className={`text-xs sm:text-sm font-medium uppercase tracking-[0.24em] pb-6 border-b ${c.border} ${c.accent}`}>
+                {formattedDate}
+              </p>
+            </Reveal>
+          )}
+
+          {data.quotes && (
+            <Reveal direction="up" delay={0.32}>
+              <p className={`mt-6 text-sm sm:text-base font-serif italic leading-relaxed max-w-md mx-auto md:mx-0 whitespace-pre-line ${c.muted}`}>
+                &ldquo;{data.quotes}&rdquo;
+              </p>
+            </Reveal>
+          )}
+        </div>
+      </div>
+
+      {/* Seamless Full-Width Layered Wave Transition into Sea-Wash Couple Band */}
+      <div className="relative w-full h-16 sm:h-24 -mb-px leading-[0]">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+          <path d="M0,38 C280,108 560,8 880,64 C1120,104 1300,32 1440,56 L1440,120 L0,120 Z" fill={c.waveFill} opacity="0.32" />
+          <path d="M0,64 C320,18 680,116 1040,56 C1220,26 1350,70 1440,58 L1440,120 L0,120 Z" fill={c.seaHex} />
         </svg>
-
-        {data.quotes && (
-          <Reveal direction="up" delay={0.36}>
-            <p className={`text-sm font-serif italic leading-relaxed max-w-md mx-auto whitespace-pre-line ${c.muted}`}>
-              &ldquo;{data.quotes}&rdquo;
-            </p>
-          </Reveal>
-        )}
       </div>
     </section>
   );

@@ -2,7 +2,6 @@
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getPaperPalette } from './palette';
-import { getRulesGridClass } from '@/components/ThemeOrnaments';
 
 export default function PaperEvent({ data, timeLeft, colorVariant }) {
   if (!data) return null;
@@ -49,61 +48,73 @@ export default function PaperEvent({ data, timeLeft, colorVariant }) {
   };
 
   const events = [
-    { title: 'Akad / Pemberkatan', date: data.tanggal_akad, time: data.waktu_akad, loc: data.tempat_akad, link: data.map_link_akad },
-    { title: 'Resepsi Pernikahan', date: data.tanggal_resepsi, time: data.waktu_resepsi, loc: data.tempat_resepsi, link: data.map_link_resepsi },
+    { num: '01', title: 'Akad / Pemberkatan', date: data.tanggal_akad, time: data.waktu_akad, loc: data.tempat_akad, link: data.map_link_akad },
+    { num: '02', title: 'Resepsi Pernikahan', date: data.tanggal_resepsi, time: data.waktu_resepsi, loc: data.tempat_resepsi, link: data.map_link_resepsi },
   ];
 
   return (
-    <section id="event" className="relative px-4 sm:px-6 py-12 sm:py-16">
-      <div className="max-w-4xl mx-auto">
+    <section id="event" className={`relative w-full ${p.darkBand} py-20 sm:py-28`}>
+      <div className="max-w-5xl mx-auto px-6 sm:px-10">
         <Reveal direction="up">
-          <div className="text-center mb-12">
-            <p className={`text-[10px] uppercase tracking-[0.34em] mb-2 ${p.accent}`}>Rangkaian Acara</p>
-            <h2 className="text-3xl sm:text-5xl font-serif font-normal">Save The Date</h2>
-            <div className={`w-12 h-px mx-auto mt-5 ${p.line}`} />
+          <div className={`pb-8 border-b ${p.darkRule} flex flex-col md:flex-row md:items-end justify-between gap-6`}>
+            <div>
+              <p className={`text-[10px] font-semibold uppercase tracking-[0.3em] mb-2 ${p.darkAccent}`}>
+                03 · Rangkaian Acara
+              </p>
+              <h2 className="text-4xl sm:text-6xl font-serif font-normal tracking-[-0.02em]">
+                Save The Date
+              </h2>
+            </div>
+
+            {timeLeft && (
+              <div className="grid grid-cols-4 gap-5 sm:gap-8 text-left">
+                {[
+                  { label: 'Hari', value: timeLeft.days },
+                  { label: 'Jam', value: timeLeft.hours },
+                  { label: 'Menit', value: timeLeft.minutes },
+                  { label: 'Detik', value: timeLeft.seconds },
+                ].map((item) => (
+                  <div key={item.label}>
+                    <span className="block text-3xl sm:text-4xl font-serif font-normal tabular-nums leading-none">
+                      {String(item.value || 0).padStart(2, '0')}
+                    </span>
+                    <span className={`block mt-1.5 text-[9px] uppercase tracking-[0.22em] ${p.darkMuted}`}>
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </Reveal>
 
-        {timeLeft && (
-          <div className={`grid grid-cols-4 border max-w-md mx-auto mb-12 divide-x ${p.sheet} ${p.rule}`}>
-            {[
-              { label: 'Hari', value: timeLeft.days },
-              { label: 'Jam', value: timeLeft.hours },
-              { label: 'Menit', value: timeLeft.minutes },
-              { label: 'Detik', value: timeLeft.seconds },
-            ].map((item) => (
-              <div key={item.label} className="py-4 text-center">
-                <span className="block text-2xl sm:text-3xl font-serif tabular-nums">
-                  {String(item.value || 0).padStart(2, '0')}
-                </span>
-                <span className={`text-[9px] uppercase tracking-[0.22em] ${p.muted}`}>
-                  {item.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Full-Width Horizontal Schedule Ledger (Zero Box Cards) */}
+        <div className={`divide-y ${p.darkRule}`}>
           {events.map((ev, idx) => (
             <Reveal key={ev.title} direction="up" delay={idx * 0.1}>
-              <div className={`border p-8 sm:p-10 text-center h-full flex flex-col ${p.sheet}`}>
-                <p className={`text-[10px] uppercase tracking-[0.3em] mb-2 ${p.accent}`}>0{idx + 1}</p>
-                <h3 className="text-2xl sm:text-3xl font-serif font-normal mb-3">{ev.title}</h3>
-                <p className={`text-xs uppercase tracking-[0.2em] mb-1.5 ${p.ink}`}>{formatDate(ev.date)}</p>
-                <p className={`text-sm mb-5 ${p.muted}`}>Pukul {ev.time || '-'} WIB</p>
-                <div className={`w-8 h-px mx-auto mb-5 ${p.line}`} />
-                <p className={`text-xs sm:text-sm leading-relaxed mb-8 ${p.muted}`}>{ev.loc}</p>
+              <div className="py-10 sm:py-12 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                <div className="md:col-span-4">
+                  <span className={`block text-[10px] uppercase tracking-[0.26em] mb-2 tabular-nums ${p.darkAccent}`}>
+                    Sesi {ev.num}
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-serif font-normal">{ev.title}</h3>
+                </div>
 
-                <div className="mt-auto flex flex-col gap-2.5">
+                <div className="md:col-span-4 space-y-1.5">
+                  <p className="text-sm sm:text-base font-medium">{formatDate(ev.date)}</p>
+                  <p className={`text-sm tabular-nums ${p.darkMuted}`}>Pukul {ev.time || '-'} WIB</p>
+                  <p className={`text-xs sm:text-sm leading-relaxed pt-2 ${p.darkMuted}`}>{ev.loc}</p>
+                </div>
+
+                <div className="md:col-span-4 flex flex-col sm:flex-row md:flex-col gap-2.5 md:items-end">
                   {ev.link && (
                     <a
                       href={ev.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-full py-3.5 text-[10px] font-semibold uppercase tracking-[0.24em] transition-colors ${p.btn}`}
+                      className={`w-full md:w-52 py-3 text-center text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors ${p.darkBtn}`}
                     >
-                      Google Maps
+                      Google Maps →
                     </a>
                   )}
                   {tierCfg.allowSaveCalendar && (
@@ -116,7 +127,7 @@ export default function PaperEvent({ data, timeLeft, colorVariant }) {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-full py-3.5 border text-[10px] font-semibold uppercase tracking-[0.24em] transition-colors ${p.btnOutline}`}
+                      className={`w-full md:w-52 py-3 border text-center text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors ${p.darkBtnOutline}`}
                     >
                       Simpan Kalender
                     </a>
@@ -128,15 +139,17 @@ export default function PaperEvent({ data, timeLeft, colorVariant }) {
         </div>
 
         {tierCfg.allowHouseRules && rules.length > 0 && (
-          <div className={`mt-14 pt-10 border-t ${p.rule}`}>
-            <div className="text-center mb-8">
-              <p className={`text-[10px] uppercase tracking-[0.32em] mb-1.5 ${p.accent}`}>Catatan Tamu</p>
-              <h3 className="text-2xl sm:text-3xl font-serif font-normal">Tata Tertib Acara</h3>
-            </div>
-            <div className={getRulesGridClass(rules.length)}>
+          <div className={`mt-6 pt-10 border-t ${p.darkRule}`}>
+            <p className={`text-[10px] font-semibold uppercase tracking-[0.3em] mb-6 ${p.darkAccent}`}>
+              Catatan &amp; Tata Tertib Tamu
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
               {rules.map((rule, idx) => (
-                <div key={idx} className={`border p-5 text-center flex items-center justify-center ${p.soft}`}>
-                  <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{rule.text}</p>
+                <div key={idx} className={`pt-4 border-t ${p.darkRule} text-left`}>
+                  <span className={`block text-[10px] tabular-nums mb-1.5 ${p.darkAccent}`}>
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <p className={`text-xs sm:text-sm leading-relaxed ${p.darkMuted}`}>{rule.text}</p>
                 </div>
               ))}
             </div>

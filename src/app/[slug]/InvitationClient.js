@@ -522,7 +522,7 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
         <button
           type="button"
           onClick={toggleAudio}
-          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${pp.sheet} backdrop-blur-md border flex items-center justify-center shadow-sm transition-all ${
+          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${pp.canvas} ${pp.rule} backdrop-blur-md border flex items-center justify-center shadow-sm transition-all ${
             isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
           } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           aria-label="Toggle Musik"
@@ -597,7 +597,7 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
   if (currentTheme === 'deco') {
     const dc = getDecoPalette(colorVariant);
     return (
-      <div className={`${dc.shell} min-h-screen font-sans overflow-x-hidden relative`}>
+      <div className={`${dc.marble} min-h-screen font-sans overflow-x-hidden relative`}>
         {demoControl}
         <DecoCover
           data={activeData}
@@ -612,12 +612,12 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
         <button
           type="button"
           onClick={toggleAudio}
-          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${dc.card} backdrop-blur-md border ${dc.borderStrong} flex items-center justify-center shadow-xl transition-all ${
+          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${dc.lacquer} backdrop-blur-md border ${dc.lacquerBorder} flex items-center justify-center shadow-xl transition-all ${
             isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
           } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           aria-label="Toggle Musik"
         >
-          <span className={`text-[11px] font-bold ${dc.brass}`}>{isPlaying ? 'II' : '▶'}</span>
+          <span className={`text-[11px] font-bold ${dc.lacquerAccent}`}>{isPlaying ? 'II' : '▶'}</span>
         </button>
 
         <div className="relative w-full">

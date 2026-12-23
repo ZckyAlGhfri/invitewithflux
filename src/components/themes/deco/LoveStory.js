@@ -1,6 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
-import { getDecoPalette } from './palette';
+import { getDecoPalette, OCTAGON_CLIP_SM } from './palette';
 import { getTierConfig } from '@/lib/tierConfig';
 
 export default function DecoLoveStory({ data, colorVariant }) {
@@ -19,41 +19,55 @@ export default function DecoLoveStory({ data, colorVariant }) {
   const d = getDecoPalette(colorVariant);
 
   return (
-    <section id="lovestory" className="relative px-4 sm:px-6 py-12 sm:py-16">
-      <div className="max-w-3xl mx-auto">
+    <section id="lovestory" className={`relative w-full ${d.marble} py-20 sm:py-28`}>
+      <div className="pointer-events-none absolute inset-y-0 left-3 sm:left-6 w-px opacity-40" style={{ backgroundColor: d.stroke }} aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 right-3 sm:right-6 w-px opacity-40" style={{ backgroundColor: d.stroke }} aria-hidden="true" />
+
+      <div className="relative z-10 max-w-4xl mx-auto px-8 sm:px-12">
         <Reveal direction="up">
-          <div className="text-center mb-12">
-            <p className={`text-[10px] font-semibold uppercase tracking-[0.4em] mb-2 ${d.brass}`}>
-              Perjalanan Cinta
+          <div className="text-center mb-14">
+            <p className={`text-[10px] font-bold uppercase tracking-[0.42em] mb-2 ${d.accent}`}>
+              Perjalanan
             </p>
             <h2 className="text-3xl sm:text-5xl font-serif tracking-wide">Kisah Kami</h2>
-            <svg viewBox="0 0 140 24" className="w-32 h-6 mx-auto mt-4" fill="none" aria-hidden="true">
-              <path d="M4 12h44M92 12h44" stroke={d.stroke} strokeWidth="1" opacity="0.55" />
-              <path d="M56 12L70 2l14 10-14 10-14-10z" stroke={d.stroke} strokeWidth="1.2" />
-              <path d="M63 12L70 7l7 5-7 5-7-5z" fill={d.stroke} opacity="0.85" />
-            </svg>
           </div>
         </Reveal>
 
-        <div className="relative pl-7 sm:pl-9 space-y-5">
-          <div className={`absolute left-[6px] top-3 bottom-3 w-px ${d.line}`} aria-hidden="true" />
-          {stories.map((story, idx) => (
-            <Reveal key={idx} direction="up" delay={idx * 0.08}>
-              <div className={`relative border p-6 sm:p-7 ${d.card}`}>
-                <span
-                  className={`absolute -left-[27px] sm:-left-[35px] top-8 w-3 h-3 rotate-45 ${d.dot} ring-4 ${d.ring}`}
-                  aria-hidden="true"
-                />
-                <p className={`text-[10px] font-bold uppercase tracking-[0.32em] mb-1.5 tabular-nums ${d.brass}`}>
-                  {story.year}
-                </p>
-                <h3 className="text-xl sm:text-2xl font-serif tracking-wide mb-2">{story.title}</h3>
-                <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${d.muted}`}>
-                  {story.text}
-                </p>
-              </div>
-            </Reveal>
-          ))}
+        {/* Alternating Symmetrical Art Deco Diamond Spine */}
+        <div className="relative">
+          <div
+            className="hidden sm:block absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px opacity-55"
+            style={{ backgroundColor: d.stroke }}
+            aria-hidden="true"
+          />
+          <div className="space-y-8 sm:space-y-10">
+            {stories.map((story, idx) => {
+              const isLeft = idx % 2 === 0;
+              return (
+                <Reveal key={idx} direction="up" delay={idx * 0.06}>
+                  <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-12 items-start">
+                    <span
+                      className="hidden sm:block absolute left-1/2 top-2 -translate-x-1/2 w-3.5 h-3.5 rotate-45 border-2"
+                      style={{ borderColor: d.stroke, backgroundColor: d.marbleHex }}
+                      aria-hidden="true"
+                    />
+                    <div className={isLeft ? 'sm:text-right sm:pr-4' : 'sm:col-start-2 sm:text-left sm:pl-4'}>
+                      <span
+                        className={`inline-block px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.26em] tabular-nums mb-2.5 ${d.lacquer}`}
+                        style={{ clipPath: OCTAGON_CLIP_SM }}
+                      >
+                        {story.year}
+                      </span>
+                      <h3 className="text-2xl font-serif tracking-wide mb-2">{story.title}</h3>
+                      <p className={`text-sm leading-relaxed whitespace-pre-line ${d.muted}`}>
+                        {story.text}
+                      </p>
+                    </div>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

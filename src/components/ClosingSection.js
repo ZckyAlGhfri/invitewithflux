@@ -230,38 +230,54 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
   if (theme === 'paper') {
     const p = getPaperPalette(colorVariant);
     return (
-      <section className="relative px-4 sm:px-6 py-12 sm:py-16 bg-transparent text-center">
-        <div className={`max-w-xl mx-auto border p-2 ${p.rule} ${p.sheet}`}>
-          <div className={`border ${p.sheet} px-7 sm:px-10 py-12 sm:py-14`}>
-            <Reveal direction="up">
-              <p className={`text-[10px] uppercase tracking-[0.36em] mb-4 ${p.accent}`}>Terima Kasih</p>
-              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${p.muted}`}>{message}</p>
-              <div className={`w-10 h-px mx-auto my-7 ${p.line}`} />
-              <p className={`text-[10px] uppercase tracking-[0.26em] mb-1.5 ${p.muted}`}>Kami yang berbahagia,</p>
-              <p className={`text-3xl sm:text-4xl font-serif font-normal ${p.ink}`}>
-                {data.nama_wanita} &amp; {data.nama_pria}
-              </p>
-            </Reveal>
-          </div>
+      <section className={`relative w-full ${p.band} py-16 sm:py-24 border-t ${p.rule}`}>
+        <div className="max-w-5xl mx-auto px-6 sm:px-10">
+          <Reveal direction="up">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+              <div className="md:col-span-7 text-left">
+                <p className={`text-[10px] font-semibold uppercase tracking-[0.3em] mb-3 ${p.accent}`}>
+                  Terima Kasih
+                </p>
+                <p className={`text-sm sm:text-base leading-relaxed max-w-xl whitespace-pre-line ${p.muted}`}>
+                  {message}
+                </p>
+              </div>
+              <div className={`md:col-span-5 md:text-right pt-6 md:pt-0 border-t md:border-t-0 ${p.rule}`}>
+                <p className={`text-[10px] uppercase tracking-[0.26em] mb-2 ${p.muted}`}>
+                  Kami yang berbahagia,
+                </p>
+                <p className={`text-3xl sm:text-4xl font-serif font-normal tracking-[-0.02em] ${p.ink}`}>
+                  {data.nama_wanita} &amp; {data.nama_pria}
+                </p>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
     );
   }
 
-  // Coastal Linen sunlit arch closing card
+  // Coastal Linen full-bleed sunlit shore closing
   if (theme === 'coastal') {
     const c = getCoastalPalette(colorVariant);
     return (
-      <section className="relative px-4 sm:px-6 py-12 sm:py-16 bg-transparent text-center">
-        <div className={`max-w-xl mx-auto rounded-t-[4rem] rounded-b-3xl border px-7 sm:px-10 py-12 sm:py-14 ${c.card}`}>
+      <section className={`relative w-full ${c.sandBand} text-center`}>
+        <div className={`relative w-full h-14 sm:h-20 -mt-px leading-[0] ${c.canvas}`}>
+          <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+            <path d="M0,36 C320,108 660,12 1000,72 C1200,104 1340,40 1440,56 L1440,120 L0,120 Z" fill={c.waveFill} opacity="0.28" />
+            <path d="M0,64 C360,16 740,112 1120,46 C1260,22 1360,64 1440,56 L1440,120 L0,120 Z" fill={c.sandHex} />
+          </svg>
+        </div>
+        <div className="max-w-xl mx-auto px-6 pt-12 sm:pt-16 pb-10">
           <Reveal direction="up">
-            <p className={`text-[10px] font-semibold uppercase tracking-[0.36em] mb-4 ${c.accent}`}>Terima Kasih</p>
-            <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${c.muted}`}>{message}</p>
-            <svg viewBox="0 0 120 14" className="w-28 h-3.5 mx-auto my-6" fill="none" aria-hidden="true">
-              <path d="M2 7c12-6 24-6 36 0s24 6 36 0 24-6 44 0" stroke={c.wave} strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
-              <circle cx="60" cy="7" r="2" fill={c.wave} opacity="0.85" />
-            </svg>
-            <p className={`text-[10px] uppercase tracking-[0.26em] mb-1.5 ${c.muted}`}>Kami yang berbahagia,</p>
+            <p className={`text-[10px] font-semibold uppercase tracking-[0.38em] mb-4 ${c.accent}`}>
+              Terima Kasih
+            </p>
+            <p className={`text-sm leading-relaxed whitespace-pre-line ${c.muted}`}>{message}</p>
+            <div className={`w-12 h-px mx-auto my-7 ${c.line}`} />
+            <p className={`text-[10px] uppercase tracking-[0.26em] mb-1.5 ${c.muted}`}>
+              Kami yang berbahagia,
+            </p>
             <p className={`text-3xl sm:text-4xl font-serif italic ${c.ink}`}>
               {data.nama_wanita} &amp; {data.nama_pria}
             </p>
@@ -271,31 +287,31 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
     );
   }
 
-  // Deco Atelier geometric brass closing card
+  // Deco Atelier bright marble & lacquer closing band
   if (theme === 'deco') {
     const d = getDecoPalette(colorVariant);
     return (
-      <section className="relative px-4 sm:px-6 py-12 sm:py-16 bg-transparent text-center">
-        <div className={`max-w-xl mx-auto border p-2 ${d.borderStrong} ${d.card}`}>
-          <div className={`relative border ${d.border} px-7 sm:px-10 py-12 sm:py-14`}>
-            <span className={`absolute -top-px -left-px w-4 h-4 border-t-2 border-l-2 ${d.borderStrong}`} />
-            <span className={`absolute -top-px -right-px w-4 h-4 border-t-2 border-r-2 ${d.borderStrong}`} />
-            <span className={`absolute -bottom-px -left-px w-4 h-4 border-b-2 border-l-2 ${d.borderStrong}`} />
-            <span className={`absolute -bottom-px -right-px w-4 h-4 border-b-2 border-r-2 ${d.borderStrong}`} />
-            <Reveal direction="up">
-              <p className={`text-[10px] font-semibold uppercase tracking-[0.4em] mb-4 ${d.brass}`}>Terima Kasih</p>
-              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${d.muted}`}>{message}</p>
-              <svg viewBox="0 0 140 24" className="w-32 h-6 mx-auto my-6" fill="none" aria-hidden="true">
-                <path d="M4 12h44M92 12h44" stroke={d.stroke} strokeWidth="1" opacity="0.55" />
-                <path d="M56 12L70 2l14 10-14 10-14-10z" stroke={d.stroke} strokeWidth="1.2" />
-                <path d="M63 12L70 7l7 5-7 5-7-5z" fill={d.stroke} opacity="0.85" />
-              </svg>
-              <p className={`text-[10px] uppercase tracking-[0.26em] mb-2 ${d.muted}`}>Kami yang berbahagia,</p>
-              <p className="text-3xl sm:text-4xl font-serif tracking-wide">
-                {data.nama_wanita} &amp; {data.nama_pria}
-              </p>
-            </Reveal>
-          </div>
+      <section className={`relative w-full ${d.lacquer} py-20 sm:py-24 text-center`}>
+        <div className="pointer-events-none absolute inset-y-0 left-3 sm:left-6 w-px opacity-35" style={{ backgroundColor: d.strokeLight }} aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-y-0 right-3 sm:right-6 w-px opacity-35" style={{ backgroundColor: d.strokeLight }} aria-hidden="true" />
+        <div className="max-w-2xl mx-auto px-8 sm:px-12 relative z-10">
+          <Reveal direction="up">
+            <p className={`text-[10px] font-bold uppercase tracking-[0.42em] mb-4 ${d.lacquerAccent}`}>
+              Terima Kasih
+            </p>
+            <p className={`text-sm leading-relaxed whitespace-pre-line ${d.lacquerMuted}`}>{message}</p>
+            <div className="flex items-center justify-center gap-3 my-8">
+              <span className="w-10 h-px opacity-60" style={{ backgroundColor: d.strokeLight }} />
+              <span className="w-2.5 h-2.5 rotate-45 border" style={{ borderColor: d.strokeLight }} />
+              <span className="w-10 h-px opacity-60" style={{ backgroundColor: d.strokeLight }} />
+            </div>
+            <p className={`text-[10px] uppercase tracking-[0.28em] mb-2 ${d.lacquerMuted}`}>
+              Kami yang berbahagia,
+            </p>
+            <p className="text-3xl sm:text-4xl font-serif tracking-wide">
+              {data.nama_wanita} &amp; {data.nama_pria}
+            </p>
+          </Reveal>
         </div>
       </section>
     );

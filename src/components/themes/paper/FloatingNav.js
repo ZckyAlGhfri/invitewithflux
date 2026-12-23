@@ -19,12 +19,12 @@ export default function PaperFloatingNav({ isOpened, colorVariant }) {
       transition={{ delay: 0.4, duration: 0.5 }}
       className="fixed bottom-4 left-1/2 z-[90] -translate-x-1/2"
     >
-      <div className={`flex items-center gap-0.5 backdrop-blur-md px-2 py-1.5 border shadow-lg ${p.nav}`}>
+      <div className={`flex items-center divide-x backdrop-blur-md border ${p.nav}`}>
         {navItems.map((item) => (
           <a
             key={item.name}
             href={item.link}
-            className="px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] transition-colors whitespace-nowrap"
+            className="px-3.5 py-2.5 text-[9px] font-semibold uppercase tracking-[0.2em] transition-colors whitespace-nowrap"
           >
             {item.name}
           </a>

@@ -250,34 +250,36 @@ function getFooterThemeStyles(theme, colorVariant) {
 
   if (theme === 'paper') {
     const map = {
-      ivory: { wrap: 'text-[#23201C]', muted: 'text-[#666057]', link: 'text-[#23201C] hover:text-[#7D6B52]', divider: 'bg-[#CFC7B9]', modal: 'bg-[#FFFFFF] text-[#23201C] border-[#CFC7B9]', modalRow: 'bg-[#F3EFE8] border-[#E3DDD2]', icon: 'text-[#7D6B52]', btn: 'bg-[#23201C] text-[#FAF8F4] hover:bg-[#3A352E]', btnGhost: 'border-[#CFC7B9] text-[#23201C] hover:bg-[#F3EFE8]' },
-      charcoal: { wrap: 'text-[#161514]', muted: 'text-[#57544F]', link: 'text-[#161514] hover:text-[#4A4742]', divider: 'bg-[#B8B5AE]', modal: 'bg-[#FCFCFA] text-[#161514] border-[#B8B5AE]', modalRow: 'bg-[#ECEBE7] border-[#D9D7D1]', icon: 'text-[#4A4742]', btn: 'bg-[#161514] text-[#FCFCFA] hover:bg-[#2E2C29]', btnGhost: 'border-[#B8B5AE] text-[#161514] hover:bg-[#ECEBE7]' },
-      linen: { wrap: 'text-[#3A2F24]', muted: 'text-[#736251]', link: 'text-[#544434] hover:text-[#3A2F24]', divider: 'bg-[#C8B9A6]', modal: 'bg-[#FDFBF8] text-[#3A2F24] border-[#C8B9A6]', modalRow: 'bg-[#EFE7DC] border-[#E1D6C7]', icon: 'text-[#8C6E4D]', btn: 'bg-[#544434] text-[#FDFBF8] hover:bg-[#6A5743]', btnGhost: 'border-[#C8B9A6] text-[#3A2F24] hover:bg-[#EFE7DC]' },
-      olive: { wrap: 'text-[#282E22]', muted: 'text-[#5B6352]', link: 'text-[#464F38] hover:text-[#282E22]', divider: 'bg-[#B6BCAA]', modal: 'bg-[#FCFCF9] text-[#282E22] border-[#B6BCAA]', modalRow: 'bg-[#E9ECE2] border-[#D8DCD0]', icon: 'text-[#67704E]', btn: 'bg-[#464F38] text-[#FCFCF9] hover:bg-[#586346]', btnGhost: 'border-[#B6BCAA] text-[#282E22] hover:bg-[#E9ECE2]' },
-      espresso: { wrap: 'text-[#2E1E16]', muted: 'text-[#6B5042]', link: 'text-[#422B20] hover:text-[#2E1E16]', divider: 'bg-[#BFA897]', modal: 'bg-[#FDF9F5] text-[#2E1E16] border-[#BFA897]', modalRow: 'bg-[#EBE0D6] border-[#DFCFC2]', icon: 'text-[#8B5E3C]', btn: 'bg-[#422B20] text-[#FDF9F5] hover:bg-[#593A2B]', btnGhost: 'border-[#BFA897] text-[#2E1E16] hover:bg-[#EBE0D6]' },
+      alabaster: { wrap: 'bg-[#FFFFFF] text-[#121212]', muted: 'text-[#5A5A56]', link: 'text-[#121212] hover:text-[#444440]', divider: 'bg-[#D8D8D4]', modal: 'bg-[#FFFFFF] text-[#121212] border-[#121212]', modalRow: 'bg-[#F3F3F1] border-[#D8D8D4]', icon: 'text-[#121212]', btn: 'bg-[#121212] text-[#FFFFFF] hover:bg-[#2C2C2A]', btnGhost: 'border-[#121212] text-[#121212] hover:bg-[#F3F3F1]' },
+      inkblue: { wrap: 'bg-[#F8FAFC] text-[#10233F]', muted: 'text-[#4D607A]', link: 'text-[#1E4B85] hover:text-[#10233F]', divider: 'bg-[#CBD6E4]', modal: 'bg-[#F8FAFC] text-[#10233F] border-[#10233F]', modalRow: 'bg-[#EDF2F7] border-[#CBD6E4]', icon: 'text-[#1E4B85]', btn: 'bg-[#10233F] text-[#F8FAFC] hover:bg-[#1A3966]', btnGhost: 'border-[#CBD6E4] text-[#10233F] hover:bg-[#EDF2F7]' },
+      graphite: { wrap: 'bg-[#F5F5F3] text-[#1F2124]', muted: 'text-[#5A5E63]', link: 'text-[#26292D] hover:text-[#000000]', divider: 'bg-[#CECFCA]', modal: 'bg-[#F5F5F3] text-[#1F2124] border-[#26292D]', modalRow: 'bg-[#E9E9E6] border-[#CECFCA]', icon: 'text-[#3A3E44]', btn: 'bg-[#26292D] text-[#F5F5F3] hover:bg-[#3A3F45]', btnGhost: 'border-[#CECFCA] text-[#1F2124] hover:bg-[#E9E9E6]' },
+      vermilion: { wrap: 'bg-[#FAF9F7] text-[#1D1B1A]', muted: 'text-[#615A55]', link: 'text-[#A63A2E] hover:text-[#1D1B1A]', divider: 'bg-[#D9D4CE]', modal: 'bg-[#FAF9F7] text-[#1D1B1A] border-[#A63A2E]', modalRow: 'bg-[#F0EEE9] border-[#D9D4CE]', icon: 'text-[#A63A2E]', btn: 'bg-[#A63A2E] text-[#FAF9F7] hover:bg-[#8D3025]', btnGhost: 'border-[#D9D4CE] text-[#1D1B1A] hover:bg-[#F0EEE9]' },
+      pine: { wrap: 'bg-[#F7F8F6] text-[#162C24]', muted: 'text-[#4E635B]', link: 'text-[#214C3D] hover:text-[#162C24]', divider: 'bg-[#CCD5CE]', modal: 'bg-[#F7F8F6] text-[#162C24] border-[#162C24]', modalRow: 'bg-[#E9EDE8] border-[#CCD5CE]', icon: 'text-[#214C3D]', btn: 'bg-[#162C24] text-[#F7F8F6] hover:bg-[#214C3D]', btnGhost: 'border-[#CCD5CE] text-[#162C24] hover:bg-[#E9EDE8]' },
     };
-    return map[colorVariant] || map.ivory;
+    const aliases = { ivory: map.alabaster, charcoal: map.graphite, linen: map.inkblue, olive: map.pine, espresso: map.vermilion };
+    return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
   if (theme === 'coastal') {
     const map = {
-      aegean: { wrap: 'text-[#1E3545]', muted: 'text-[#506878]', link: 'text-[#2B5670] hover:text-[#1E3545]', divider: 'bg-[#C6D6DF]', modal: 'bg-[#FFFFFF] text-[#1E3545] border-[#CFDCE3]', modalRow: 'bg-[#E9F0F4] border-[#D6E3EA]', icon: 'text-[#2B5670]', btn: 'bg-[#2B5670] text-[#F7FAFC] hover:bg-[#22455A]', btnGhost: 'border-[#CFDCE3] text-[#1E3545] hover:bg-[#E9F0F4]' },
-      seaglass: { wrap: 'text-[#1F3A38]', muted: 'text-[#4E6D69]', link: 'text-[#31635E] hover:text-[#1F3A38]', divider: 'bg-[#BFD4D0]', modal: 'bg-[#FFFFFF] text-[#1F3A38] border-[#C9DBD8]', modalRow: 'bg-[#E7F0EE] border-[#D3E3E0]', icon: 'text-[#31635E]', btn: 'bg-[#31635E] text-[#F5FAF9] hover:bg-[#274F4B]', btnGhost: 'border-[#C9DBD8] text-[#1F3A38] hover:bg-[#E7F0EE]' },
-      sandstone: { wrap: 'text-[#382E22]', muted: 'text-[#6F604D]', link: 'text-[#6E5639] hover:text-[#382E22]', divider: 'bg-[#D7C9B4]', modal: 'bg-[#FFFDF9] text-[#382E22] border-[#E0D5C5]', modalRow: 'bg-[#F1EBE0] border-[#E4D9C8]', icon: 'text-[#7C6241]', btn: 'bg-[#6E5639] text-[#FDFBF7] hover:bg-[#57432B]', btnGhost: 'border-[#E0D5C5] text-[#382E22] hover:bg-[#F1EBE0]' },
-      driftwood: { wrap: 'text-[#28323B]', muted: 'text-[#596672]', link: 'text-[#445462] hover:text-[#28323B]', divider: 'bg-[#CBD2D9]', modal: 'bg-[#FFFFFF] text-[#28323B] border-[#D2D8DE]', modalRow: 'bg-[#E9EDF1] border-[#D9DFE5]', icon: 'text-[#445462]', btn: 'bg-[#445462] text-[#F7F9FA] hover:bg-[#35434F]', btnGhost: 'border-[#D2D8DE] text-[#28323B] hover:bg-[#E9EDF1]' },
-      coral: { wrap: 'text-[#3F2623]', muted: 'text-[#785955]', link: 'text-[#8F4A42] hover:text-[#3F2623]', divider: 'bg-[#DFC6BE]', modal: 'bg-[#FFFCFB] text-[#3F2623] border-[#E5D0CA]', modalRow: 'bg-[#F4E9E6] border-[#E8D5CF]', icon: 'text-[#8F4A42]', btn: 'bg-[#8F4A42] text-[#FFF9F8] hover:bg-[#753A33]', btnGhost: 'border-[#E5D0CA] text-[#3F2623] hover:bg-[#F4E9E6]' },
+      aegean: { wrap: 'bg-[#F5F1EA] text-[#183142]', muted: 'text-[#4D687A]', link: 'text-[#245675] hover:text-[#183142]', divider: 'bg-[#C8DAE5]', modal: 'bg-[#FFFFFF] text-[#183142] border-[#C8DAE5]', modalRow: 'bg-[#E9F1F6] border-[#C8DAE5]', icon: 'text-[#245675]', btn: 'bg-[#245675] text-[#FFFFFF] hover:bg-[#1B425B]', btnGhost: 'border-[#C8DAE5] text-[#183142] hover:bg-[#E9F1F6]' },
+      seaglass: { wrap: 'bg-[#F4F2EC] text-[#1A3633]', muted: 'text-[#486B67]', link: 'text-[#29635C] hover:text-[#1A3633]', divider: 'bg-[#C1DAD6]', modal: 'bg-[#FFFFFF] text-[#1A3633] border-[#C1DAD6]', modalRow: 'bg-[#E7F2F0] border-[#C1DAD6]', icon: 'text-[#29635C]', btn: 'bg-[#29635C] text-[#FFFFFF] hover:bg-[#1F4E48]', btnGhost: 'border-[#C1DAD6] text-[#1A3633] hover:bg-[#E7F2F0]' },
+      sandstone: { wrap: 'bg-[#E9DFCE] text-[#33271B]', muted: 'text-[#6A5844]', link: 'text-[#685032] hover:text-[#33271B]', divider: 'bg-[#CDBCA2]', modal: 'bg-[#FFFDF9] text-[#33271B] border-[#DACDB8]', modalRow: 'bg-[#F3ECE1] border-[#DACDB8]', icon: 'text-[#735837]', btn: 'bg-[#685032] text-[#FFFFFF] hover:bg-[#523F26]', btnGhost: 'border-[#DACDB8] text-[#33271B] hover:bg-[#F3ECE1]' },
+      driftwood: { wrap: 'bg-[#F3F2EE] text-[#222C35]', muted: 'text-[#556370]', link: 'text-[#3C4E5D] hover:text-[#222C35]', divider: 'bg-[#BEC8D0]', modal: 'bg-[#FFFFFF] text-[#222C35] border-[#CDD5DC]', modalRow: 'bg-[#ECEFF2] border-[#CDD5DC]', icon: 'text-[#3C4E5D]', btn: 'bg-[#3C4E5D] text-[#FFFFFF] hover:bg-[#2E3D49]', btnGhost: 'border-[#CDD5DC] text-[#222C35] hover:bg-[#ECEFF2]' },
+      coral: { wrap: 'bg-[#F4F0EA] text-[#3A201D]', muted: 'text-[#74534F]', link: 'text-[#8D463E] hover:text-[#3A201D]', divider: 'bg-[#D7BAB2]', modal: 'bg-[#FFFCFB] text-[#3A201D] border-[#E2CBC5]', modalRow: 'bg-[#F6ECE9] border-[#E2CBC5]', icon: 'text-[#8D463E]', btn: 'bg-[#8D463E] text-[#FFFFFF] hover:bg-[#723730]', btnGhost: 'border-[#E2CBC5] text-[#3A201D] hover:bg-[#F6ECE9]' },
     };
     return map[colorVariant] || map.aegean;
   }
 
   if (theme === 'deco') {
     const map = {
-      gilded: { wrap: 'text-[#F4EFE4]', muted: 'text-[#CFC6B8]/75', link: 'text-[#DFBD78] hover:text-[#ECD094]', divider: 'bg-[#C9A45C]/40', modal: 'bg-[#151310] text-[#F4EFE4] border-[#C9A45C]/45', modalRow: 'bg-white/[0.03] border-[#C9A45C]/25', icon: 'text-[#DFBD78]', btn: 'bg-[#D4AF5A] text-[#0E0C0A] hover:bg-[#E5C67A]', btnGhost: 'border-[#C9A45C]/45 text-[#DFBD78] hover:bg-white/[0.05]' },
-      emerald: { wrap: 'text-[#F2EEE4]', muted: 'text-[#CBD4CE]/75', link: 'text-[#E1C17E] hover:text-[#EED39B]', divider: 'bg-[#C9A863]/40', modal: 'bg-[#0F2620] text-[#F2EEE4] border-[#C9A863]/45', modalRow: 'bg-white/[0.03] border-[#C9A863]/25', icon: 'text-[#E1C17E]', btn: 'bg-[#D1B16E] text-[#091A15] hover:bg-[#E2C78B]', btnGhost: 'border-[#C9A863]/45 text-[#E1C17E] hover:bg-white/[0.05]' },
-      sapphire: { wrap: 'text-[#F2EFE8]', muted: 'text-[#C7CFDC]/75', link: 'text-[#E0C994] hover:text-[#EDE0BE]', divider: 'bg-[#C8B07B]/40', modal: 'bg-[#121D33] text-[#F2EFE8] border-[#C8B07B]/45', modalRow: 'bg-white/[0.03] border-[#C8B07B]/25', icon: 'text-[#E0C994]', btn: 'bg-[#CEB57E] text-[#0C1424] hover:bg-[#DFCB9E]', btnGhost: 'border-[#C8B07B]/45 text-[#E0C994] hover:bg-white/[0.05]' },
-      bordeaux: { wrap: 'text-[#F7F0EA]', muted: 'text-[#DECAC7]/75', link: 'text-[#E6C08F] hover:text-[#F0D4B0]', divider: 'bg-[#D4A770]/40', modal: 'bg-[#260F17] text-[#F7F0EA] border-[#D4A770]/45', modalRow: 'bg-white/[0.03] border-[#D4A770]/25', icon: 'text-[#E6C08F]', btn: 'bg-[#D4A770] text-[#1A0A0F] hover:bg-[#E5BE8E]', btnGhost: 'border-[#D4A770]/45 text-[#E6C08F] hover:bg-white/[0.05]' },
+      alabaster: { wrap: 'bg-[#0F3A3B] text-[#FAF6EE]', muted: 'text-[#C6D8D5]', link: 'text-[#E3BE75] hover:text-[#F0D59B]', divider: 'bg-[#E3BE75]/35', modal: 'bg-[#F7F3EC] text-[#113132] border-[#C9B387]', modalRow: 'bg-[#EFE9DE] border-[#C9B387]', icon: 'text-[#9E752B]', btn: 'bg-[#0F3A3B] text-[#FAF6EE] hover:bg-[#175153]', btnGhost: 'border-[#C9B387] text-[#113132] hover:bg-[#EFE9DE]' },
+      riviera: { wrap: 'bg-[#173361] text-[#F8FAFD]', muted: 'text-[#C5D2E8]', link: 'text-[#E5C682] hover:text-[#F2D9A2]', divider: 'bg-[#E5C682]/35', modal: 'bg-[#F5F7FB] text-[#14284B] border-[#C4CEDE]', modalRow: 'bg-[#EBF0F8] border-[#C4CEDE]', icon: 'text-[#9B7732]', btn: 'bg-[#173361] text-[#F8FAFD] hover:bg-[#204580]', btnGhost: 'border-[#C4CEDE] text-[#14284B] hover:bg-[#EBF0F8]' },
+      celadon: { wrap: 'bg-[#1B4A3E] text-[#F5F8F6]', muted: 'text-[#C2D8D0]', link: 'text-[#E3A982] hover:text-[#F0C7AA]', divider: 'bg-[#E3A982]/35', modal: 'bg-[#F3F6F4] text-[#173A30] border-[#C6D5CE]', modalRow: 'bg-[#E8F0EC] border-[#C6D5CE]', icon: 'text-[#9F5C36]', btn: 'bg-[#1B4A3E] text-[#F5F8F6] hover:bg-[#256354]', btnGhost: 'border-[#C6D5CE] text-[#173A30] hover:bg-[#E8F0EC]' },
+      tuxedo: { wrap: 'bg-[#131315] text-[#FAF9F6]', muted: 'text-[#C8C5BE]', link: 'text-[#D6C39A] hover:text-[#E8DAB8]', divider: 'bg-[#D6C39A]/35', modal: 'bg-[#FAF9F6] text-[#121213] border-[#D2CCC0]', modalRow: 'bg-[#F0EDE7] border-[#D2CCC0]', icon: 'text-[#877451]', btn: 'bg-[#131315] text-[#FAF9F6] hover:bg-[#2B2B2F]', btnGhost: 'border-[#D2CCC0] text-[#121213] hover:bg-[#F0EDE7]' },
     };
-    return map[colorVariant] || map.gilded;
+    const aliases = { gilded: map.alabaster, emerald: map.celadon, sapphire: map.riviera, bordeaux: map.tuxedo };
+    return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
   // luxury (unified dark obsidian)
@@ -331,11 +333,11 @@ export default function InvitationFooter({
       : theme === 'heritage'
       ? 'Ornamen geometris Kawung & bingkai klasik oleh FluxWedding Studio'
       : theme === 'paper'
-      ? 'Tata letak fine-art letterpress oleh FluxWedding Studio'
+      ? 'Tata letak editorial broadsheet oleh FluxWedding Studio'
       : theme === 'coastal'
-      ? 'Ornamen lengkung & aksen ombak Mediterania oleh FluxWedding Studio'
+      ? 'Transisi ombak penuh & aksen pesisir Mediterania oleh FluxWedding Studio'
       : theme === 'deco'
-      ? 'Bingkai geometris Art Deco & ornamen kuningan oleh FluxWedding Studio'
+      ? 'Bingkai oktagonal & pola sunburst Art Deco oleh FluxWedding Studio'
       : 'Tipografi editorial & tata letak oleh FluxWedding Studio';
 
   const roundedModal =

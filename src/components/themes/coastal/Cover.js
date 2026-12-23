@@ -2,26 +2,6 @@
 import { getCoastalPalette } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
 
-function CoastalWaveDivider({ stroke, className = '' }) {
-  return (
-    <svg
-      viewBox="0 0 120 14"
-      className={`w-28 h-3.5 mx-auto ${className}`}
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M2 7c12-6 24-6 36 0s24 6 36 0 24-6 44 0"
-        stroke={stroke}
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      <circle cx="60" cy="7" r="2" fill={stroke} opacity="0.85" />
-    </svg>
-  );
-}
-
 export default function CoastalCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = getCoastalPalette(colorVariant);
@@ -30,44 +10,56 @@ export default function CoastalCover({ data, isOpened, handleOpen, tamu, imgSamp
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-4 py-6 ${c.canvas} ${c.ink} transition-opacity duration-[1150ms] ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col overflow-hidden ${c.deepBand} transition-opacity duration-[1100ms] ease-out ${
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
+      {/* Full-bleed atmospheric background photo */}
       <img
         src={imgSampul}
         alt=""
         referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover opacity-15 scale-105"
+        className="absolute inset-0 w-full h-full object-cover opacity-55 scale-105"
         draggable="false"
       />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(180deg, ${c.deepHex}66 0%, ${c.deepHex}22 38%, ${c.deepHex}DD 76%, ${c.deepHex} 100%)`,
+        }}
+      />
 
-      <div className={`relative z-10 w-full max-w-md rounded-t-[10rem] rounded-b-3xl border shadow-xl p-7 sm:p-9 text-center backdrop-blur-sm ${c.card}`}>
-        <div className={`w-36 h-44 mx-auto mb-5 rounded-t-full rounded-b-2xl overflow-hidden border p-1 ${c.soft}`}>
-          <img
-            src={imgSampul}
-            alt="Sampul Undangan"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover rounded-t-full rounded-b-xl"
-            draggable="false"
-          />
-        </div>
+      {/* Organic Horizon Wave Overlay at Bottom */}
+      <svg
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+        className="absolute bottom-0 left-0 w-full h-24 sm:h-32 pointer-events-none opacity-25"
+        aria-hidden="true"
+      >
+        <path d="M0,45 C320,120 640,0 960,65 C1200,115 1340,75 1440,40 L1440,120 L0,120 Z" fill="#FFFFFF" />
+      </svg>
 
-        <p className={`text-[10px] font-semibold uppercase tracking-[0.34em] mb-2 ${c.accent}`}>
+      {/* Top Centered Sunburst Coordinates */}
+      <div className="relative z-10 pt-10 text-center px-6">
+        <p className="text-[10px] font-medium uppercase tracking-[0.42em] text-white/90">
           {preset.kicker}
         </p>
-        <h1 className="text-4xl sm:text-5xl font-serif italic leading-[1.1] mb-1">
-          {data.nama_wanita} <span className={`not-italic font-light ${c.accent}`}>&amp;</span> {data.nama_pria}
+      </div>
+
+      {/* Bottom Open Shoreline Content */}
+      <div className="relative z-10 mt-auto pb-12 sm:pb-16 px-6 text-center max-w-lg mx-auto w-full">
+        <h1 className="text-5xl sm:text-6xl font-serif italic text-white leading-[1.06] mb-3 drop-shadow-sm">
+          {data.nama_wanita}
+          <span className="not-italic font-light text-3xl sm:text-4xl mx-2.5 text-white/80">&amp;</span>
+          {data.nama_pria}
         </h1>
 
-        <CoastalWaveDivider stroke={c.wave} className="my-4" />
-
-        <div className={`rounded-2xl border px-5 py-4 mb-6 ${c.soft}`}>
-          <p className={`text-[10px] uppercase tracking-[0.24em] mb-1 ${c.muted}`}>
-            Kepada Yth. Bapak/Ibu/Saudara/i
+        <div className="my-6 pt-5 border-t border-white/25">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-white/75 mb-1.5">
+            Kepada Yth.
           </p>
-          <p className="text-xl font-serif font-medium capitalize leading-snug">{tamu}</p>
-          <p className={`text-[11px] italic mt-1 ${c.muted}`}>
+          <p className="text-xl sm:text-2xl font-serif text-white capitalize leading-snug">{tamu}</p>
+          <p className="text-[11px] italic text-white/75 mt-1.5">
             {isSpecificGuest
               ? 'Mohon maaf apabila ada kesalahan penulisan nama atau gelar'
               : 'Merupakan kebahagiaan kami menyambut kehadiran Anda'}
@@ -77,7 +69,7 @@ export default function CoastalCover({ data, isOpened, handleOpen, tamu, imgSamp
         <button
           type="button"
           onClick={handleOpen}
-          className={`w-full sm:w-auto px-9 py-3.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.22em] transition-transform active:scale-95 cursor-pointer ${c.btn}`}
+          className={`w-full sm:w-auto px-10 py-3.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.26em] transition-transform active:scale-95 cursor-pointer shadow-lg ${c.deepBtn}`}
         >
           Buka Undangan
         </button>

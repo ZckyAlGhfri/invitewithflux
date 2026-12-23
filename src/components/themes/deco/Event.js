@@ -1,8 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
-import { getDecoPalette } from './palette';
-import { getRulesGridClass } from '@/components/ThemeOrnaments';
+import { getDecoPalette, OCTAGON_CLIP, OCTAGON_CLIP_SM } from './palette';
 
 export default function DecoEvent({ data, timeLeft, colorVariant }) {
   if (!data) return null;
@@ -49,40 +48,54 @@ export default function DecoEvent({ data, timeLeft, colorVariant }) {
   };
 
   const events = [
-    { title: 'Akad / Pemberkatan', date: data.tanggal_akad, time: data.waktu_akad, loc: data.tempat_akad, link: data.map_link_akad },
-    { title: 'Gala Resepsi', date: data.tanggal_resepsi, time: data.waktu_resepsi, loc: data.tempat_resepsi, link: data.map_link_resepsi },
+    { num: 'I', title: 'Akad / Pemberkatan', date: data.tanggal_akad, time: data.waktu_akad, loc: data.tempat_akad, link: data.map_link_akad },
+    { num: 'II', title: 'Resepsi Gala', date: data.tanggal_resepsi, time: data.waktu_resepsi, loc: data.tempat_resepsi, link: data.map_link_resepsi },
   ];
 
   return (
-    <section id="event" className="relative px-4 sm:px-6 py-12 sm:py-16">
-      <div className="max-w-4xl mx-auto">
+    <section id="event" className={`relative w-full ${d.lacquer} py-20 sm:py-28 overflow-hidden`}>
+      <div className="pointer-events-none absolute inset-y-0 left-3 sm:left-6 w-px opacity-35" style={{ backgroundColor: d.strokeLight }} aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 right-3 sm:right-6 w-px opacity-35" style={{ backgroundColor: d.strokeLight }} aria-hidden="true" />
+
+      {/* Sunburst Crown SVG rising behind heading */}
+      <svg
+        viewBox="0 0 1000 320"
+        preserveAspectRatio="xMidYMin slice"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] max-w-none h-[280px] opacity-[0.14]"
+        fill="none"
+        aria-hidden="true"
+      >
+        {Array.from({ length: 15 }).map((_, idx) => {
+          const angle = (-70 + idx * 10) * (Math.PI / 180);
+          const x = 500 + Math.sin(angle) * 600;
+          const y = Math.cos(angle) * 600;
+          return <line key={idx} x1="500" y1="0" x2={x} y2={y} stroke={d.strokeLight} strokeWidth="1.2" />;
+        })}
+      </svg>
+
+      <div className="relative z-10 max-w-5xl mx-auto px-8 sm:px-12">
         <Reveal direction="up">
           <div className="text-center mb-12">
-            <p className={`text-[10px] font-semibold uppercase tracking-[0.4em] mb-2 ${d.brass}`}>
+            <p className={`text-[10px] font-bold uppercase tracking-[0.42em] mb-2 ${d.lacquerAccent}`}>
               Save The Date
             </p>
-            <h2 className="text-3xl sm:text-5xl font-serif tracking-wide">Momen Perayaan</h2>
-            <svg viewBox="0 0 140 24" className="w-32 h-6 mx-auto mt-4" fill="none" aria-hidden="true">
-              <path d="M4 12h44M92 12h44" stroke={d.stroke} strokeWidth="1" opacity="0.55" />
-              <path d="M56 12L70 2l14 10-14 10-14-10z" stroke={d.stroke} strokeWidth="1.2" />
-              <path d="M63 12L70 7l7 5-7 5-7-5z" fill={d.stroke} opacity="0.85" />
-            </svg>
+            <h2 className="text-4xl sm:text-6xl font-serif tracking-wide">Momen Perayaan</h2>
           </div>
         </Reveal>
 
         {timeLeft && (
-          <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto mb-12">
+          <div className={`grid grid-cols-4 max-w-lg mx-auto mb-14 py-6 border-y ${d.lacquerBorder} text-center`}>
             {[
               { label: 'Hari', value: timeLeft.days },
               { label: 'Jam', value: timeLeft.hours },
               { label: 'Menit', value: timeLeft.minutes },
               { label: 'Detik', value: timeLeft.seconds },
             ].map((item) => (
-              <div key={item.label} className={`border py-4 text-center ${d.card}`}>
-                <span className={`block text-2xl sm:text-3xl font-serif tabular-nums ${d.brass}`}>
+              <div key={item.label}>
+                <span className={`block text-3xl sm:text-4xl font-serif tabular-nums ${d.lacquerAccent}`}>
                   {String(item.value || 0).padStart(2, '0')}
                 </span>
-                <span className={`text-[9px] uppercase tracking-[0.22em] font-semibold ${d.muted}`}>
+                <span className={`text-[10px] uppercase tracking-[0.24em] ${d.lacquerMuted}`}>
                   {item.label}
                 </span>
               </div>
@@ -90,49 +103,55 @@ export default function DecoEvent({ data, timeLeft, colorVariant }) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Dual Bright Marble Octagonal Plaques Inset inside Jewel Band */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {events.map((ev, idx) => (
             <Reveal key={ev.title} direction="up" delay={idx * 0.1}>
-              <div className={`relative border p-8 sm:p-9 text-center h-full flex flex-col ${d.card}`}>
-                <span className={`absolute -top-px -left-px w-3.5 h-3.5 border-t border-l ${d.borderStrong}`} />
-                <span className={`absolute -top-px -right-px w-3.5 h-3.5 border-t border-r ${d.borderStrong}`} />
-                <span className={`absolute -bottom-px -left-px w-3.5 h-3.5 border-b border-l ${d.borderStrong}`} />
-                <span className={`absolute -bottom-px -right-px w-3.5 h-3.5 border-b border-r ${d.borderStrong}`} />
+              <div
+                className="p-[2px] h-full shadow-2xl"
+                style={{ backgroundColor: d.strokeLight, clipPath: OCTAGON_CLIP }}
+              >
+                <div
+                  className={`${d.marble} p-8 sm:p-10 text-center h-full flex flex-col`}
+                  style={{ clipPath: OCTAGON_CLIP }}
+                >
+                  <p className={`text-xs font-serif tracking-[0.35em] mb-2 ${d.accent}`}>{ev.num}</p>
+                  <h3 className="text-2xl sm:text-3xl font-serif tracking-wide mb-3">{ev.title}</h3>
+                  <p className={`text-xs font-semibold uppercase tracking-[0.22em] mb-1.5 ${d.accent}`}>
+                    {formatDate(ev.date)}
+                  </p>
+                  <p className="text-sm mb-5">Pukul {ev.time || '-'} WIB</p>
+                  <div className="w-12 h-px mx-auto mb-5" style={{ backgroundColor: d.stroke }} />
+                  <p className={`text-xs sm:text-sm leading-relaxed mb-8 ${d.muted}`}>{ev.loc}</p>
 
-                <h3 className="text-3xl font-serif tracking-wide mb-3">{ev.title}</h3>
-                <p className={`text-[11px] font-semibold uppercase tracking-[0.24em] mb-1.5 ${d.brass}`}>
-                  {formatDate(ev.date)}
-                </p>
-                <p className="text-base font-light mb-5">Pukul {ev.time || '-'} WIB</p>
-                <div className={`w-12 h-px mx-auto mb-5 ${d.line}`} />
-                <p className={`text-xs sm:text-sm leading-relaxed mb-8 ${d.muted}`}>{ev.loc}</p>
-
-                <div className="mt-auto flex flex-col gap-3">
-                  {ev.link && (
-                    <a
-                      href={ev.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`w-full py-3.5 text-[10px] font-bold uppercase tracking-[0.24em] transition-colors ${d.btn}`}
-                    >
-                      Google Maps
-                    </a>
-                  )}
-                  {tierCfg.allowSaveCalendar && (
-                    <a
-                      href={generateGCalLink(
-                        `${ev.title} ${data.nama_wanita} & ${data.nama_pria}`,
-                        ev.date,
-                        ev.time,
-                        ev.loc
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`w-full py-3.5 border text-[10px] font-bold uppercase tracking-[0.24em] transition-colors ${d.btnOutline}`}
-                    >
-                      Simpan Kalender
-                    </a>
-                  )}
+                  <div className="mt-auto flex flex-col gap-2.5">
+                    {ev.link && (
+                      <a
+                        href={ev.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`w-full py-3.5 text-[10px] font-bold uppercase tracking-[0.26em] transition-colors ${d.btn}`}
+                        style={{ clipPath: OCTAGON_CLIP_SM }}
+                      >
+                        Google Maps
+                      </a>
+                    )}
+                    {tierCfg.allowSaveCalendar && (
+                      <a
+                        href={generateGCalLink(
+                          `${ev.title} ${data.nama_wanita} & ${data.nama_pria}`,
+                          ev.date,
+                          ev.time,
+                          ev.loc
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`w-full py-3.5 border text-[10px] font-bold uppercase tracking-[0.26em] transition-colors ${d.btnOutline}`}
+                      >
+                        Simpan Kalender
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             </Reveal>
@@ -140,17 +159,15 @@ export default function DecoEvent({ data, timeLeft, colorVariant }) {
         </div>
 
         {tierCfg.allowHouseRules && rules.length > 0 && (
-          <div className={`mt-14 pt-10 border-t ${d.border}`}>
-            <div className="text-center mb-8">
-              <p className={`text-[10px] font-semibold uppercase tracking-[0.38em] mb-1.5 ${d.brass}`}>
-                Protokol Gala
-              </p>
-              <h3 className="text-2xl sm:text-3xl font-serif tracking-wide">Tata Tertib Acara</h3>
-            </div>
-            <div className={getRulesGridClass(rules.length)}>
+          <div className={`mt-14 pt-10 border-t ${d.lacquerBorder} text-center`}>
+            <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${d.lacquerAccent}`}>
+              Etiquette
+            </p>
+            <h3 className="text-2xl sm:text-3xl font-serif tracking-wide mb-8">Tata Tertib Acara</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
               {rules.map((rule, idx) => (
-                <div key={idx} className={`border p-5 text-center flex items-center justify-center ${d.inner}`}>
-                  <p className={`text-xs sm:text-sm leading-relaxed ${d.muted}`}>{rule.text}</p>
+                <div key={idx} className={`pt-4 border-t ${d.lacquerBorder}`}>
+                  <p className={`text-xs sm:text-sm leading-relaxed ${d.lacquerMuted}`}>{rule.text}</p>
                 </div>
               ))}
             </div>
