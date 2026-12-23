@@ -1,0 +1,78 @@
+/**
+ * 1920s Parisian Art Deco gala palettes for the Deco Atelier theme.
+ * Deep architectural grounds with crisp geometric brass symmetry.
+ */
+export const DECO_PALETTES = {
+  gilded: {
+    shell: 'bg-[#0C0B0A] text-[#F4EFE4]',
+    card: 'bg-[#151310]/95 border-[#C9A45C]/40',
+    inner: 'bg-[#1E1A15]/90 border-[#C9A45C]/25',
+    brass: 'text-[#DFBD78]',
+    brassSoft: 'text-[#C9A45C]/80',
+    stroke: '#D4AF5A',
+    muted: 'text-[#CFC6B8]/78',
+    line: 'bg-[#C9A45C]/40',
+    border: 'border-[#C9A45C]/35',
+    borderStrong: 'border-[#DFBD78]/65',
+    btn: 'bg-[#D4AF5A] hover:bg-[#E5C67A] text-[#0E0C0A]',
+    btnOutline: 'border-[#D4AF5A]/60 text-[#DFBD78] hover:bg-[#D4AF5A] hover:text-[#0E0C0A]',
+    nav: 'bg-[#151310]/95 border-[#C9A45C]/45 text-[#CFC6B8] hover:text-[#DFBD78]',
+    dot: 'bg-[#DFBD78]',
+    ring: 'ring-[#0C0B0A]',
+  },
+  emerald: {
+    shell: 'bg-[#081713] text-[#F2EEE4]',
+    card: 'bg-[#0F2620]/95 border-[#C9A863]/40',
+    inner: 'bg-[#16342C]/90 border-[#C9A863]/25',
+    brass: 'text-[#E1C17E]',
+    brassSoft: 'text-[#C9A863]/80',
+    stroke: '#D1B16E',
+    muted: 'text-[#CBD4CE]/78',
+    line: 'bg-[#C9A863]/40',
+    border: 'border-[#C9A863]/35',
+    borderStrong: 'border-[#E1C17E]/65',
+    btn: 'bg-[#D1B16E] hover:bg-[#E2C78B] text-[#091A15]',
+    btnOutline: 'border-[#D1B16E]/60 text-[#E1C17E] hover:bg-[#D1B16E] hover:text-[#091A15]',
+    nav: 'bg-[#0F2620]/95 border-[#C9A863]/45 text-[#CBD4CE] hover:text-[#E1C17E]',
+    dot: 'bg-[#E1C17E]',
+    ring: 'ring-[#081713]',
+  },
+  sapphire: {
+    shell: 'bg-[#0B1220] text-[#F2EFE8]',
+    card: 'bg-[#121D33]/95 border-[#C8B07B]/40',
+    inner: 'bg-[#1A2844]/90 border-[#C8B07B]/25',
+    brass: 'text-[#E0C994]',
+    brassSoft: 'text-[#C8B07B]/80',
+    stroke: '#CEB57E',
+    muted: 'text-[#C7CFDC]/78',
+    line: 'bg-[#C8B07B]/40',
+    border: 'border-[#C8B07B]/35',
+    borderStrong: 'border-[#E0C994]/65',
+    btn: 'bg-[#CEB57E] hover:bg-[#DFCB9E] text-[#0C1424]',
+    btnOutline: 'border-[#CEB57E]/60 text-[#E0C994] hover:bg-[#CEB57E] hover:text-[#0C1424]',
+    nav: 'bg-[#121D33]/95 border-[#C8B07B]/45 text-[#C7CFDC] hover:text-[#E0C994]',
+    dot: 'bg-[#E0C994]',
+    ring: 'ring-[#0B1220]',
+  },
+  bordeaux: {
+    shell: 'bg-[#17090E] text-[#F7F0EA]',
+    card: 'bg-[#260F17]/95 border-[#D4A770]/40',
+    inner: 'bg-[#341520]/90 border-[#D4A770]/25',
+    brass: 'text-[#E6C08F]',
+    brassSoft: 'text-[#D4A770]/80',
+    stroke: '#D4A770',
+    muted: 'text-[#DECAC7]/78',
+    line: 'bg-[#D4A770]/40',
+    border: 'border-[#D4A770]/35',
+    borderStrong: 'border-[#E6C08F]/65',
+    btn: 'bg-[#D4A770] hover:bg-[#E5BE8E] text-[#1A0A0F]',
+    btnOutline: 'border-[#D4A770]/60 text-[#E6C08F] hover:bg-[#D4A770] hover:text-[#1A0A0F]',
+    nav: 'bg-[#260F17]/95 border-[#D4A770]/45 text-[#DECAC7] hover:text-[#E6C08F]',
+    dot: 'bg-[#E6C08F]',
+    ring: 'ring-[#17090E]',
+  },
+};
+
+export function getDecoPalette(colorVariant) {
+  return DECO_PALETTES[colorVariant] || DECO_PALETTES.gilded;
+}

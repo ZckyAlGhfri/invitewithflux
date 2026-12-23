@@ -11,6 +11,9 @@ import { getClassicPalette } from '@/components/themes/classic/palette';
 import { getLuxuryPalette } from '@/components/themes/luxury/palette';
 import { getCelestialPalette } from '@/components/themes/celestial/palette';
 import { getVelvetPalette } from '@/components/themes/velvet/palette';
+import { getPaperPalette } from '@/components/themes/paper/palette';
+import { getCoastalPalette } from '@/components/themes/coastal/palette';
+import { getDecoPalette } from '@/components/themes/deco/palette';
 
 // IMPORT COMPONENT TEMA LUXURY
 import Cover from '@/components/themes/luxury/Cover';
@@ -81,6 +84,36 @@ import VelvetGallery from '@/components/themes/velvet/Gallery';
 import VelvetLoveStory from '@/components/themes/velvet/LoveStory';
 import VelvetGift from '@/components/themes/velvet/Gift';
 import VelvetFloatingNav from '@/components/themes/velvet/FloatingNav';
+
+// IMPORT COMPONENT TEMA PAPER MINIMAL
+import PaperCover from '@/components/themes/paper/Cover';
+import PaperHero from '@/components/themes/paper/Hero';
+import PaperCouple from '@/components/themes/paper/Couple';
+import PaperEvent from '@/components/themes/paper/Event';
+import PaperGallery from '@/components/themes/paper/Gallery';
+import PaperLoveStory from '@/components/themes/paper/LoveStory';
+import PaperGift from '@/components/themes/paper/Gift';
+import PaperFloatingNav from '@/components/themes/paper/FloatingNav';
+
+// IMPORT COMPONENT TEMA COASTAL LINEN
+import CoastalCover from '@/components/themes/coastal/Cover';
+import CoastalHero from '@/components/themes/coastal/Hero';
+import CoastalCouple from '@/components/themes/coastal/Couple';
+import CoastalEvent from '@/components/themes/coastal/Event';
+import CoastalGallery from '@/components/themes/coastal/Gallery';
+import CoastalLoveStory from '@/components/themes/coastal/LoveStory';
+import CoastalGift from '@/components/themes/coastal/Gift';
+import CoastalFloatingNav from '@/components/themes/coastal/FloatingNav';
+
+// IMPORT COMPONENT TEMA DECO ATELIER
+import DecoCover from '@/components/themes/deco/Cover';
+import DecoHero from '@/components/themes/deco/Hero';
+import DecoCouple from '@/components/themes/deco/Couple';
+import DecoEvent from '@/components/themes/deco/Event';
+import DecoGallery from '@/components/themes/deco/Gallery';
+import DecoLoveStory from '@/components/themes/deco/LoveStory';
+import DecoGift from '@/components/themes/deco/Gift';
+import DecoFloatingNav from '@/components/themes/deco/FloatingNav';
 
 export default function InvitationClient({ data, tamu, isDemo = false }) {
   useSecurity();
@@ -470,7 +503,142 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
     );
   }
 
-  // 7. TEMA LUXURY (Unified full dark midnight obsidian + metallic accents)
+  // 7. TEMA PAPER MINIMAL (Archival fine-art letterpress stationery)
+  if (currentTheme === 'paper') {
+    const pp = getPaperPalette(colorVariant);
+    return (
+      <div className={`${pp.canvas} ${pp.ink} min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
+        <PaperCover
+          data={activeData}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        <button
+          type="button"
+          onClick={toggleAudio}
+          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${pp.sheet} backdrop-blur-md border flex items-center justify-center shadow-sm transition-all ${
+            isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
+          } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className="text-[11px] font-bold">{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <div className="relative w-full">
+          <PaperHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <PaperCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <PaperLoveStory data={activeData} colorVariant={colorVariant} />}
+          <PaperEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <PaperGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <PaperGift data={activeData} colorVariant={colorVariant} />}
+          <Reveal direction="up">
+            <Guestbook invitationId={data.id} theme="paper" colorVariant={colorVariant} />
+          </Reveal>
+          <ClosingSection data={activeData} theme="paper" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="paper" colorVariant={colorVariant} />
+        </div>
+        <PaperFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 8. TEMA COASTAL LINEN (Sunlit Mediterranean villa breeze)
+  if (currentTheme === 'coastal') {
+    const cl = getCoastalPalette(colorVariant);
+    return (
+      <div className={`${cl.canvas} ${cl.ink} min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
+        <CoastalCover
+          data={activeData}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        <button
+          type="button"
+          onClick={toggleAudio}
+          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${cl.card} backdrop-blur-md border rounded-full flex items-center justify-center shadow-md transition-all ${
+            isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
+          } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className="text-[11px] font-bold">{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <div className="relative w-full">
+          <CoastalHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <CoastalCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <CoastalLoveStory data={activeData} colorVariant={colorVariant} />}
+          <CoastalEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <CoastalGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <CoastalGift data={activeData} colorVariant={colorVariant} />}
+          <Reveal direction="up">
+            <Guestbook invitationId={data.id} theme="coastal" colorVariant={colorVariant} />
+          </Reveal>
+          <ClosingSection data={activeData} theme="coastal" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="coastal" colorVariant={colorVariant} />
+        </div>
+        <CoastalFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 9. TEMA DECO ATELIER (1920s Parisian Art Deco couture gala)
+  if (currentTheme === 'deco') {
+    const dc = getDecoPalette(colorVariant);
+    return (
+      <div className={`${dc.shell} min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
+        <DecoCover
+          data={activeData}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        <button
+          type="button"
+          onClick={toggleAudio}
+          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${dc.card} backdrop-blur-md border ${dc.borderStrong} flex items-center justify-center shadow-xl transition-all ${
+            isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
+          } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className={`text-[11px] font-bold ${dc.brass}`}>{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <div className="relative w-full">
+          <DecoHero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <DecoCouple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <DecoLoveStory data={activeData} colorVariant={colorVariant} />}
+          <DecoEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <DecoGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <DecoGift data={activeData} colorVariant={colorVariant} />}
+          <Reveal direction="up">
+            <Guestbook invitationId={data.id} theme="deco" colorVariant={colorVariant} />
+          </Reveal>
+          <ClosingSection data={activeData} theme="deco" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="deco" colorVariant={colorVariant} />
+        </div>
+        <DecoFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 10. TEMA LUXURY (Unified full dark midnight obsidian + metallic accents)
   const lx = getLuxuryPalette(colorVariant);
   return (
     <div className={`bg-[#0A0D14] texture-obsidian min-h-screen font-sans text-[#F5F0E6] overflow-x-hidden relative ${lx.selection}`}>

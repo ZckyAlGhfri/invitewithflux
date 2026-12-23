@@ -4,6 +4,9 @@ import { submitRSVP, getGuestbook } from '@/lib/actions';
 import { getClassicPalette } from '@/components/themes/classic/palette';
 import { getCelestialPalette } from '@/components/themes/celestial/palette';
 import { getVelvetPalette } from '@/components/themes/velvet/palette';
+import { getPaperPalette } from '@/components/themes/paper/palette';
+import { getCoastalPalette } from '@/components/themes/coastal/palette';
+import { getDecoPalette } from '@/components/themes/deco/palette';
 import { ClassicCornerTicks } from '@/components/ThemeOrnaments';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
@@ -65,6 +68,15 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
     }
     if (t === 'velvet') {
       return getVelvetPalette(v);
+    }
+    if (t === 'paper') {
+      return getPaperPalette(v);
+    }
+    if (t === 'coastal') {
+      return getCoastalPalette(v);
+    }
+    if (t === 'deco') {
+      return getDecoPalette(v);
     }
     if (t === 'modern') {
       const map = {
@@ -218,6 +230,54 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
       tanggal: `text-[10px] ${c.muted} opacity-60`,
     },
+    paper: {
+      section: 'px-4 sm:px-6 py-12 sm:py-16 bg-transparent',
+      wrap: 'max-w-3xl mx-auto',
+      title: `text-3xl sm:text-5xl font-serif font-normal ${c.ink} mb-2`,
+      sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+      container: `${c.sheet} border p-6 sm:p-9 mb-8`,
+      label: `text-[10px] font-semibold uppercase tracking-[0.26em] ${c.accent}`,
+      input: `w-full px-4 py-3 bg-[#FAF8F4] border ${c.rule} outline-none text-sm ${c.ink}`,
+      button: `w-full py-3.5 text-[10px] font-semibold uppercase tracking-[0.24em] transition-colors cursor-pointer ${c.btn}`,
+      pesan: 'space-y-3 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `${c.sheet} border p-5`,
+      name: `font-serif text-lg ${c.ink}`,
+      badgeBase: 'text-[9px] px-2 py-0.5 font-semibold uppercase tracking-wider border',
+      text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+      tanggal: `text-[10px] ${c.muted} opacity-60`,
+    },
+    coastal: {
+      section: 'px-4 sm:px-6 py-12 sm:py-16 bg-transparent',
+      wrap: 'max-w-3xl mx-auto',
+      title: `text-3xl sm:text-5xl font-serif italic ${c.ink} mb-2`,
+      sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+      container: `${c.card} border rounded-3xl p-6 sm:p-9 mb-8`,
+      label: `text-[10px] font-semibold uppercase tracking-[0.26em] ${c.accent}`,
+      input: `w-full px-4 py-3 bg-white border ${c.border} rounded-xl outline-none text-sm ${c.ink}`,
+      button: `w-full py-3.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
+      pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `${c.card} border rounded-2xl p-5`,
+      name: `font-serif text-lg ${c.ink}`,
+      badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
+      text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+      tanggal: `text-[10px] ${c.muted} opacity-65`,
+    },
+    deco: {
+      section: 'px-4 sm:px-6 py-12 sm:py-16 bg-transparent',
+      wrap: 'max-w-3xl mx-auto',
+      title: 'text-3xl sm:text-5xl font-serif tracking-wide mb-2',
+      sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+      container: `${c.card} border p-6 sm:p-9 mb-8`,
+      label: `text-[10px] font-semibold uppercase tracking-[0.28em] ${c.brass}`,
+      input: `w-full px-4 py-3 bg-black/35 border ${c.border} outline-none text-sm placeholder:opacity-45`,
+      button: `w-full py-3.5 text-[10px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer ${c.btn}`,
+      pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+      item: `${c.card} border p-5`,
+      name: 'font-serif text-lg tracking-wide',
+      badgeBase: 'text-[9px] px-2 py-0.5 font-semibold uppercase tracking-wider border border-white/15',
+      text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+      tanggal: `text-[10px] ${c.muted} opacity-60`,
+    },
   };
 
   const getBadgeColor = (status, currentTheme) => {
@@ -228,6 +288,9 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       botanical: { Hadir: 'bg-emerald-100/80 text-emerald-900', 'Tidak Hadir': 'bg-rose-100/80 text-rose-900', 'Masih Ragu': 'bg-amber-100/80 text-amber-900' },
       celestial: { Hadir: 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border border-amber-200' },
       velvet: { Hadir: 'bg-emerald-400/15 text-emerald-200', 'Tidak Hadir': 'bg-rose-400/15 text-rose-200', 'Masih Ragu': 'bg-amber-400/15 text-amber-200' },
+      paper: { Hadir: 'border-stone-400 text-stone-800', 'Tidak Hadir': 'border-stone-300 text-stone-500', 'Masih Ragu': 'border-stone-300 text-stone-600' },
+      coastal: { Hadir: 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border border-amber-200' },
+      deco: { Hadir: 'bg-emerald-400/15 text-emerald-200', 'Tidak Hadir': 'bg-rose-400/15 text-rose-200', 'Masih Ragu': 'bg-amber-400/15 text-amber-200' },
       heritage: { Hadir: 'bg-emerald-900/50 text-emerald-200 border border-emerald-700/60', 'Tidak Hadir': 'bg-red-900/50 text-red-200 border border-red-700/60', 'Masih Ragu': 'bg-amber-900/50 text-amber-200 border border-amber-700/60' },
     };
     return map[currentTheme]?.[status] || 'opacity-70';

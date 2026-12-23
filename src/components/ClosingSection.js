@@ -11,6 +11,9 @@ import {
 import { getClassicPalette } from '@/components/themes/classic/palette';
 import { getCelestialPalette } from '@/components/themes/celestial/palette';
 import { getVelvetPalette } from '@/components/themes/velvet/palette';
+import { getPaperPalette } from '@/components/themes/paper/palette';
+import { getCoastalPalette } from '@/components/themes/coastal/palette';
+import { getDecoPalette } from '@/components/themes/deco/palette';
 
 const BOT_CARD = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', label: 'text-[#4F6E52]', body: 'text-[#556B59]', divider: 'bg-[#CEDBC6]', couple: 'text-[#243628]', muted: 'text-[#556B59]' },
@@ -214,6 +217,81 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
                 Kami yang berbahagia,
               </p>
               <p className="text-3xl sm:text-4xl font-serif italic">
+                {data.nama_wanita} &amp; {data.nama_pria}
+              </p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Paper Minimal fine-art archival sheet
+  if (theme === 'paper') {
+    const p = getPaperPalette(colorVariant);
+    return (
+      <section className="relative px-4 sm:px-6 py-12 sm:py-16 bg-transparent text-center">
+        <div className={`max-w-xl mx-auto border p-2 ${p.rule} ${p.sheet}`}>
+          <div className={`border ${p.sheet} px-7 sm:px-10 py-12 sm:py-14`}>
+            <Reveal direction="up">
+              <p className={`text-[10px] uppercase tracking-[0.36em] mb-4 ${p.accent}`}>Terima Kasih</p>
+              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${p.muted}`}>{message}</p>
+              <div className={`w-10 h-px mx-auto my-7 ${p.line}`} />
+              <p className={`text-[10px] uppercase tracking-[0.26em] mb-1.5 ${p.muted}`}>Kami yang berbahagia,</p>
+              <p className={`text-3xl sm:text-4xl font-serif font-normal ${p.ink}`}>
+                {data.nama_wanita} &amp; {data.nama_pria}
+              </p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Coastal Linen sunlit arch closing card
+  if (theme === 'coastal') {
+    const c = getCoastalPalette(colorVariant);
+    return (
+      <section className="relative px-4 sm:px-6 py-12 sm:py-16 bg-transparent text-center">
+        <div className={`max-w-xl mx-auto rounded-t-[4rem] rounded-b-3xl border px-7 sm:px-10 py-12 sm:py-14 ${c.card}`}>
+          <Reveal direction="up">
+            <p className={`text-[10px] font-semibold uppercase tracking-[0.36em] mb-4 ${c.accent}`}>Terima Kasih</p>
+            <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${c.muted}`}>{message}</p>
+            <svg viewBox="0 0 120 14" className="w-28 h-3.5 mx-auto my-6" fill="none" aria-hidden="true">
+              <path d="M2 7c12-6 24-6 36 0s24 6 36 0 24-6 44 0" stroke={c.wave} strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+              <circle cx="60" cy="7" r="2" fill={c.wave} opacity="0.85" />
+            </svg>
+            <p className={`text-[10px] uppercase tracking-[0.26em] mb-1.5 ${c.muted}`}>Kami yang berbahagia,</p>
+            <p className={`text-3xl sm:text-4xl font-serif italic ${c.ink}`}>
+              {data.nama_wanita} &amp; {data.nama_pria}
+            </p>
+          </Reveal>
+        </div>
+      </section>
+    );
+  }
+
+  // Deco Atelier geometric brass closing card
+  if (theme === 'deco') {
+    const d = getDecoPalette(colorVariant);
+    return (
+      <section className="relative px-4 sm:px-6 py-12 sm:py-16 bg-transparent text-center">
+        <div className={`max-w-xl mx-auto border p-2 ${d.borderStrong} ${d.card}`}>
+          <div className={`relative border ${d.border} px-7 sm:px-10 py-12 sm:py-14`}>
+            <span className={`absolute -top-px -left-px w-4 h-4 border-t-2 border-l-2 ${d.borderStrong}`} />
+            <span className={`absolute -top-px -right-px w-4 h-4 border-t-2 border-r-2 ${d.borderStrong}`} />
+            <span className={`absolute -bottom-px -left-px w-4 h-4 border-b-2 border-l-2 ${d.borderStrong}`} />
+            <span className={`absolute -bottom-px -right-px w-4 h-4 border-b-2 border-r-2 ${d.borderStrong}`} />
+            <Reveal direction="up">
+              <p className={`text-[10px] font-semibold uppercase tracking-[0.4em] mb-4 ${d.brass}`}>Terima Kasih</p>
+              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${d.muted}`}>{message}</p>
+              <svg viewBox="0 0 140 24" className="w-32 h-6 mx-auto my-6" fill="none" aria-hidden="true">
+                <path d="M4 12h44M92 12h44" stroke={d.stroke} strokeWidth="1" opacity="0.55" />
+                <path d="M56 12L70 2l14 10-14 10-14-10z" stroke={d.stroke} strokeWidth="1.2" />
+                <path d="M63 12L70 7l7 5-7 5-7-5z" fill={d.stroke} opacity="0.85" />
+              </svg>
+              <p className={`text-[10px] uppercase tracking-[0.26em] mb-2 ${d.muted}`}>Kami yang berbahagia,</p>
+              <p className="text-3xl sm:text-4xl font-serif tracking-wide">
                 {data.nama_wanita} &amp; {data.nama_pria}
               </p>
             </Reveal>

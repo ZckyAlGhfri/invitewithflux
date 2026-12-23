@@ -47,7 +47,7 @@ const COMPARISON_GROUPS = [
   {
     title: 'Tampilan & Pilihan Desain',
     rows: [
-      { label: 'Jumlah Tema Undangan', basic: '2 Tema', premium: '5 Tema', exclusive: '7 Tema' },
+      { label: 'Jumlah Tema Undangan', basic: '3 Tema', premium: '7 Tema', exclusive: '10 Tema' },
       { label: 'Warna Dasar Setiap Tema', basic: true, premium: true, exclusive: true },
       { label: 'Warna Signature Terkunci (Premium)', basic: false, premium: true, exclusive: true },
       { label: 'Warna Signature Terkunci (Exclusive)', basic: false, premium: false, exclusive: true },

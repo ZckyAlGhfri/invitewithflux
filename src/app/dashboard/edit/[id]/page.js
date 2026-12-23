@@ -353,7 +353,7 @@ export default function AdminEditPage() {
               </h1>
               <p className="text-slate-500 text-sm">
                 {isMasterDemo
-                  ? 'Satu sumber data penuh (Exclusive) yang dipakai bersama oleh seluruh 7 tema demo.'
+                  ? 'Satu sumber data penuh (Exclusive) yang dipakai bersama oleh seluruh 10 tema demo.'
                   : isDemo
                   ? 'Perubahan khusus admin — langsung tampil pada halaman preview publik.'
                   : 'Atur paket, tema, dan revisi data klien secara langsung.'}

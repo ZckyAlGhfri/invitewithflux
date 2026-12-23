@@ -1,0 +1,80 @@
+/**
+ * Archival fine-art letterpress palettes for the Paper Minimal theme.
+ * High-contrast, quiet museum-paper tones crafted for effortless reading.
+ */
+export const PAPER_PALETTES = {
+  ivory: {
+    canvas: 'bg-[#FAF8F4]',
+    sheet: 'bg-[#FFFFFF] border-[#DDD7CD]',
+    soft: 'bg-[#F3EFE8] border-[#E3DDD2]',
+    rule: 'border-[#CFC7B9]',
+    line: 'bg-[#CFC7B9]',
+    ink: 'text-[#23201C]',
+    muted: 'text-[#666057]',
+    accent: 'text-[#7D6B52]',
+    btn: 'bg-[#23201C] hover:bg-[#3A352E] text-[#FAF8F4]',
+    btnOutline: 'border-[#23201C] text-[#23201C] hover:bg-[#23201C] hover:text-[#FAF8F4]',
+    nav: 'bg-[#FFFFFF]/95 border-[#DDD7CD] text-[#666057] hover:text-[#23201C]',
+    dot: 'bg-[#23201C]',
+  },
+  charcoal: {
+    canvas: 'bg-[#F2F1EE]',
+    sheet: 'bg-[#FCFCFA] border-[#CCCAC4]',
+    soft: 'bg-[#ECEBE7] border-[#D9D7D1]',
+    rule: 'border-[#B8B5AE]',
+    line: 'bg-[#B8B5AE]',
+    ink: 'text-[#161514]',
+    muted: 'text-[#57544F]',
+    accent: 'text-[#4A4742]',
+    btn: 'bg-[#161514] hover:bg-[#2E2C29] text-[#FCFCFA]',
+    btnOutline: 'border-[#161514] text-[#161514] hover:bg-[#161514] hover:text-[#FCFCFA]',
+    nav: 'bg-[#FCFCFA]/95 border-[#CCCAC4] text-[#57544F] hover:text-[#161514]',
+    dot: 'bg-[#161514]',
+  },
+  linen: {
+    canvas: 'bg-[#F5EFE7]',
+    sheet: 'bg-[#FDFBF8] border-[#D9CEC0]',
+    soft: 'bg-[#EFE7DC] border-[#E1D6C7]',
+    rule: 'border-[#C8B9A6]',
+    line: 'bg-[#C8B9A6]',
+    ink: 'text-[#3A2F24]',
+    muted: 'text-[#736251]',
+    accent: 'text-[#8C6E4D]',
+    btn: 'bg-[#544434] hover:bg-[#6A5743] text-[#FDFBF8]',
+    btnOutline: 'border-[#544434] text-[#544434] hover:bg-[#544434] hover:text-[#FDFBF8]',
+    nav: 'bg-[#FDFBF8]/95 border-[#D9CEC0] text-[#736251] hover:text-[#3A2F24]',
+    dot: 'bg-[#8C6E4D]',
+  },
+  olive: {
+    canvas: 'bg-[#F1F2EC]',
+    sheet: 'bg-[#FCFCF9] border-[#CED2C3]',
+    soft: 'bg-[#E9ECE2] border-[#D8DCD0]',
+    rule: 'border-[#B6BCAA]',
+    line: 'bg-[#B6BCAA]',
+    ink: 'text-[#282E22]',
+    muted: 'text-[#5B6352]',
+    accent: 'text-[#67704E]',
+    btn: 'bg-[#464F38] hover:bg-[#586346] text-[#FCFCF9]',
+    btnOutline: 'border-[#464F38] text-[#464F38] hover:bg-[#464F38] hover:text-[#FCFCF9]',
+    nav: 'bg-[#FCFCF9]/95 border-[#CED2C3] text-[#5B6352] hover:text-[#282E22]',
+    dot: 'bg-[#67704E]',
+  },
+  espresso: {
+    canvas: 'bg-[#F3ECE6]',
+    sheet: 'bg-[#FDF9F5] border-[#D5C3B5]',
+    soft: 'bg-[#EBE0D6] border-[#DFCFC2]',
+    rule: 'border-[#BFA897]',
+    line: 'bg-[#BFA897]',
+    ink: 'text-[#2E1E16]',
+    muted: 'text-[#6B5042]',
+    accent: 'text-[#8B5E3C]',
+    btn: 'bg-[#422B20] hover:bg-[#593A2B] text-[#FDF9F5]',
+    btnOutline: 'border-[#422B20] text-[#422B20] hover:bg-[#422B20] hover:text-[#FDF9F5]',
+    nav: 'bg-[#FDF9F5]/95 border-[#D5C3B5] text-[#6B5042] hover:text-[#2E1E16]',
+    dot: 'bg-[#8B5E3C]',
+  },
+};
+
+export function getPaperPalette(colorVariant) {
+  return PAPER_PALETTES[colorVariant] || PAPER_PALETTES.ivory;
+}

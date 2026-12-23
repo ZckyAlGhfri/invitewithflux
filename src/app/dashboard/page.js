@@ -46,6 +46,9 @@ export default async function AdminDashboard(props) {
     celestial: { label: 'Celestial', css: 'bg-sky-50 text-sky-900 border border-sky-200' },
     heritage: { label: 'Heritage', css: 'bg-orange-50 text-amber-900 border border-amber-300' },
     velvet: { label: 'Velvet Noir', css: 'bg-[#260E14] text-[#E5BE8B] border border-[#D4A770]/40' },
+    paper: { label: 'Paper Minimal', css: 'bg-[#F5F2EC] text-[#2B2620] border border-[#D7CFC3]' },
+    coastal: { label: 'Coastal Linen', css: 'bg-[#E9F2F7] text-[#2B5670] border border-[#BFD5E2]' },
+    deco: { label: 'Deco Atelier', css: 'bg-[#171310] text-[#DFBD78] border border-[#D4AF5A]/50' },
   };
 
   const showPending = stats.pending > 0 || statusFilter === 'pending_order';

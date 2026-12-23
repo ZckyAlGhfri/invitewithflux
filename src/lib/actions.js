@@ -1447,7 +1447,7 @@ export async function getPublishedPortfolio() {
       .eq('show_in_portfolio', true)
       .in('portfolio_consent', ['card_only', 'with_link'])
       .order('updated_at', { ascending: false })
-      .limit(9);
+      .limit(18);
 
     if (error) {
       if (isMissingOptionalColumnError(error)) return [];
@@ -1455,10 +1455,13 @@ export async function getPublishedPortfolio() {
       return [];
     }
 
-    return (data || []).map((row) => ({
-      ...row,
-      slug: row.portfolio_consent === 'with_link' ? row.slug : null,
-    }));
+    return (data || [])
+      .filter((row) => !isDemoInvitation(row))
+      .slice(0, 9)
+      .map((row) => ({
+        ...row,
+        slug: row.portfolio_consent === 'with_link' ? row.slug : null,
+      }));
   } catch {
     return [];
   }
@@ -1471,7 +1474,7 @@ export async function getPortfolioAdminData() {
     .select('id, slug, nama_wanita, nama_pria, theme, tier, foto_sampul, status, portfolio_consent, show_in_portfolio, testimonial_text, testimonial_rating, created_at')
     .eq('status', 'published')
     .order('created_at', { ascending: false })
-    .limit(50);
+    .limit(100);
 
   if (error) {
     if (isMissingOptionalColumnError(error)) {
@@ -1481,37 +1484,47 @@ export async function getPortfolioAdminData() {
     return { items: [], missingColumns: false };
   }
 
-  return { items: data || [], missingColumns: false };
+  return {
+    items: (data || []).filter((row) => !isDemoInvitation(row)),
+    missingColumns: false,
+  };
 }
 
 export async function updatePortfolioSettings(id, payload = {}) {
-  await requireAdminSession();
-  const safeConsent = sanitizePortfolioConsent(payload.portfolioConsent);
-  const safeText = sanitizeTestimonialText(payload.testimonialText);
-  const safeRating = sanitizeTestimonialRating(payload.testimonialRating);
-  const safeShow = safeConsent === 'none' ? false : Boolean(payload.showInPortfolio);
+  try {
+    await requireAdmin();
+    const safeConsent = sanitizePortfolioConsent(payload.portfolioConsent);
+    const safeText = sanitizeTestimonialText(payload.testimonialText);
+    const safeRating = sanitizeTestimonialRating(payload.testimonialRating);
+    const safeShow = safeConsent === 'none' ? false : Boolean(payload.showInPortfolio);
 
-  const { error } = await dbClient
-    .from('invitations')
-    .update({
-      portfolio_consent: safeConsent,
-      show_in_portfolio: safeShow,
-      testimonial_text: safeText,
-      testimonial_rating: safeRating,
-    })
-    .eq('id', id);
+    const { error } = await dbClient
+      .from('invitations')
+      .update({
+        portfolio_consent: safeConsent,
+        show_in_portfolio: safeShow,
+        testimonial_text: safeText,
+        testimonial_rating: safeRating,
+      })
+      .eq('id', id);
 
-  if (error) {
-    if (isMissingOptionalColumnError(error)) {
-      return {
-        success: false,
-        error: 'Kolom portofolio belum ada di Supabase. Jalankan skrip SQL tambahan terlebih dahulu.',
-      };
+    if (error) {
+      if (isMissingOptionalColumnError(error)) {
+        return {
+          success: false,
+          error: 'Kolom portofolio belum ada di Supabase. Jalankan skrip SQL tambahan terlebih dahulu.',
+        };
+      }
+      return { success: false, error: error.message || 'Gagal menyimpan pengaturan portofolio.' };
     }
-    return { success: false, error: error.message || 'Gagal menyimpan pengaturan portofolio.' };
-  }
 
-  revalidatePath('/');
-  revalidatePath('/dashboard/portfolio');
-  return { success: true };
+    revalidatePath('/');
+    revalidatePath('/dashboard/portfolio');
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error: err?.message || 'Gagal memproses permintaan penyimpanan portofolio.',
+    };
+  }
 }

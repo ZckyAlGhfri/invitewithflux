@@ -1,0 +1,60 @@
+'use client';
+import Reveal from '@/components/Reveal';
+import { getCoastalPalette } from './palette';
+import { getTierConfig } from '@/lib/tierConfig';
+
+export default function CoastalLoveStory({ data, colorVariant }) {
+  if (!data || !data.love_story) return null;
+  const tierCfg = getTierConfig(data.tier);
+  if (!tierCfg.allowLoveStory) return null;
+
+  let parsedStory = [];
+  try {
+    parsedStory = typeof data.love_story === 'string' ? JSON.parse(data.love_story) : data.love_story;
+  } catch {
+    parsedStory = [];
+  }
+  if (!Array.isArray(parsedStory) || parsedStory.length === 0) return null;
+  const stories = parsedStory.slice(0, tierCfg.maxLoveStory || 99);
+  const c = getCoastalPalette(colorVariant);
+
+  return (
+    <section id="lovestory" className="relative px-4 sm:px-6 py-12 sm:py-16">
+      <div className="max-w-3xl mx-auto">
+        <Reveal direction="up">
+          <div className="text-center mb-12">
+            <p className={`text-[10px] font-semibold uppercase tracking-[0.36em] mb-2 ${c.accent}`}>
+              Perjalanan Cinta
+            </p>
+            <h2 className="text-3xl sm:text-5xl font-serif italic">Kisah Kami</h2>
+            <svg viewBox="0 0 120 14" className="w-28 h-3.5 mx-auto mt-4" fill="none" aria-hidden="true">
+              <path d="M2 7c12-6 24-6 36 0s24 6 36 0 24-6 44 0" stroke={c.wave} strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+              <circle cx="60" cy="7" r="2" fill={c.wave} opacity="0.85" />
+            </svg>
+          </div>
+        </Reveal>
+
+        <div className="relative pl-7 sm:pl-9 space-y-5">
+          <div className={`absolute left-[6px] top-3 bottom-3 w-px ${c.line}`} aria-hidden="true" />
+          {stories.map((story, idx) => (
+            <Reveal key={idx} direction="up" delay={idx * 0.08}>
+              <div className={`relative border rounded-3xl p-6 sm:p-7 ${c.card}`}>
+                <span
+                  className={`absolute -left-[27px] sm:-left-[35px] top-8 w-3 h-3 rounded-full ${c.dot} ring-4 ${c.ring}`}
+                  aria-hidden="true"
+                />
+                <p className={`text-[10px] font-semibold uppercase tracking-[0.28em] mb-1.5 tabular-nums ${c.accent}`}>
+                  {story.year}
+                </p>
+                <h3 className="text-xl sm:text-2xl font-serif italic mb-2">{story.title}</h3>
+                <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${c.muted}`}>
+                  {story.text}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
