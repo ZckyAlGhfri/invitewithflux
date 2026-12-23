@@ -518,73 +518,78 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   Foto Sampul Depan & Kutipan
                 </h3>
 
-                <div className="mb-6">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
-                    Salam Pembuka / Tema Acara
-                  </label>
-                  <select
-                    name="salamPembuka"
-                    value={formData.salamPembuka}
-                    onChange={handleChange}
-                    className="w-full px-5 py-4 mb-3 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400"
-                  >
-                    {GREETING_PRESETS.map((preset) => (
-                      <option key={preset.id} value={preset.id}>
-                        {preset.label} — {preset.greeting}
-                      </option>
-                    ))}
-                  </select>
+                <div className="mb-6 space-y-5">
+                  {/* 1. UCAPAN PEMBUKA */}
                   {(() => {
                     const activePreset = getGreetingPreset(formData.salamPembuka);
                     return (
-                      <div className="mb-5 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 text-left space-y-2">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">
-                          Pratinjau Teks Otomatis (Read-Only)
-                        </p>
-                        <div>
-                          <p className="text-[11px] font-medium text-slate-500">{activePreset.kicker}</p>
-                          <p className="text-sm font-serif font-semibold text-slate-900 mt-0.5">
-                            {activePreset.greeting}
-                          </p>
+                      <div className="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                            1. Salam &amp; Ucapan Pembuka
+                          </label>
+                          <span className="text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
+                            Otomatis · Tidak dapat diedit
+                          </span>
                         </div>
-                        <div className="pt-2 border-t border-amber-200/60">
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">
-                            Penutup Default
-                          </p>
-                          <p className="text-xs text-slate-600 leading-relaxed">
-                            {activePreset.closingDefault}
+                        <select
+                          name="salamPembuka"
+                          value={formData.salamPembuka}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3.5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-semibold text-sm cursor-pointer hover:border-amber-400"
+                        >
+                          {GREETING_PRESETS.map((preset) => (
+                            <option key={preset.id} value={preset.id}>
+                              {preset.label} — {preset.greeting}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="w-full p-4 bg-white border border-slate-200 rounded-xl space-y-1">
+                          <p className="text-[11px] font-medium text-slate-500">{activePreset.kicker}</p>
+                          <p className="text-sm font-serif font-semibold text-slate-900">
+                            {activePreset.greeting}
                           </p>
                         </div>
                       </div>
                     );
                   })()}
 
-                  <select
-                    onChange={handleQuotePreset}
-                    className="w-full px-5 py-4 mb-4 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400"
-                  >
-                    <option value="">Pilih Kutipan Otomatis (Opsional)...</option>
-                    <optgroup label="Berdasarkan Agama">
-                      <option value={`وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةًۗ اِنَّ فِيْ ذٰلِكَ لَاٰيٰتٍ لِّقَوْمٍ يَّتَفَكَّرُوْنَ\n\nDi antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir. (QS. Ar-Rum: 21)`}>Islami: QS. Ar-Rum: 21</option>
-                      <option value={`بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ\n\nSemoga Allah memberkahimu di waktu bahagia dan memberkahimu di waktu susah, serta semoga Allah menghimpun kalian berdua dalam kebaikan. (HR. Abu Dawud, Tirmidzi, dan Ahmad).`}>Islami: Doa Nabi Muhammad SAW</option>
-                      <option value="Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia. (Matius 19:6)">Kristiani: Matius 19:6</option>
-                      <option value="Dan di atas semuanya itu: kenakanlah kasih, sebagai pengikat yang mempersatukan dan menyempurnakan. (Kolose 3:14)">Kristiani: Kolose 3:14</option>
-                    </optgroup>
-                    <optgroup label="Universal & Puitis">
-                      <option value="Cinta tidak berupa tatapan satu sama lain, tetapi memandang ke luar bersama ke arah yang sama. (Antoine de Saint-Exupéry)">Puitis: Memandang Bersama</option>
-                      <option value="Dua jiwa namun satu pikiran, dua hati namun satu detak. (John Keats)">Puitis: Dua Jiwa Satu Detak</option>
-                      <option value="Aku memilihmu. Dan aku akan memilihmu terus menerus, tanpa henti, tanpa ragu, dalam setiap detak jantungku.">Puitis: Aku Memilihmu</option>
-                    </optgroup>
-                  </select>
-
-                  <textarea
-                    name="quotes"
-                    value={formData.quotes}
-                    onChange={handleChange}
-                    placeholder="Atau ketik kata-kata puitis Anda sendiri di sini..."
-                    rows="4"
-                    className="w-full p-5 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm leading-relaxed"
-                  ></textarea>
+                  {/* 2. KUTIPAN */}
+                  <div className="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                        2. Kutipan / Doa / Kata Puitis
+                      </label>
+                      <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                        Bisa dipilih atau ditulis sendiri
+                      </span>
+                    </div>
+                    <select
+                      onChange={handleQuotePreset}
+                      className="w-full px-4 py-3.5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-semibold text-sm cursor-pointer hover:border-amber-400"
+                    >
+                      <option value="">Pilih Kutipan Otomatis (Opsional)...</option>
+                      <optgroup label="Berdasarkan Agama">
+                        <option value={`وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةًۗ اِنَّ فِيْ ذٰلِكَ لَاٰيٰتٍ لِّقَوْمٍ يَّتَفَكَّرُوْنَ\n\nDi antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir. (QS. Ar-Rum: 21)`}>Islami: QS. Ar-Rum: 21</option>
+                        <option value={`بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ\n\nSemoga Allah memberkahimu di waktu bahagia dan memberkahimu di waktu susah, serta semoga Allah menghimpun kalian berdua dalam kebaikan. (HR. Abu Dawud, Tirmidzi, dan Ahmad).`}>Islami: Doa Nabi Muhammad SAW</option>
+                        <option value="Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia. (Matius 19:6)">Kristiani: Matius 19:6</option>
+                        <option value="Dan di atas semuanya itu: kenakanlah kasih, sebagai pengikat yang mempersatukan dan menyempurnakan. (Kolose 3:14)">Kristiani: Kolose 3:14</option>
+                      </optgroup>
+                      <optgroup label="Universal & Puitis">
+                        <option value="Cinta tidak berupa tatapan satu sama lain, tetapi memandang ke luar bersama ke arah yang sama. (Antoine de Saint-Exupéry)">Puitis: Memandang Bersama</option>
+                        <option value="Dua jiwa namun satu pikiran, dua hati namun satu detak. (John Keats)">Puitis: Dua Jiwa Satu Detak</option>
+                        <option value="Aku memilihmu. Dan aku akan memilihmu terus menerus, tanpa henti, tanpa ragu, dalam setiap detak jantungku.">Puitis: Aku Memilihmu</option>
+                      </optgroup>
+                    </select>
+                    <textarea
+                      name="quotes"
+                      value={formData.quotes}
+                      onChange={handleChange}
+                      placeholder="Atau ketik kutipan pilihan Anda sendiri di sini..."
+                      rows="4"
+                      className="w-full p-4 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm text-slate-700 leading-relaxed"
+                    ></textarea>
+                  </div>
                 </div>
 
                 <ImageUploader
@@ -900,21 +905,40 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                 )}
               </div>
 
-              {/* UCAPAN PENUTUP */}
-              <div className="pt-8 mt-8 border-t border-slate-200">
-                <h3 className="font-bold text-slate-800 mb-1">Ucapan Penutup / Terima Kasih (Opsional)</h3>
-                <p className="text-xs text-slate-500 mb-4">
-                  Kosongkan jika ingin memakai teks penutup default sesuai salam pembuka yang dipilih.
-                </p>
-                <textarea
-                  name="closingText"
-                  value={formData.closingText}
-                  onChange={handleChange}
-                  rows="3"
-                  placeholder="Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir..."
-                  className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-amber-400"
-                />
-              </div>
+              {/* 3. UCAPAN PENUTUP */}
+              {(() => {
+                const activePreset = getGreetingPreset(formData.salamPembuka);
+                return (
+                  <div className="pt-8 mt-8 border-t border-slate-200">
+                    <div className="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                          3. Ucapan Penutup / Terima Kasih
+                        </h3>
+                        <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                          Opsional · Bisa dikustomisasi
+                        </span>
+                      </div>
+                      <div className="w-full p-4 bg-white border border-slate-200 rounded-xl space-y-1">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          Teks Penutup Bawaan ({activePreset.label}) jika dikosongkan:
+                        </p>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          {activePreset.closingDefault}
+                        </p>
+                      </div>
+                      <textarea
+                        name="closingText"
+                        value={formData.closingText}
+                        onChange={handleChange}
+                        rows="3"
+                        placeholder="Kosongkan untuk memakai teks penutup bawaan di atas, atau tulis kalimat penutup Anda sendiri..."
+                        className="w-full p-4 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 leading-relaxed outline-none focus:border-amber-400"
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* LOVE STORY */}
               {tierCfg.allowLoveStory && (

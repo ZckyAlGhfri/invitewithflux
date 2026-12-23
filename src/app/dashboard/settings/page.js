@@ -186,6 +186,31 @@ export default function SettingsPage() {
                 </div>
               </div>
             </form>
+
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-4 min-w-0">
+                <img
+                  src="/fluxwedding-ig-avatar.png"
+                  alt="Avatar FluxWedding Instagram 1080x1080"
+                  className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0"
+                />
+                <div className="min-w-0">
+                  <h2 className="font-serif text-lg font-semibold text-slate-900">
+                    Foto Profil Instagram (@invitewithflux)
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    File PNG resmi 1080×1080 piksel, siap langsung diunggah tanpa pecah.
+                  </p>
+                </div>
+              </div>
+              <a
+                href="/fluxwedding-ig-avatar.png"
+                download="fluxwedding-ig-avatar.png"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0E0D0B] text-[#F2D58A] hover:bg-[#1E1A15] text-xs font-bold tracking-wider uppercase transition-colors whitespace-nowrap shrink-0"
+              >
+                Unduh PNG (1080px)
+              </a>
+            </div>
           </div>
         </div>
       </div>

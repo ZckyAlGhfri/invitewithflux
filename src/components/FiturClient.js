@@ -261,7 +261,7 @@ export default function FiturClient() {
       <section id="sorotan" className="py-20 sm:py-28 px-5 sm:px-8 max-w-6xl mx-auto space-y-24 sm:space-y-32">
         {/* 01. DASHBOARD RSVP (STAR HIGHLIGHT) */}
         <RevealBlock reduced={reduced} className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9A7422] mb-2">
               01 · Tersedia Mulai Premium
             </p>
@@ -283,7 +283,7 @@ export default function FiturClient() {
             </ul>
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             <div className="rounded-3xl bg-white border border-slate-200/90 shadow-xl shadow-stone-900/5 p-5 sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
                 <div>
@@ -365,17 +365,17 @@ export default function FiturClient() {
 
         {/* 02. EKSPOR PDF RESMI & CSV (STAR HIGHLIGHT) */}
         <RevealBlock reduced={reduced} className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-7 order-2 lg:order-1">
-            <div className="rounded-3xl bg-[#0E0D0B] text-[#FAF6EE] p-5 sm:p-7 shadow-2xl border border-white/10">
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#D4AF37]">
+          <div className="lg:col-span-7 order-2 lg:order-1 min-w-0 w-full">
+            <div className="rounded-3xl bg-[#0E0D0B] text-[#FAF6EE] p-4 sm:p-7 shadow-2xl border border-white/10 w-full max-w-full overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 mb-5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
                   Pratinjau Dokumen Siap Cetak
                 </p>
-                <div className="inline-flex bg-white/10 p-1 rounded-lg">
+                <div className="inline-flex bg-white/10 p-1 rounded-lg shrink-0">
                   <button
                     type="button"
                     onClick={() => setExportMode('pdf')}
-                    className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       exportMode === 'pdf' ? 'bg-[#D4AF37] text-[#0E0D0B]' : 'text-[#CFC7B9] hover:text-white'
                     }`}
                   >
@@ -384,7 +384,7 @@ export default function FiturClient() {
                   <button
                     type="button"
                     onClick={() => setExportMode('csv')}
-                    className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       exportMode === 'csv' ? 'bg-[#D4AF37] text-[#0E0D0B]' : 'text-[#CFC7B9] hover:text-white'
                     }`}
                   >
@@ -401,19 +401,19 @@ export default function FiturClient() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.24 }}
-                    className="rounded-xl bg-white text-[#0E0D0B] p-5 sm:p-6 shadow-lg"
+                    className="rounded-xl bg-white text-[#0E0D0B] p-4 sm:p-6 shadow-lg"
                   >
-                    <div className="flex items-start justify-between border-b border-slate-200 pb-3 mb-4">
-                      <div>
+                    <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
+                      <div className="min-w-0">
                         <p className="font-serif text-base sm:text-lg font-semibold">Daftar Hadir Tamu Undangan</p>
                         <p className="text-[11px] text-slate-500">Dinda &amp; Raka · Sabtu, 18 Oktober 2026</p>
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md shrink-0">
                         Exclusive
                       </span>
                     </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-[11px] border-collapse">
+                    <div className="overflow-x-auto touch-pan-x">
+                      <table className="w-full min-w-[420px] text-left text-[11px] border-collapse">
                         <thead>
                           <tr className="bg-[#D97706] text-white">
                             <th className="py-2 px-2.5 font-semibold">No</th>
@@ -423,15 +423,16 @@ export default function FiturClient() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 text-slate-700">
-                          <tr><td className="py-2 px-2.5">1</td><td className="py-2 px-2.5 font-medium">Rina &amp; Keluarga</td><td className="py-2 px-2.5 text-emerald-700 font-semibold">Hadir</td><td className="py-2 px-2.5">Selamat menempuh hidup baru!</td></tr>
-                          <tr><td className="py-2 px-2.5">2</td><td className="py-2 px-2.5 font-medium">Dimas Pratama</td><td className="py-2 px-2.5 text-emerald-700 font-semibold">Hadir</td><td className="py-2 px-2.5">InsyaAllah hadir pas akad.</td></tr>
-                          <tr><td className="py-2 px-2.5">3</td><td className="py-2 px-2.5 font-medium">Hendra Wijaya</td><td className="py-2 px-2.5 text-slate-500">Tidak Hadir</td><td className="py-2 px-2.5">Doa terbaik dari Bandung.</td></tr>
+                          <tr><td className="py-2 px-2.5">1</td><td className="py-2 px-2.5 font-medium whitespace-nowrap">Rina &amp; Keluarga</td><td className="py-2 px-2.5 text-emerald-700 font-semibold whitespace-nowrap">Hadir</td><td className="py-2 px-2.5">Selamat menempuh hidup baru!</td></tr>
+                          <tr><td className="py-2 px-2.5">2</td><td className="py-2 px-2.5 font-medium whitespace-nowrap">Dimas Pratama</td><td className="py-2 px-2.5 text-emerald-700 font-semibold whitespace-nowrap">Hadir</td><td className="py-2 px-2.5">InsyaAllah hadir pas akad.</td></tr>
+                          <tr><td className="py-2 px-2.5">3</td><td className="py-2 px-2.5 font-medium whitespace-nowrap">Hendra Wijaya</td><td className="py-2 px-2.5 text-slate-500 whitespace-nowrap">Tidak Hadir</td><td className="py-2 px-2.5">Doa terbaik dari Bandung.</td></tr>
                         </tbody>
                       </table>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-3 text-right">
-                      1 klik langsung terunduh siap dicetak untuk meja penerima tamu
-                    </p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+                      <span className="sm:hidden text-[#9A7422] font-medium">← Geser tabel ke samping →</span>
+                      <span className="ml-auto">1 klik langsung terunduh siap dicetak untuk meja penerima tamu</span>
+                    </div>
                   </motion.div>
                 ) : (
                   <motion.div
@@ -458,8 +459,8 @@ export default function FiturClient() {
                         Excel / Sheets
                       </span>
                     </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[440px] border-collapse text-[11px]">
+                    <div className="overflow-x-auto touch-pan-x">
+                      <table className="w-full min-w-[460px] border-collapse text-[11px]">
                         <thead>
                           <tr className="bg-slate-100 text-slate-500 border-b border-slate-300">
                             <th className="w-8 py-1 border-r border-slate-300 text-center font-medium"></th>
@@ -507,16 +508,17 @@ export default function FiturClient() {
                         </tbody>
                       </table>
                     </div>
-                    <p className="bg-slate-50 border-t border-slate-200 px-3.5 py-2 text-[10px] text-slate-500 text-right">
-                      Langsung rapi terbuka di Microsoft Excel / Google Sheets (tersedia mulai Premium)
-                    </p>
+                    <div className="bg-slate-50 border-t border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+                      <span className="sm:hidden text-[#1F6E43] font-medium">← Geser tabel ke samping →</span>
+                      <span className="ml-auto">Langsung rapi di Microsoft Excel / Google Sheets (Mulai Premium)</span>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
           </div>
 
-          <div className="lg:col-span-5 order-1 lg:order-2">
+          <div className="lg:col-span-5 order-1 lg:order-2 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9A7422] mb-2">
               02 · CSV (Premium) · PDF Resmi (Exclusive)
             </p>
@@ -535,7 +537,7 @@ export default function FiturClient() {
         {/* 03. MAGIC EDIT 24/7 + 04. WHATSAPP PERSONAL */}
         <div className="grid md:grid-cols-2 gap-8 sm:gap-10">
           {/* Magic Edit */}
-          <RevealBlock reduced={reduced} className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col">
+          <RevealBlock reduced={reduced} className="min-w-0 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9A7422] mb-2">
               03 · Mulai Paket Premium
             </p>
@@ -669,7 +671,7 @@ export default function FiturClient() {
           </RevealBlock>
 
           {/* Preview WA Personal */}
-          <RevealBlock reduced={reduced} delay={0.08} className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col">
+          <RevealBlock reduced={reduced} delay={0.08} className="min-w-0 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9A7422] mb-2">
               04 · Preview WA Mulai Premium
             </p>
@@ -714,7 +716,7 @@ export default function FiturClient() {
         {/* 05. WEDDING GIFT & 06. GALERI + VIDEO */}
         <div className="grid md:grid-cols-2 gap-8 sm:gap-10">
           {/* Wedding Gift */}
-          <RevealBlock reduced={reduced} className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col">
+          <RevealBlock reduced={reduced} className="min-w-0 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9A7422] mb-2">
               05 · Kado Digital &amp; QRIS
             </p>
@@ -868,7 +870,7 @@ export default function FiturClient() {
           </RevealBlock>
 
           {/* Galeri & Video */}
-          <RevealBlock reduced={reduced} delay={0.08} className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col">
+          <RevealBlock reduced={reduced} delay={0.08} className="min-w-0 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9A7422] mb-2">
               06 · Kuota Foto &amp; Video
             </p>
