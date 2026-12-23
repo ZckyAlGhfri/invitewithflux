@@ -33,7 +33,7 @@ export default function DecoGift({ data, colorVariant }) {
   if (validBanks.length === 0 && !hasQris && !hasPhysicalAddress) return null;
 
   const methods = [
-    ...(validBanks.length > 0 ? [{ id: 'bank', label: `Transfer (${validBanks.length})` }] : []),
+    ...(validBanks.length > 0 ? [{ id: 'bank', label: 'Transfer' }] : []),
     ...(hasQris ? [{ id: 'qris', label: 'QRIS' }] : []),
     ...(hasPhysicalAddress ? [{ id: 'physical', label: 'Kado Fisik' }] : []),
   ];
@@ -54,7 +54,7 @@ export default function DecoGift({ data, colorVariant }) {
       <div className="pointer-events-none absolute inset-y-0 left-3 sm:left-6 w-px opacity-35" style={{ backgroundColor: d.strokeLight }} aria-hidden="true" />
       <div className="pointer-events-none absolute inset-y-0 right-3 sm:right-6 w-px opacity-35" style={{ backgroundColor: d.strokeLight }} aria-hidden="true" />
 
-      <div className="relative z-10 max-w-4xl mx-auto px-8 sm:px-12 text-center">
+      <div className="relative z-10 max-w-4xl mx-auto px-7 sm:px-14 text-center">
         <Reveal direction="up">
           <p className={`text-[10px] font-bold uppercase tracking-[0.42em] mb-2 ${d.lacquerAccent}`}>
             Tanda Kasih
@@ -65,17 +65,23 @@ export default function DecoGift({ data, colorVariant }) {
           </p>
         </Reveal>
 
+        {/* Single-row balanced Art Deco tabs */}
         {methods.length > 1 && (
-          <div className={`inline-flex flex-wrap justify-center gap-1.5 p-1.5 border mb-10 ${d.lacquerBorder}`}>
+          <div
+            className={`max-w-md mx-auto grid border-y ${d.lacquerBorder} mb-10 ${
+              methods.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
+            }`}
+          >
             {methods.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setActiveTab(m.id)}
-                className={`px-5 py-2 text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer whitespace-nowrap ${
-                  currentTab === m.id ? d.lacquerBtn : d.lacquerMuted
+                className={`py-3 px-2 text-[10px] font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-px ${
+                  currentTab === m.id
+                    ? `${d.lacquerAccent} border-current`
+                    : `${d.lacquerMuted} border-transparent hover:text-white`
                 }`}
-                style={currentTab === m.id ? { clipPath: OCTAGON_CLIP_SM } : undefined}
               >
                 {m.label}
               </button>
@@ -88,14 +94,15 @@ export default function DecoGift({ data, colorVariant }) {
             banks={validBanks}
             copiedId={copiedId}
             onCopy={handleCopy}
-            cardClass={`${d.marble} border ${d.border}`}
+            cardClass={`${d.marble} border-2 ${d.border} shadow-lg`}
             accentClass={d.accent}
             numberClass={d.ink}
             mutedClass={d.muted}
+            metaClass={d.lacquerMuted}
             btnClass={d.btn}
             arrowClass={d.lacquerBtnOutline}
-            dotActiveClass="bg-white opacity-90"
-            dotInactiveClass="bg-white opacity-25"
+            dotActiveClass="bg-white opacity-95"
+            dotInactiveClass="bg-white opacity-30"
             roundedCard="rounded-none"
             roundedBtn="rounded-none"
           />
@@ -105,7 +112,7 @@ export default function DecoGift({ data, colorVariant }) {
           <GiftQrisExperience
             data={data}
             theme="deco"
-            containerClass={`${d.marble} border ${d.border} p-7 max-w-md mx-auto`}
+            containerClass={`${d.marble} border-2 ${d.border} p-7 max-w-md mx-auto shadow-lg`}
             accentClass={d.accent}
             mutedClass={d.muted}
             btnClass={d.btn}
@@ -115,7 +122,7 @@ export default function DecoGift({ data, colorVariant }) {
 
         {currentTab === 'physical' && hasPhysicalAddress && (
           <div
-            className="p-[2px] max-w-md mx-auto"
+            className="p-[2px] max-w-md mx-auto shadow-lg"
             style={{ backgroundColor: d.strokeLight, clipPath: OCTAGON_CLIP }}
           >
             <div className={`${d.marble} p-8 text-center space-y-4`} style={{ clipPath: OCTAGON_CLIP }}>
@@ -128,6 +135,7 @@ export default function DecoGift({ data, colorVariant }) {
                   type="button"
                   onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
                   className={`flex-1 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${d.btn}`}
+                  style={{ clipPath: OCTAGON_CLIP_SM }}
                 >
                   {copiedId === 'addr' ? 'Alamat Tersalin!' : 'Salin Alamat'}
                 </button>

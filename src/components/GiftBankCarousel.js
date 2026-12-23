@@ -9,6 +9,7 @@ export default function GiftBankCarousel({
   accentClass = '',
   numberClass = '',
   mutedClass = '',
+  metaClass = '',
   btnClass = '',
   arrowClass = '',
   dotActiveClass = 'bg-current opacity-100',
@@ -17,6 +18,7 @@ export default function GiftBankCarousel({
   roundedBtn = 'rounded-full',
   singleCols = false,
 }) {
+  const toolbarTextClass = metaClass || mutedClass;
   const scrollRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [canPrev, setCanPrev] = useState(false);
@@ -101,11 +103,12 @@ export default function GiftBankCarousel({
   // For 3-10 accounts: sleek horizontal snap-scroll carousel!
   return (
     <div className="w-full text-left">
-      <div className="flex items-center justify-between gap-3 mb-3 px-1">
-        <p className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${mutedClass} tabular-nums`}>
-          {activeIndex + 1} / {banks.length} Rekening · Geser ke samping
+      <div className="flex items-center justify-between gap-3 mb-3.5 px-0.5">
+        <p className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${toolbarTextClass} tabular-nums whitespace-nowrap`}>
+          {activeIndex + 1} / {banks.length} Rekening
+          <span className="hidden sm:inline"> · Geser ke samping</span>
         </p>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => scrollByCard(-1)}

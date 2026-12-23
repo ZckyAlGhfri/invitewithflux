@@ -330,9 +330,9 @@ export const THEME_CATALOG = [
     desc: 'Arsitektur marmer putih terang 1920-an berpadu panel lakuer permata, bingkai oktagonal, dan sinar sunburst.',
     features: ['Bright Marble Deco', 'Octagon Frames', 'Sunburst Rays'],
     colors: [
-      { id: 'alabaster', name: 'Marble & Teal', swatch: 'bg-[#0F3A3B]' },
-      { id: 'riviera', name: 'Riviera Cobalt', swatch: 'bg-[#173361]' },
-      { id: 'celadon', name: 'Jade Marquetry', swatch: 'bg-[#1B4A3E]' },
+      { id: 'alabaster', name: 'Marble & Teal', swatch: 'bg-[#0D3B40]' },
+      { id: 'claret', name: 'Cartier Claret', swatch: 'bg-[#5E1E2C]' },
+      { id: 'bronze', name: 'Bronze Marquetry', swatch: 'bg-[#522F1C]' },
       { id: 'tuxedo', name: 'Tuxedo Ivory', swatch: 'bg-[#131315]' },
     ],
   },

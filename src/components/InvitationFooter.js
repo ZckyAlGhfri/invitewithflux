@@ -273,12 +273,12 @@ function getFooterThemeStyles(theme, colorVariant) {
 
   if (theme === 'deco') {
     const map = {
-      alabaster: { wrap: 'bg-[#0F3A3B] text-[#FAF6EE]', muted: 'text-[#C6D8D5]', link: 'text-[#E3BE75] hover:text-[#F0D59B]', divider: 'bg-[#E3BE75]/35', modal: 'bg-[#F7F3EC] text-[#113132] border-[#C9B387]', modalRow: 'bg-[#EFE9DE] border-[#C9B387]', icon: 'text-[#9E752B]', btn: 'bg-[#0F3A3B] text-[#FAF6EE] hover:bg-[#175153]', btnGhost: 'border-[#C9B387] text-[#113132] hover:bg-[#EFE9DE]' },
-      riviera: { wrap: 'bg-[#173361] text-[#F8FAFD]', muted: 'text-[#C5D2E8]', link: 'text-[#E5C682] hover:text-[#F2D9A2]', divider: 'bg-[#E5C682]/35', modal: 'bg-[#F5F7FB] text-[#14284B] border-[#C4CEDE]', modalRow: 'bg-[#EBF0F8] border-[#C4CEDE]', icon: 'text-[#9B7732]', btn: 'bg-[#173361] text-[#F8FAFD] hover:bg-[#204580]', btnGhost: 'border-[#C4CEDE] text-[#14284B] hover:bg-[#EBF0F8]' },
-      celadon: { wrap: 'bg-[#1B4A3E] text-[#F5F8F6]', muted: 'text-[#C2D8D0]', link: 'text-[#E3A982] hover:text-[#F0C7AA]', divider: 'bg-[#E3A982]/35', modal: 'bg-[#F3F6F4] text-[#173A30] border-[#C6D5CE]', modalRow: 'bg-[#E8F0EC] border-[#C6D5CE]', icon: 'text-[#9F5C36]', btn: 'bg-[#1B4A3E] text-[#F5F8F6] hover:bg-[#256354]', btnGhost: 'border-[#C6D5CE] text-[#173A30] hover:bg-[#E8F0EC]' },
+      alabaster: { wrap: 'bg-[#0D3B40] text-[#FAF6EE]', muted: 'text-[#C5DAD9]', link: 'text-[#E3BE75] hover:text-[#F0D59B]', divider: 'bg-[#E3BE75]/35', modal: 'bg-[#F7F3EC] text-[#113132] border-[#C9B387]', modalRow: 'bg-[#EFE9DE] border-[#C9B387]', icon: 'text-[#9E752B]', btn: 'bg-[#0D3B40] text-[#FAF6EE] hover:bg-[#145359]', btnGhost: 'border-[#C9B387] text-[#113132] hover:bg-[#EFE9DE]' },
+      claret: { wrap: 'bg-[#5E1E2C] text-[#FCF6F4]', muted: 'text-[#E6C8CD]', link: 'text-[#E7CE9F] hover:text-[#F4E2BE]', divider: 'bg-[#E7CE9F]/35', modal: 'bg-[#FBF5F4] text-[#451722] border-[#DCC3BE]', modalRow: 'bg-[#F3E8E6] border-[#DCC3BE]', icon: 'text-[#996E35]', btn: 'bg-[#5E1E2C] text-[#FCF6F4] hover:bg-[#772839]', btnGhost: 'border-[#DCC3BE] text-[#451722] hover:bg-[#F3E8E6]' },
+      bronze: { wrap: 'bg-[#522F1C] text-[#FAF4EC]', muted: 'text-[#DEC9B8]', link: 'text-[#E7C284] hover:text-[#F4D9AC]', divider: 'bg-[#E7C284]/35', modal: 'bg-[#F7F1E8] text-[#3B2316] border-[#D9C6B2]', modalRow: 'bg-[#EFE5D8] border-[#D9C6B2]', icon: 'text-[#96632E]', btn: 'bg-[#522F1C] text-[#FAF4EC] hover:bg-[#6A3E26]', btnGhost: 'border-[#D9C6B2] text-[#3B2316] hover:bg-[#EFE5D8]' },
       tuxedo: { wrap: 'bg-[#131315] text-[#FAF9F6]', muted: 'text-[#C8C5BE]', link: 'text-[#D6C39A] hover:text-[#E8DAB8]', divider: 'bg-[#D6C39A]/35', modal: 'bg-[#FAF9F6] text-[#121213] border-[#D2CCC0]', modalRow: 'bg-[#F0EDE7] border-[#D2CCC0]', icon: 'text-[#877451]', btn: 'bg-[#131315] text-[#FAF9F6] hover:bg-[#2B2B2F]', btnGhost: 'border-[#D2CCC0] text-[#121213] hover:bg-[#F0EDE7]' },
     };
-    const aliases = { gilded: map.alabaster, emerald: map.celadon, sapphire: map.riviera, bordeaux: map.tuxedo };
+    const aliases = { gilded: map.alabaster, riviera: map.claret, sapphire: map.claret, celadon: map.bronze, emerald: map.bronze, bordeaux: map.tuxedo };
     return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
