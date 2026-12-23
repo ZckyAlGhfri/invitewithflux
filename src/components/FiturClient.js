@@ -15,6 +15,34 @@ const SAMPLE_GUESTS = [
   { name: 'Tika Amelia', status: 'Hadir', time: '5 jam lalu', note: 'Lancar sampai hari H ya!' },
 ];
 
+const DEMO_GALLERY_PHOTOS = [
+  'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=480',
+  'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=480',
+  'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=480',
+  'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=480',
+  'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=480',
+  'https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=480',
+  'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=480',
+  'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=480',
+  'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?q=80&w=480',
+  'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=480',
+  'https://images.unsplash.com/photo-1537633552985-df8429e8048b?q=80&w=480',
+  'https://images.unsplash.com/photo-1591604466107-ec97de577aff?q=80&w=480',
+];
+
+const DEMO_EDIT_SWATCHES = [
+  { id: 'gold', label: 'Gold', bg: '#15120D', accent: '#D4AF37', text: '#F5E4B0', dot: '#D4AF37' },
+  { id: 'emerald', label: 'Emerald', bg: '#0E241C', accent: '#7BC4A3', text: '#DCEFE6', dot: '#1E6B52' },
+  { id: 'rose', label: 'Rose', bg: '#2B161B', accent: '#E4A3AE', text: '#F8DFE3', dot: '#B56372' },
+];
+
+const CSV_ROWS = [
+  { row: 2, name: 'Rina & Keluarga', status: 'Hadir', date: '18 Okt 2026', note: 'Selamat menempuh hidup baru!' },
+  { row: 3, name: 'Dimas Pratama', status: 'Hadir', date: '18 Okt 2026', note: 'InsyaAllah hadir pas akad.' },
+  { row: 4, name: 'Nadia Kusuma', status: 'Masih Ragu', date: '18 Okt 2026', note: 'Menunggu jadwal dinas luar.' },
+  { row: 5, name: 'Hendra Wijaya', status: 'Tidak Hadir', date: '17 Okt 2026', note: 'Doa terbaik dari Bandung.' },
+];
+
 const COMPARISON_GROUPS = [
   {
     title: 'Tampilan & Pilihan Desain',
@@ -109,9 +137,12 @@ export default function FiturClient() {
   const reduced = useReducedMotion();
   const [rsvpFilter, setRsvpFilter] = useState('Semua');
   const [exportMode, setExportMode] = useState('pdf');
-  const [editTab, setEditTab] = useState('jadwal');
+  const [editAkadTime, setEditAkadTime] = useState('09.00 WIB');
+  const [editPhotoIdx, setEditPhotoIdx] = useState(0);
+  const [editSwatchId, setEditSwatchId] = useState('gold');
   const [guestNameInput, setGuestNameInput] = useState('Budi & Keluarga');
   const [giftTab, setGiftTab] = useState('qris');
+  const [copiedKey, setCopiedKey] = useState(null);
   const [galleryTier, setGalleryTier] = useState('exclusive');
 
   const waNumber = (process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || '6283168283392').replace(/\D/g, '');
@@ -126,6 +157,11 @@ export default function FiturClient() {
 
   const safeGuestName = guestNameInput.trim() || 'Nama Tamu';
   const slotCount = galleryTier === 'basic' ? 2 : galleryTier === 'premium' ? 6 : 12;
+  const activeSwatch = DEMO_EDIT_SWATCHES.find((s) => s.id === editSwatchId) || DEMO_EDIT_SWATCHES[0];
+  const triggerDemoCopy = (key) => {
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1600);
+  };
 
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#0E0D0B] font-sans selection:bg-[#D4AF37]/30 overflow-x-clip">
@@ -404,15 +440,75 @@ export default function FiturClient() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.24 }}
-                    className="rounded-xl bg-[#1A1815] border border-white/10 p-5 font-mono text-[11px] sm:text-xs text-[#E5DFD3] overflow-x-auto leading-relaxed"
+                    className="rounded-xl bg-white text-[#0E0D0B] overflow-hidden shadow-lg border border-slate-200"
                   >
-                    <p className="text-[#D4AF37] mb-2">Nama Tamu,Status,Tanggal Isi,Ucapan</p>
-                    <p>Rina &amp; Keluarga,Hadir,18 Okt,Selamat menempuh hidup baru!</p>
-                    <p>Dimas Pratama,Hadir,18 Okt,InsyaAllah hadir pas akad.</p>
-                    <p>Nadia Kusuma,Masih Ragu,18 Okt,Menunggu jadwal dinas luar.</p>
-                    <p>Hendra Wijaya,Tidak Hadir,17 Okt,Doa terbaik dari Bandung.</p>
-                    <p className="font-sans text-[10px] text-[#9E9689] mt-4">
-                      Bisa langsung dibuka di Microsoft Excel atau Google Sheets (tersedia mulai Premium).
+                    <div className="bg-[#1F6E43] text-white px-3.5 py-2 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-5 h-5 rounded bg-white/15 flex items-center justify-center shrink-0" aria-hidden="true">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+                          </svg>
+                        </span>
+                        <span className="text-[11px] font-semibold truncate">
+                          Rekap_Tamu_Dinda_Raka.csv
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-semibold bg-white/20 px-2 py-0.5 rounded shrink-0">
+                        Excel / Sheets
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[440px] border-collapse text-[11px]">
+                        <thead>
+                          <tr className="bg-slate-100 text-slate-500 border-b border-slate-300">
+                            <th className="w-8 py-1 border-r border-slate-300 text-center font-medium"></th>
+                            <th className="py-1 px-2.5 border-r border-slate-300 text-center font-semibold">A</th>
+                            <th className="py-1 px-2.5 border-r border-slate-300 text-center font-semibold">B</th>
+                            <th className="py-1 px-2.5 border-r border-slate-300 text-center font-semibold">C</th>
+                            <th className="py-1 px-2.5 text-center font-semibold">D</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr className="bg-[#EAF5EE] text-[#14532D] font-bold border-b border-slate-200">
+                            <td className="bg-slate-100 text-slate-500 border-r border-slate-300 text-center py-1.5 font-medium">1</td>
+                            <td className="py-1.5 px-2.5 border-r border-slate-200">Nama Tamu</td>
+                            <td className="py-1.5 px-2.5 border-r border-slate-200">Status</td>
+                            <td className="py-1.5 px-2.5 border-r border-slate-200">Tanggal Isi</td>
+                            <td className="py-1.5 px-2.5">Ucapan</td>
+                          </tr>
+                          {CSV_ROWS.map((item) => (
+                            <tr key={item.row} className="border-b border-slate-200 last:border-b-0 text-slate-700">
+                              <td className="bg-slate-100 text-slate-500 border-r border-slate-300 text-center py-1.5 font-medium tabular-nums">
+                                {item.row}
+                              </td>
+                              <td className="py-1.5 px-2.5 border-r border-slate-200 font-medium text-[#0E0D0B] whitespace-nowrap">
+                                {item.name}
+                              </td>
+                              <td className="py-1.5 px-2.5 border-r border-slate-200 whitespace-nowrap">
+                                <span
+                                  className={`font-semibold ${
+                                    item.status === 'Hadir'
+                                      ? 'text-emerald-700'
+                                      : item.status === 'Masih Ragu'
+                                      ? 'text-amber-700'
+                                      : 'text-slate-500'
+                                  }`}
+                                >
+                                  {item.status}
+                                </span>
+                              </td>
+                              <td className="py-1.5 px-2.5 border-r border-slate-200 text-slate-500 whitespace-nowrap tabular-nums">
+                                {item.date}
+                              </td>
+                              <td className="py-1.5 px-2.5 text-slate-600">{item.note}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="bg-slate-50 border-t border-slate-200 px-3.5 py-2 text-[10px] text-slate-500 text-right">
+                      Langsung rapi terbuka di Microsoft Excel / Google Sheets (tersedia mulai Premium)
                     </p>
                   </motion.div>
                 )}
@@ -450,39 +546,125 @@ export default function FiturClient() {
               Cukup simpan satu tautan rahasia dari kami. Anda bebas mengubah jadwal, foto, rekening, atau warna tema langsung dari HP kapan pun ada revisi mendadak — tanpa daftar akun.
             </p>
 
-            <div className="mt-auto rounded-2xl bg-[#FAF8F4] border border-stone-200 p-4">
-              <div className="flex gap-1.5 mb-4">
-                {[
-                  { id: 'jadwal', label: 'Jam Acara' },
-                  { id: 'foto', label: 'Foto' },
-                  { id: 'warna', label: 'Warna' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setEditTab(t.id)}
-                    className={`flex-1 py-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                      editTab === t.id ? 'bg-[#0E0D0B] text-white' : 'bg-white border border-stone-200 text-stone-600'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+            <div className="mt-auto rounded-2xl bg-[#FAF8F4] border border-stone-200 p-4 grid sm:grid-cols-12 gap-4 items-stretch">
+              {/* Control side */}
+              <div className="sm:col-span-6 space-y-3.5 flex flex-col justify-center">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                    Jam Akad
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {['08.00 WIB', '09.00 WIB'].map((time) => (
+                      <button
+                        key={time}
+                        type="button"
+                        onClick={() => setEditAkadTime(time)}
+                        className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                          editAkadTime === time
+                            ? 'bg-[#0E0D0B] text-[#F2D58A]'
+                            : 'bg-white border border-stone-200 text-stone-600 hover:border-stone-300'
+                        }`}
+                      >
+                        {time}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                    Foto Sampul
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[0, 3].map((photoIdx, i) => (
+                      <button
+                        key={photoIdx}
+                        type="button"
+                        onClick={() => setEditPhotoIdx(photoIdx)}
+                        className={`relative h-10 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
+                          editPhotoIdx === photoIdx ? 'border-[#B5892E] ring-1 ring-[#D4AF37]/40' : 'border-transparent opacity-75 hover:opacity-100'
+                        }`}
+                        aria-label={`Pilih foto sampul ${i + 1}`}
+                      >
+                        <img
+                          src={DEMO_GALLERY_PHOTOS[photoIdx]}
+                          alt={`Sampul pilihan ${i + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                    Warna Tema
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {DEMO_EDIT_SWATCHES.map((sw) => (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        onClick={() => setEditSwatchId(sw.id)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-all cursor-pointer ${
+                          editSwatchId === sw.id
+                            ? 'bg-white border-[#0E0D0B] text-[#0E0D0B] shadow-sm'
+                            : 'bg-white/70 border-stone-200 text-stone-500'
+                        }`}
+                      >
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: sw.dot }} />
+                        {sw.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={editTab}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
-                  className="bg-white rounded-xl border border-stone-200 p-3.5 text-xs text-slate-700"
+
+              {/* Live mini invitation preview */}
+              <div className="sm:col-span-6 flex items-center justify-center">
+                <div
+                  className="w-full max-w-[200px] rounded-[1.4rem] p-2 shadow-xl transition-colors duration-300"
+                  style={{ backgroundColor: activeSwatch.bg, border: `2px solid ${activeSwatch.accent}66` }}
                 >
-                  {editTab === 'jadwal' && 'Akad berubah dari 08.00 menjadi 09.00 WIB → Klik Simpan → Undangan langsung berubah saat itu juga.'}
-                  {editTab === 'foto' && 'Ganti foto sampul atau tambah foto pre-wedding terbaru langsung dari galeri HP dengan fitur potong otomatis.'}
-                  {editTab === 'warna' && 'Bosan warna awal? Pindah antar variasi warna yang termasuk paket Anda tanpa perlu menghubungi admin.'}
-                </motion.div>
-              </AnimatePresence>
+                  <div className="mx-auto w-12 h-1 rounded-full bg-white/15 mb-2" />
+                  <div className="rounded-xl overflow-hidden bg-black/25">
+                    <div className="relative h-24 overflow-hidden">
+                      <img
+                        src={DEMO_GALLERY_PHOTOS[editPhotoIdx]}
+                        alt="Pratinjau live sampul"
+                        className="w-full h-full object-cover transition-all duration-300"
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          background: `linear-gradient(to top, ${activeSwatch.bg} 8%, transparent 65%)`,
+                        }}
+                      />
+                    </div>
+                    <div className="px-3 pb-3 pt-1 text-center">
+                      <p className="text-[8px] uppercase tracking-[0.22em]" style={{ color: activeSwatch.accent }}>
+                        The Wedding Of
+                      </p>
+                      <p className="font-serif italic text-sm leading-tight mt-0.5" style={{ color: activeSwatch.text }}>
+                        Dinda &amp; Raka
+                      </p>
+                      <div
+                        className="mt-2 rounded-lg py-1.5 px-2 border text-[9px] tabular-nums"
+                        style={{
+                          borderColor: `${activeSwatch.accent}45`,
+                          backgroundColor: `${activeSwatch.accent}18`,
+                          color: activeSwatch.text,
+                        }}
+                      >
+                        Akad · {editAkadTime}
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-[9px] text-center mt-2 opacity-75" style={{ color: activeSwatch.text }}>
+                    Live Preview Tamu
+                  </p>
+                </div>
+              </div>
             </div>
           </RevealBlock>
 
@@ -562,25 +744,125 @@ export default function FiturClient() {
                   </button>
                 ))}
               </div>
-              <div className="rounded-xl bg-white border border-stone-200 p-4 text-center text-xs text-slate-600 min-h-[104px] flex flex-col items-center justify-center">
-                {giftTab === 'bank' && (
-                  <>
-                    <p className="font-semibold text-[#0E0D0B]">1 (Basic) · 5 (Premium) · 10 Rekening (Exclusive)</p>
-                    <p className="text-[11px] text-slate-500 mt-1">Dilengkapi tombol salin nomor rekening sekali tekan.</p>
-                  </>
-                )}
-                {giftTab === 'qris' && (
-                  <>
-                    <p className="font-semibold text-[#0E0D0B]">Kartu QRIS Siap Unduh &amp; Bagikan (Premium+)</p>
-                    <p className="text-[11px] text-slate-500 mt-1">Tamu tidak perlu screenshot — tampil rapi sesuai warna tema.</p>
-                  </>
-                )}
-                {giftTab === 'fisik' && (
-                  <>
-                    <p className="font-semibold text-[#0E0D0B]">Alamat Rumah + Tombol Google Maps Opsional (Exclusive)</p>
-                    <p className="text-[11px] text-slate-500 mt-1">Memudahkan tamu atau kurir mengirim kado langsung ke lokasi.</p>
-                  </>
-                )}
+              <div className="min-h-[210px] flex flex-col items-center justify-center">
+                <AnimatePresence mode="wait">
+                  {giftTab === 'bank' && (
+                    <motion.div
+                      key="bank"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="w-full space-y-2.5"
+                    >
+                      <div className="rounded-2xl bg-gradient-to-br from-[#0B3B78] via-[#104C97] to-[#082A57] text-white p-4 shadow-md relative overflow-hidden">
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="inline-flex w-7 h-5 rounded-md bg-gradient-to-br from-[#F4D98A] to-[#B88B2E] border border-white/25" aria-hidden="true" />
+                          <span className="text-xs font-black tracking-widest uppercase">BCA</span>
+                        </div>
+                        <p className="font-mono text-sm tracking-[0.14em] font-semibold">1234 5678 9012</p>
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <p className="text-[11px] text-blue-100/90 truncate">a.n. Dinda Larasati</p>
+                          <button
+                            type="button"
+                            onClick={() => triggerDemoCopy('bank')}
+                            className="px-3 py-1 rounded-lg bg-white text-[#0B3B78] text-[10px] font-bold hover:bg-blue-50 transition-colors cursor-pointer shrink-0"
+                          >
+                            {copiedKey === 'bank' ? 'Tersalin!' : 'Salin'}
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-center text-slate-500">
+                        1 (Basic) · 5 (Premium) · 10 Rekening (Exclusive) — otomatis jadi kartu geser jika &gt; 2 rekening.
+                      </p>
+                    </motion.div>
+                  )}
+                  {giftTab === 'qris' && (
+                    <motion.div
+                      key="qris"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="w-full flex flex-col items-center"
+                    >
+                      <div className="w-full max-w-[235px] rounded-2xl bg-[#0E0D0B] border border-[#D4AF37]/45 p-3.5 text-center shadow-lg">
+                        <p className="text-[9px] uppercase tracking-[0.26em] text-[#D4AF37] font-semibold">
+                          Wedding Gift · QRIS
+                        </p>
+                        <p className="font-serif italic text-xs text-[#FAF6EE] mb-2.5">Dinda &amp; Raka</p>
+                        <div className="bg-white rounded-xl p-2.5 mx-auto w-[108px] h-[108px] flex items-center justify-center shadow-inner">
+                          <svg viewBox="0 0 64 64" className="w-full h-full text-[#0E0D0B]" fill="currentColor" aria-label="Ilustrasi kode QRIS">
+                            <path d="M4 4h20v20H4V4zm4 4v12h12V8H8zm4 4h4v4h-4v-4zm28-8h20v20H40V4zm4 4v12h12V8H44zm4 4h4v4h-4v-4zM4 40h20v20H4V40zm4 4v12h12V44H8zm4 4h4v4h-4v-4z" />
+                            <rect x="28" y="4" width="4" height="4" />
+                            <rect x="32" y="8" width="4" height="8" />
+                            <rect x="28" y="16" width="4" height="8" />
+                            <rect x="4" y="28" width="8" height="4" />
+                            <rect x="16" y="28" width="8" height="4" />
+                            <rect x="28" y="28" width="8" height="8" />
+                            <rect x="40" y="28" width="8" height="4" />
+                            <rect x="52" y="28" width="8" height="8" />
+                            <rect x="12" y="32" width="4" height="4" />
+                            <rect x="28" y="40" width="4" height="8" />
+                            <rect x="36" y="40" width="8" height="4" />
+                            <rect x="48" y="40" width="4" height="4" />
+                            <rect x="56" y="40" width="4" height="12" />
+                            <rect x="36" y="48" width="4" height="8" />
+                            <rect x="44" y="48" width="8" height="4" />
+                            <rect x="28" y="56" width="8" height="4" />
+                            <rect x="44" y="56" width="12" height="4" />
+                          </svg>
+                        </div>
+                        <p className="text-[9px] text-[#C8C0B2] mt-2">
+                          GoPay · OVO · DANA · ShopeePay · Mobile Banking
+                        </p>
+                        <div className="grid grid-cols-2 gap-1.5 mt-2.5">
+                          <span className="py-1.5 rounded-lg bg-[#D4AF37] text-[#0E0D0B] text-[10px] font-bold">
+                            Unduh Kartu
+                          </span>
+                          <span className="py-1.5 rounded-lg border border-white/20 text-[#FAF6EE] text-[10px] font-semibold">
+                            Perbesar
+                          </span>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                  {giftTab === 'fisik' && (
+                    <motion.div
+                      key="fisik"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="w-full space-y-2.5"
+                    >
+                      <div className="rounded-2xl bg-white border border-stone-200 p-4 shadow-sm text-left">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#9A7422] mb-1">
+                          Kirim Kado Fisik
+                        </p>
+                        <p className="text-xs font-bold text-[#0E0D0B]">Dinda Larasati · 0812-3456-7890</p>
+                        <p className="text-[11px] text-slate-600 leading-relaxed mt-1">
+                          Jl. Melati No. 18, RT 04/RW 02, Kebayoran Baru, Jakarta Selatan 12110
+                        </p>
+                        <div className="grid grid-cols-2 gap-2 mt-3">
+                          <button
+                            type="button"
+                            onClick={() => triggerDemoCopy('address')}
+                            className="py-2 rounded-lg bg-[#0E0D0B] text-[#FAF6EE] text-[10px] font-semibold cursor-pointer hover:bg-[#24201A] transition-colors"
+                          >
+                            {copiedKey === 'address' ? 'Tersalin!' : 'Salin Alamat'}
+                          </button>
+                          <span className="py-2 rounded-lg border border-stone-300 text-slate-700 text-[10px] font-semibold text-center">
+                            Buka Maps
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-center text-slate-500">
+                        Tersedia khusus Exclusive dengan tautan Google Maps opsional.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           </RevealBlock>
@@ -612,28 +894,66 @@ export default function FiturClient() {
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-4 gap-2 mb-3">
-                {Array.from({ length: 12 }).map((_, i) => {
+              <div className="grid grid-cols-4 gap-1.5 mb-3">
+                {DEMO_GALLERY_PHOTOS.map((src, i) => {
                   const active = i < slotCount;
                   return (
                     <motion.div
-                      key={i}
+                      key={src}
                       animate={{
-                        opacity: active ? 1 : 0.25,
+                        opacity: active ? 1 : 0.22,
                         scale: active ? 1 : 0.94,
                       }}
-                      transition={{ duration: 0.2, delay: i * 0.015 }}
-                      className={`h-8 rounded-lg border flex items-center justify-center text-[10px] font-semibold ${
-                        active
-                          ? 'bg-[#D4AF37]/20 border-[#B5892E]/50 text-[#7A5912]'
-                          : 'bg-slate-200/60 border-slate-200 text-slate-400'
+                      transition={{ duration: 0.22, delay: i * 0.015 }}
+                      className={`relative aspect-[4/3] rounded-lg overflow-hidden border ${
+                        active ? 'border-[#D4AF37]/55 shadow-sm' : 'border-slate-200 grayscale'
                       }`}
                     >
-                      {i + 1}
+                      <img src={src} alt={`Contoh foto galeri ${i + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                      {!active && (
+                        <div className="absolute inset-0 bg-slate-900/45 flex items-center justify-center">
+                          <svg className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                            <rect x="4" y="11" width="16" height="10" rx="2" />
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                          </svg>
+                        </div>
+                      )}
                     </motion.div>
                   );
                 })}
               </div>
+
+              <AnimatePresence initial={false}>
+                {galleryTier === 'exclusive' && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.24 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mb-3 rounded-xl bg-[#0E0D0B] border border-[#D4AF37]/40 p-2.5 flex items-center gap-3">
+                      <div className="relative w-16 h-11 rounded-lg overflow-hidden shrink-0">
+                        <img src={DEMO_GALLERY_PHOTOS[4]} alt="Pratinjau video pre-wedding" className="w-full h-full object-cover opacity-80" />
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+                          <span className="w-6 h-6 rounded-full bg-[#D4AF37] text-[#0E0D0B] flex items-center justify-center">
+                            <svg className="w-3 h-3 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M8 5v14l11-7z" />
+                            </svg>
+                          </span>
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold text-[#FAF6EE]">Video Pre-Wedding Aktif</p>
+                        <p className="text-[10px] text-[#C8C0B2] truncate">
+                          YouTube · Shorts · TikTok · Reels
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <p className="text-[11px] text-center text-slate-600">
                 Paket <strong className="capitalize">{galleryTier}</strong> menampilkan{' '}
                 <strong>{slotCount} foto galeri</strong>

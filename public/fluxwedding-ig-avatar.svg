@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" fill="none">
+  <defs>
+    <radialGradient id="fluxGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#D4AF37" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0E0D0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="#0E0D0B"/>
+  <circle cx="540" cy="540" r="520" fill="url(#fluxGlow)"/>
+  <circle cx="540" cy="540" r="446" stroke="#D4AF37" stroke-width="10" stroke-opacity="0.55"/>
+  <circle cx="540" cy="540" r="422" stroke="#D4AF37" stroke-width="3" stroke-opacity="0.24"/>
+  <g transform="translate(156 156) scale(12)">
+    <path d="M32 11L53 32L32 53L11 32L32 11Z" stroke="#D4AF37" stroke-width="1.5" stroke-opacity="0.65"/>
+    <path d="M24.5 22.5H39.5M24.5 22.5V41.5M24.5 31.75H35.5" stroke="#E5C675" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="39.5" cy="39" r="2.2" fill="#E5C675"/>
+  </g>
+</svg>

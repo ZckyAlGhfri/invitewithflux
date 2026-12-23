@@ -9,6 +9,7 @@ import WhatsAppHelper from '@/components/WhatsAppHelper';
 import {
   MUSIC_CATALOG,
   GREETING_PRESETS,
+  getGreetingPreset,
   mergeThemeSettings,
   getTierConfig,
   canUseTheme,
@@ -450,7 +451,10 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                       Tema yang tersedia menyesuaikan paket {tierCfg.name} Anda.
                     </p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                  <p className="text-[11px] text-slate-400 mb-2 sm:hidden">
+                    Geser ke samping untuk melihat tema lain →
+                  </p>
+                  <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-1 px-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:gap-3.5 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {activeThemes.map((themeItem) => {
                       const unlocked = canUseTheme(formData.tier, themeItem.id, templateSettings);
                       const isSelected = formData.theme === themeItem.id;
@@ -459,27 +463,37 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                           key={themeItem.id}
                           type="button"
                           onClick={() => handleSelectTheme(themeItem.id)}
-                          className={`text-left rounded-2xl border-2 overflow-hidden transition-all ${
+                          className={`shrink-0 w-[68%] sm:w-auto snap-start text-left rounded-2xl border-2 overflow-hidden transition-all cursor-pointer ${
                             isSelected
-                              ? 'border-amber-500 ring-2 ring-amber-100'
+                              ? 'border-amber-500 ring-2 ring-amber-100 bg-amber-50/30'
                               : unlocked
-                              ? 'border-slate-200 hover:border-slate-300'
-                              : 'border-slate-100 opacity-60'
+                              ? 'border-slate-200 hover:border-slate-300 bg-white'
+                              : 'border-slate-100 opacity-60 bg-slate-50'
                           }`}
                         >
-                          <div className="aspect-video bg-slate-100 relative overflow-hidden">
+                          <div className="aspect-[16/10] bg-slate-100 relative overflow-hidden">
                             <img src={themeItem.preview} alt={themeItem.name} className="w-full h-full object-cover" />
+                            {isSelected && (
+                              <span
+                                className="absolute top-2 right-2 w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-sm"
+                                aria-label="Tema terpilih"
+                              >
+                                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                              </span>
+                            )}
                             {!unlocked && (
-                              <div className="absolute inset-0 bg-slate-900/65 flex items-center justify-center p-3 text-center">
+                              <div className="absolute inset-0 bg-slate-900/65 flex items-center justify-center p-2.5 text-center">
                                 <span className="text-[10px] font-bold uppercase tracking-widest text-white">
                                   Min. Paket {themeItem.minTier}
                                 </span>
                               </div>
                             )}
                           </div>
-                          <div className="p-3.5">
-                            <p className="font-bold text-sm text-slate-900">{themeItem.name}</p>
-                            <p className="text-[11px] text-slate-500 line-clamp-1">{themeItem.desc}</p>
+                          <div className="p-2.5 sm:p-3">
+                            <p className="font-bold text-xs sm:text-sm text-slate-900 truncate">{themeItem.name}</p>
+                            <p className="text-[10px] sm:text-[11px] text-slate-500 line-clamp-1 mt-0.5">{themeItem.desc}</p>
                           </div>
                         </button>
                       );
@@ -827,7 +841,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                     name="salamPembuka"
                     value={formData.salamPembuka}
                     onChange={handleChange}
-                    className="w-full px-5 py-4 mb-5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400 shadow-sm transition-colors"
+                    className="w-full px-5 py-4 mb-3 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400 shadow-sm transition-colors"
                   >
                     {GREETING_PRESETS.map((preset) => (
                       <option key={preset.id} value={preset.id}>
@@ -835,6 +849,30 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                       </option>
                     ))}
                   </select>
+                  {(() => {
+                    const activePreset = getGreetingPreset(formData.salamPembuka);
+                    return (
+                      <div className="mb-5 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 text-left space-y-2">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">
+                          Pratinjau Teks Otomatis (Read-Only)
+                        </p>
+                        <div>
+                          <p className="text-[11px] font-medium text-slate-500">{activePreset.kicker}</p>
+                          <p className="text-sm font-serif font-semibold text-slate-900 mt-0.5">
+                            {activePreset.greeting}
+                          </p>
+                        </div>
+                        <div className="pt-2 border-t border-amber-200/60">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">
+                            Penutup Default
+                          </p>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            {activePreset.closingDefault}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <select onChange={handleQuotePreset} className="w-full px-5 py-4 mb-5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400 shadow-sm transition-colors">
                     <option value="">Pilih Kutipan Otomatis (Opsional)...</option>
                     <optgroup label="Berdasarkan Agama">

@@ -5,6 +5,7 @@ import { getTierConfig } from '@/lib/tierConfig';
 import { getLuxuryPalette } from './palette';
 import { LuxuryGoldHairline } from '@/components/ThemeOrnaments';
 import GiftQrisExperience from '@/components/GiftQrisExperience';
+import GiftBankCarousel from '@/components/GiftBankCarousel';
 
 function isValidMapUrl(raw) {
   if (!raw || typeof raw !== 'string') return false;
@@ -84,31 +85,21 @@ export default function Gift({ data, colorVariant }) {
         )}
 
         {currentTab === 'bank' && validBanks.length > 0 && (
-          <div className={`grid gap-4 ${validBanks.length > 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
-            {validBanks.map((bank, index) => (
-              <div
-                key={index}
-                className={`bg-white/[0.03] backdrop-blur-sm p-6 rounded-[1.5rem] border ${c.border} stationery-card-dark flex flex-col justify-between gap-4 text-center sm:text-left`}
-              >
-                <div>
-                  <p className={`text-[10px] uppercase tracking-[0.26em] ${c.accent} font-bold mb-1.5`}>
-                    {bank.bank_name}
-                  </p>
-                  <p className="text-xl sm:text-2xl font-mono font-semibold text-[#F5F0E6] tracking-wider break-all tabular-nums">
-                    {bank.account_number}
-                  </p>
-                  <p className="text-xs text-[#C8C2B8]/70 mt-1">A.N. {bank.account_name}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(bank.account_number, `bank-${index}`)}
-                  className={`w-full px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer whitespace-nowrap ${c.btn}`}
-                >
-                  {copiedId === `bank-${index}` ? 'Tersalin!' : 'Salin Rekening'}
-                </button>
-              </div>
-            ))}
-          </div>
+          <GiftBankCarousel
+            banks={validBanks}
+            copiedId={copiedId}
+            onCopy={handleCopy}
+            cardClass={`bg-white/[0.03] backdrop-blur-sm ${c.border} stationery-card-dark`}
+            accentClass={c.accent}
+            numberClass="text-[#F5F0E6]"
+            mutedClass="text-[#C8C2B8]/70"
+            btnClass={c.btn}
+            arrowClass={c.btnOutline}
+            dotActiveClass="bg-[#D4AF37]"
+            dotInactiveClass="bg-white/25"
+            roundedCard="rounded-[1.5rem]"
+            roundedBtn="rounded-full"
+          />
         )}
 
         {currentTab === 'qris' && hasQris && (

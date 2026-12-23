@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import GiftQrisExperience from '@/components/GiftQrisExperience';
+import GiftBankCarousel from '@/components/GiftBankCarousel';
 
 const PALETTES = {
   teak: { bg: 'bg-[#231A14]', textMain: 'text-[#F8EFE2]', textMuted: 'text-[#CBBBA6]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/40', card: 'bg-[#1D1510]', btn: 'bg-[#C89B54] text-[#1D1510] hover:bg-[#D9AC65]', outline: 'border-[#C89B54]/55 text-[#F8EFE2] hover:bg-[#C89B54]/15' },
@@ -89,31 +90,21 @@ export default function HeritageGift({ data, colorVariant }) {
         )}
 
         {currentTab === 'bank' && validBanks.length > 0 && (
-          <div className={`grid gap-4 ${validBanks.length > 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
-            {validBanks.map((bank, idx) => (
-              <div
-                key={idx}
-                className={`p-6 border ${c.border} ${c.card} flex flex-col justify-between gap-4 text-center sm:text-left`}
-              >
-                <div>
-                  <p className={`text-xs font-bold uppercase tracking-widest ${c.accent} mb-1`}>
-                    {bank.bank_name}
-                  </p>
-                  <p className={`text-xl font-mono font-bold ${c.textMain} tracking-wider break-all tabular-nums`}>
-                    {bank.account_number}
-                  </p>
-                  <p className={`text-xs ${c.textMuted} mt-1`}>A.N. {bank.account_name}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(bank.account_number, `bank-${idx}`)}
-                  className={`w-full px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer whitespace-nowrap ${c.btn}`}
-                >
-                  {copiedId === `bank-${idx}` ? 'Tersalin!' : 'Salin Rekening'}
-                </button>
-              </div>
-            ))}
-          </div>
+          <GiftBankCarousel
+            banks={validBanks}
+            copiedId={copiedId}
+            onCopy={handleCopy}
+            cardClass={`${c.border} ${c.card}`}
+            accentClass={c.accent}
+            numberClass={c.textMain}
+            mutedClass={c.textMuted}
+            btnClass={c.btn}
+            arrowClass={c.outline}
+            dotActiveClass="bg-[#D6A65A]"
+            dotInactiveClass="bg-current opacity-20"
+            roundedCard="rounded-none"
+            roundedBtn="rounded-none"
+          />
         )}
 
         {currentTab === 'qris' && hasQris && (

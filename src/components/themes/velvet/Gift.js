@@ -5,6 +5,7 @@ import { getTierConfig } from '@/lib/tierConfig';
 import { getVelvetPalette } from './palette';
 import { VelvetArchCrest } from '@/components/ThemeOrnaments';
 import GiftQrisExperience from '@/components/GiftQrisExperience';
+import GiftBankCarousel from '@/components/GiftBankCarousel';
 
 function isValidMapUrl(raw) {
   if (!raw || typeof raw !== 'string') return false;
@@ -84,31 +85,21 @@ export default function VelvetGift({ data, colorVariant }) {
         )}
 
         {currentTab === 'bank' && validBanks.length > 0 && (
-          <div className={`grid gap-4 ${validBanks.length > 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 max-w-md mx-auto'}`}>
-            {validBanks.map((bank, idx) => (
-              <div
-                key={idx}
-                className={`border rounded-2xl p-6 flex flex-col justify-between gap-4 text-center sm:text-left stationery-card-dark ${v.card}`}
-              >
-                <div>
-                  <p className={`text-[10px] font-bold uppercase tracking-[0.26em] mb-1.5 ${v.brass}`}>
-                    {bank.bank_name}
-                  </p>
-                  <p className="text-lg sm:text-xl font-mono font-semibold tracking-wider break-all tabular-nums">
-                    {bank.account_number}
-                  </p>
-                  <p className={`text-xs mt-1 ${v.muted}`}>A.N. {bank.account_name}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(bank.account_number, `bank-${idx}`)}
-                  className={`w-full px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] whitespace-nowrap transition-colors cursor-pointer ${v.btn}`}
-                >
-                  {copiedId === `bank-${idx}` ? 'Tersalin!' : 'Salin Rekening'}
-                </button>
-              </div>
-            ))}
-          </div>
+          <GiftBankCarousel
+            banks={validBanks}
+            copiedId={copiedId}
+            onCopy={handleCopy}
+            cardClass={`stationery-card-dark ${v.card}`}
+            accentClass={v.brass}
+            numberClass="text-current"
+            mutedClass={v.muted}
+            btnClass={v.btn}
+            arrowClass={v.btnOutline}
+            dotActiveClass="bg-current opacity-90"
+            dotInactiveClass="bg-current opacity-20"
+            roundedCard="rounded-2xl"
+            roundedBtn="rounded-full"
+          />
         )}
 
         {currentTab === 'qris' && hasQris && (

@@ -4,6 +4,7 @@ import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import { BotanicalDivider } from '@/components/ThemeOrnaments';
 import GiftQrisExperience from '@/components/GiftQrisExperience';
+import GiftBankCarousel from '@/components/GiftBankCarousel';
 
 const PALETTES = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', inner: 'bg-[#F5F8F2] border-[#DDE7D8]', textMain: 'text-[#243628]', textMuted: 'text-[#556B59]', accent: 'text-[#4F6E52]', btn: 'bg-[#2E4632] text-white hover:bg-[#3F5E44]', outline: 'border-[#2E4632]/35 text-[#2E4632] hover:bg-[#2E4632]/10' },
@@ -92,31 +93,21 @@ export default function BotanicalGift({ data, colorVariant }) {
         )}
 
         {currentTab === 'bank' && validBanks.length > 0 && (
-          <div className={`grid gap-3.5 text-left ${validBanks.length > 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 max-w-xl mx-auto'}`}>
-            {validBanks.map((bank, idx) => (
-              <div
-                key={idx}
-                className={`p-5 rounded-2xl border ${c.inner} flex flex-col justify-between gap-3.5 text-center sm:text-left`}
-              >
-                <div>
-                  <p className={`text-[10px] font-bold uppercase tracking-[0.22em] ${c.accent} mb-1`}>
-                    {bank.bank_name}
-                  </p>
-                  <p className={`text-lg sm:text-xl font-mono font-bold ${c.textMain} tracking-wider break-all tabular-nums`}>
-                    {bank.account_number}
-                  </p>
-                  <p className={`text-xs ${c.textMuted} mt-1`}>A.N. {bank.account_name}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(bank.account_number, `bank-${idx}`)}
-                  className={`w-full px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap ${c.btn}`}
-                >
-                  {copiedId === `bank-${idx}` ? 'Tersalin!' : 'Salin Rekening'}
-                </button>
-              </div>
-            ))}
-          </div>
+          <GiftBankCarousel
+            banks={validBanks}
+            copiedId={copiedId}
+            onCopy={handleCopy}
+            cardClass={c.inner}
+            accentClass={c.accent}
+            numberClass={c.textMain}
+            mutedClass={c.textMuted}
+            btnClass={c.btn}
+            arrowClass={c.outline}
+            dotActiveClass={c.btn}
+            dotInactiveClass={c.inner}
+            roundedCard="rounded-2xl"
+            roundedBtn="rounded-full"
+          />
         )}
 
         {currentTab === 'qris' && hasQris && (

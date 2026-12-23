@@ -827,10 +827,10 @@ export default function LandingClient({ templateSettings = [] }) {
             })}
           </div>
 
-          <SectionReveal reduced={shouldReduceMotion} delay={0.18} className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7">
+          <SectionReveal reduced={shouldReduceMotion} delay={0.18} className="mt-12 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 max-w-xl mx-auto">
             <Link
               href="/fitur"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 text-[#F2D58A] hover:bg-[#D4AF37]/20 text-xs font-semibold tracking-wide transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 text-[#F2D58A] hover:bg-[#D4AF37]/20 text-xs font-semibold tracking-wide transition-colors whitespace-nowrap"
             >
               Detail Fitur &amp; Perbandingan Paket
               <span aria-hidden="true">→</span>
@@ -839,9 +839,10 @@ export default function LandingClient({ templateSettings = [] }) {
               href={`https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-medium text-[#B5AD9E] hover:text-[#D4AF37] transition-colors border-b border-white/15 hover:border-[#D4AF37] pb-1"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/15 bg-white/[0.04] text-[#E6DFD3] hover:border-[#D4AF37]/45 hover:text-[#F2D58A] hover:bg-white/[0.08] text-xs font-semibold tracking-wide transition-colors whitespace-nowrap"
             >
-              Butuh konsultasi terlebih dahulu? Hubungi Admin via WhatsApp →
+              Konsultasi via WhatsApp
+              <span aria-hidden="true">→</span>
             </a>
           </SectionReveal>
         </div>

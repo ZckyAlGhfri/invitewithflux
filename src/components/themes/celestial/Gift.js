@@ -5,6 +5,7 @@ import { getTierConfig } from '@/lib/tierConfig';
 import { getCelestialPalette } from './palette';
 import { CelestialPearlDivider } from '@/components/ThemeOrnaments';
 import GiftQrisExperience from '@/components/GiftQrisExperience';
+import GiftBankCarousel from '@/components/GiftBankCarousel';
 
 function isValidMapUrl(raw) {
   if (!raw || typeof raw !== 'string') return false;
@@ -84,31 +85,21 @@ export default function CelestialGift({ data, colorVariant }) {
         )}
 
         {currentTab === 'bank' && validBanks.length > 0 && (
-          <div className={`grid gap-3.5 ${validBanks.length > 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 max-w-md mx-auto'}`}>
-            {validBanks.map((bank, idx) => (
-              <div
-                key={idx}
-                className={`rounded-2xl border p-5 flex flex-col justify-between gap-3.5 text-center sm:text-left ${c.inner}`}
-              >
-                <div>
-                  <p className={`text-[10px] font-bold uppercase tracking-[0.24em] mb-1 ${c.accent}`}>
-                    {bank.bank_name}
-                  </p>
-                  <p className="text-lg sm:text-xl font-mono font-semibold tracking-wider break-all tabular-nums">
-                    {bank.account_number}
-                  </p>
-                  <p className={`text-xs mt-1 ${c.muted}`}>A.N. {bank.account_name}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(bank.account_number, `bank-${idx}`)}
-                  className={`w-full px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] whitespace-nowrap transition-colors cursor-pointer ${c.btn}`}
-                >
-                  {copiedId === `bank-${idx}` ? 'Tersalin!' : 'Salin Rekening'}
-                </button>
-              </div>
-            ))}
-          </div>
+          <GiftBankCarousel
+            banks={validBanks}
+            copiedId={copiedId}
+            onCopy={handleCopy}
+            cardClass={c.inner}
+            accentClass={c.accent}
+            numberClass="text-current"
+            mutedClass={c.muted}
+            btnClass={c.btn}
+            arrowClass={c.btnOutline}
+            dotActiveClass="bg-current opacity-85"
+            dotInactiveClass="bg-current opacity-20"
+            roundedCard="rounded-2xl"
+            roundedBtn="rounded-full"
+          />
         )}
 
         {currentTab === 'qris' && hasQris && (

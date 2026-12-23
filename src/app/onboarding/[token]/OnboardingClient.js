@@ -8,6 +8,7 @@ import WhatsAppHelper from '@/components/WhatsAppHelper';
 import {
   MUSIC_CATALOG,
   GREETING_PRESETS,
+  getGreetingPreset,
   mergeThemeSettings,
   getTierConfig,
   canUseTheme,
@@ -525,7 +526,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                     name="salamPembuka"
                     value={formData.salamPembuka}
                     onChange={handleChange}
-                    className="w-full px-5 py-4 mb-5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400"
+                    className="w-full px-5 py-4 mb-3 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-bold text-sm cursor-pointer hover:border-amber-400"
                   >
                     {GREETING_PRESETS.map((preset) => (
                       <option key={preset.id} value={preset.id}>
@@ -533,6 +534,30 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                       </option>
                     ))}
                   </select>
+                  {(() => {
+                    const activePreset = getGreetingPreset(formData.salamPembuka);
+                    return (
+                      <div className="mb-5 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 text-left space-y-2">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">
+                          Pratinjau Teks Otomatis (Read-Only)
+                        </p>
+                        <div>
+                          <p className="text-[11px] font-medium text-slate-500">{activePreset.kicker}</p>
+                          <p className="text-sm font-serif font-semibold text-slate-900 mt-0.5">
+                            {activePreset.greeting}
+                          </p>
+                        </div>
+                        <div className="pt-2 border-t border-amber-200/60">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">
+                            Penutup Default
+                          </p>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            {activePreset.closingDefault}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   <select
                     onChange={handleQuotePreset}
