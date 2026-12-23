@@ -273,10 +273,10 @@ function getFooterThemeStyles(theme, colorVariant) {
 
   if (theme === 'deco') {
     const map = {
-      alabaster: { wrap: 'bg-[#0D3B40] text-[#FAF6EE]', muted: 'text-[#C5DAD9]', link: 'text-[#E3BE75] hover:text-[#F0D59B]', divider: 'bg-[#E3BE75]/35', modal: 'bg-[#F7F3EC] text-[#113132] border-[#C9B387]', modalRow: 'bg-[#EFE9DE] border-[#C9B387]', icon: 'text-[#9E752B]', btn: 'bg-[#0D3B40] text-[#FAF6EE] hover:bg-[#145359]', btnGhost: 'border-[#C9B387] text-[#113132] hover:bg-[#EFE9DE]' },
-      claret: { wrap: 'bg-[#5E1E2C] text-[#FCF6F4]', muted: 'text-[#E6C8CD]', link: 'text-[#E7CE9F] hover:text-[#F4E2BE]', divider: 'bg-[#E7CE9F]/35', modal: 'bg-[#FBF5F4] text-[#451722] border-[#DCC3BE]', modalRow: 'bg-[#F3E8E6] border-[#DCC3BE]', icon: 'text-[#996E35]', btn: 'bg-[#5E1E2C] text-[#FCF6F4] hover:bg-[#772839]', btnGhost: 'border-[#DCC3BE] text-[#451722] hover:bg-[#F3E8E6]' },
-      bronze: { wrap: 'bg-[#522F1C] text-[#FAF4EC]', muted: 'text-[#DEC9B8]', link: 'text-[#E7C284] hover:text-[#F4D9AC]', divider: 'bg-[#E7C284]/35', modal: 'bg-[#F7F1E8] text-[#3B2316] border-[#D9C6B2]', modalRow: 'bg-[#EFE5D8] border-[#D9C6B2]', icon: 'text-[#96632E]', btn: 'bg-[#522F1C] text-[#FAF4EC] hover:bg-[#6A3E26]', btnGhost: 'border-[#D9C6B2] text-[#3B2316] hover:bg-[#EFE5D8]' },
-      tuxedo: { wrap: 'bg-[#131315] text-[#FAF9F6]', muted: 'text-[#C8C5BE]', link: 'text-[#D6C39A] hover:text-[#E8DAB8]', divider: 'bg-[#D6C39A]/35', modal: 'bg-[#FAF9F6] text-[#121213] border-[#D2CCC0]', modalRow: 'bg-[#F0EDE7] border-[#D2CCC0]', icon: 'text-[#877451]', btn: 'bg-[#131315] text-[#FAF9F6] hover:bg-[#2B2B2F]', btnGhost: 'border-[#D2CCC0] text-[#121213] hover:bg-[#F0EDE7]' },
+      alabaster: { wrap: 'bg-[#0D3B40] text-[#FAF6EE]', muted: 'text-[#C5DAD9]', link: 'text-[#E3BE75] hover:text-[#F0D59B]', divider: 'bg-[#E3BE75]/35', modal: 'bg-[#F7F3EC] text-[#113132] border-[#C9B387]', modalRow: 'bg-[#EFE9DE] border-[#C9B387]', modalMuted: 'text-[#4E6464]', modalLink: 'text-[#0D3B40] hover:text-[#8E6520]', icon: 'text-[#8E6520]', btn: 'bg-[#0D3B40] text-[#FAF6EE] hover:bg-[#145359]', btnGhost: 'border-[#C9B387] text-[#113132] hover:bg-[#EFE9DE]' },
+      claret: { wrap: 'bg-[#5E1E2C] text-[#FCF6F4]', muted: 'text-[#E6C8CD]', link: 'text-[#E7CE9F] hover:text-[#F4E2BE]', divider: 'bg-[#E7CE9F]/35', modal: 'bg-[#FBF5F4] text-[#451722] border-[#DCC3BE]', modalRow: 'bg-[#F3E8E6] border-[#DCC3BE]', modalMuted: 'text-[#6F4852]', modalLink: 'text-[#5E1E2C] hover:text-[#855A24]', icon: 'text-[#855A24]', btn: 'bg-[#5E1E2C] text-[#FCF6F4] hover:bg-[#772839]', btnGhost: 'border-[#DCC3BE] text-[#451722] hover:bg-[#F3E8E6]' },
+      bronze: { wrap: 'bg-[#522F1C] text-[#FAF4EC]', muted: 'text-[#DEC9B8]', link: 'text-[#E7C284] hover:text-[#F4D9AC]', divider: 'bg-[#E7C284]/35', modal: 'bg-[#F7F1E8] text-[#3B2316] border-[#D9C6B2]', modalRow: 'bg-[#EFE5D8] border-[#D9C6B2]', modalMuted: 'text-[#6D5242]', modalLink: 'text-[#522F1C] hover:text-[#8A5621]', icon: 'text-[#8A5621]', btn: 'bg-[#522F1C] text-[#FAF4EC] hover:bg-[#6A3E26]', btnGhost: 'border-[#D9C6B2] text-[#3B2316] hover:bg-[#EFE5D8]' },
+      tuxedo: { wrap: 'bg-[#131315] text-[#FAF9F6]', muted: 'text-[#C8C5BE]', link: 'text-[#D6C39A] hover:text-[#E8DAB8]', divider: 'bg-[#D6C39A]/35', modal: 'bg-[#FAF9F6] text-[#121213] border-[#D2CCC0]', modalRow: 'bg-[#F0EDE7] border-[#D2CCC0]', modalMuted: 'text-[#595650]', modalLink: 'text-[#131315] hover:text-[#786540]', icon: 'text-[#786540]', btn: 'bg-[#131315] text-[#FAF9F6] hover:bg-[#2B2B2F]', btnGhost: 'border-[#D2CCC0] text-[#121213] hover:bg-[#F0EDE7]' },
     };
     const aliases = { gilded: map.alabaster, riviera: map.claret, sapphire: map.claret, celadon: map.bronze, emerald: map.bronze, bordeaux: map.tuxedo };
     return map[colorVariant] || aliases[colorVariant] || map.alabaster;
@@ -421,7 +421,7 @@ export default function InvitationFooter({
               </button>
 
               <div className="pr-10 mb-6">
-                <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-1.5 ${s.muted}`}>
+                <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-1.5 ${s.modalMuted || s.muted}`}>
                   Atribusi &amp; Info
                 </p>
                 <h3 id="attribution-modal-title" className="text-2xl font-serif italic">
@@ -433,18 +433,18 @@ export default function InvitationFooter({
                 <div className={`p-4 border flex items-start gap-3.5 ${s.modalRow} ${roundedModal}`}>
                   <IconCode className={`w-4 h-4 mt-0.5 shrink-0 ${s.icon}`} />
                   <div className="min-w-0 flex-1">
-                    <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.muted}`}>
+                    <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.modalMuted || s.muted}`}>
                       Platform Undangan
                     </p>
                     <p className="text-sm font-semibold">InviteWithFlux</p>
-                    <p className={`text-xs mt-0.5 leading-relaxed ${s.muted}`}>
+                    <p className={`text-xs mt-0.5 leading-relaxed ${s.modalMuted || s.muted}`}>
                       Undangan pernikahan digital interaktif untuk {coupleLabel}.
                     </p>
                     <a
                       href="https://instagram.com/invitewithflux"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-1.5 text-xs font-semibold mt-2 underline-offset-4 hover:underline ${s.link}`}
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold mt-2 underline-offset-4 hover:underline ${s.modalLink || s.link}`}
                     >
                       <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -459,11 +459,11 @@ export default function InvitationFooter({
                 <div className={`p-4 border flex items-start gap-3.5 ${s.modalRow} ${roundedModal}`}>
                   <IconPalette className={`w-4 h-4 mt-0.5 shrink-0 ${s.icon}`} />
                   <div className="min-w-0 flex-1">
-                    <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.muted}`}>
+                    <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.modalMuted || s.muted}`}>
                       Desain &amp; Ornamen
                     </p>
                     <p className="text-sm font-medium leading-snug">{visualCredit}</p>
-                    <p className={`text-xs mt-0.5 leading-relaxed ${s.muted}`}>
+                    <p className={`text-xs mt-0.5 leading-relaxed ${s.modalMuted || s.muted}`}>
                       Tipografi Playfair Display &amp; Montserrat.
                     </p>
                   </div>
@@ -472,7 +472,7 @@ export default function InvitationFooter({
                 <div className={`p-4 border flex items-start gap-3.5 ${s.modalRow} ${roundedModal}`}>
                   <IconSparkles className={`w-4 h-4 mt-0.5 shrink-0 ${s.icon}`} />
                   <div className="min-w-0 flex-1">
-                    <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.muted}`}>
+                    <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.modalMuted || s.muted}`}>
                       Pengembang
                     </p>
                     <p className="text-sm font-semibold">Zacky Alghifari</p>
@@ -480,7 +480,7 @@ export default function InvitationFooter({
                       href="https://instagram.com/_alghifaarii_"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-1.5 text-xs font-medium mt-1 underline-offset-4 hover:underline ${s.link}`}
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium mt-1 underline-offset-4 hover:underline ${s.modalLink || s.link}`}
                     >
                       <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -489,7 +489,7 @@ export default function InvitationFooter({
                       </svg>
                       @_alghifaarii_
                     </a>
-                    <p className={`text-xs mt-2 leading-relaxed ${s.muted}`}>
+                    <p className={`text-xs mt-2 leading-relaxed ${s.modalMuted || s.muted}`}>
                       Ingin membuat undangan serupa atau butuh bantuan teknis terkait tampilan ini? Hubungi tim InviteWithFlux.
                     </p>
                   </div>
