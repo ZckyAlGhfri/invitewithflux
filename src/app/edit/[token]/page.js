@@ -48,7 +48,7 @@ export async function generateMetadata({ params }) {
     }
   }
 
-  const title = `Portal Edit Undangan${coupleLabel} | FluxWedding`;
+  const title = `Portal Edit Undangan${coupleLabel} | InviteWithFlux`;
   const description =
     'Perbarui foto, jadwal acara, rekening tanda kasih, dan detail undangan digital Anda kapan saja.';
 
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: `${baseUrl}/edit/${token}`,
-      siteName: 'FluxWedding',
+      siteName: 'InviteWithFlux',
       images: [{ url: coverImage, width: 1200, height: 630, alt: title }],
       locale: 'id_ID',
       type: 'website',

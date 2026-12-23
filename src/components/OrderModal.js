@@ -78,7 +78,7 @@ export default function OrderModal({
 
   const buildWaMessage = () => {
     return [
-      'Halo Admin FluxWedding, saya tertarik memesan undangan digital:',
+      'Halo Admin InviteWithFlux, saya tertarik memesan undangan digital:',
       `- Paket: ${tierCfg.name} (${formatRupiah(tierCfg.price)})`,
       `- Tema: ${themeMeta.name} (${selectedColorLabel})`,
       customerName.trim() ? `- Nama Pemesan: ${customerName.trim()}` : null,
@@ -111,7 +111,7 @@ export default function OrderModal({
       className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#0B0A08]/75 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label="Konsultasi dan Pemesanan FluxWedding"
+      aria-label="Konsultasi dan Pemesanan InviteWithFlux"
     >
       <div
         onClick={(e) => e.stopPropagation()}

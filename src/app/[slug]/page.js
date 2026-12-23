@@ -88,7 +88,7 @@ export async function generateMetadata({ params, searchParams }) {
 
   const data = await fetchInvitationBySlug(slug);
 
-  if (!data) return { title: 'Undangan Digital - FluxWedding' };
+  if (!data) return { title: 'Undangan Digital - InviteWithFlux' };
 
   const tglAcara = data.tanggal_akad
     ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
@@ -118,7 +118,7 @@ export async function generateMetadata({ params, searchParams }) {
       title: metaTitle,
       description: `Tanpa mengurangi rasa hormat, kami memohon doa restu & kehadiran Bapak/Ibu/Saudara/i di hari bahagia kami.`,
       url: `${baseUrl}/${slug}${namaTamu ? `?to=${encodeURIComponent(namaTamu)}` : ''}`,
-      siteName: 'FluxWedding Invitation',
+      siteName: 'InviteWithFlux',
       images: [
         {
           url:

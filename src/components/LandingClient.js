@@ -71,7 +71,7 @@ function SectionReveal({ children, className = '', delay = 0, y = 22, reduced = 
 export default function LandingClient({ templateSettings = [], portfolioItems = [] }) {
   const shouldReduceMotion = useReducedMotion();
   const waNumber = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || '6283168283392';
-  const waText = 'Halo FluxWedding, saya ingin berkonsultasi mengenai pembuatan undangan digital.';
+  const waText = 'Halo InviteWithFlux, saya ingin berkonsultasi mengenai pembuatan undangan digital.';
 
   const themes = mergeThemeSettings(templateSettings).filter((t) => t.isActive);
   const firstActiveTheme = themes[0]?.id || 'luxury';

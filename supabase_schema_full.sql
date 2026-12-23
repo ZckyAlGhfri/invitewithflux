@@ -57,11 +57,18 @@ CREATE TABLE IF NOT EXISTS invitations (
   qris_url text,
   closing_text text,
   alamat_kado_fisik text,
+  map_link_kado_fisik text,
   music_url text,
   video_prewedding text,
   quotes text,
   house_rules text,
   love_story text,
+
+  -- Kurasi Portofolio & Testimoni Klien
+  portfolio_consent text DEFAULT 'private',
+  show_in_portfolio boolean NOT NULL DEFAULT false,
+  testimonial_text text,
+  testimonial_rating integer,
 
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
@@ -78,6 +85,11 @@ ALTER TABLE invitations ADD COLUMN IF NOT EXISTS theme_color text DEFAULT 'gold'
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS salam_pembuka text DEFAULT 'universal';
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS qris_url text;
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS closing_text text;
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS map_link_kado_fisik text;
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS portfolio_consent text DEFAULT 'private';
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS show_in_portfolio boolean NOT NULL DEFAULT false;
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS testimonial_text text;
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS testimonial_rating integer;
 
 CREATE INDEX IF NOT EXISTS idx_invitations_slug ON invitations(slug);
 CREATE INDEX IF NOT EXISTS idx_invitations_status ON invitations(status);
@@ -174,14 +186,19 @@ INSERT INTO admin_settings (id, username, password, display_name, email)
 VALUES (1, 'admin', 'password', 'Admin FluxWedding', 'admin@fluxwedding.id')
 ON CONFLICT (id) DO NOTHING;
 
--- Katalog 5 Tema (Sinkron dengan Tier: Basic=2, Premium=4, Exclusive=5)
+-- Katalog 10 Tema (Sinkron dengan Tier: Basic=3, Premium=7, Exclusive=10)
 INSERT INTO template_settings (theme_id, min_tier, is_active, custom_description)
 VALUES
-  ('luxury', 'basic', true, 'Nuansa gelap elegan dengan aksen logam mulia untuk resepsi malam yang mewah.'),
-  ('classic', 'basic', true, 'Terang, formal, dan berwibawa dengan tekstur kertas halus dan bingkai klasik.'),
-  ('botanical', 'premium', true, 'Estetika taman organik yang bersih, hangat, dengan ilustrasi dedaunan dan tata letak editorial.'),
-  ('modern', 'premium', true, 'Bold, minimalis, dan kontras tinggi dengan tipografi besar bergaya majalah modern.'),
-  ('heritage', 'exclusive', true, 'Perpaduan warisan nusantara dan minimalisme arsitektural dengan bingkai simetris yang sakral.')
+  ('luxury', 'basic', true, 'Nuansa obsidian gelap mewah yang menyatu dari awal hingga penutup dengan aksen logam mulia.'),
+  ('classic', 'basic', true, 'Terang, teduh, dan berwibawa dengan tekstur kertas linen dan bingkai letterpress ganda.'),
+  ('paper', 'basic', true, 'Broadsheet editorial ala majalah Kinfolk dengan tipografi asimetris, garis kisi tegas, dan pita kontras tinta.'),
+  ('botanical', 'premium', true, 'Kartu mengambang bergaya stationery mewah dengan 4 ilustrasi cat air botani berbeda.'),
+  ('modern', 'premium', true, 'Gaya majalah pernikahan Editorial Vogue dengan kontras tajam dan tipografi serif elegan.'),
+  ('celestial', 'premium', true, 'Nuansa mutiara bercahaya yang romantis, ringan, dan anggun dengan sapuan kabut cat air.'),
+  ('coastal', 'premium', true, 'Kanvas penuh pesisir Mediterania yang mengalir mulus lewat lapisan ombak, pasir hangat, dan malam laut tenang.'),
+  ('heritage', 'exclusive', true, 'Perpaduan motif Kawung utuh nan sakral dengan minimalisme arsitektural berbingkai emas.'),
+  ('velvet', 'exclusive', true, 'Kemewahan ballroom malam haute-couture dengan tekstur satin gelap dan bingkai lengkung kuningan.'),
+  ('deco', 'exclusive', true, 'Arsitektur marmer putih terang 1920-an berpadu panel lakuer permata, bingkai oktagonal, dan sinar sunburst.')
 ON CONFLICT (theme_id) DO NOTHING;
 
 -- 5 Undangan Demo Publik (/demo-luxury, /demo-classic, /demo-botanical, /demo-modern, /demo-heritage)

@@ -42,7 +42,7 @@ export async function generateMetadata({ params }) {
     }
   }
 
-  const title = `Form Data Pernikahan${customerLabel} | FluxWedding`;
+  const title = `Form Data Pernikahan${customerLabel} | InviteWithFlux`;
   const description =
     'Lengkapi detail mempelai, jadwal acara, galeri foto, dan tanda kasih agar undangan digital Anda segera aktif.';
 
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: `${baseUrl}/onboarding/${token}`,
-      siteName: 'FluxWedding',
+      siteName: 'InviteWithFlux',
       images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: title }],
       locale: 'id_ID',
       type: 'website',

@@ -325,20 +325,20 @@ export default function InvitationFooter({
 
   const visualCredit =
     theme === 'botanical'
-      ? 'Ilustrasi botani cat air orisinal oleh FluxWedding Studio'
+      ? 'Ilustrasi botani cat air orisinal oleh InviteWithFlux Studio'
       : theme === 'celestial'
-      ? 'Ilustrasi kabut cat air mutiara orisinal oleh FluxWedding Studio'
+      ? 'Ilustrasi kabut cat air mutiara orisinal oleh InviteWithFlux Studio'
       : theme === 'velvet'
-      ? 'Ornamen lengkung kuningan haute-couture oleh FluxWedding Studio'
+      ? 'Ornamen lengkung kuningan haute-couture oleh InviteWithFlux Studio'
       : theme === 'heritage'
-      ? 'Ornamen geometris Kawung & bingkai klasik oleh FluxWedding Studio'
+      ? 'Ornamen geometris Kawung & bingkai klasik oleh InviteWithFlux Studio'
       : theme === 'paper'
-      ? 'Tata letak editorial broadsheet oleh FluxWedding Studio'
+      ? 'Tata letak editorial broadsheet oleh InviteWithFlux Studio'
       : theme === 'coastal'
-      ? 'Transisi ombak penuh & aksen pesisir Mediterania oleh FluxWedding Studio'
+      ? 'Transisi ombak penuh & aksen pesisir Mediterania oleh InviteWithFlux Studio'
       : theme === 'deco'
-      ? 'Bingkai oktagonal & pola sunburst Art Deco oleh FluxWedding Studio'
-      : 'Tipografi editorial & tata letak oleh FluxWedding Studio';
+      ? 'Bingkai oktagonal & pola sunburst Art Deco oleh InviteWithFlux Studio'
+      : 'Tipografi editorial & tata letak oleh InviteWithFlux Studio';
 
   const roundedModal =
     theme === 'botanical' || theme === 'celestial' || theme === 'coastal'
@@ -376,7 +376,7 @@ export default function InvitationFooter({
               href="/"
               className={`font-semibold tracking-[0.16em] uppercase transition-colors underline-offset-4 hover:underline ${s.link}`}
             >
-              FluxWedding
+              InviteWithFlux
             </Link>
             <span className={`w-1 h-1 rounded-full opacity-50 bg-current`} aria-hidden="true" />
             <button
@@ -436,7 +436,7 @@ export default function InvitationFooter({
                     <p className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 ${s.muted}`}>
                       Platform Undangan
                     </p>
-                    <p className="text-sm font-semibold">FluxWedding</p>
+                    <p className="text-sm font-semibold">InviteWithFlux</p>
                     <p className={`text-xs mt-0.5 leading-relaxed ${s.muted}`}>
                       Undangan pernikahan digital interaktif untuk {coupleLabel}.
                     </p>
@@ -490,7 +490,7 @@ export default function InvitationFooter({
                       @_alghifaarii_
                     </a>
                     <p className={`text-xs mt-2 leading-relaxed ${s.muted}`}>
-                      Ingin membuat undangan serupa atau butuh bantuan teknis terkait tampilan ini? Hubungi tim FluxWedding.
+                      Ingin membuat undangan serupa atau butuh bantuan teknis terkait tampilan ini? Hubungi tim InviteWithFlux.
                     </p>
                   </div>
                 </div>
@@ -499,7 +499,7 @@ export default function InvitationFooter({
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <a
                   href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                    `Halo FluxWedding, saya melihat undangan ${coupleLabel} dan ingin bertanya.`
+                    `Halo InviteWithFlux, saya melihat undangan ${coupleLabel} dan ingin bertanya.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

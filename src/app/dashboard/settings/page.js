@@ -191,7 +191,7 @@ export default function SettingsPage() {
               <div className="flex items-center gap-4 min-w-0">
                 <img
                   src="/fluxwedding-ig-avatar.png"
-                  alt="Avatar FluxWedding Instagram 1080x1080"
+                  alt="Avatar InviteWithFlux Instagram 1080x1080"
                   className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0"
                 />
                 <div className="min-w-0">

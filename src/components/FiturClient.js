@@ -147,7 +147,7 @@ export default function FiturClient() {
 
   const waNumber = (process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || '6283168283392').replace(/\D/g, '');
   const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    'Halo Admin FluxWedding, saya sudah melihat halaman Detail Fitur dan ingin konsultasi memilih paket.'
+    'Halo Admin InviteWithFlux, saya sudah melihat halaman Detail Fitur dan ingin konsultasi memilih paket.'
   )}`;
 
   const filteredGuests =
@@ -224,7 +224,7 @@ export default function FiturClient() {
           >
             Lihat Langsung Cara Kerja
             <br />
-            <span className="italic text-[#E5C675]">Setiap Fitur di FluxWedding</span>
+            <span className="italic text-[#E5C675]">Setiap Fitur di InviteWithFlux</span>
           </motion.h1>
           <motion.p
             initial={reduced ? false : { opacity: 0, y: 16 }}
