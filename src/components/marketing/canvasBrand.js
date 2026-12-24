@@ -1,5 +1,5 @@
 // Shared Canvas 2D drawing utilities for InviteWithFlux marketing assets.
-// Only same-origin images should ever be loaded here to avoid CORS canvas taint.
+// Every preset and miniature card matches real InviteWithFlux themes & palettes.
 
 export const BRAND_COLORS = {
   obsidian: '#0E0D0B',
@@ -13,6 +13,302 @@ export const BRAND_COLORS = {
   ivoryMuted: '#CFC6B4',
   stone: '#8D8576',
 };
+
+// 7 cohesive marketing themes inspired directly by real invitation themes
+export const ASSET_THEMES = {
+  ivory: {
+    id: 'ivory',
+    label: 'Ivory Linen',
+    source: 'Royal Classic',
+    isDark: false,
+    bgTop: '#FAF7F1',
+    bgMid: '#F4EFE4',
+    bgBottom: '#EAE2D2',
+    glow: 'rgba(140, 106, 46, 0.14)',
+    surface: 'rgba(255, 255, 255, 0.82)',
+    surfaceHighlight: '#FFFFFF',
+    border: 'rgba(29, 59, 46, 0.22)',
+    borderStrong: '#1D3B2E',
+    ink: '#1E1B16',
+    inkMuted: '#5B5449',
+    accent: '#1D3B2E',
+    accentAlt: '#8C6A2E',
+    ctaBg: '#1D3B2E',
+    ctaText: '#FAF7F1',
+    swatch: '#F4EFE4',
+    swatchRing: '#1D3B2E',
+  },
+  paper: {
+    id: 'paper',
+    label: 'Paper Editorial',
+    source: 'Paper Minimal',
+    isDark: false,
+    bgTop: '#FFFFFF',
+    bgMid: '#F8F8F5',
+    bgBottom: '#ECECE7',
+    glow: 'rgba(30, 75, 133, 0.08)',
+    surface: 'rgba(255, 255, 255, 0.92)',
+    surfaceHighlight: '#FFFFFF',
+    border: 'rgba(20, 20, 20, 0.16)',
+    borderStrong: '#1E4B85',
+    ink: '#141414',
+    inkMuted: '#525252',
+    accent: '#1E4B85',
+    accentAlt: '#141414',
+    ctaBg: '#141414',
+    ctaText: '#FFFFFF',
+    swatch: '#FFFFFF',
+    swatchRing: '#1E4B85',
+  },
+  coastal: {
+    id: 'coastal',
+    label: 'Coastal Mist',
+    source: 'Coastal Linen',
+    isDark: false,
+    bgTop: '#F7FAFB',
+    bgMid: '#EBF2F5',
+    bgBottom: '#DDE7EC',
+    glow: 'rgba(36, 86, 117, 0.12)',
+    surface: 'rgba(255, 255, 255, 0.84)',
+    surfaceHighlight: '#FFFFFF',
+    border: 'rgba(36, 86, 117, 0.22)',
+    borderStrong: '#245675',
+    ink: '#142A3A',
+    inkMuted: '#4A6373',
+    accent: '#245675',
+    accentAlt: '#735837',
+    ctaBg: '#245675',
+    ctaText: '#F7FAFB',
+    swatch: '#EBF2F5',
+    swatchRing: '#245675',
+  },
+  marble: {
+    id: 'marble',
+    label: 'Marble & Teal',
+    source: 'Deco Atelier',
+    isDark: false,
+    bgTop: '#F7F8F6',
+    bgMid: '#EFF2EE',
+    bgBottom: '#E3E9E4',
+    glow: 'rgba(13, 59, 64, 0.10)',
+    surface: 'rgba(255, 255, 255, 0.88)',
+    surfaceHighlight: '#FFFFFF',
+    border: 'rgba(13, 59, 64, 0.24)',
+    borderStrong: '#0D3B40',
+    ink: '#0E292C',
+    inkMuted: '#496163',
+    accent: '#0D3B40',
+    accentAlt: '#A88234',
+    ctaBg: '#0D3B40',
+    ctaText: '#F7F4EC',
+    swatch: '#0D3B40',
+    swatchRing: '#A88234',
+  },
+  sage: {
+    id: 'sage',
+    label: 'Botanical Sage',
+    source: 'Botanical Editorial',
+    isDark: false,
+    bgTop: '#F7F9F5',
+    bgMid: '#EEF2EA',
+    bgBottom: '#E1E7DA',
+    glow: 'rgba(79, 110, 82, 0.13)',
+    surface: 'rgba(255, 255, 255, 0.84)',
+    surfaceHighlight: '#FFFFFF',
+    border: 'rgba(79, 110, 82, 0.24)',
+    borderStrong: '#4F6E52',
+    ink: '#222F23',
+    inkMuted: '#536454',
+    accent: '#4F6E52',
+    accentAlt: '#A85032',
+    ctaBg: '#4F6E52',
+    ctaText: '#FAFBF8',
+    swatch: '#4F6E52',
+    swatchRing: '#222F23',
+  },
+  velvet: {
+    id: 'velvet',
+    label: 'Velvet Claret',
+    source: 'Velvet Noir',
+    isDark: true,
+    bgTop: '#381620',
+    bgMid: '#260E16',
+    bgBottom: '#16080D',
+    glow: 'rgba(217, 182, 117, 0.20)',
+    surface: 'rgba(255, 245, 235, 0.06)',
+    surfaceHighlight: 'rgba(217, 182, 117, 0.16)',
+    border: 'rgba(217, 182, 117, 0.28)',
+    borderStrong: '#E4C687',
+    ink: '#FAF3EC',
+    inkMuted: '#D6C2BE',
+    accent: '#E4C687',
+    accentAlt: '#C9966B',
+    ctaBg: '#E4C687',
+    ctaText: '#260E16',
+    swatch: '#5A1E2B',
+    swatchRing: '#E4C687',
+  },
+  obsidian: {
+    id: 'obsidian',
+    label: 'Obsidian Gold',
+    source: 'Luxury Dark',
+    isDark: true,
+    bgTop: '#16130E',
+    bgMid: '#0E0D0B',
+    bgBottom: '#070605',
+    glow: 'rgba(212, 175, 55, 0.22)',
+    surface: 'rgba(255, 255, 255, 0.045)',
+    surfaceHighlight: 'rgba(212, 175, 55, 0.14)',
+    border: 'rgba(212, 175, 55, 0.28)',
+    borderStrong: '#F0D484',
+    ink: '#FAF6EE',
+    inkMuted: '#CFC6B4',
+    accent: '#F0D484',
+    accentAlt: '#D4AF37',
+    ctaBg: '#D4AF37',
+    ctaText: '#0E0D0B',
+    swatch: '#0E0D0B',
+    swatchRing: '#D4AF37',
+  },
+};
+
+export const ASSET_THEME_LIST = Object.values(ASSET_THEMES);
+
+// Exact palettes for all 10 InviteWithFlux themes (synced with tierConfig.js)
+export const THEME_SHOWCASE_DATA = [
+  {
+    id: 'luxury',
+    name: 'Luxury Dark',
+    tier: 'Basic',
+    mode: 'dark',
+    palettes: [
+      { id: 'gold', name: 'Gold', hex: '#D4AF37', bg: '#11100D', bg2: '#070605', ink: '#FAF6EE' },
+      { id: 'silver', name: 'Silver', hex: '#CBD5E1', bg: '#121519', bg2: '#080A0D', ink: '#F8FAFC' },
+      { id: 'champagne', name: 'Champagne', hex: '#E5CFA8', bg: '#15120E', bg2: '#0A0806', ink: '#FBF7EF' },
+      { id: 'rose-gold', name: 'Rose Gold', hex: '#E5989B', bg: '#181012', bg2: '#0B0708', ink: '#FDF5F5' },
+      { id: 'emerald-noir', name: 'Emerald Noir', hex: '#10B981', bg: '#0B1612', bg2: '#050B09', ink: '#F0FDF8' },
+    ],
+  },
+  {
+    id: 'classic',
+    name: 'Royal Classic',
+    tier: 'Basic',
+    mode: 'light',
+    palettes: [
+      { id: 'emerald', name: 'Deep Forest', hex: '#1D3B2E', bg: '#F8F4EC', bg2: '#EFE8DA', ink: '#1D2922' },
+      { id: 'sapphire', name: 'Royal Navy', hex: '#1D3252', bg: '#F6F4EF', bg2: '#E9EBF0', ink: '#1A2433' },
+      { id: 'gold', name: 'Warm Gold', hex: '#8C6A2E', bg: '#FAF5EC', bg2: '#F0E6D3', ink: '#2B2316' },
+      { id: 'monochrome', name: 'Charcoal', hex: '#262421', bg: '#F7F5F2', bg2: '#EAE6E0', ink: '#1E1D1B' },
+      { id: 'sage', name: 'Antique Sage', hex: '#536655', bg: '#F5F6F2', bg2: '#E6EAE2', ink: '#263027' },
+      { id: 'mocha', name: 'Warm Mocha', hex: '#5C4332', bg: '#F8F4EF', bg2: '#EDE4D9', ink: '#2F221A' },
+      { id: 'ruby', name: 'Burgundy', hex: '#562430', bg: '#FAF4F4', bg2: '#EFE4E6', ink: '#32181E' },
+    ],
+  },
+  {
+    id: 'paper',
+    name: 'Paper Minimal',
+    tier: 'Basic',
+    mode: 'light',
+    palettes: [
+      { id: 'alabaster', name: 'Alabaster Mono', hex: '#141414', bg: '#FFFFFF', bg2: '#F1F0EC', ink: '#141414' },
+      { id: 'inkblue', name: 'Cobalt Print', hex: '#1E4B85', bg: '#FAFBFC', bg2: '#EBF0F6', ink: '#162840' },
+      { id: 'graphite', name: 'Warm Graphite', hex: '#3A3E44', bg: '#F9F9F8', bg2: '#ECECE9', ink: '#26292E' },
+      { id: 'vermilion', name: 'Kyoto Seal', hex: '#A63A2E', bg: '#FCFAF8', bg2: '#F3ECE9', ink: '#2B1B18' },
+      { id: 'pine', name: 'Pine Litho', hex: '#214C3D', bg: '#F9FAF8', bg2: '#E8EFEA', ink: '#193027' },
+    ],
+  },
+  {
+    id: 'botanical',
+    name: 'Botanical Editorial',
+    tier: 'Premium',
+    mode: 'light',
+    palettes: [
+      { id: 'sage', name: 'Sage Leaf', hex: '#4F6E52', bg: '#F6F8F3', bg2: '#E6ECE1', ink: '#253326' },
+      { id: 'terracotta', name: 'Terracotta', hex: '#A85032', bg: '#FBF5F1', bg2: '#F1E2D8', ink: '#3D2218' },
+      { id: 'blush', name: 'Dusty Blush', hex: '#A05069', bg: '#FBF5F7', bg2: '#F0E1E6', ink: '#3A1F28' },
+      { id: 'olive', name: 'Deep Olive', hex: '#5E6831', bg: '#F7F8F1', bg2: '#E8EBDA', ink: '#2D311A' },
+      { id: 'eucalyptus', name: 'Eucalyptus', hex: '#4E6D6E', bg: '#F3F7F7', bg2: '#E0EAEB', ink: '#1E3132' },
+      { id: 'cinnamon', name: 'Cinnamon', hex: '#7A4B33', bg: '#F9F4F0', bg2: '#ECE0D6', ink: '#342016' },
+    ],
+  },
+  {
+    id: 'modern',
+    name: 'Urban Modern',
+    tier: 'Premium',
+    mode: 'dark',
+    palettes: [
+      { id: 'amber', name: 'Champagne', hex: '#E2C289', bg: '#131210', bg2: '#090908', ink: '#FAF6EE' },
+      { id: 'slate', name: 'Mist Slate', hex: '#C8D1DC', bg: '#111418', bg2: '#090B0E', ink: '#F3F6FA' },
+      { id: 'indigo', name: 'Soft Indigo', hex: '#B5C0F0', bg: '#11131D', bg2: '#090A12', ink: '#F4F6FD' },
+      { id: 'rose', name: 'Dusty Rose', hex: '#E5B5C0', bg: '#181113', bg2: '#0D080A', ink: '#FCF4F6' },
+      { id: 'ivory', name: 'Warm Ivory', hex: '#EFE8DB', bg: '#151412', bg2: '#0A0908', ink: '#FAF7F2' },
+      { id: 'teal', name: 'Sea Glass', hex: '#A6D3CB', bg: '#0E1615', bg2: '#070C0B', ink: '#F1FAF8' },
+      { id: 'burgundy', name: 'Velvet Wine', hex: '#D28A96', bg: '#191012', bg2: '#0C0708', ink: '#FDF5F6' },
+    ],
+  },
+  {
+    id: 'celestial',
+    name: 'Celestial Pearl',
+    tier: 'Premium',
+    mode: 'light',
+    palettes: [
+      { id: 'pearl', name: 'Pearl Gold', hex: '#C9AE7C', bg: '#FCFBF8', bg2: '#F1ECE2', ink: '#3A3224' },
+      { id: 'moonlight', name: 'Moonlight Blue', hex: '#6F869D', bg: '#F7F9FC', bg2: '#E5ECF3', ink: '#23313E' },
+      { id: 'blossom', name: 'Silk Blush', hex: '#BA8490', bg: '#FCF7F8', bg2: '#F3E5E9', ink: '#3E262B' },
+      { id: 'lavender', name: 'Misty Lavender', hex: '#867BA2', bg: '#F9F7FC', bg2: '#EAE6F3', ink: '#2B253A' },
+    ],
+  },
+  {
+    id: 'coastal',
+    name: 'Coastal Linen',
+    tier: 'Premium',
+    mode: 'light',
+    palettes: [
+      { id: 'aegean', name: 'Aegean Blue', hex: '#245675', bg: '#F6F9FB', bg2: '#DCE7EE', ink: '#142F40' },
+      { id: 'seaglass', name: 'Sea Glass', hex: '#29635C', bg: '#F5FAF9', bg2: '#D9EAE7', ink: '#163632' },
+      { id: 'sandstone', name: 'Sandstone', hex: '#735837', bg: '#FAF7F1', bg2: '#EDE3D3', ink: '#342617' },
+      { id: 'driftwood', name: 'Driftwood Slate', hex: '#3C4E5D', bg: '#F6F8FA', bg2: '#E0E6EB', ink: '#1E2933' },
+      { id: 'coral', name: 'Muted Coral', hex: '#8D463E', bg: '#FCF6F5', bg2: '#F2E0DD', ink: '#3B1D1A' },
+    ],
+  },
+  {
+    id: 'heritage',
+    name: 'Heritage Minimalist',
+    tier: 'Exclusive',
+    mode: 'dark',
+    palettes: [
+      { id: 'teak', name: 'Jati & Emas', hex: '#B4762C', bg: '#22170E', bg2: '#130C07', ink: '#FAF1DF' },
+      { id: 'ivory-gold', name: 'Gading Keraton', hex: '#D4A037', bg: '#2C2314', bg2: '#1B150B', ink: '#FCF6E6' },
+      { id: 'indigo-batik', name: 'Indigo Batik', hex: '#5A76B8', bg: '#121A2C', bg2: '#0A0F1A', ink: '#F2F5FC' },
+      { id: 'maroon', name: 'Soga Maroon', hex: '#9E3838', bg: '#271112', bg2: '#16090A', ink: '#FCF1F1' },
+      { id: 'emerald-keraton', name: 'Hijau Keraton', hex: '#2F6E57', bg: '#10211B', bg2: '#08130F', ink: '#EFFAF5' },
+    ],
+  },
+  {
+    id: 'velvet',
+    name: 'Velvet Noir',
+    tier: 'Exclusive',
+    mode: 'dark',
+    palettes: [
+      { id: 'obsidian', name: 'Obsidian Gold', hex: '#C9A45C', bg: '#121110', bg2: '#070606', ink: '#FAF5EB' },
+      { id: 'emerald', name: 'Velvet Emerald', hex: '#2A7A5E', bg: '#0E241C', bg2: '#06140F', ink: '#F2FAF6' },
+      { id: 'burgundy', name: 'Bordeaux Wine', hex: '#963A4E', bg: '#270F16', bg2: '#15070B', ink: '#FDF3F5' },
+      { id: 'plum', name: 'Midnight Plum', hex: '#7A4F8E', bg: '#1E1125', bg2: '#100814', ink: '#F8F2FB' },
+    ],
+  },
+  {
+    id: 'deco',
+    name: 'Deco Atelier',
+    tier: 'Exclusive',
+    mode: 'light',
+    palettes: [
+      { id: 'alabaster', name: 'Marble & Teal', hex: '#0D3B40', bg: '#F7F7F5', bg2: '#E4ECEC', ink: '#0E2C30' },
+      { id: 'claret', name: 'Cartier Claret', hex: '#5E1E2C', bg: '#F8F6F4', bg2: '#EFE6E8', ink: '#3B121B' },
+      { id: 'bronze', name: 'Bronze Marquetry', hex: '#522F1C', bg: '#F8F5F0', bg2: '#ECE3D9', ink: '#331D11' },
+      { id: 'tuxedo', name: 'Tuxedo Ivory', hex: '#131315', bg: '#F8F7F4', bg2: '#EAEAE7', ink: '#131315' },
+    ],
+  },
+];
 
 export const FONT_SERIF = '"Playfair Display", Georgia, serif';
 export const FONT_SANS = '"Montserrat", system-ui, -apple-system, sans-serif';
@@ -57,6 +353,28 @@ export function easeOutBack(t) {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 }
 
+export function hexToRgb(hex) {
+  const clean = String(hex || '#000000').replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  const num = parseInt(full, 16);
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+export function lerpColor(hexA, hexB, t) {
+  const k = clamp01(t);
+  const a = hexToRgb(hexA);
+  const b = hexToRgb(hexB);
+  const r = Math.round(lerp(a.r, b.r, k));
+  const g = Math.round(lerp(a.g, b.g, k));
+  const bl = Math.round(lerp(a.b, b.b, k));
+  return `rgb(${r}, ${g}, ${bl})`;
+}
+
+export function rgba(hex, alpha) {
+  const { r, g, b } = hexToRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export function drawRoundedRectPath(ctx, x, y, w, h, r) {
   const radius = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
@@ -75,11 +393,11 @@ export function drawRoundedRectPath(ctx, x, y, w, h, r) {
 export function drawFluxEmblem(ctx, cx, cy, size, options = {}) {
   const {
     dark = true,
-    strokeColor = dark ? BRAND_COLORS.gold : '#B5892E',
-    brightColor = dark ? BRAND_COLORS.goldBright : '#C99B3B',
-    fillColor = dark ? BRAND_COLORS.obsidian : '#14120E',
+    strokeColor = dark ? BRAND_COLORS.gold : '#1D3B2E',
+    brightColor = dark ? BRAND_COLORS.goldBright : '#8C6A2E',
+    fillColor = dark ? BRAND_COLORS.obsidian : '#FAF7F1',
     drawFrame = true,
-    flapOpen = 0, // 0 closed, 1 lifted slightly
+    flapOpen = 0,
     crestScale = 1,
     alpha = 1,
   } = options;
@@ -95,13 +413,12 @@ export function drawFluxEmblem(ctx, cx, cy, size, options = {}) {
     ctx.fillStyle = fillColor;
     ctx.fill();
     ctx.strokeStyle = strokeColor;
-    ctx.globalAlpha *= 0.78;
-    ctx.lineWidth = 1.35;
+    ctx.globalAlpha *= 0.85;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
-    ctx.globalAlpha = options.alpha ?? 1;
+    ctx.globalAlpha = alpha;
   }
 
-  // 4-point celestial crest
   if (crestScale > 0.02) {
     ctx.save();
     ctx.translate(24, 13);
@@ -121,13 +438,11 @@ export function drawFluxEmblem(ctx, cx, cy, size, options = {}) {
     ctx.restore();
   }
 
-  // Envelope body
   drawRoundedRectPath(ctx, 10.5, 19, 27, 18.5, 2.6);
   ctx.strokeStyle = strokeColor;
   ctx.lineWidth = 1.65;
   ctx.stroke();
 
-  // Lower diagonal folds
   ctx.save();
   ctx.strokeStyle = strokeColor;
   ctx.globalAlpha *= 0.55;
@@ -141,7 +456,6 @@ export function drawFluxEmblem(ctx, cx, cy, size, options = {}) {
   ctx.stroke();
   ctx.restore();
 
-  // Envelope V-flap (can animate open upward)
   const apexY = lerp(29.4, 10.5, clamp01(flapOpen));
   ctx.beginPath();
   ctx.moveTo(11.2, 20.1);
@@ -153,7 +467,6 @@ export function drawFluxEmblem(ctx, cx, cy, size, options = {}) {
   ctx.lineJoin = 'round';
   ctx.stroke();
 
-  // Diamond wax seal at center
   const sealScale = Math.max(0.01, 1 - clamp01(flapOpen) * 0.65);
   ctx.save();
   ctx.translate(24, 29.2);
@@ -179,11 +492,11 @@ export function drawFluxEmblem(ctx, cx, cy, size, options = {}) {
   ctx.restore();
 }
 
-export function drawObsidianBackground(ctx, w, h, accentX = 0.5, accentY = 0.3, glowAlpha = 0.22) {
+export function drawThemedBackground(ctx, w, h, theme, accentX = 0.5, accentY = 0.28) {
   const base = ctx.createLinearGradient(0, 0, 0, h);
-  base.addColorStop(0, '#14110D');
-  base.addColorStop(0.5, BRAND_COLORS.obsidian);
-  base.addColorStop(1, BRAND_COLORS.obsidianDeep);
+  base.addColorStop(0, theme.bgTop);
+  base.addColorStop(0.55, theme.bgMid);
+  base.addColorStop(1, theme.bgBottom);
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, w, h);
 
@@ -193,53 +506,262 @@ export function drawObsidianBackground(ctx, w, h, accentX = 0.5, accentY = 0.3, 
     0,
     w * accentX,
     h * accentY,
-    Math.max(w, h) * 0.65
+    Math.max(w, h) * 0.62
   );
-  glow.addColorStop(0, `rgba(212, 175, 55, ${glowAlpha})`);
-  glow.addColorStop(0.45, `rgba(181, 137, 46, ${glowAlpha * 0.32})`);
-  glow.addColorStop(1, 'rgba(14, 13, 11, 0)');
+  glow.addColorStop(0, theme.glow);
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
 }
 
-export function drawEditorialBorder(ctx, w, h, inset = 44, alpha = 0.32) {
+export function drawThemedBorder(ctx, w, h, theme, inset = 40) {
   ctx.save();
-  ctx.strokeStyle = `rgba(212, 175, 55, ${alpha})`;
+  ctx.strokeStyle = theme.border;
   ctx.lineWidth = 2;
-  drawRoundedRectPath(ctx, inset, inset, w - inset * 2, h - inset * 2, 24);
+  drawRoundedRectPath(ctx, inset, inset, w - inset * 2, h - inset * 2, 22);
   ctx.stroke();
 
-  // Subtle corner diamond ticks
+  // Inner subtle hairline for letterpress/deco polish on light themes
+  if (!theme.isDark) {
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1;
+    drawRoundedRectPath(ctx, inset + 10, inset + 10, w - (inset + 10) * 2, h - (inset + 10) * 2, 16);
+    ctx.stroke();
+  }
+
+  ctx.globalAlpha = 0.85;
+  ctx.fillStyle = theme.accent;
   const corners = [
-    [inset, inset + 42],
-    [w - inset, inset + 42],
-    [inset, h - inset - 42],
-    [w - inset, h - inset - 42],
+    [inset, inset + 36],
+    [w - inset, inset + 36],
+    [inset, h - inset - 36],
+    [w - inset, h - inset - 36],
   ];
-  ctx.fillStyle = `rgba(240, 212, 132, ${Math.min(1, alpha * 1.4)})`;
   corners.forEach(([x, y]) => {
     ctx.beginPath();
-    ctx.moveTo(x, y - 6);
-    ctx.lineTo(x + 6, y);
-    ctx.lineTo(x, y + 6);
-    ctx.lineTo(x - 6, y);
+    ctx.moveTo(x, y - 5);
+    ctx.lineTo(x + 5, y);
+    ctx.lineTo(x, y + 5);
+    ctx.lineTo(x - 5, y);
     ctx.closePath();
     ctx.fill();
   });
   ctx.restore();
 }
 
-export function drawHairlineDivider(ctx, cx, y, halfWidth, alpha = 0.55) {
-  const grad = ctx.createLinearGradient(cx - halfWidth, y, cx + halfWidth, y);
-  grad.addColorStop(0, 'rgba(212,175,55,0)');
-  grad.addColorStop(0.5, `rgba(240,212,132,${alpha})`);
-  grad.addColorStop(1, 'rgba(212,175,55,0)');
+export function drawHairlineDivider(ctx, cx, y, halfWidth, color = '#D4AF37', alpha = 0.55) {
   ctx.save();
+  ctx.globalAlpha *= alpha;
+  const grad = ctx.createLinearGradient(cx - halfWidth, y, cx + halfWidth, y);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.5, color);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.strokeStyle = grad;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(cx - halfWidth, y);
   ctx.lineTo(cx + halfWidth, y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Bespoke architectural miniature wedding card representing each real theme
+export function drawThemeMiniature(ctx, x, y, w, h, themeId, pal) {
+  ctx.save();
+  drawRoundedRectPath(ctx, x, y, w, h, 18);
+  ctx.clip();
+
+  const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+  grad.addColorStop(0, pal.bg);
+  grad.addColorStop(1, pal.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+
+  const cx = x + w / 2;
+
+  if (themeId === 'luxury') {
+    // Obsidian ambient glow + thin metallic arch
+    const glow = ctx.createRadialGradient(cx, y + h * 0.35, 0, cx, y + h * 0.35, w * 0.7);
+    glow.addColorStop(0, rgba(pal.hex, 0.25));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = rgba(pal.hex, 0.65);
+    ctx.lineWidth = 1.6;
+    drawRoundedRectPath(ctx, x + 12, y + 12, w - 24, h - 24, w * 0.42);
+    ctx.stroke();
+  } else if (themeId === 'classic') {
+    // Double-ruled letterpress linen frame
+    ctx.strokeStyle = rgba(pal.hex, 0.6);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
+    ctx.strokeStyle = rgba(pal.hex, 0.32);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 16, y + 16, w - 32, h - 32);
+    // Colored top header band
+    ctx.fillStyle = pal.hex;
+    ctx.fillRect(x + 16, y + 16, w - 32, 10);
+  } else if (themeId === 'paper') {
+    // Kinfolk broadsheet asymmetric grid + solid ink bar
+    ctx.fillStyle = pal.hex;
+    ctx.fillRect(x, y, w, 26);
+    ctx.strokeStyle = rgba(pal.hex, 0.35);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + 12, y + 40);
+    ctx.lineTo(x + w - 12, y + 40);
+    ctx.moveTo(x + 12, y + h - 38);
+    ctx.lineTo(x + w - 12, y + h - 38);
+    ctx.moveTo(x + w * 0.68, y + h - 38);
+    ctx.lineTo(x + w * 0.68, y + h - 10);
+    ctx.stroke();
+    // Small editorial color block at bottom right
+    ctx.fillStyle = rgba(pal.hex, 0.14);
+    ctx.fillRect(x + w * 0.68 + 1, y + h - 37, w * 0.32 - 10, 27);
+  } else if (themeId === 'botanical') {
+    // Watercolor botanical wash & soft floating arch
+    const wash = ctx.createRadialGradient(x + w * 0.15, y + h * 0.12, 0, x + w * 0.15, y + h * 0.12, w * 0.65);
+    wash.addColorStop(0, rgba(pal.hex, 0.28));
+    wash.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(x, y, w, h);
+    // Organic leaf silhouettes
+    ctx.fillStyle = rgba(pal.hex, 0.42);
+    ctx.beginPath();
+    ctx.ellipse(x + 20, y + 26, 22, 9, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + w - 20, y + h - 24, 24, 9, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = rgba(pal.hex, 0.45);
+    ctx.lineWidth = 1.4;
+    drawRoundedRectPath(ctx, x + 16, y + 16, w - 32, h - 32, 40);
+    ctx.stroke();
+  } else if (themeId === 'modern') {
+    // Editorial Vogue high-contrast hairline rules & side accent
+    ctx.fillStyle = pal.hex;
+    ctx.fillRect(x, y, 8, h);
+    ctx.strokeStyle = rgba(pal.hex, 0.4);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + 22, y + 28);
+    ctx.lineTo(x + w - 16, y + 28);
+    ctx.moveTo(x + 22, y + h - 28);
+    ctx.lineTo(x + w - 16, y + h - 28);
+    ctx.stroke();
+  } else if (themeId === 'celestial') {
+    // Pearlescent halo wash + tall dome arch
+    const halo = ctx.createRadialGradient(cx, y + h * 0.28, 0, cx, y + h * 0.28, w * 0.65);
+    halo.addColorStop(0, rgba(pal.hex, 0.34));
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = rgba(pal.hex, 0.6);
+    ctx.lineWidth = 1.5;
+    drawRoundedRectPath(ctx, x + 18, y + 18, w - 36, h - 36, w * 0.4);
+    ctx.stroke();
+  } else if (themeId === 'coastal') {
+    // Sunlit top + flowing twilight ocean wave band at bottom
+    ctx.fillStyle = pal.hex;
+    ctx.beginPath();
+    ctx.moveTo(x, y + h - 54);
+    ctx.bezierCurveTo(x + w * 0.32, y + h - 76, x + w * 0.68, y + h - 32, x + w, y + h - 56);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = rgba(pal.hex, 0.45);
+    ctx.lineWidth = 1.4;
+    drawRoundedRectPath(ctx, x + 18, y + 14, w - 36, h - 74, 48);
+    ctx.stroke();
+  } else if (themeId === 'heritage') {
+    // Seamless Kawung diamond motif corners + sacred gold frame
+    ctx.strokeStyle = rgba(pal.hex, 0.68);
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(x + 12, y + 12, w - 24, h - 24);
+    ctx.fillStyle = rgba(pal.hex, 0.35);
+    for (let gx = 0; gx < 3; gx++) {
+      for (let gy = 0; gy < 2; gy++) {
+        const px = x + 28 + gx * ((w - 56) / 2);
+        const py = gy === 0 ? y + 26 : y + h - 26;
+        ctx.beginPath();
+        ctx.moveTo(px, py - 6);
+        ctx.lineTo(px + 6, py);
+        ctx.lineTo(px, py + 6);
+        ctx.lineTo(px - 6, py);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  } else if (themeId === 'velvet') {
+    // Haute couture brass arch crest with deep satin vignette
+    const vig = ctx.createRadialGradient(cx, y + h * 0.45, 0, cx, y + h * 0.45, w * 0.72);
+    vig.addColorStop(0, rgba(pal.hex, 0.28));
+    vig.addColorStop(1, 'rgba(0,0,0,0.2)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = pal.hex;
+    ctx.lineWidth = 1.8;
+    drawRoundedRectPath(ctx, x + 16, y + 16, w - 32, h - 32, w * 0.45);
+    ctx.stroke();
+    // Crest dot
+    ctx.fillStyle = pal.hex;
+    ctx.beginPath();
+    ctx.arc(cx, y + 24, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Deco Atelier: marble canvas + bold lacquer corner bands + octagon frame
+    ctx.strokeStyle = pal.hex;
+    ctx.lineWidth = 3;
+    const cut = 22;
+    ctx.beginPath();
+    ctx.moveTo(x + 12 + cut, y + 12);
+    ctx.lineTo(x + w - 12 - cut, y + 12);
+    ctx.lineTo(x + w - 12, y + 12 + cut);
+    ctx.lineTo(x + w - 12, y + h - 12 - cut);
+    ctx.lineTo(x + w - 12 - cut, y + h - 12);
+    ctx.lineTo(x + 12 + cut, y + h - 12);
+    ctx.lineTo(x + 12, y + h - 12 - cut);
+    ctx.lineTo(x + 12, y + 12 + cut);
+    ctx.closePath();
+    ctx.stroke();
+    // Lacquer header & footer bands
+    ctx.fillStyle = pal.hex;
+    ctx.fillRect(x + 30, y + 22, w - 60, 8);
+    ctx.fillRect(x + 30, y + h - 30, w - 60, 8);
+  }
+
+  // Unified crisp typography inside miniature invitation
+  const kickerY = themeId === 'paper' ? y + 58 : y + h * 0.30;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = themeId === 'paper' ? pal.hex : rgba(pal.ink, 0.72);
+  ctx.font = `600 9px ${FONT_SANS}`;
+  ctx.fillText('UNDANGAN', cx, kickerY);
+
+  ctx.fillStyle = pal.ink;
+  ctx.font = `italic 600 26px ${FONT_SERIF}`;
+  ctx.fillText('Nadia', cx, y + h * 0.46);
+
+  ctx.fillStyle = pal.hex;
+  ctx.font = `500 14px ${FONT_SERIF}`;
+  ctx.fillText('&', cx, y + h * 0.56);
+
+  ctx.fillStyle = pal.ink;
+  ctx.font = `italic 600 26px ${FONT_SERIF}`;
+  ctx.fillText('Arif', cx, y + h * 0.68);
+
+  const dateY = themeId === 'coastal' ? y + h - 22 : y + h * 0.82;
+  ctx.fillStyle = themeId === 'coastal' ? '#FFFFFF' : rgba(pal.ink, 0.65);
+  ctx.font = `600 8.5px ${FONT_SANS}`;
+  ctx.fillText('18 · 07 · 2027', cx, dateY);
+
+  ctx.restore();
+
+  // Outer miniature rim
+  ctx.save();
+  drawRoundedRectPath(ctx, x, y, w, h, 18);
+  ctx.strokeStyle = rgba(pal.hex, 0.42);
+  ctx.lineWidth = 1.6;
   ctx.stroke();
   ctx.restore();
 }
@@ -259,46 +781,6 @@ export function wrapCanvasText(ctx, text, maxWidth) {
   }
   if (current) lines.push(current);
   return lines;
-}
-
-export function drawCoverImage(ctx, img, x, y, w, h, radius = 0) {
-  if (!img || !img.width || !img.height) return;
-  ctx.save();
-  if (radius > 0) {
-    drawRoundedRectPath(ctx, x, y, w, h, radius);
-    ctx.clip();
-  }
-  const imgRatio = img.width / img.height;
-  const boxRatio = w / h;
-  let drawW = w;
-  let drawH = h;
-  let drawX = x;
-  let drawY = y;
-  if (imgRatio > boxRatio) {
-    drawH = h;
-    drawW = h * imgRatio;
-    drawX = x - (drawW - w) / 2;
-  } else {
-    drawW = w;
-    drawH = w / imgRatio;
-    drawY = y - (drawH - h) / 2;
-  }
-  ctx.drawImage(img, drawX, drawY, drawW, drawH);
-  ctx.restore();
-}
-
-export function loadSameOriginImage(src) {
-  return new Promise((resolve) => {
-    if (typeof window === 'undefined' || !src || !src.startsWith('/')) {
-      resolve(null);
-      return;
-    }
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
 }
 
 export async function ensureBrandFonts() {

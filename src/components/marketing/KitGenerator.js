@@ -3,18 +3,28 @@
 import { useEffect, useState, useCallback } from 'react';
 import { TIER_CONFIG, formatRupiah } from '@/lib/tierConfig';
 import {
-  BRAND_COLORS,
+  ASSET_THEMES,
+  ASSET_THEME_LIST,
+  THEME_SHOWCASE_DATA,
   FONT_SERIF,
   FONT_SANS,
+  rgba,
   drawRoundedRectPath,
   drawFluxEmblem,
-  drawObsidianBackground,
-  drawEditorialBorder,
+  drawThemedBackground,
+  drawThemedBorder,
   drawHairlineDivider,
+  drawThemeMiniature,
   wrapCanvasText,
   ensureBrandFonts,
   triggerDownloadUrl,
 } from './canvasBrand';
+
+const RATIOS = [
+  { id: 'story', label: 'Story 9:16', w: 1080, h: 1920, aspectClass: 'aspect-[9/16]' },
+  { id: 'portrait', label: 'Feed 4:5', w: 1080, h: 1350, aspectClass: 'aspect-[4/5]' },
+  { id: 'square', label: 'Square 1:1', w: 1080, h: 1080, aspectClass: 'aspect-square' },
+];
 
 const HIGHLIGHTS = [
   { id: 'tema', label: 'Tema', icon: 'grid' },
@@ -83,7 +93,6 @@ function drawHighlightIcon(ctx, type, cx, cy, color) {
     ctx.lineTo(18, 12);
     ctx.stroke();
   } else {
-    // Two overlapping rings representing partnership
     ctx.beginPath();
     ctx.arc(-32, 0, 56, 0, Math.PI * 2);
     ctx.stroke();
@@ -95,371 +104,459 @@ function drawHighlightIcon(ctx, type, cx, cy, color) {
   ctx.restore();
 }
 
-function renderPricelistStory(cfg) {
-  const w = 1080;
-  const h = 1920;
+function drawFooter(ctx, w, h, theme, cfg, padBottom) {
+  ctx.textAlign = 'center';
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 28px ${FONT_SERIF}`;
+  ctx.fillText('InviteWithFlux', w / 2, h - padBottom - 36);
+
+  ctx.fillStyle = theme.inkMuted;
+  ctx.font = `500 21px ${FONT_SANS}`;
+  const line = cfg.whatsapp
+    ? `DM ${cfg.handle}  ·  WA ${cfg.whatsapp}`
+    : `Cek link di bio  ·  DM ${cfg.handle}`;
+  ctx.fillText(line, w / 2, h - padBottom);
+}
+
+// 1. Katalog & Pricelist (responsive 9:16, 4:5, 1:1)
+function renderPricelistCard(ratio, theme, cfg) {
+  const { w, h } = ratio;
+  const isCompact = ratio.id === 'square';
+  const isStory = ratio.id === 'story';
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
-  drawObsidianBackground(ctx, w, h, 0.5, 0.18, 0.25);
-  drawEditorialBorder(ctx, w, h, 46, 0.34);
+  drawThemedBackground(ctx, w, h, theme, 0.5, 0.2);
+  drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
 
-  drawFluxEmblem(ctx, w / 2, 152, 92, { drawFrame: true });
+  const topY = isStory ? 140 : isCompact ? 88 : 104;
+  drawFluxEmblem(ctx, w / 2, topY, isStory ? 84 : 66, {
+    dark: theme.isDark,
+    drawFrame: true,
+    strokeColor: theme.accent,
+    brightColor: theme.accentAlt || theme.accent,
+    fillColor: theme.isDark ? theme.bgMid : '#FFFFFF',
+  });
+
   ctx.textAlign = 'center';
-  ctx.fillStyle = BRAND_COLORS.goldBright;
-  ctx.font = `600 24px ${FONT_SANS}`;
-  ctx.fillText('KATALOG & DAFTAR HARGA', w / 2, 260);
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+  ctx.fillText('KATALOG & DAFTAR HARGA', w / 2, topY + (isStory ? 96 : 72));
 
-  ctx.fillStyle = BRAND_COLORS.ivory;
-  ctx.font = `600 72px ${FONT_SERIF}`;
-  ctx.fillText('Paket InviteWithFlux', w / 2, 344);
-  drawHairlineDivider(ctx, w / 2, 388, 220, 0.55);
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${isCompact ? 50 : 62}px ${FONT_SERIF}`;
+  ctx.fillText('Paket InviteWithFlux', w / 2, topY + (isStory ? 168 : 132));
+  drawHairlineDivider(ctx, w / 2, topY + (isStory ? 204 : 162), 180, theme.accent, 0.5);
 
-  const cards = [
+  const tiers = [
     {
       data: TIER_CONFIG.basic,
-      badge: 'SIMPLE & ELEGAN',
-      bullets: [
-        '3 Tema (Luxury, Classic & Paper Minimal)',
-        '2 Foto Galeri & 1 Rekening Kado Digital',
-        'Musik, Countdown & Google Maps',
-        'Sapa Nama Tamu & Ucapan Penutup',
-      ],
+      tag: 'SIMPLE & ELEGAN',
+      summary: isStory
+        ? ['3 Tema (Luxury, Classic & Paper)', '2 Foto Galeri & 1 Rekening Digital', 'Musik, Countdown & Google Maps']
+        : ['3 Tema · 2 Foto · 1 Rekening Digital · Aktif 3 Bulan'],
       highlight: false,
     },
     {
       data: TIER_CONFIG.premium,
-      badge: 'PALING DIMINATI',
-      bullets: [
-        '7 Tema (+Botanical, Modern, Celestial & Coastal)',
-        '6 Foto Galeri, Multi-Rekening & QRIS',
-        'Love Story, Tata Tertib & Save to Calendar',
-        'Dashboard RSVP, Ekspor CSV & Magic Edit 24/7',
-      ],
+      tag: 'PALING DIMINATI',
+      summary: isStory
+        ? ['7 Tema (+Botanical, Modern, Celestial & Coastal)', '6 Foto Galeri, Multi-Rekening & QRIS', 'RSVP, Ekspor CSV & Magic Edit 24/7']
+        : ['7 Tema · 6 Foto · QRIS · RSVP & Magic Edit · 6 Bulan'],
       highlight: true,
     },
     {
       data: TIER_CONFIG.exclusive,
-      badge: 'TERIMA BERES',
-      bullets: [
-        'Semua 10 Tema (+Heritage, Velvet & Deco Atelier)',
-        '12 Foto Galeri & Video Prewedding',
-        'Kado Fisik, Love Story Tanpa Batas & Slug Kustom',
-        'Ekspor PDF Resmi & Bantuan Input Admin',
-      ],
+      tag: 'TERIMA BERES',
+      summary: isStory
+        ? ['Semua 10 Tema (+Heritage, Velvet & Deco)', '12 Foto, Video & Kado Fisik', 'Ekspor PDF Resmi & Bantuan Input Admin']
+        : ['Semua 10 Tema · 12 Foto · Video · PDF Resmi · 1 Tahun'],
       highlight: false,
     },
   ];
 
-  let y = 445;
-  cards.forEach((c) => {
-    const ch = c.highlight ? 405 : 370;
-    const x = 90;
-    const cw = w - 180;
+  const cardX = isCompact ? 76 : 86;
+  const cardW = w - cardX * 2;
+  let y = topY + (isStory ? 260 : isCompact ? 202 : 214);
+  const gap = isStory ? 34 : isCompact ? 20 : 28;
+  const baseH = isStory ? 350 : isCompact ? 170 : 244;
 
-    drawRoundedRectPath(ctx, x, y, cw, ch, 28);
-    ctx.fillStyle = c.highlight ? 'rgba(212, 175, 55, 0.13)' : 'rgba(255, 255, 255, 0.04)';
+  tiers.forEach((t) => {
+    const ch = t.highlight ? baseH + (isStory ? 30 : 14) : baseH;
+    drawRoundedRectPath(ctx, cardX, y, cardW, ch, 24);
+    ctx.fillStyle = t.highlight ? theme.surfaceHighlight : theme.surface;
     ctx.fill();
-    ctx.strokeStyle = c.highlight ? BRAND_COLORS.goldBright : 'rgba(212, 175, 55, 0.3)';
-    ctx.lineWidth = c.highlight ? 3.5 : 2;
+    ctx.strokeStyle = t.highlight ? theme.borderStrong : theme.border;
+    ctx.lineWidth = t.highlight ? 3 : 1.8;
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = c.highlight ? BRAND_COLORS.goldBright : BRAND_COLORS.stone;
-    ctx.font = `600 22px ${FONT_SANS}`;
-    ctx.fillText(c.badge, x + 48, y + 60);
+    ctx.fillStyle = t.highlight ? theme.accent : theme.inkMuted;
+    ctx.font = `600 ${isCompact ? 16 : 20}px ${FONT_SANS}`;
+    ctx.fillText(t.tag, cardX + 40, y + (isCompact ? 42 : 52));
 
-    ctx.fillStyle = BRAND_COLORS.ivory;
-    ctx.font = `600 50px ${FONT_SERIF}`;
-    ctx.fillText(c.data.name, x + 48, y + 120);
+    ctx.fillStyle = theme.ink;
+    ctx.font = `600 ${isCompact ? 38 : 48}px ${FONT_SERIF}`;
+    ctx.fillText(t.data.name, cardX + 40, y + (isCompact ? 92 : 108));
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `600 52px ${FONT_SERIF}`;
-    ctx.fillText(formatRupiah(c.data.price), x + cw - 48, y + 114);
-    ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-    ctx.font = `500 22px ${FONT_SANS}`;
-    ctx.fillText(c.data.durationLabel, x + cw - 48, y + 150);
+    ctx.fillStyle = theme.accent;
+    ctx.font = `600 ${isCompact ? 40 : 48}px ${FONT_SERIF}`;
+    ctx.fillText(formatRupiah(t.data.price), cardX + cardW - 40, y + (isCompact ? 86 : 102));
 
-    drawHairlineDivider(ctx, w / 2, y + 178, cw / 2 - 48, 0.3);
+    ctx.fillStyle = theme.inkMuted;
+    ctx.font = `500 ${isCompact ? 17 : 20}px ${FONT_SANS}`;
+    ctx.fillText(t.data.durationLabel, cardX + cardW - 40, y + (isCompact ? 114 : 134));
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-    ctx.font = `500 25px ${FONT_SANS}`;
-    c.bullets.forEach((line, idx) => {
-      ctx.fillStyle = BRAND_COLORS.gold;
-      ctx.fillText('•', x + 48, y + 224 + idx * 42);
-      ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-      ctx.fillText(line, x + 76, y + 224 + idx * 42);
-    });
+    if (isStory) {
+      drawHairlineDivider(ctx, w / 2, y + 162, cardW / 2 - 40, theme.accent, 0.25);
+      t.summary.forEach((line, idx) => {
+        ctx.fillStyle = theme.accent;
+        ctx.font = `600 24px ${FONT_SANS}`;
+        ctx.fillText('•', cardX + 40, y + 214 + idx * 44);
+        ctx.fillStyle = theme.inkMuted;
+        ctx.font = `500 24px ${FONT_SANS}`;
+        ctx.fillText(line, cardX + 68, y + 214 + idx * 44);
+      });
+    } else {
+      ctx.fillStyle = theme.inkMuted;
+      ctx.font = `500 ${isCompact ? 19 : 22}px ${FONT_SANS}`;
+      const lines = wrapCanvasText(ctx, t.summary[0], cardW - 80);
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, cardX + 40, y + (isCompact ? 142 : 186) + idx * 30);
+      });
+    }
 
-    y += ch + 34;
+    y += ch + gap;
   });
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = BRAND_COLORS.ivory;
-  ctx.font = `600 32px ${FONT_SANS}`;
-  ctx.fillText(cfg.website, w / 2, 1752);
-  ctx.fillStyle = BRAND_COLORS.goldBright;
-  ctx.font = `500 26px ${FONT_SANS}`;
-  ctx.fillText(`WhatsApp: ${cfg.whatsapp}   ·   IG: ${cfg.handle}`, w / 2, 1805);
-
+  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : 72);
   return canvas.toDataURL('image/png');
 }
 
-function renderMitraStory(cfg) {
-  const w = 1080;
-  const h = 1920;
+// 2. Flyer Kemitraan Vendor WO/MUA
+function renderMitraCard(ratio, theme, cfg) {
+  const { w, h } = ratio;
+  const isCompact = ratio.id === 'square';
+  const isStory = ratio.id === 'story';
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
-  drawObsidianBackground(ctx, w, h, 0.5, 0.25, 0.24);
-  drawEditorialBorder(ctx, w, h, 46, 0.36);
+  drawThemedBackground(ctx, w, h, theme, 0.5, 0.26);
+  drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
 
-  drawFluxEmblem(ctx, w / 2, 165, 102, { drawFrame: true });
+  const topY = isStory ? 150 : isCompact ? 92 : 112;
+  drawFluxEmblem(ctx, w / 2, topY, isStory ? 92 : 68, {
+    dark: theme.isDark,
+    drawFrame: true,
+    strokeColor: theme.accent,
+    brightColor: theme.accentAlt || theme.accent,
+    fillColor: theme.isDark ? theme.bgMid : '#FFFFFF',
+  });
+
   ctx.textAlign = 'center';
-  ctx.fillStyle = BRAND_COLORS.goldBright;
-  ctx.font = `600 24px ${FONT_SANS}`;
-  ctx.fillText('PROGRAM KEMITRAAN VENDOR PERNIKAHAN', w / 2, 286);
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+  ctx.fillText('PROGRAM KEMITRAAN VENDOR', w / 2, topY + (isStory ? 102 : 76));
 
-  ctx.fillStyle = BRAND_COLORS.ivory;
-  ctx.font = `600 66px ${FONT_SERIF}`;
-  const head = wrapCanvasText(ctx, 'Ajak Klien, Terima Komisi Tanpa Ribet', 860);
-  head.forEach((ln, i) => ctx.fillText(ln, w / 2, 376 + i * 82));
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${isCompact ? 46 : 60}px ${FONT_SERIF}`;
+  const head = wrapCanvasText(ctx, 'Ajak Klien, Terima Komisi Tanpa Ribet', w - 200);
+  head.forEach((ln, i) => ctx.fillText(ln, w / 2, topY + (isStory ? 184 : 138) + i * (isCompact ? 56 : 70)));
 
-  drawHairlineDivider(ctx, w / 2, 505, 220, 0.6);
-
-  // Commission highlight box
-  drawRoundedRectPath(ctx, 100, 560, w - 200, 290, 32);
-  ctx.fillStyle = 'rgba(212, 175, 55, 0.14)';
+  // Commission block
+  const boxX = isCompact ? 80 : 94;
+  const boxW = w - boxX * 2;
+  const boxY = isStory ? 545 : isCompact ? 375 : 428;
+  const boxH = isStory ? 260 : isCompact ? 196 : 230;
+  drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 26);
+  ctx.fillStyle = theme.surfaceHighlight;
   ctx.fill();
-  ctx.strokeStyle = BRAND_COLORS.goldBright;
+  ctx.strokeStyle = theme.borderStrong;
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  ctx.fillStyle = BRAND_COLORS.goldBright;
-  ctx.font = `600 24px ${FONT_SANS}`;
-  ctx.fillText('KOMISI FLAT PER UNDANGAN LUNAS', w / 2, 640);
-  ctx.fillStyle = BRAND_COLORS.ivory;
-  ctx.font = `600 72px ${FONT_SERIF}`;
-  ctx.fillText(cfg.commissionText, w / 2, 742);
-  ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-  ctx.font = `500 26px ${FONT_SANS}`;
-  ctx.fillText('Tanpa batas jumlah klien · Cocok untuk WO, MUA & Fotografer', w / 2, 804);
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+  ctx.fillText('KOMISI FLAT PER UNDANGAN LUNAS', w / 2, boxY + (isCompact ? 58 : 74));
 
-  // 3 benefits
-  const benefits = [
-    { num: '01', title: 'Kode Referral Khusus', desc: 'Setiap mitra mendapat kode unik. Klien cukup sebutkan kode saat memesan.' },
-    { num: '02', title: 'Produk Siap Jual', desc: '10 tema eksklusif, demo interaktif live, buku tamu RSVP, dan Magic Edit 24 jam.' },
-    { num: '03', title: 'Rekap & Cair Rapi', desc: 'Kami tangani produksi teknis & layanan klien. Komisi direkap rutin setiap akhir periode.' },
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${isCompact ? 54 : 68}px ${FONT_SERIF}`;
+  ctx.fillText(cfg.commissionText, w / 2, boxY + (isCompact ? 126 : 160));
+
+  ctx.fillStyle = theme.inkMuted;
+  ctx.font = `500 ${isCompact ? 19 : 23}px ${FONT_SANS}`;
+  ctx.fillText('Cocok untuk WO, MUA, Fotografer & Dekorator', w / 2, boxY + boxH - (isCompact ? 32 : 44));
+
+  const items = [
+    { n: '01', t: 'Kode Referral Khusus', d: 'Klien cukup menyebutkan kode Anda saat memesan.' },
+    { n: '02', t: '10 Tema Siap Jual', d: 'Lengkap dengan RSVP real-time, QRIS & Magic Edit 24 jam.' },
+    { n: '03', t: 'Rekap Komisi Rapi', d: 'Semua urusan teknis kami tangani, komisi cair rutin.' },
   ];
-  benefits.forEach((b, i) => {
-    const by = 920 + i * 195;
-    drawRoundedRectPath(ctx, 100, by, w - 200, 160, 24);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+
+  let iy = boxY + boxH + (isStory ? 64 : isCompact ? 34 : 52);
+  const ih = isStory ? 174 : isCompact ? 104 : 138;
+  const igap = isStory ? 28 : isCompact ? 16 : 22;
+
+  items.forEach((it) => {
+    drawRoundedRectPath(ctx, boxX, iy, boxW, ih, 22);
+    ctx.fillStyle = theme.surface;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = theme.border;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `600 42px ${FONT_SERIF}`;
-    ctx.fillText(b.num, 146, by + 78);
+    ctx.fillStyle = theme.accent;
+    ctx.font = `600 ${isCompact ? 34 : 42}px ${FONT_SERIF}`;
+    ctx.fillText(it.n, boxX + 36, iy + ih / 2 + 12);
 
-    ctx.fillStyle = BRAND_COLORS.ivory;
-    ctx.font = `600 34px ${FONT_SERIF}`;
-    ctx.fillText(b.title, 224, by + 68);
+    ctx.fillStyle = theme.ink;
+    ctx.font = `600 ${isCompact ? 26 : 32}px ${FONT_SERIF}`;
+    ctx.fillText(it.t, boxX + 106, iy + (isCompact ? 42 : isStory ? 68 : 56));
 
-    ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-    ctx.font = `400 24px ${FONT_SANS}`;
-    const lines = wrapCanvasText(ctx, b.desc, w - 370);
-    lines.forEach((ln, li) => ctx.fillText(ln, 224, by + 108 + li * 32));
+    ctx.fillStyle = theme.inkMuted;
+    ctx.font = `500 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+    const lines = wrapCanvasText(ctx, it.d, boxW - 140);
+    lines.forEach((ln, li) => ctx.fillText(ln, boxX + 106, iy + (isCompact ? 72 : isStory ? 108 : 92) + li * 28));
+
+    iy += ih + igap;
   });
 
-  // Mini price anchor
-  ctx.textAlign = 'center';
-  ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-  ctx.font = `500 26px ${FONT_SANS}`;
-  ctx.fillText(
-    `Harga klien: Basic ${formatRupiah(TIER_CONFIG.basic.price)} · Premium ${formatRupiah(TIER_CONFIG.premium.price)} · Exclusive ${formatRupiah(TIER_CONFIG.exclusive.price)}`,
-    w / 2,
-    1575
-  );
-
-  // CTA box
-  drawRoundedRectPath(ctx, 180, 1640, w - 360, 104, 52);
-  ctx.fillStyle = BRAND_COLORS.gold;
-  ctx.fill();
-  ctx.fillStyle = BRAND_COLORS.obsidian;
-  ctx.font = `700 30px ${FONT_SANS}`;
-  ctx.fillText(`HUBUNGI WA: ${cfg.whatsapp}`, w / 2, 1703);
-
-  ctx.fillStyle = BRAND_COLORS.stone;
-  ctx.font = `500 26px ${FONT_SANS}`;
-  ctx.fillText(`${cfg.website}   ·   ${cfg.handle}`, w / 2, 1810);
-
+  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : 72);
   return canvas.toDataURL('image/png');
 }
 
-function renderOrderStepsStory(cfg) {
-  const w = 1080;
-  const h = 1920;
+// 3. Panduan Cara Pesan 3 Langkah
+function renderOrderStepsCard(ratio, theme, cfg) {
+  const { w, h } = ratio;
+  const isCompact = ratio.id === 'square';
+  const isStory = ratio.id === 'story';
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
-  drawObsidianBackground(ctx, w, h, 0.5, 0.3, 0.22);
-  drawEditorialBorder(ctx, w, h, 46, 0.32);
+  drawThemedBackground(ctx, w, h, theme, 0.5, 0.25);
+  drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
 
-  drawFluxEmblem(ctx, w / 2, 180, 104, { drawFrame: true });
+  const topY = isStory ? 160 : isCompact ? 96 : 118;
+  drawFluxEmblem(ctx, w / 2, topY, isStory ? 92 : 68, {
+    dark: theme.isDark,
+    drawFrame: true,
+    strokeColor: theme.accent,
+    brightColor: theme.accentAlt || theme.accent,
+    fillColor: theme.isDark ? theme.bgMid : '#FFFFFF',
+  });
+
   ctx.textAlign = 'center';
-  ctx.fillStyle = BRAND_COLORS.goldBright;
-  ctx.font = `600 24px ${FONT_SANS}`;
-  ctx.fillText('PANDUAN PEMESANAN', w / 2, 310);
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+  ctx.fillText('PANDUAN PEMESANAN', w / 2, topY + (isStory ? 108 : 80));
 
-  ctx.fillStyle = BRAND_COLORS.ivory;
-  ctx.font = `600 72px ${FONT_SERIF}`;
-  ctx.fillText('3 Langkah Mudah', w / 2, 396);
-  ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-  ctx.font = `500 28px ${FONT_SANS}`;
-  ctx.fillText('Undangan digital siap disebar dalam hitungan jam', w / 2, 456);
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${isCompact ? 50 : 66}px ${FONT_SERIF}`;
+  ctx.fillText('3 Langkah Mudah', w / 2, topY + (isStory ? 184 : 144));
+
+  ctx.fillStyle = theme.inkMuted;
+  ctx.font = `500 ${isCompact ? 20 : 25}px ${FONT_SANS}`;
+  ctx.fillText('Siap disebar ke tamu dalam hitungan jam', w / 2, topY + (isStory ? 236 : 188));
 
   const steps = [
     {
       num: '01',
-      title: 'Pilih Tema & Paket',
-      desc: 'Coba langsung 10 demo interaktif di website kami. Pilih warna, musik, dan paket sesuai kebutuhan (mulai Rp 49.000).',
+      title: 'Pilih Tema & Warna',
+      desc: 'Lihat 10 pilihan tema dengan 4–7 warna tiap tema. Pilih paket mulai Rp 49.000.',
     },
     {
       num: '02',
       title: 'Kirim Data Mempelai',
-      desc: 'Isi formulir onboarding praktis untuk nama, tanggal, lokasi Google Maps, foto galeri, hingga nomor rekening atau QRIS.',
+      desc: 'Isi formulir singkat: nama, jadwal, lokasi peta, foto galeri, serta rekening/QRIS.',
     },
     {
       num: '03',
       title: 'Terima Link & Sebar',
-      desc: 'Dapatkan link undangan + link Magic Edit 24/7. Langsung sebar ke tamu dengan sapaan nama personal lewat WhatsApp.',
+      desc: 'Dapatkan link undangan + Magic Edit 24/7. Sebar ke WhatsApp dengan nama tamu personal.',
     },
   ];
 
-  steps.forEach((s, i) => {
-    const sy = 560 + i * 330;
-    drawRoundedRectPath(ctx, 110, sy, w - 220, 270, 30);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+  const boxX = isCompact ? 80 : 96;
+  const boxW = w - boxX * 2;
+  let sy = topY + (isStory ? 330 : isCompact ? 250 : 265);
+  const sh = isStory ? 266 : isCompact ? 170 : 210;
+  const sgap = isStory ? 36 : isCompact ? 22 : 28;
+
+  steps.forEach((s) => {
+    drawRoundedRectPath(ctx, boxX, sy, boxW, sh, 26);
+    ctx.fillStyle = theme.surface;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
+    ctx.strokeStyle = theme.border;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `600 78px ${FONT_SERIF}`;
-    ctx.fillText(s.num, 162, sy + 128);
+    ctx.fillStyle = theme.accent;
+    ctx.font = `600 ${isCompact ? 54 : 72}px ${FONT_SERIF}`;
+    ctx.fillText(s.num, boxX + 42, sy + (isCompact ? 98 : isStory ? 128 : 112));
 
-    ctx.fillStyle = BRAND_COLORS.ivory;
-    ctx.font = `600 40px ${FONT_SERIF}`;
-    ctx.fillText(s.title, 304, sy + 96);
+    ctx.fillStyle = theme.ink;
+    ctx.font = `600 ${isCompact ? 30 : 38}px ${FONT_SERIF}`;
+    ctx.fillText(s.title, boxX + (isCompact ? 148 : 182), sy + (isCompact ? 62 : isStory ? 96 : 80));
 
-    ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-    ctx.font = `400 26px ${FONT_SANS}`;
-    const lines = wrapCanvasText(ctx, s.desc, w - 460);
-    lines.forEach((ln, li) => ctx.fillText(ln, 304, sy + 146 + li * 38));
+    ctx.fillStyle = theme.inkMuted;
+    ctx.font = `500 ${isCompact ? 19 : 24}px ${FONT_SANS}`;
+    const lines = wrapCanvasText(ctx, s.desc, boxW - (isCompact ? 182 : 226));
+    lines.forEach((ln, li) => {
+      ctx.fillText(ln, boxX + (isCompact ? 148 : 182), sy + (isCompact ? 100 : isStory ? 144 : 122) + li * 32);
+    });
+
+    sy += sh + sgap;
   });
 
-  drawHairlineDivider(ctx, w / 2, 1590, 220, 0.55);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = BRAND_COLORS.ivory;
-  ctx.font = `600 34px ${FONT_SANS}`;
-  ctx.fillText(cfg.website, w / 2, 1665);
-  ctx.fillStyle = BRAND_COLORS.goldBright;
-  ctx.font = `500 28px ${FONT_SANS}`;
-  ctx.fillText(`WA: ${cfg.whatsapp}   ·   IG: ${cfg.handle}`, w / 2, 1722);
-
+  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : 72);
   return canvas.toDataURL('image/png');
 }
 
-function renderFeedPromo(cfg) {
-  const w = 1080;
-  const h = 1350;
+// 4. Promo Koleksi 10 Tema (real miniature previews!)
+function renderThemeCollectionCard(ratio, theme, cfg) {
+  const { w, h } = ratio;
+  const isCompact = ratio.id === 'square';
+  const isStory = ratio.id === 'story';
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
-  drawObsidianBackground(ctx, w, h, 0.5, 0.34, 0.25);
-  drawEditorialBorder(ctx, w, h, 44, 0.36);
+  drawThemedBackground(ctx, w, h, theme, 0.5, 0.28);
+  drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
 
-  drawFluxEmblem(ctx, w / 2, 240, 148, { drawFrame: true });
+  const topY = isStory ? 140 : isCompact ? 88 : 108;
   ctx.textAlign = 'center';
-  ctx.fillStyle = BRAND_COLORS.goldBright;
-  ctx.font = `600 24px ${FONT_SANS}`;
-  ctx.fillText('UNDANGAN PERNIKAHAN DIGITAL', w / 2, 405);
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+  ctx.fillText('INVITEWITHFLUX', w / 2, topY);
 
-  ctx.fillStyle = BRAND_COLORS.ivory;
-  ctx.font = `600 84px ${FONT_SERIF}`;
-  const headline = wrapCanvasText(ctx, 'Elegan dari Sentuhan Pertama', 820);
-  headline.forEach((ln, i) => ctx.fillText(ln, w / 2, 515 + i * 98));
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${isCompact ? 50 : 66}px ${FONT_SERIF}`;
+  ctx.fillText('Koleksi 10 Tema', w / 2, topY + (isStory ? 78 : 66));
 
-  drawHairlineDivider(ctx, w / 2, 742, 200, 0.65);
+  ctx.fillStyle = theme.inkMuted;
+  ctx.font = `500 ${isCompact ? 20 : 25}px ${FONT_SANS}`;
+  ctx.fillText('4–7 pilihan warna pada setiap tema', w / 2, topY + (isStory ? 128 : 110));
 
-  ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-  ctx.font = `500 30px ${FONT_SANS}`;
-  const sub = wrapCanvasText(
-    ctx,
-    '10 tema kurasi · 40+ palet warna · RSVP real-time · Kado digital & QRIS · Magic Edit 24 jam',
-    760
-  );
-  sub.forEach((ln, i) => ctx.fillText(ln, w / 2, 818 + i * 46));
+  // Show a balanced 2-row x 5-col grid of ALL 10 themes with equal size!
+  const cols = isStory ? 2 : 5;
+  const rows = isStory ? 5 : 2;
+  const padX = isCompact ? 62 : 76;
+  const gapX = isStory ? 28 : 18;
+  const gapY = isStory ? 26 : 24;
+  const gridTop = topY + (isStory ? 176 : isCompact ? 150 : 168);
+  const availH = h - gridTop - (isStory ? 220 : 165);
+  const miniW = (w - padX * 2 - gapX * (cols - 1)) / cols;
+  const miniH = Math.min(isStory ? 248 : 340, (availH - gapY * (rows - 1)) / rows);
 
-  drawRoundedRectPath(ctx, 210, 965, w - 420, 108, 54);
-  ctx.fillStyle = BRAND_COLORS.gold;
-  ctx.fill();
-  ctx.fillStyle = BRAND_COLORS.obsidian;
-  ctx.font = `700 30px ${FONT_SANS}`;
-  ctx.fillText(`MULAI ${formatRupiah(TIER_CONFIG.basic.price).toUpperCase()}`, w / 2, 1030);
+  THEME_SHOWCASE_DATA.forEach((th, idx) => {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const x = padX + col * (miniW + gapX);
+    const y = gridTop + row * (miniH + gapY);
 
-  ctx.fillStyle = BRAND_COLORS.ivory;
-  ctx.font = `600 30px ${FONT_SANS}`;
-  ctx.fillText(cfg.website, w / 2, 1175);
-  ctx.fillStyle = BRAND_COLORS.goldBright;
-  ctx.font = `500 26px ${FONT_SANS}`;
-  ctx.fillText(cfg.handle, w / 2, 1222);
+    if (isStory) {
+      // Equal wide horizontal card in 2 columns x 5 rows
+      drawRoundedRectPath(ctx, x, y, miniW, miniH, 20);
+      ctx.fillStyle = theme.surface;
+      ctx.fill();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
 
+      drawThemeMiniature(ctx, x + 16, y + 18, 130, miniH - 36, th.id, th.palettes[0]);
+
+      const tx = x + 162;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.accent;
+      ctx.font = `600 15px ${FONT_SANS}`;
+      ctx.fillText(`${th.tier.toUpperCase()}`, tx, y + 62);
+
+      ctx.fillStyle = theme.ink;
+      ctx.font = `600 24px ${FONT_SERIF}`;
+      const nm = wrapCanvasText(ctx, th.name, miniW - 178);
+      nm.slice(0, 2).forEach((ln, li) => ctx.fillText(ln, tx, y + 98 + li * 28));
+
+      ctx.fillStyle = theme.inkMuted;
+      ctx.font = `500 16px ${FONT_SANS}`;
+      ctx.fillText(`${th.palettes.length} warna`, tx, y + miniH - 72);
+
+      th.palettes.slice(0, 5).forEach((pal, pIdx) => {
+        ctx.beginPath();
+        ctx.arc(tx + 10 + pIdx * 28, y + miniH - 38, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = pal.hex;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+    } else {
+      // Balanced 5 x 2 grid for Feed 4:5 and Square 1:1
+      const labelSpace = 58;
+      const cardMiniH = Math.max(120, miniH - labelSpace);
+      drawThemeMiniature(ctx, x, y, miniW, cardMiniH, th.id, th.palettes[0]);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = theme.ink;
+      ctx.font = `600 ${isCompact ? 16 : 18}px ${FONT_SERIF}`;
+      const shortName = th.name.replace(' Minimalist', '').replace(' Editorial', '');
+      ctx.fillText(shortName, x + miniW / 2, y + cardMiniH + 24);
+
+      const dotSpacing = 18;
+      const dots = th.palettes.slice(0, 5);
+      const startDotX = x + miniW / 2 - ((dots.length - 1) * dotSpacing) / 2;
+      dots.forEach((pal, pIdx) => {
+        ctx.beginPath();
+        ctx.arc(startDotX + pIdx * dotSpacing, y + cardMiniH + 44, 6, 0, Math.PI * 2);
+        ctx.fillStyle = pal.hex;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+    }
+  });
+
+  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : 72);
   return canvas.toDataURL('image/png');
 }
 
-function renderHighlightCover(highlight) {
+function renderHighlightCover(highlight, theme) {
   const size = 1080;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
-  drawObsidianBackground(ctx, size, size, 0.5, 0.5, 0.22);
+  drawThemedBackground(ctx, size, size, theme, 0.5, 0.5);
 
-  // Outer gold ring (fits IG circle crop nicely)
   ctx.beginPath();
   ctx.arc(size / 2, size / 2, 340, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+  ctx.strokeStyle = rgba(theme.accent, 0.6);
   ctx.lineWidth = 6;
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(size / 2, size / 2, 312, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(240, 212, 132, 0.2)';
+  ctx.strokeStyle = rgba(theme.accent, 0.24);
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  drawHighlightIcon(ctx, highlight.icon, size / 2, size / 2 - 42, BRAND_COLORS.goldBright);
+  drawHighlightIcon(ctx, highlight.icon, size / 2, size / 2 - 42, theme.accent);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = BRAND_COLORS.ivory;
+  ctx.fillStyle = theme.ink;
   ctx.font = `600 54px ${FONT_SERIF}`;
   ctx.fillText(highlight.label, size / 2, size / 2 + 165);
 
@@ -467,110 +564,145 @@ function renderHighlightCover(highlight) {
 }
 
 export default function KitGenerator() {
+  const [selectedThemeId, setSelectedThemeId] = useState('ivory');
+  const [selectedRatioId, setSelectedRatioId] = useState('portrait');
   const [cfg, setCfg] = useState({
     handle: '@invitewithflux',
-    website: 'invitewithflux.vercel.app',
-    whatsapp: '08xx-xxxx-xxxx',
+    whatsapp: '',
     commissionText: 'Rp 25.000 – 35.000',
   });
   const [assets, setAssets] = useState({
+    collection: '',
     pricelist: '',
     mitra: '',
     steps: '',
-    feed: '',
     highlights: [],
   });
+
+  const activeTheme = ASSET_THEMES[selectedThemeId] || ASSET_THEMES.ivory;
+  const activeRatio = RATIOS.find((r) => r.id === selectedRatioId) || RATIOS[1];
 
   const generateAll = useCallback(async () => {
     await ensureBrandFonts();
     setAssets({
-      pricelist: renderPricelistStory(cfg),
-      mitra: renderMitraStory(cfg),
-      steps: renderOrderStepsStory(cfg),
-      feed: renderFeedPromo(cfg),
+      collection: renderThemeCollectionCard(activeRatio, activeTheme, cfg),
+      pricelist: renderPricelistCard(activeRatio, activeTheme, cfg),
+      mitra: renderMitraCard(activeRatio, activeTheme, cfg),
+      steps: renderOrderStepsCard(activeRatio, activeTheme, cfg),
       highlights: HIGHLIGHTS.map((h) => ({
         ...h,
-        url: renderHighlightCover(h),
+        url: renderHighlightCover(h, activeTheme),
       })),
     });
-  }, [cfg]);
+  }, [activeRatio, activeTheme, cfg]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       generateAll();
-    }, 180);
+    }, 150);
     return () => clearTimeout(timer);
   }, [generateAll]);
 
   const downloadAllHighlights = () => {
     assets.highlights.forEach((h, idx) => {
       setTimeout(() => {
-        triggerDownloadUrl(h.url, `highlight-invitewithflux-${h.id}.png`);
+        triggerDownloadUrl(h.url, `highlight-invitewithflux-${activeTheme.id}-${h.id}.png`);
       }, idx * 240);
     });
   };
 
   const posterCards = [
     {
+      id: 'collection',
+      title: 'Koleksi 10 Tema',
+      desc: 'Menampilkan seluruh 10 tema asli lengkap dengan contoh palet warna.',
+      url: assets.collection,
+      filename: `invitewithflux-10-tema-${activeTheme.id}-${activeRatio.id}.png`,
+    },
+    {
       id: 'pricelist',
       title: 'Katalog & Pricelist Paket',
-      meta: '1080 × 1920 px · Story / WA',
-      desc: 'Tersinkron otomatis dengan harga & durasi paket resmi saat ini.',
+      desc: 'Tersinkron otomatis dengan harga dan durasi paket saat ini.',
       url: assets.pricelist,
-      filename: 'invitewithflux-pricelist-story.png',
-      aspect: 'aspect-[9/16]',
+      filename: `invitewithflux-pricelist-${activeTheme.id}-${activeRatio.id}.png`,
     },
     {
       id: 'mitra',
-      title: 'Flyer Penawaran Mitra (WO/MUA)',
-      meta: '1080 × 1920 px · Story / PDF WA',
-      desc: 'Siap diteruskan ke vendor pernikahan untuk menawarkan kerja sama.',
+      title: 'Flyer Penawaran Mitra',
+      desc: 'Siap dikirim ke vendor WO, MUA, atau fotografer via WhatsApp/DM.',
       url: assets.mitra,
-      filename: 'invitewithflux-katalog-mitra.png',
-      aspect: 'aspect-[9/16]',
+      filename: `invitewithflux-mitra-${activeTheme.id}-${activeRatio.id}.png`,
     },
     {
       id: 'steps',
-      title: 'Panduan Cara Pesan 3 Langkah',
-      meta: '1080 × 1920 px · Story / Highlight',
-      desc: 'Menjelaskan alur mudah pesan hingga sebar link personal.',
+      title: 'Cara Pesan 3 Langkah',
+      desc: 'Panduan singkat memesan hingga menyebar undangan personal.',
       url: assets.steps,
-      filename: 'invitewithflux-cara-pesan.png',
-      aspect: 'aspect-[9/16]',
-    },
-    {
-      id: 'feed',
-      title: 'Cover Feed Instagram (4:5)',
-      meta: '1080 × 1350 px · Feed Promo',
-      desc: 'Gambar pembuka feed atau sampul carousel promosi.',
-      url: assets.feed,
-      filename: 'invitewithflux-feed-promo.png',
-      aspect: 'aspect-[4/5]',
+      filename: `invitewithflux-cara-pesan-${activeTheme.id}-${activeRatio.id}.png`,
     },
   ];
 
   return (
     <div className="space-y-8">
-      {/* Configuration Strip */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6">
-        <h2 className="text-base font-serif font-semibold text-[#0E0D0B] mb-1">
-          Info Kontak pada Gambar
-        </h2>
-        <p className="text-xs text-slate-500 mb-4">
-          Semua poster di bawah otomatis berubah mengikuti data ini sebelum Anda mengunduh.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Nomor WhatsApp Bisnis
-            </label>
-            <input
-              type="text"
-              value={cfg.whatsapp}
-              onChange={(e) => setCfg((p) => ({ ...p, whatsapp: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#B5892E]"
-            />
+      {/* Controls: Theme Preset + Aspect Ratio + Contact Info */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          {/* Theme Preset Picker */}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-600">
+              Tema Warna Aset · <span className="font-normal text-slate-500">{activeTheme.label} ({activeTheme.source})</span>
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {ASSET_THEME_LIST.map((t) => {
+                const active = t.id === selectedThemeId;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setSelectedThemeId(t.id)}
+                    className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[#0E0D0B] text-[#FAF6EE] border-[#0E0D0B]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                      style={{ backgroundColor: t.swatch }}
+                    />
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
+          {/* Aspect Ratio Switcher */}
+          <div className="space-y-2 shrink-0">
+            <p className="text-xs font-semibold text-slate-600">Rasio Gambar</p>
+            <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+              {RATIOS.map((r) => {
+                const active = r.id === selectedRatioId;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setSelectedRatioId(r.id)}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-white text-[#0E0D0B] shadow-xs'
+                        : 'text-slate-600 hover:text-[#0E0D0B]'
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100 pt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1.5">
               Akun Instagram
@@ -579,18 +711,19 @@ export default function KitGenerator() {
               type="text"
               value={cfg.handle}
               onChange={(e) => setCfg((p) => ({ ...p, handle: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#B5892E]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
             />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Alamat Website
+              Nomor WhatsApp (opsional)
             </label>
             <input
               type="text"
-              value={cfg.website}
-              onChange={(e) => setCfg((p) => ({ ...p, website: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#B5892E]"
+              placeholder="Kosongkan agar fokus DM / bio"
+              value={cfg.whatsapp}
+              onChange={(e) => setCfg((p) => ({ ...p, whatsapp: e.target.value }))}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
             />
           </div>
           <div>
@@ -601,17 +734,17 @@ export default function KitGenerator() {
               type="text"
               value={cfg.commissionText}
               onChange={(e) => setCfg((p) => ({ ...p, commissionText: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#B5892E]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
             />
           </div>
         </div>
       </div>
 
-      {/* Poster & Story Grid */}
+      {/* Poster Grid adapting smoothly to active ratio */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
         {posterCards.map((card) => (
           <div key={card.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
-            <div className={`bg-[#0E0D0B] ${card.aspect} w-full overflow-hidden`}>
+            <div className={`bg-slate-100 ${activeRatio.aspectClass} w-full overflow-hidden`}>
               {card.url ? (
                 <img
                   src={card.url}
@@ -619,8 +752,8 @@ export default function KitGenerator() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-xs text-[#A9A194]">
-                  Membuat pratinjau…
+                <div className="w-full h-full flex items-center justify-center text-xs text-slate-400">
+                  Menyiapkan gambar…
                 </div>
               )}
             </div>
@@ -629,14 +762,16 @@ export default function KitGenerator() {
                 <h3 className="text-sm font-serif font-semibold text-[#0E0D0B]">
                   {card.title}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5 tabular-nums">{card.meta}</p>
+                <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                  {activeRatio.w} × {activeRatio.h} px · {activeTheme.label}
+                </p>
                 <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{card.desc}</p>
               </div>
               <button
                 type="button"
                 disabled={!card.url}
                 onClick={() => triggerDownloadUrl(card.url, card.filename)}
-                className="mt-auto w-full px-4 py-2.5 rounded-xl bg-[#0E0D0B] text-[#F0D484] hover:bg-[#1E1A15] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50"
+                className="mt-auto w-full px-4 py-2.5 rounded-xl bg-[#0E0D0B] text-[#FAF6EE] hover:bg-[#1E1A15] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50"
               >
                 Unduh PNG
               </button>
@@ -645,7 +780,7 @@ export default function KitGenerator() {
         ))}
       </div>
 
-      {/* 5 Instagram Highlight Covers */}
+      {/* 5 Instagram Highlight Covers synced to active theme */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
@@ -653,14 +788,14 @@ export default function KitGenerator() {
               5 Cover Highlight Instagram (1080 × 1080 px)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Seragam dengan foto profil resmi @invitewithflux. Siap dipakai di sorotan profil.
+              Mengikuti tema warna <strong>{activeTheme.label}</strong> yang sedang dipilih.
             </p>
           </div>
           <button
             type="button"
             disabled={assets.highlights.length === 0}
             onClick={downloadAllHighlights}
-            className="px-5 py-2.5 rounded-xl bg-[#B5892E] text-white hover:bg-[#9C7422] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+            className="px-5 py-2.5 rounded-xl bg-[#1D3B2E] text-[#FAF7F1] hover:bg-[#152C22] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
           >
             Unduh Semua (5 PNG)
           </button>
@@ -668,15 +803,15 @@ export default function KitGenerator() {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
           {assets.highlights.map((h) => (
             <div key={h.id} className="flex flex-col items-center gap-2.5">
-              <div className="w-full aspect-square rounded-full overflow-hidden border border-slate-200 bg-[#0E0D0B]">
+              <div className="w-full aspect-square rounded-full overflow-hidden border border-slate-200">
                 {h.url && (
                   <img src={h.url} alt={`Cover Highlight ${h.label}`} className="w-full h-full object-cover" />
                 )}
               </div>
               <button
                 type="button"
-                onClick={() => triggerDownloadUrl(h.url, `highlight-invitewithflux-${h.id}.png`)}
-                className="text-xs font-semibold text-slate-700 hover:text-[#B5892E] transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => triggerDownloadUrl(h.url, `highlight-invitewithflux-${activeTheme.id}-${h.id}.png`)}
+                className="text-xs font-semibold text-slate-700 hover:text-[#1D3B2E] transition-colors cursor-pointer whitespace-nowrap"
               >
                 Unduh · {h.label}
               </button>

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { TIER_CONFIG, formatRupiah } from '@/lib/tierConfig';
 import {
-  BRAND_COLORS,
+  ASSET_THEMES,
+  THEME_SHOWCASE_DATA,
   FONT_SERIF,
   FONT_SANS,
   clamp01,
@@ -14,58 +15,82 @@ import {
   easeInOutQuart,
   easeOutExpo,
   easeOutBack,
+  rgba,
   drawRoundedRectPath,
   drawFluxEmblem,
-  drawObsidianBackground,
-  drawEditorialBorder,
+  drawThemedBackground,
+  drawThemedBorder,
   drawHairlineDivider,
+  drawThemeMiniature,
   wrapCanvasText,
-  drawCoverImage,
-  loadSameOriginImage,
   ensureBrandFonts,
   triggerDownloadUrl,
 } from './canvasBrand';
 
 const WIDTH = 1080;
 const HEIGHT = 1920;
-const TOTAL_DURATION = 38; // seconds
+const FPS = 30;
+const TOTAL_DURATION = 42; // seconds
 
 const SCENES = [
-  { id: 'hook', label: 'Pembuka', start: 0, end: 5 },
-  { id: 'brand', label: 'Brand', start: 5, end: 10 },
-  { id: 'themes', label: 'Tema', start: 10, end: 18 },
-  { id: 'features', label: 'Fitur', start: 18, end: 25 },
-  { id: 'pricing', label: 'Harga', start: 25, end: 31 },
-  { id: 'value', label: 'Keunggulan', start: 31, end: 34.5 },
-  { id: 'cta', label: 'Ajakan', start: 34.5, end: 38 },
+  { id: 'hook', label: 'Pembuka', start: 0, end: 4.8 },
+  { id: 'brand', label: 'Brand', start: 4.8, end: 9.2 },
+  { id: 'themes1', label: 'Tema 1–5', start: 9.2, end: 17.6 },
+  { id: 'themes2', label: 'Tema 6–10', start: 17.6, end: 26.0 },
+  { id: 'features', label: 'Fitur', start: 26.0, end: 31.8 },
+  { id: 'pricing', label: 'Harga', start: 31.8, end: 37.2 },
+  { id: 'cta', label: 'Ajakan', start: 37.2, end: 42.0 },
 ];
 
-// Deterministic dust particles for crisp reproducible motion
-const PARTICLES = Array.from({ length: 34 }, (_, i) => {
-  const seed = (i * 9301 + 49297) % 233280;
-  const r1 = seed / 233280;
-  const seed2 = ((i + 17) * 9301 + 49297) % 233280;
-  const r2 = seed2 / 233280;
-  const seed3 = ((i + 43) * 9301 + 49297) % 233280;
-  const r3 = seed3 / 233280;
+const GOLD_CANVAS_THEME = {
+  isDark: false,
+  bgTop: '#FAF0D7',
+  bgMid: '#F1DFB5',
+  bgBottom: '#E3C88B',
+  glow: 'rgba(255, 250, 232, 0.55)',
+  surface: 'rgba(255, 252, 244, 0.86)',
+  border: 'rgba(72, 52, 16, 0.24)',
+  ink: '#201809',
+  inkMuted: '#584420',
+  accent: '#7A5618',
+};
+
+const TEAL_CANVAS_THEME = {
+  isDark: true,
+  bgTop: '#12494F',
+  bgMid: '#0D3B40',
+  bgBottom: '#072226',
+  glow: 'rgba(212, 175, 55, 0.22)',
+  surface: 'rgba(255, 255, 255, 0.065)',
+  border: 'rgba(240, 212, 132, 0.30)',
+  ink: '#FAF6EE',
+  inkMuted: '#C6D9DA',
+  accent: '#F0D484',
+};
+
+// Deterministic subtle floating dust particles
+const PARTICLES = Array.from({ length: 28 }, (_, i) => {
+  const s1 = ((i * 9301 + 49297) % 233280) / 233280;
+  const s2 = (((i + 17) * 9301 + 49297) % 233280) / 233280;
+  const s3 = (((i + 43) * 9301 + 49297) % 233280) / 233280;
   return {
-    x: r1 * WIDTH,
-    y: r2 * HEIGHT,
-    radius: 2 + r3 * 4.5,
-    speed: 18 + r2 * 36,
-    drift: 16 + r1 * 28,
-    phase: r3 * Math.PI * 2,
-    alpha: 0.14 + r3 * 0.34,
+    x: s1 * WIDTH,
+    y: s2 * HEIGHT,
+    radius: 2 + s3 * 4,
+    speed: 14 + s2 * 30,
+    drift: 14 + s1 * 24,
+    phase: s3 * Math.PI * 2,
+    alpha: 0.14 + s3 * 0.26,
   };
 });
 
-function drawParticles(ctx, time, opacity = 1) {
+function drawParticles(ctx, time, colorHex, opacity = 1) {
   ctx.save();
   for (const p of PARTICLES) {
     const y = (p.y - time * p.speed + HEIGHT * 4) % HEIGHT;
-    const x = p.x + Math.sin(time * 0.7 + p.phase) * p.drift;
+    const x = p.x + Math.sin(time * 0.65 + p.phase) * p.drift;
     ctx.globalAlpha = p.alpha * opacity;
-    ctx.fillStyle = BRAND_COLORS.goldBright;
+    ctx.fillStyle = colorHex;
     ctx.beginPath();
     ctx.arc(x, y, p.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -73,15 +98,15 @@ function drawParticles(ctx, time, opacity = 1) {
   ctx.restore();
 }
 
-function drawSunburst(ctx, cx, cy, outerRadius, rays, rotation, alpha) {
+function drawSunburst(ctx, cx, cy, outerRadius, rays, rotation, colorHex, alpha) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(rotation);
-  ctx.strokeStyle = `rgba(212, 175, 55, ${alpha})`;
+  ctx.strokeStyle = rgba(colorHex, alpha);
   ctx.lineWidth = 1.6;
   for (let i = 0; i < rays; i++) {
     const angle = (i / rays) * Math.PI * 2;
-    const inner = i % 2 === 0 ? 110 : 180;
+    const inner = i % 2 === 0 ? 110 : 175;
     ctx.beginPath();
     ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
     ctx.lineTo(Math.cos(angle) * outerRadius, Math.sin(angle) * outerRadius);
@@ -90,424 +115,444 @@ function drawSunburst(ctx, cx, cy, outerRadius, rays, rotation, alpha) {
   ctx.restore();
 }
 
-function drawThemeCardVisual(ctx, x, y, w, h, themeInfo, img, progress) {
-  ctx.save();
-  // Soft shadow behind card
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-  ctx.shadowBlur = 50;
-  ctx.shadowOffsetY = 24;
-  drawRoundedRectPath(ctx, x, y, w, h, 36);
-  ctx.fillStyle = themeInfo.bg;
-  ctx.fill();
-  ctx.restore();
+// Equal-weight 5-card vertical showcase with animated color pickers sweeping live
+function drawThemeBatchScene(ctx, time, start, end, themes, canvasTheme, direction, batchLabel) {
+  const enterBg = segmentProgress(time, start, start + 0.45);
+  const exit = easeInOutCubic(segmentProgress(time, end - 0.55, end));
+  const sceneAlpha = Math.min(enterBg, 1 - exit);
 
   ctx.save();
-  drawRoundedRectPath(ctx, x, y, w, h, 36);
-  ctx.clip();
+  ctx.globalAlpha = sceneAlpha;
+  drawThemedBackground(ctx, WIDTH, HEIGHT, canvasTheme, direction > 0 ? 0.25 : 0.75, 0.22);
+  drawParticles(ctx, time, canvasTheme.accent, 0.45);
+  drawThemedBorder(ctx, WIDTH, HEIGHT, canvasTheme, 40);
 
-  if (img) {
-    // Subtle Ken Burns zoom on real local theme image
-    const zoom = 1.0 + progress * 0.08;
-    const zw = w * zoom;
-    const zh = h * zoom;
-    drawCoverImage(ctx, img, x - (zw - w) / 2, y - (zh - h) / 2, zw, zh, 0);
-    // Scrim bottom for label readability
-    const scrim = ctx.createLinearGradient(0, y + h * 0.52, 0, y + h);
-    scrim.addColorStop(0, 'rgba(10, 9, 8, 0)');
-    scrim.addColorStop(1, 'rgba(10, 9, 8, 0.88)');
-    ctx.fillStyle = scrim;
-    ctx.fillRect(x, y, w, h);
-  } else {
-    // Bespoke procedural wedding invitation card for Luxury Dark / Velvet Noir
-    const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-    grad.addColorStop(0, themeInfo.bg);
-    grad.addColorStop(1, themeInfo.bg2);
-    ctx.fillStyle = grad;
-    ctx.fillRect(x, y, w, h);
-
-    // Ornate arch inside the card
-    ctx.strokeStyle = themeInfo.accent;
-    ctx.globalAlpha = 0.5;
-    ctx.lineWidth = 3;
-    drawRoundedRectPath(ctx, x + 44, y + 48, w - 88, h - 96, 180);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    // Decorative sunburst/monogram
-    drawSunburst(ctx, x + w / 2, y + h * 0.34, 130, 16, progress * 0.4, 0.25);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = themeInfo.accent;
-    ctx.font = `500 22px ${FONT_SANS}`;
-    ctx.fillText('THE WEDDING OF', x + w / 2, y + h * 0.32);
-
-    ctx.fillStyle = themeInfo.ink;
-    ctx.font = `italic 600 76px ${FONT_SERIF}`;
-    ctx.fillText('Rania', x + w / 2, y + h * 0.43);
-    ctx.font = `400 36px ${FONT_SERIF}`;
-    ctx.fillStyle = themeInfo.accent;
-    ctx.fillText('&', x + w / 2, y + h * 0.495);
-    ctx.fillStyle = themeInfo.ink;
-    ctx.font = `italic 600 76px ${FONT_SERIF}`;
-    ctx.fillText('Bagas', x + w / 2, y + h * 0.58);
-
-    drawHairlineDivider(ctx, x + w / 2, y + h * 0.65, 160, 0.65);
-
-    ctx.fillStyle = themeInfo.ink;
-    ctx.globalAlpha = 0.78;
-    ctx.font = `500 24px ${FONT_SANS}`;
-    ctx.fillText('SABTU · 18 JULI 2027', x + w / 2, y + h * 0.705);
-    ctx.globalAlpha = 1;
-  }
-
-  // Bottom theme label bar
-  ctx.textAlign = 'left';
-  ctx.fillStyle = BRAND_COLORS.goldBright;
+  // Subtle top brand line
+  ctx.textAlign = 'center';
+  ctx.fillStyle = canvasTheme.accent;
   ctx.font = `600 22px ${FONT_SANS}`;
-  ctx.fillText(themeInfo.tier.toUpperCase(), x + 46, y + h - 98);
+  ctx.fillText('INVITEWITHFLUX', WIDTH / 2, 108);
 
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `600 44px ${FONT_SERIF}`;
-  ctx.fillText(themeInfo.name, x + 46, y + h - 46);
+  // Scene Heading
+  const headIn = easeOutCubic(segmentProgress(time, start + 0.1, start + 0.75));
+  ctx.fillStyle = canvasTheme.ink;
+  ctx.font = `600 62px ${FONT_SERIF}`;
+  ctx.fillText('Koleksi 10 Tema', WIDTH / 2, 186 + (1 - headIn) * 26);
 
-  ctx.restore();
+  ctx.fillStyle = canvasTheme.inkMuted;
+  ctx.font = `500 25px ${FONT_SANS}`;
+  ctx.fillText(
+    `Setiap tema hadir dengan 4–7 pilihan warna  ·  ${batchLabel}`,
+    WIDTH / 2,
+    236 + (1 - headIn) * 20
+  );
 
-  // Crisp outer rim
-  ctx.save();
-  drawRoundedRectPath(ctx, x, y, w, h, 36);
-  ctx.strokeStyle = 'rgba(240, 212, 132, 0.45)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  drawHairlineDivider(ctx, WIDTH / 2, 272, 200 * headIn, canvasTheme.accent, 0.5);
+
+  // 5 EQUAL full-width horizontal cards (zero bias toward any single theme)
+  const cardW = 928;
+  const cardH = 262;
+  const gap = 28;
+  const startY = 320;
+  const cardX = (WIDTH - cardW) / 2;
+
+  const sweepStart = start + 1.0;
+  const sweepEnd = end - 0.8;
+  const sweepProgress = segmentProgress(time, sweepStart, sweepEnd);
+
+  themes.forEach((theme, idx) => {
+    const enterStart = start + 0.25 + idx * 0.14;
+    const enterP = easeOutExpo(segmentProgress(time, enterStart, enterStart + 0.85));
+    const offsetX = (1 - enterP) * 280 * direction - exit * 120 * direction;
+
+    const y = startY + idx * (cardH + gap);
+
+    // Each card sweeps smoothly across ALL its real palettes with a subtle stagger
+    const paletteCount = theme.palettes.length;
+    const waveShift = idx * 0.08;
+    const localSweep = (sweepProgress * 1.18 + waveShift) % 1;
+    const rawIdx = Math.floor(clamp01(localSweep) * paletteCount);
+    const activeIdx = Math.min(paletteCount - 1, rawIdx);
+    const activePal = theme.palettes[activeIdx];
+
+    // Sliding selection ring position inside the color picker row
+    const exactPos = clamp01(sweepProgress * (paletteCount - 0.001) + idx * 0.45) % paletteCount;
+    const ringIndex = Math.min(
+      paletteCount - 1,
+      Math.max(0, Math.round(exactPos))
+    );
+    const displayPal = theme.palettes[ringIndex] || activePal;
+
+    ctx.save();
+    ctx.globalAlpha = sceneAlpha * clamp01(enterP);
+    ctx.translate(offsetX, 0);
+
+    // Soft elevated surface
+    ctx.save();
+    ctx.shadowColor = 'rgba(20, 18, 15, 0.09)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    drawRoundedRectPath(ctx, cardX, y, cardW, cardH, 26);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle colored hairline matching active palette
+    drawRoundedRectPath(ctx, cardX, y, cardW, cardH, 26);
+    ctx.strokeStyle = rgba(displayPal.hex, 0.42);
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Subtle tinted strip on left edge (soft background band, not thick stripe)
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, y, cardW, cardH, 26);
+    ctx.clip();
+    const tint = ctx.createLinearGradient(cardX, y, cardX + 340, y);
+    tint.addColorStop(0, rgba(displayPal.hex, 0.09));
+    tint.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = tint;
+    ctx.fillRect(cardX, y, 340, cardH);
+    ctx.restore();
+
+    // Left: miniature invitation screen matching REAL theme layout & active color
+    const miniW = 166;
+    const miniH = 218;
+    drawThemeMiniature(ctx, cardX + 24, y + 22, miniW, miniH, theme.id, displayPal);
+
+    // Right: clean editorial info + LIVE animated color picker
+    const tx = cardX + 228;
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#6B6459';
+    ctx.font = `600 20px ${FONT_SANS}`;
+    ctx.fillText(
+      `${theme.tier.toUpperCase()}   ·   ${paletteCount} PILIHAN WARNA`,
+      tx,
+      y + 62
+    );
+
+    ctx.fillStyle = '#191714';
+    ctx.font = `600 42px ${FONT_SERIF}`;
+    ctx.fillText(theme.name, tx, y + 114);
+
+    // Active color label synced to color picker
+    ctx.fillStyle = displayPal.hex === '#FFFFFF' ? '#141414' : displayPal.hex;
+    ctx.font = `600 24px ${FONT_SANS}`;
+    ctx.fillText(`Warna: ${displayPal.name}`, tx, y + 154);
+
+    // Interactive-looking Color Picker Swatch Row
+    const swatchR = 19;
+    const swatchStep = 56;
+    const swatchY = y + 206;
+    const swatchStartX = tx + swatchR;
+
+    theme.palettes.forEach((pal, pIdx) => {
+      const sx = swatchStartX + pIdx * swatchStep;
+      const isSelected = pIdx === ringIndex;
+
+      if (isSelected) {
+        // Animated outer focus ring
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, swatchY, swatchR + 8, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.hex === '#E5CFA8' || pal.hex === '#EFE8DB' ? '#8C6A2E' : pal.hex;
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Swatch dot
+      ctx.beginPath();
+      ctx.arc(sx, swatchY, isSelected ? swatchR + 1.5 : swatchR - 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = pal.hex;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Tiny inner shine check on active swatch
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(sx, swatchY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.fill();
+      }
+    });
+
+    ctx.restore();
+  });
+
+  // Footer micro progress indicator for the 2-batch showcase
+  const footY = 1806;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = canvasTheme.inkMuted;
+  ctx.font = `500 22px ${FONT_SANS}`;
+  ctx.fillText('Warna dapat diganti sesuai selera & paket pilihan', WIDTH / 2, footY);
+
   ctx.restore();
 }
 
-function renderAdFrame(ctx, time, config, images) {
-  const { handle, website, tagline } = config;
-
-  // Dynamic background glow shift across time
-  const glowX = 0.5 + Math.sin(time * 0.45) * 0.14;
-  const glowY = 0.34 + Math.cos(time * 0.32) * 0.1;
-  drawObsidianBackground(ctx, WIDTH, HEIGHT, glowX, glowY, 0.24);
-  drawParticles(ctx, time, 0.85);
-  drawEditorialBorder(ctx, WIDTH, HEIGHT, 46, 0.28);
-
-  // Subtle top brand bar on middle scenes
-  if (time >= 5.2 && time < 34.4) {
-    const barAlpha = Math.min(segmentProgress(time, 5.2, 6), 1 - segmentProgress(time, 33.8, 34.4));
-    ctx.save();
-    ctx.globalAlpha = barAlpha;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(240, 212, 132, 0.8)';
-    ctx.font = `600 24px ${FONT_SANS}`;
-    ctx.fillText('INVITEWITHFLUX', WIDTH / 2, 118);
-    ctx.restore();
-  }
+function renderAdFrame(ctx, time, config) {
+  const { handle, tagline } = config;
 
   // ─────────────────────────────────────────────
-  // SCENE 1 (0–5s): Hook + Envelope Morph
+  // SCENE 1 (0–4.8s): Hook — Bright Ivory Linen
   // ─────────────────────────────────────────────
-  if (time < 5.3) {
+  if (time < 5.0) {
+    const tTheme = ASSET_THEMES.ivory;
     const enter = easeOutExpo(segmentProgress(time, 0, 1.0));
-    const exit = easeInOutCubic(segmentProgress(time, 4.5, 5.3));
-    const alpha = (1 - exit);
+    const exit = easeInOutCubic(segmentProgress(time, 4.2, 4.95));
+    const alpha = 1 - exit;
 
     ctx.save();
+    drawThemedBackground(ctx, WIDTH, HEIGHT, tTheme, 0.5, 0.34);
+    drawParticles(ctx, time, tTheme.accentAlt, 0.55 * alpha);
+    drawThemedBorder(ctx, WIDTH, HEIGHT, tTheme, 46);
+
     ctx.globalAlpha = alpha;
+    drawSunburst(ctx, WIDTH / 2, 740, 420, 24, time * 0.16, tTheme.accentAlt, 0.16 * enter);
 
-    // Animated sunburst rotating behind envelope
-    drawSunburst(ctx, WIDTH / 2, 760, 420, 24, time * 0.16, 0.12 * enter);
-
-    // Morphing circle -> rounded diamond ring
-    const ringScale = lerp(0.4, 1.0, enter) * (1 + exit * 0.8);
+    const ringScale = lerp(0.45, 1.0, enter) * (1 + exit * 0.4);
     ctx.save();
-    ctx.translate(WIDTH / 2, 760);
+    ctx.translate(WIDTH / 2, 740);
     ctx.scale(ringScale, ringScale);
-    ctx.rotate(lerp(0, Math.PI / 4, easeInOutQuart(segmentProgress(time, 1.4, 3.0))));
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+    ctx.rotate(lerp(0, Math.PI / 4, easeInOutQuart(segmentProgress(time, 1.3, 2.8))));
+    ctx.strokeStyle = rgba(tTheme.accent, 0.32);
     ctx.lineWidth = 3;
-    drawRoundedRectPath(ctx, -180, -180, 360, 360, lerp(180, 32, segmentProgress(time, 1.4, 3.0)));
+    drawRoundedRectPath(ctx, -180, -180, 360, 360, lerp(180, 30, segmentProgress(time, 1.3, 2.8)));
     ctx.stroke();
     ctx.restore();
 
-    // Central envelope lifts its flap as hook reveals
-    const flapOpen = easeInOutCubic(segmentProgress(time, 1.6, 2.9));
-    drawFluxEmblem(ctx, WIDTH / 2, 760 - exit * 80, lerp(210, 280, enter), {
+    const flapOpen = easeInOutCubic(segmentProgress(time, 1.5, 2.8));
+    drawFluxEmblem(ctx, WIDTH / 2, 740 - exit * 70, lerp(210, 280, enter), {
+      dark: false,
       drawFrame: false,
+      strokeColor: tTheme.accent,
+      brightColor: tTheme.accentAlt,
+      fillColor: tTheme.bgMid,
       flapOpen,
-      crestScale: easeOutBack(segmentProgress(time, 0.3, 1.1)),
+      crestScale: easeOutBack(segmentProgress(time, 0.25, 1.05)),
       alpha,
     });
 
-    // Kinetic headline
-    const line1 = easeOutCubic(segmentProgress(time, 0.5, 1.3));
-    const line2 = easeOutCubic(segmentProgress(time, 1.1, 1.9));
-    const sub = easeOutCubic(segmentProgress(time, 2.2, 3.0));
+    const line1 = easeOutCubic(segmentProgress(time, 0.4, 1.1));
+    const line2 = easeOutCubic(segmentProgress(time, 0.9, 1.7));
+    const sub = easeOutCubic(segmentProgress(time, 1.9, 2.7));
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `600 28px ${FONT_SANS}`;
+    ctx.fillStyle = tTheme.accentAlt;
+    ctx.font = `600 26px ${FONT_SANS}`;
     ctx.globalAlpha = alpha * line1;
-    ctx.fillText('UNDANGAN PERNIKAHAN DIGITAL', WIDTH / 2, 1080 + (1 - line1) * 40);
+    ctx.fillText('UNDANGAN PERNIKAHAN DIGITAL', WIDTH / 2, 1070 + (1 - line1) * 34);
 
-    ctx.fillStyle = BRAND_COLORS.ivory;
-    ctx.font = `600 78px ${FONT_SERIF}`;
+    ctx.fillStyle = tTheme.ink;
+    ctx.font = `600 76px ${FONT_SERIF}`;
     ctx.globalAlpha = alpha * line2;
     const hookLines = wrapCanvasText(ctx, 'Masih pakai undangan yang kaku & biasa?', 880);
     hookLines.forEach((ln, idx) => {
-      ctx.fillText(ln, WIDTH / 2, 1190 + idx * 96 + (1 - line2) * 50);
+      ctx.fillText(ln, WIDTH / 2, 1180 + idx * 94 + (1 - line2) * 44);
     });
 
-    drawHairlineDivider(ctx, WIDTH / 2, 1415, 170 * sub, 0.6 * alpha);
+    drawHairlineDivider(ctx, WIDTH / 2, 1405, 180 * sub, tTheme.accentAlt, 0.65 * alpha);
 
-    ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-    ctx.font = `500 34px ${FONT_SANS}`;
+    ctx.fillStyle = tTheme.inkMuted;
+    ctx.font = `500 32px ${FONT_SANS}`;
     ctx.globalAlpha = alpha * sub;
-    ctx.fillText('Saatnya tampil lebih berkelas.', WIDTH / 2, 1495 + (1 - sub) * 28);
+    ctx.fillText('Saatnya tampil lebih berkelas.', WIDTH / 2, 1485 + (1 - sub) * 26);
 
     ctx.restore();
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 2 (5–10s): Brand Reveal
+  // SCENE 2 (4.8–9.2s): Brand Reveal — Obsidian Gold
   // ─────────────────────────────────────────────
-  if (time >= 4.7 && time < 10.3) {
-    const enter = easeOutExpo(segmentProgress(time, 4.9, 6.0));
-    const exit = easeInOutCubic(segmentProgress(time, 9.5, 10.3));
-    const alpha = Math.min(segmentProgress(time, 4.7, 5.4), 1 - exit);
+  if (time >= 4.6 && time < 9.5) {
+    const tTheme = ASSET_THEMES.obsidian;
+    const enter = easeOutExpo(segmentProgress(time, 4.9, 5.9));
+    const fadeIn = segmentProgress(time, 4.6, 5.1);
+    const exit = easeInOutCubic(segmentProgress(time, 8.7, 9.5));
+    const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
     ctx.globalAlpha = alpha;
+    drawThemedBackground(ctx, WIDTH, HEIGHT, tTheme, 0.5, 0.40);
+    drawParticles(ctx, time, tTheme.accent, 0.72);
+    drawThemedBorder(ctx, WIDTH, HEIGHT, tTheme, 46);
 
-    // Expanding concentric crest rings
     for (let i = 0; i < 3; i++) {
-      const rp = segmentProgress(time, 5.0 + i * 0.25, 7.6 + i * 0.25);
+      const rp = segmentProgress(time, 4.9 + i * 0.25, 7.2 + i * 0.25);
       ctx.beginPath();
-      ctx.arc(WIDTH / 2, 820, lerp(110, 480 + i * 90, easeOutCubic(rp)), 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(212, 175, 55, ${(1 - rp) * 0.35})`;
+      ctx.arc(WIDTH / 2, 810, lerp(110, 480 + i * 90, easeOutCubic(rp)), 0, Math.PI * 2);
+      ctx.strokeStyle = rgba(tTheme.accent, (1 - rp) * 0.35);
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
 
-    drawFluxEmblem(ctx, WIDTH / 2, 820 - exit * 70, lerp(160, 260, enter), {
+    drawFluxEmblem(ctx, WIDTH / 2, 810 - exit * 60, lerp(165, 255, enter), {
+      dark: true,
       drawFrame: true,
       alpha,
     });
 
     ctx.textAlign = 'center';
-    const wordIn = easeOutCubic(segmentProgress(time, 5.6, 6.6));
+    const wordIn = easeOutCubic(segmentProgress(time, 5.5, 6.4));
     ctx.globalAlpha = alpha * wordIn;
-    ctx.fillStyle = BRAND_COLORS.ivory;
-    ctx.font = `600 94px ${FONT_SERIF}`;
-    ctx.fillText('InviteWith', WIDTH / 2 - 110, 1110 + (1 - wordIn) * 40);
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `italic 600 94px ${FONT_SERIF}`;
-    ctx.fillText('Flux', WIDTH / 2 + 215, 1110 + (1 - wordIn) * 40);
+    ctx.fillStyle = tTheme.ink;
+    ctx.font = `600 92px ${FONT_SERIF}`;
+    ctx.fillText('InviteWith', WIDTH / 2 - 108, 1102 + (1 - wordIn) * 34);
+    ctx.fillStyle = tTheme.accent;
+    ctx.font = `italic 600 92px ${FONT_SERIF}`;
+    ctx.fillText('Flux', WIDTH / 2 + 214, 1102 + (1 - wordIn) * 34);
 
-    const tagIn = easeOutCubic(segmentProgress(time, 6.4, 7.4));
+    const tagIn = easeOutCubic(segmentProgress(time, 6.1, 7.0));
     ctx.globalAlpha = alpha * tagIn;
-    drawHairlineDivider(ctx, WIDTH / 2, 1170, 220 * tagIn, 0.7);
-    ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-    ctx.font = `500 34px ${FONT_SANS}`;
-    const subLines = wrapCanvasText(ctx, tagline || 'Koleksi undangan digital modern dari Flux Collective', 820);
+    drawHairlineDivider(ctx, WIDTH / 2, 1162, 220 * tagIn, tTheme.accent, 0.7);
+    ctx.fillStyle = tTheme.inkMuted;
+    ctx.font = `500 32px ${FONT_SANS}`;
+    const subLines = wrapCanvasText(
+      ctx,
+      tagline || 'Koleksi undangan digital modern dari Flux Collective',
+      820
+    );
     subLines.forEach((ln, idx) => {
-      ctx.fillText(ln, WIDTH / 2, 1250 + idx * 52);
+      ctx.fillText(ln, WIDTH / 2, 1240 + idx * 48);
     });
 
-    // Metric line (zero-pill editorial style)
-    const metIn = easeOutCubic(segmentProgress(time, 7.4, 8.2));
+    const metIn = easeOutCubic(segmentProgress(time, 7.0, 7.8));
     ctx.globalAlpha = alpha * metIn;
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `600 28px ${FONT_SANS}`;
-    ctx.fillText('10 TEMA EKSKLUSIF   ·   40+ PALET WARNA', WIDTH / 2, 1440);
+    ctx.fillStyle = tTheme.accent;
+    ctx.font = `600 26px ${FONT_SANS}`;
+    ctx.fillText('10 PILIHAN TEMA   ·   40+ PALET WARNA', WIDTH / 2, 1420);
 
     ctx.restore();
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 3 (10–18s): Morphing Theme Showcase
+  // SCENE 3A (9.2–17.6s): Themes 1–5 — Paper Editorial
   // ─────────────────────────────────────────────
-  if (time >= 9.8 && time < 18.4) {
-    const exit = easeInOutCubic(segmentProgress(time, 17.6, 18.4));
-    const headIn = easeOutCubic(segmentProgress(time, 10.0, 10.8));
-    const sceneAlpha = Math.min(segmentProgress(time, 9.8, 10.4), 1 - exit);
+  if (time >= 9.0 && time < 17.8) {
+    drawThemeBatchScene(
+      ctx,
+      time,
+      9.2,
+      17.6,
+      THEME_SHOWCASE_DATA.slice(0, 5),
+      ASSET_THEMES.paper,
+      1, // enter from right->left
+      'Bagian 1 dari 2'
+    );
+  }
+
+  // ─────────────────────────────────────────────
+  // SCENE 3B (17.6–26.0s): Themes 6–10 — Coastal Mist
+  // ─────────────────────────────────────────────
+  if (time >= 17.4 && time < 26.2) {
+    drawThemeBatchScene(
+      ctx,
+      time,
+      17.6,
+      26.0,
+      THEME_SHOWCASE_DATA.slice(5, 10),
+      ASSET_THEMES.coastal,
+      -1, // enter from opposite direction!
+      'Bagian 2 dari 2'
+    );
+  }
+
+  // ─────────────────────────────────────────────
+  // SCENE 4 (26.0–31.8s): Core Features — Warm Gold Canvas
+  // ─────────────────────────────────────────────
+  if (time >= 25.8 && time < 32.1) {
+    const fadeIn = segmentProgress(time, 25.8, 26.35);
+    const exit = easeInOutCubic(segmentProgress(time, 31.3, 32.1));
+    const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
-    ctx.globalAlpha = sceneAlpha;
+    ctx.globalAlpha = alpha;
+    drawThemedBackground(ctx, WIDTH, HEIGHT, GOLD_CANVAS_THEME, 0.5, 0.25);
+    drawParticles(ctx, time, '#FFFFFF', 0.45);
+    drawThemedBorder(ctx, WIDTH, HEIGHT, GOLD_CANVAS_THEME, 44);
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `600 26px ${FONT_SANS}`;
-    ctx.fillText('PILIH GAYA PERNIKAHANMU', WIDTH / 2, 260 + (1 - headIn) * 30);
-    ctx.fillStyle = BRAND_COLORS.ivory;
+    ctx.fillStyle = GOLD_CANVAS_THEME.accent;
+    ctx.font = `600 24px ${FONT_SANS}`;
+    ctx.fillText('FITUR LENGKAP & PRAKTIS', WIDTH / 2, 265);
+
+    ctx.fillStyle = GOLD_CANVAS_THEME.ink;
     ctx.font = `600 66px ${FONT_SERIF}`;
-    ctx.fillText('10 Tema Kurasi', WIDTH / 2, 340 + (1 - headIn) * 30);
-
-    const showcaseThemes = [
-      {
-        name: 'Luxury Dark',
-        tier: 'Basic',
-        bg: '#141210',
-        bg2: '#070605',
-        accent: '#D4AF37',
-        ink: '#FAF6EE',
-        img: null,
-      },
-      {
-        name: 'Paper Minimal',
-        tier: 'Basic',
-        bg: '#F4F1EC',
-        bg2: '#E6E0D6',
-        accent: '#141414',
-        ink: '#141414',
-        img: images.paper,
-      },
-      {
-        name: 'Coastal Linen',
-        tier: 'Premium',
-        bg: '#245675',
-        bg2: '#133144',
-        accent: '#F5EEDC',
-        ink: '#FFFFFF',
-        img: images.coastal,
-      },
-      {
-        name: 'Deco Atelier',
-        tier: 'Exclusive',
-        bg: '#0D3B40',
-        bg2: '#071F22',
-        accent: '#E5C675',
-        ink: '#FAF6EE',
-        img: images.deco,
-      },
-    ];
-
-    const slotDuration = 1.9;
-    const localT = clamp01((time - 10.2) / (slotDuration * showcaseThemes.length)) * showcaseThemes.length;
-
-    const cardW = 680;
-    const cardH = 980;
-    const baseY = 440;
-
-    showcaseThemes.forEach((th, idx) => {
-      const dist = localT - idx;
-      if (dist < -1.1 || dist > 1.2) return;
-
-      const slideX = WIDTH / 2 - cardW / 2 - dist * 580;
-      const scale = 1 - Math.min(0.24, Math.abs(dist) * 0.2);
-      const tilt = -dist * 0.055;
-      const alpha = clamp01(1 - Math.abs(dist) * 0.9);
-      const cardProgress = clamp01((time - (10.2 + idx * slotDuration)) / slotDuration);
-
-      ctx.save();
-      ctx.globalAlpha = sceneAlpha * alpha;
-      ctx.translate(slideX + cardW / 2, baseY + cardH / 2);
-      ctx.rotate(tilt);
-      ctx.scale(scale, scale);
-      drawThemeCardVisual(ctx, -cardW / 2, -cardH / 2, cardW, cardH, th, th.img, cardProgress);
-      ctx.restore();
-    });
-
-    // Minimalist slide progress bar
-    const barW = 520;
-    const barX = (WIDTH - barW) / 2;
-    const barY = 1525;
-    ctx.fillStyle = 'rgba(255,255,255,0.16)';
-    drawRoundedRectPath(ctx, barX, barY, barW, 8, 4);
-    ctx.fill();
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    drawRoundedRectPath(ctx, barX, barY, barW * clamp01((time - 10.2) / 7.6), 8, 4);
-    ctx.fill();
-
-    ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-    ctx.font = `500 28px ${FONT_SANS}`;
-    ctx.fillText('Tersedia juga Heritage, Velvet Noir, Botanical & lainnya', WIDTH / 2, 1605);
-
-    ctx.restore();
-  }
-
-  // ─────────────────────────────────────────────
-  // SCENE 4 (18–25s): Core Interactive Features
-  // ─────────────────────────────────────────────
-  if (time >= 17.9 && time < 25.4) {
-    const exit = easeInOutCubic(segmentProgress(time, 24.6, 25.4));
-    const sceneAlpha = Math.min(segmentProgress(time, 17.9, 18.5), 1 - exit);
-
-    ctx.save();
-    ctx.globalAlpha = sceneAlpha;
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `600 26px ${FONT_SANS}`;
-    ctx.fillText('FITUR LENGKAP & INTERAKTIF', WIDTH / 2, 310);
-
-    ctx.fillStyle = BRAND_COLORS.ivory;
-    ctx.font = `600 64px ${FONT_SERIF}`;
-    ctx.fillText('Semua yang Kamu Butuh', WIDTH / 2, 395);
+    ctx.fillText('Semua yang Kamu Butuh', WIDTH / 2, 348);
+    drawHairlineDivider(ctx, WIDTH / 2, 396, 180, GOLD_CANVAS_THEME.accent, 0.5);
 
     const features = [
-      { num: '01', title: 'Sapa Nama Tamu Personal', desc: 'Setiap link menyapa nama tamu otomatis di undangan & WA.' },
-      { num: '02', title: 'RSVP & Buku Tamu Real-time', desc: 'Pantau kehadiran tamu, ucapan doa, dan ekspor CSV/PDF.' },
-      { num: '03', title: 'Kado Digital & QRIS', desc: 'Multi-rekening, salin nomor sekali ketuk, hingga kado fisik.' },
-      { num: '04', title: 'Magic Edit 24 Jam', desc: 'Revisi jadwal, teks, atau foto sendiri tanpa menunggu admin.' },
+      { num: '01', title: 'Sapa Nama Tamu Personal', desc: 'Setiap link otomatis menyapa nama tamu di undangan & pesan WA.' },
+      { num: '02', title: 'RSVP & Buku Tamu Real-time', desc: 'Pantau konfirmasi hadir, ucapan doa, dan ekspor ke CSV/PDF.' },
+      { num: '03', title: 'Kado Digital & QRIS', desc: 'Multi-rekening, salin nomor sekali ketuk, hingga alamat kado fisik.' },
+      { num: '04', title: 'Magic Edit 24 Jam', desc: 'Ubah jadwal, teks, atau foto sendiri tanpa menunggu balasan admin.' },
     ];
 
     features.forEach((feat, i) => {
-      const p = easeOutExpo(segmentProgress(time, 18.4 + i * 1.1, 19.3 + i * 1.1));
-      const y = 550 + i * 245 + (1 - p) * 56;
-      const cardX = 110;
-      const cardW = WIDTH - 220;
+      const p = easeOutExpo(segmentProgress(time, 26.3 + i * 0.65, 27.1 + i * 0.65));
+      const y = 480 + i * 278 + (1 - p) * 52;
+      const cardX = 96;
+      const cardW = WIDTH - 192;
 
       ctx.save();
-      ctx.globalAlpha = sceneAlpha * p;
-
-      drawRoundedRectPath(ctx, cardX, y, cardW, 196, 28);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+      ctx.globalAlpha = alpha * p;
+      drawRoundedRectPath(ctx, cardX, y, cardW, 224, 28);
+      ctx.fillStyle = GOLD_CANVAS_THEME.surface;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
+      ctx.strokeStyle = GOLD_CANVAS_THEME.border;
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Index number
       ctx.textAlign = 'left';
-      ctx.fillStyle = BRAND_COLORS.goldBright;
-      ctx.font = `600 44px ${FONT_SERIF}`;
-      ctx.fillText(feat.num, cardX + 46, y + 84);
+      ctx.fillStyle = GOLD_CANVAS_THEME.accent;
+      ctx.font = `600 48px ${FONT_SERIF}`;
+      ctx.fillText(feat.num, cardX + 46, y + 92);
 
-      ctx.fillStyle = BRAND_COLORS.ivory;
-      ctx.font = `600 36px ${FONT_SERIF}`;
-      ctx.fillText(feat.title, cardX + 136, y + 82);
+      ctx.fillStyle = GOLD_CANVAS_THEME.ink;
+      ctx.font = `600 38px ${FONT_SERIF}`;
+      ctx.fillText(feat.title, cardX + 144, y + 90);
 
-      ctx.fillStyle = BRAND_COLORS.ivoryMuted;
-      ctx.font = `400 26px ${FONT_SANS}`;
-      const descLines = wrapCanvasText(ctx, feat.desc, cardW - 180);
+      ctx.fillStyle = GOLD_CANVAS_THEME.inkMuted;
+      ctx.font = `500 26px ${FONT_SANS}`;
+      const descLines = wrapCanvasText(ctx, feat.desc, cardW - 192);
       descLines.forEach((ln, idx) => {
-        ctx.fillText(ln, cardX + 136, y + 128 + idx * 36);
+        ctx.fillText(ln, cardX + 144, y + 138 + idx * 38);
       });
-
       ctx.restore();
     });
 
+    ctx.textAlign = 'center';
+    ctx.fillStyle = GOLD_CANVAS_THEME.inkMuted;
+    ctx.font = `600 24px ${FONT_SANS}`;
+    ctx.fillText('Rapi di HP tamu · Siap disebar dalam hitungan jam', WIDTH / 2, 1690);
     ctx.restore();
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 5 (25–31s): Transparent Pricing Reveal
+  // SCENE 5 (31.8–37.2s): Pricing — Marble & Teal Jewel
   // ─────────────────────────────────────────────
-  if (time >= 24.9 && time < 31.4) {
-    const exit = easeInOutCubic(segmentProgress(time, 30.6, 31.4));
-    const sceneAlpha = Math.min(segmentProgress(time, 24.9, 25.5), 1 - exit);
+  if (time >= 31.6 && time < 37.5) {
+    const fadeIn = segmentProgress(time, 31.6, 32.15);
+    const exit = easeInOutCubic(segmentProgress(time, 36.7, 37.5));
+    const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
-    ctx.globalAlpha = sceneAlpha;
+    ctx.globalAlpha = alpha;
+    drawThemedBackground(ctx, WIDTH, HEIGHT, TEAL_CANVAS_THEME, 0.5, 0.28);
+    drawParticles(ctx, time, '#F0D484', 0.45);
+    drawThemedBorder(ctx, WIDTH, HEIGHT, TEAL_CANVAS_THEME, 44);
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `600 26px ${FONT_SANS}`;
-    ctx.fillText('HARGA TRANSPARAN', WIDTH / 2, 300);
+    ctx.fillStyle = TEAL_CANVAS_THEME.accent;
+    ctx.font = `600 24px ${FONT_SANS}`;
+    ctx.fillText('HARGA TRANSPARAN · SEKALI BAYAR', WIDTH / 2, 270);
 
-    ctx.fillStyle = BRAND_COLORS.ivory;
+    ctx.fillStyle = TEAL_CANVAS_THEME.ink;
     ctx.font = `600 66px ${FONT_SERIF}`;
-    ctx.fillText('Mulai dari Rp 49.000', WIDTH / 2, 388);
+    ctx.fillText('Mulai dari Rp 49.000', WIDTH / 2, 358);
+    drawHairlineDivider(ctx, WIDTH / 2, 408, 190, TEAL_CANVAS_THEME.accent, 0.55);
 
     const tiers = [
       {
@@ -534,225 +579,230 @@ function renderAdFrame(ctx, time, config, images) {
     ];
 
     tiers.forEach((tier, i) => {
-      const p = easeOutBack(segmentProgress(time, 25.4 + i * 0.75, 26.2 + i * 0.75));
-      const x = 110;
-      const w = WIDTH - 220;
-      const h = tier.highlight ? 290 : 250;
-      const y = 520 + (i === 0 ? 0 : i === 1 ? 290 : 620) + (1 - p) * 60;
+      const p = easeOutBack(segmentProgress(time, 32.1 + i * 0.65, 32.9 + i * 0.65));
+      const x = 96;
+      const w = WIDTH - 192;
+      const h = tier.highlight ? 296 : 258;
+      const y = 490 + (i === 0 ? 0 : i === 1 ? 294 : 626) + (1 - p) * 56;
 
       ctx.save();
-      ctx.globalAlpha = sceneAlpha * clamp01(p);
-      drawRoundedRectPath(ctx, x, y, w, h, 32);
-      ctx.fillStyle = tier.highlight ? 'rgba(212, 175, 55, 0.14)' : 'rgba(255, 255, 255, 0.04)';
+      ctx.globalAlpha = alpha * clamp01(p);
+      drawRoundedRectPath(ctx, x, y, w, h, 30);
+      ctx.fillStyle = tier.highlight ? 'rgba(240, 212, 132, 0.14)' : TEAL_CANVAS_THEME.surface;
       ctx.fill();
-      ctx.strokeStyle = tier.highlight ? BRAND_COLORS.goldBright : 'rgba(212, 175, 55, 0.28)';
+      ctx.strokeStyle = tier.highlight ? '#F0D484' : TEAL_CANVAS_THEME.border;
       ctx.lineWidth = tier.highlight ? 3.5 : 2;
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = tier.highlight ? BRAND_COLORS.goldBright : BRAND_COLORS.ivoryMuted;
-      ctx.font = `600 24px ${FONT_SANS}`;
+      ctx.fillStyle = tier.highlight ? '#F0D484' : TEAL_CANVAS_THEME.inkMuted;
+      ctx.font = `600 23px ${FONT_SANS}`;
       ctx.fillText(
         tier.highlight ? `${tier.name.toUpperCase()}  ·  PALING DIMINATI` : tier.name.toUpperCase(),
         x + 52,
         y + 72
       );
 
-      ctx.fillStyle = BRAND_COLORS.ivory;
+      ctx.fillStyle = TEAL_CANVAS_THEME.ink;
       ctx.font = `600 66px ${FONT_SERIF}`;
-      ctx.fillText(tier.price, x + 52, y + 158);
+      ctx.fillText(tier.price, x + 52, y + 162);
 
-      // Strikethrough original price
-      const origX = x + 465;
-      ctx.fillStyle = BRAND_COLORS.stone;
+      const origX = x + 478;
+      ctx.fillStyle = 'rgba(198, 217, 218, 0.7)';
       ctx.font = `500 30px ${FONT_SANS}`;
-      ctx.fillText(tier.orig, origX, y + 148);
+      ctx.fillText(tier.orig, origX, y + 152);
       const origW = ctx.measureText(tier.orig).width;
-      ctx.strokeStyle = BRAND_COLORS.stone;
+      ctx.strokeStyle = 'rgba(198, 217, 218, 0.7)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(origX - 4, y + 138);
-      ctx.lineTo(origX + origW + 4, y + 138);
+      ctx.moveTo(origX - 4, y + 142);
+      ctx.lineTo(origX + origW + 4, y + 142);
       ctx.stroke();
 
-      ctx.fillStyle = BRAND_COLORS.ivoryMuted;
+      ctx.fillStyle = TEAL_CANVAS_THEME.inkMuted;
       ctx.font = `500 26px ${FONT_SANS}`;
-      ctx.fillText(tier.meta, x + 52, y + h - 48);
+      ctx.fillText(tier.meta, x + 52, y + h - 46);
       ctx.restore();
     });
 
-    ctx.fillStyle = BRAND_COLORS.stone;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = TEAL_CANVAS_THEME.inkMuted;
     ctx.font = `500 26px ${FONT_SANS}`;
-    ctx.fillText('Sekali bayar · Tanpa biaya tersembunyi', WIDTH / 2, 1560);
+    ctx.fillText('Tanpa biaya tersembunyi · Siap pakai langsung', WIDTH / 2, 1610);
     ctx.restore();
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 6 (31–34.5s): Big Kinetic Proof Line
+  // SCENE 6 (37.2–42.0s): Natural Editorial Closing — Obsidian Gold
+  // NO fake clickable button, NO .vercel.app URL!
   // ─────────────────────────────────────────────
-  if (time >= 30.9 && time < 34.8) {
-    const enter = easeOutExpo(segmentProgress(time, 31.1, 31.9));
-    const exit = easeInOutCubic(segmentProgress(time, 34.1, 34.8));
-    const sceneAlpha = Math.min(segmentProgress(time, 30.9, 31.5), 1 - exit);
+  if (time >= 37.0) {
+    const tTheme = ASSET_THEMES.obsidian;
+    const fadeIn = segmentProgress(time, 37.0, 37.65);
+    const enter = easeOutExpo(segmentProgress(time, 37.2, 38.3));
+    const msgIn = easeOutCubic(segmentProgress(time, 38.1, 39.0));
 
     ctx.save();
-    ctx.globalAlpha = sceneAlpha;
-    drawSunburst(ctx, WIDTH / 2, HEIGHT / 2 - 40, 560, 28, time * 0.22, 0.14);
+    ctx.globalAlpha = fadeIn;
+    drawThemedBackground(ctx, WIDTH, HEIGHT, tTheme, 0.5, 0.42);
+    drawParticles(ctx, time, tTheme.accent, 0.65);
+    drawThemedBorder(ctx, WIDTH, HEIGHT, tTheme, 46);
 
-    ctx.textAlign = 'center';
-    const items = [
-      { big: '10', label: 'Tema Eksklusif' },
-      { big: '40+', label: 'Palet Warna' },
-      { big: '24/7', label: 'Edit Mandiri' },
-    ];
-    items.forEach((it, idx) => {
-      const p = easeOutCubic(segmentProgress(time, 31.2 + idx * 0.35, 32.0 + idx * 0.35));
-      const y = 630 + idx * 280 + (1 - p) * 40;
-      ctx.globalAlpha = sceneAlpha * p;
-      ctx.fillStyle = BRAND_COLORS.goldBright;
-      ctx.font = `600 120px ${FONT_SERIF}`;
-      ctx.fillText(it.big, WIDTH / 2, y);
-      ctx.fillStyle = BRAND_COLORS.ivory;
-      ctx.font = `500 32px ${FONT_SANS}`;
-      ctx.fillText(it.label.toUpperCase(), WIDTH / 2, y + 54);
-    });
-
-    drawHairlineDivider(ctx, WIDTH / 2, 1425, 220 * enter, 0.65 * sceneAlpha);
-    ctx.restore();
-  }
-
-  // ─────────────────────────────────────────────
-  // SCENE 7 (34.5–38s): End Card CTA
-  // ─────────────────────────────────────────────
-  if (time >= 34.3) {
-    const enter = easeOutExpo(segmentProgress(time, 34.5, 35.6));
-    const alpha = segmentProgress(time, 34.3, 35.0);
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    drawSunburst(ctx, WIDTH / 2, 740, 480, 24, time * 0.14, 0.18 * enter);
-
+    drawSunburst(ctx, WIDTH / 2, 740, 480, 24, time * 0.14, tTheme.accent, 0.16 * enter);
     drawFluxEmblem(ctx, WIDTH / 2, 740, lerp(180, 250, enter), {
+      dark: true,
       drawFrame: true,
-      alpha,
+      alpha: fadeIn,
     });
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = BRAND_COLORS.ivory;
+    ctx.fillStyle = tTheme.ink;
     ctx.font = `600 84px ${FONT_SERIF}`;
-    ctx.fillText('InviteWithFlux', WIDTH / 2, 1020 + (1 - enter) * 35);
+    ctx.fillText('InviteWith', WIDTH / 2 - 98, 1020 + (1 - enter) * 32);
+    ctx.fillStyle = tTheme.accent;
+    ctx.font = `italic 600 84px ${FONT_SERIF}`;
+    ctx.fillText('Flux', WIDTH / 2 + 196, 1020 + (1 - enter) * 32);
 
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `500 34px ${FONT_SANS}`;
-    ctx.fillText('Buat undangan impianmu sekarang', WIDTH / 2, 1098);
+    ctx.fillStyle = tTheme.inkMuted;
+    ctx.font = `500 28px ${FONT_SANS}`;
+    ctx.fillText('Undangan Pernikahan Digital', WIDTH / 2, 1086);
 
-    // High-contrast CTA bar
-    const btnW = 680;
-    const btnH = 112;
-    const btnX = (WIDTH - btnW) / 2;
-    const btnY = 1220;
-    const pulse = 1 + Math.sin(time * 4.5) * 0.018;
-    ctx.save();
-    ctx.translate(WIDTH / 2, btnY + btnH / 2);
-    ctx.scale(pulse, pulse);
-    drawRoundedRectPath(ctx, -btnW / 2, -btnH / 2, btnW, btnH, 56);
-    ctx.fillStyle = BRAND_COLORS.gold;
-    ctx.fill();
-    ctx.fillStyle = BRAND_COLORS.obsidian;
-    ctx.font = `700 32px ${FONT_SANS}`;
-    ctx.fillText('LIHAT 10 DEMO LIVE', 0, 11);
-    ctx.restore();
+    drawHairlineDivider(ctx, WIDTH / 2, 1170, 200 * msgIn, tTheme.accent, 0.6);
 
-    drawHairlineDivider(ctx, WIDTH / 2, 1430, 200, 0.5);
+    // Natural spoken/editorial invitation — NO button box!
+    ctx.globalAlpha = fadeIn * msgIn;
+    ctx.fillStyle = tTheme.ink;
+    ctx.font = `500 44px ${FONT_SERIF}`;
+    const ctaLines = wrapCanvasText(
+      ctx,
+      'Cek link di bio atau DM kami untuk melihat semua demonya',
+      780
+    );
+    ctaLines.forEach((ln, idx) => {
+      ctx.fillText(ln, WIDTH / 2, 1272 + idx * 62);
+    });
 
-    ctx.fillStyle = BRAND_COLORS.ivory;
-    ctx.font = `600 34px ${FONT_SANS}`;
-    ctx.fillText(website || 'invitewithflux.vercel.app', WIDTH / 2, 1505);
+    ctx.fillStyle = tTheme.accent;
+    ctx.font = `600 38px ${FONT_SANS}`;
+    ctx.fillText(handle || '@invitewithflux', WIDTH / 2, 1485);
 
-    ctx.fillStyle = BRAND_COLORS.goldBright;
-    ctx.font = `500 30px ${FONT_SANS}`;
-    ctx.fillText(handle || '@invitewithflux', WIDTH / 2, 1565);
+    ctx.fillStyle = 'rgba(207, 198, 180, 0.7)';
+    ctx.font = `500 24px ${FONT_SANS}`;
+    ctx.fillText('FLUX COLLECTIVE', WIDTH / 2, 1546);
 
     ctx.restore();
   }
 }
 
-// Gentle copyright-safe ambient wedding piano/pad synth for WebM export
-function startAmbientTrack(audioCtx, destination) {
-  const master = audioCtx.createGain();
-  master.gain.value = 0.0001;
-  master.connect(destination);
+// Offline frame-by-frame H.264 MP4 export using WebCodecs + mp4-muxer
+async function exportCanvasToMp4({ canvas, config, onProgress }) {
+  const { Muxer, ArrayBufferTarget } = await import('mp4-muxer');
 
-  const now = audioCtx.currentTime;
-  master.gain.linearRampToValueAtTime(0.16, now + 1.5);
-  master.gain.setValueAtTime(0.16, now + TOTAL_DURATION - 2.2);
-  master.gain.linearRampToValueAtTime(0.0001, now + TOTAL_DURATION);
-
-  const chords = [
-    [261.63, 329.63, 392.0, 493.88], // Cmaj7
-    [220.0, 261.63, 329.63, 392.0], // Am7
-    [174.61, 220.0, 261.63, 329.63], // Fmaj7
-    [196.0, 246.94, 293.66, 392.0], // G6
-  ];
-
-  const oscillators = [];
-  const chordDur = 4.75;
-  const totalChords = Math.ceil(TOTAL_DURATION / chordDur);
-
-  for (let c = 0; c < totalChords; c++) {
-    const t0 = now + c * chordDur;
-    const notes = chords[c % chords.length];
-    notes.forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = idx === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(freq, t0);
-
-      const noteStart = t0 + idx * 0.14;
-      gain.gain.setValueAtTime(0.0001, noteStart);
-      gain.gain.linearRampToValueAtTime(idx === 0 ? 0.22 : 0.14, noteStart + 0.55);
-      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + chordDur + 0.2);
-
-      osc.connect(gain);
-      gain.connect(master);
-      osc.start(noteStart);
-      osc.stop(t0 + chordDur + 0.25);
-      oscillators.push(osc);
-    });
+  const codecsToTry = ['avc1.640028', 'avc1.4d002a', 'avc1.42001f'];
+  let chosenCodec = null;
+  for (const codec of codecsToTry) {
+    try {
+      const support = await VideoEncoder.isConfigSupported({
+        codec,
+        width: WIDTH,
+        height: HEIGHT,
+        bitrate: 6_500_000,
+        framerate: FPS,
+      });
+      if (support.supported) {
+        chosenCodec = codec;
+        break;
+      }
+    } catch {
+      // Try next profile
+    }
+  }
+  if (!chosenCodec) {
+    throw new Error('Browser ini tidak mendukung encoding MP4 H.264 secara langsung.');
   }
 
-  return () => {
-    try {
-      oscillators.forEach((osc) => osc.stop());
-    } catch {
-      // Already stopped
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({
+    target,
+    video: {
+      codec: 'avc',
+      width: WIDTH,
+      height: HEIGHT,
+    },
+    fastStart: 'in-memory',
+  });
+
+  let encodeError = null;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: (err) => {
+      encodeError = err;
+    },
+  });
+
+  encoder.configure({
+    codec: chosenCodec,
+    width: WIDTH,
+    height: HEIGHT,
+    bitrate: 6_500_000,
+    framerate: FPS,
+  });
+
+  const ctx = canvas.getContext('2d');
+  const totalFrames = Math.round(TOTAL_DURATION * FPS);
+  const frameDurationUs = Math.round(1_000_000 / FPS);
+
+  for (let i = 0; i < totalFrames; i++) {
+    if (encodeError) throw encodeError;
+    const time = i / FPS;
+    renderAdFrame(ctx, time, config);
+
+    const frame = new VideoFrame(canvas, {
+      timestamp: i * frameDurationUs,
+      duration: frameDurationUs,
+    });
+    encoder.encode(frame, { keyFrame: i % (FPS * 2) === 0 });
+    frame.close();
+
+    // Prevent encoder queue overflow on slower devices
+    if (encoder.encodeQueueSize > 8) {
+      await new Promise((resolve) => {
+        const check = () => {
+          if (encoder.encodeQueueSize <= 4) resolve();
+          else setTimeout(check, 10);
+        };
+        check();
+      });
     }
-    try {
-      audioCtx.close();
-    } catch {
-      // Ignore
+
+    if (i % 15 === 0 || i === totalFrames - 1) {
+      onProgress(Math.round(((i + 1) / totalFrames) * 100), time);
+      await new Promise((resolve) => setTimeout(resolve, 0));
     }
-  };
+  }
+
+  await encoder.flush();
+  encoder.close();
+  muxer.finalize();
+
+  return new Blob([target.buffer], { type: 'video/mp4' });
 }
 
 export default function AdVideoStudio() {
   const canvasRef = useRef(null);
   const rafRef = useRef(null);
   const playStartRef = useRef(null);
-  const timeRef = useRef(0);
-  const imagesRef = useRef({ paper: null, coastal: null, deco: null });
+  const timeRef = useRef(12.2);
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
+  const [currentTime, setCurrentTime] = useState(12.2);
   const [isExporting, setIsExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
   const [exportStatus, setExportStatus] = useState('');
-  const [includeAudio, setIncludeAudio] = useState(true);
   const [ready, setReady] = useState(false);
 
   const [config, setConfig] = useState({
     handle: '@invitewithflux',
-    website: 'invitewithflux.vercel.app',
     tagline: 'Koleksi undangan digital modern dari Flux Collective',
   });
 
@@ -762,41 +812,30 @@ export default function AdVideoStudio() {
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      renderAdFrame(ctx, t, config, imagesRef.current);
+      renderAdFrame(ctx, t, config);
     },
     [config]
   );
 
-  // Load brand fonts and same-origin theme images once
   useEffect(() => {
     let active = true;
     (async () => {
       await ensureBrandFonts();
-      const [paper, coastal, deco] = await Promise.all([
-        loadSameOriginImage('/assets/images/themes/paper-minimal.jpg'),
-        loadSameOriginImage('/assets/images/themes/coastal-linen.jpg'),
-        loadSameOriginImage('/assets/images/themes/deco-atelier.jpg'),
-      ]);
       if (!active) return;
-      imagesRef.current = { paper, coastal, deco };
       setReady(true);
-      drawFrame(1.9);
-      timeRef.current = 1.9;
-      setCurrentTime(1.9);
+      drawFrame(timeRef.current);
     })();
     return () => {
       active = false;
     };
   }, [drawFrame]);
 
-  // Redraw when config changes while paused
   useEffect(() => {
     if (!isPlaying && !isExporting && ready) {
       drawFrame(timeRef.current);
     }
   }, [config, isPlaying, isExporting, ready, drawFrame]);
 
-  // Playback loop
   useEffect(() => {
     if (!isPlaying || isExporting) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -846,86 +885,68 @@ export default function AdVideoStudio() {
     }
   };
 
-  const handleExportVideo = async () => {
+  const handleExportMp4 = async () => {
     if (isExporting || !canvasRef.current) return;
-    if (typeof MediaRecorder === 'undefined') {
-      setExportStatus('Browser ini belum mendukung perekaman video otomatis. Gunakan Chrome atau Edge terbaru.');
-      return;
-    }
-
     setIsPlaying(false);
     setIsExporting(true);
     setExportProgress(0);
-    setExportStatus('Menyiapkan perekaman 1080×1920…');
+    setExportStatus('Merender frame-per-frame ke MP4 (1080 × 1920, 30 fps)…');
 
-    let stopAudio = null;
     try {
-      const canvas = canvasRef.current;
-      const stream = canvas.captureStream(30);
-
-      if (includeAudio) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          const audioCtx = new AudioCtx();
-          const dest = audioCtx.createMediaStreamDestination();
-          stopAudio = startAmbientTrack(audioCtx, dest);
-          dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
-        }
+      let blob;
+      if (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined') {
+        blob = await exportCanvasToMp4({
+          canvas: canvasRef.current,
+          config,
+          onProgress: (pct, t) => {
+            setExportProgress(pct);
+            setCurrentTime(t);
+          },
+        });
+      } else if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('video/mp4')) {
+        setExportStatus('Merekam ke MP4 via MediaRecorder… jangan tutup tab ini.');
+        const stream = canvasRef.current.captureStream(FPS);
+        const recorder = new MediaRecorder(stream, {
+          mimeType: 'video/mp4',
+          videoBitsPerSecond: 6_000_000,
+        });
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        const done = new Promise((res) => {
+          recorder.onstop = res;
+        });
+        recorder.start(250);
+        const startPerf = performance.now();
+        await new Promise((resolve) => {
+          const step = (now) => {
+            const elapsed = (now - startPerf) / 1000;
+            const t = Math.min(TOTAL_DURATION, elapsed);
+            drawFrame(t);
+            setCurrentTime(t);
+            setExportProgress(Math.round((t / TOTAL_DURATION) * 100));
+            if (elapsed < TOTAL_DURATION) requestAnimationFrame(step);
+            else resolve();
+          };
+          requestAnimationFrame(step);
+        });
+        recorder.stop();
+        await done;
+        blob = new Blob(chunks, { type: 'video/mp4' });
+      } else {
+        throw new Error(
+          'Browser ini belum mendukung ekspor MP4 langsung. Silakan buka halaman ini di Google Chrome atau Edge versi terbaru di laptop/desktop.'
+        );
       }
 
-      const mimeCandidates = [
-        'video/webm;codecs=vp9,opus',
-        'video/webm;codecs=vp8,opus',
-        'video/webm',
-      ];
-      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
-      const recorder = new MediaRecorder(
-        stream,
-        mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : undefined
-      );
-
-      const chunks = [];
-      recorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
-      };
-
-      const recordingDone = new Promise((resolve) => {
-        recorder.onstop = () => resolve();
-      });
-
-      recorder.start(250);
-      setExportStatus('Merekam video iklan (38 detik)… jangan tutup tab ini.');
-
-      const startPerf = performance.now();
-      await new Promise((resolve) => {
-        const step = (now) => {
-          const elapsed = (now - startPerf) / 1000;
-          const t = Math.min(TOTAL_DURATION, elapsed);
-          timeRef.current = t;
-          drawFrame(t);
-          setCurrentTime(t);
-          setExportProgress(Math.round((t / TOTAL_DURATION) * 100));
-          if (elapsed < TOTAL_DURATION) {
-            requestAnimationFrame(step);
-          } else {
-            resolve();
-          }
-        };
-        requestAnimationFrame(step);
-      });
-
-      recorder.stop();
-      await recordingDone;
-      if (stopAudio) stopAudio();
-
-      const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
       const url = URL.createObjectURL(blob);
-      triggerDownloadUrl(url, 'invitewithflux-iklan-reels-38s.webm');
+      triggerDownloadUrl(url, 'invitewithflux-iklan-reels-42s.mp4');
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      setExportStatus('Video selesai diunduh! Siap diunggah ke Reels, TikTok, atau diubah ke MP4.');
+      setExportProgress(100);
+      setExportStatus('Video MP4 tajam selesai diunduh! Siap langsung diunggah ke Instagram Reels, TikTok, atau WA Status.');
     } catch (err) {
-      if (stopAudio) stopAudio();
-      setExportStatus(err?.message || 'Gagal merekam video. Coba muat ulang halaman.');
+      setExportStatus(err?.message || 'Gagal mengekspor video MP4. Coba ulangi di Chrome terbaru.');
     } finally {
       setIsExporting(false);
     }
@@ -935,9 +956,9 @@ export default function AdVideoStudio() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* LEFT: 9:16 Live Preview Canvas */}
+      {/* LEFT: 9:16 Live Preview */}
       <div className="lg:col-span-5 flex flex-col items-center">
-        <div className="w-full max-w-[360px] rounded-2xl overflow-hidden bg-[#0E0D0B] border border-slate-200 shadow-xl">
+        <div className="w-full max-w-[360px] rounded-2xl overflow-hidden bg-[#0E0D0B] border border-slate-200 shadow-lg">
           <canvas
             ref={canvasRef}
             width={WIDTH}
@@ -945,12 +966,12 @@ export default function AdVideoStudio() {
             className="w-full h-auto block aspect-[9/16]"
           />
         </div>
-        <p className="text-xs text-slate-500 mt-3 tabular-nums">
-          Resolusi ekspor 1080 × 1920 px · 38 detik · 30 fps · Format WebM
+        <p className="text-xs text-slate-500 mt-3 tabular-nums text-center">
+          1080 × 1920 px · 42 detik · 30 fps · MP4 (H.264, tanpa suara)
         </p>
       </div>
 
-      {/* RIGHT: Controls & Scene Timeline */}
+      {/* RIGHT: Controls */}
       <div className="lg:col-span-7 space-y-6">
         <div className="bg-white rounded-2xl border border-slate-200 p-6">
           <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
@@ -959,7 +980,7 @@ export default function AdVideoStudio() {
                 Video Iklan Vertikal (Reels / TikTok / Story)
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Animasi tipografi kinetik &amp; morphing 7 adegan tanpa watermark. Bisa langsung direkam dari browser.
+                Menampilkan semua 10 tema asli dengan color picker aktif dalam 2 gelombang (5 + 5), tanpa watermark, diekspor frame-per-frame langsung ke MP4.
               </p>
             </div>
             <span className="text-xs font-mono tabular-nums text-slate-600">
@@ -967,7 +988,6 @@ export default function AdVideoStudio() {
             </span>
           </div>
 
-          {/* Playback controls */}
           <div className="flex flex-wrap items-center gap-3 mb-5">
             <button
               type="button"
@@ -987,16 +1007,16 @@ export default function AdVideoStudio() {
             </button>
             <button
               type="button"
-              onClick={handleExportVideo}
+              onClick={handleExportMp4}
               disabled={isExporting || !ready}
-              className="px-5 py-2.5 rounded-xl bg-[#B5892E] text-white hover:bg-[#9C7422] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap sm:ml-auto"
+              className="px-5 py-2.5 rounded-xl bg-[#1D3B2E] text-[#FAF7F1] hover:bg-[#152C22] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap sm:ml-auto"
             >
-              {isExporting ? `Merekam ${exportProgress}%` : 'Unduh Video (.webm)'}
+              {isExporting ? `Merender ${exportProgress}%` : 'Unduh MP4 (Siap Upload)'}
             </button>
           </div>
 
-          {/* Timeline Scrubber */}
-          <div className="space-y-2 mb-5">
+          {/* Scrubber & Scene Jump */}
+          <div className="space-y-2.5 mb-5">
             <input
               type="range"
               min={0}
@@ -1006,7 +1026,7 @@ export default function AdVideoStudio() {
               onChange={(e) => handleSeek(Number(e.target.value))}
               disabled={isExporting}
               aria-label="Timeline video iklan"
-              className="w-full accent-[#B5892E] cursor-pointer"
+              className="w-full accent-[#1D3B2E] cursor-pointer"
             />
             <div className="flex flex-wrap gap-1.5">
               {SCENES.map((scene) => {
@@ -1016,7 +1036,7 @@ export default function AdVideoStudio() {
                     key={scene.id}
                     type="button"
                     disabled={isExporting}
-                    onClick={() => handleSeek(scene.start + 1.2)}
+                    onClick={() => handleSeek(scene.start + 1.5)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'bg-[#0E0D0B] text-[#FAF6EE]'
@@ -1031,12 +1051,12 @@ export default function AdVideoStudio() {
           </div>
 
           {exportStatus && (
-            <div className="rounded-xl bg-[#FAF6EE] border border-[#D4AF37]/40 px-4 py-3 text-xs text-[#5B4516]">
+            <div className="rounded-xl bg-[#FAF7F1] border border-[#D4AF37]/40 px-4 py-3 text-xs text-[#4C3B14]">
               {exportStatus}
               {isExporting && (
                 <div className="w-full h-1.5 bg-[#E7DCC2] rounded-full mt-2 overflow-hidden">
                   <div
-                    className="h-full bg-[#B5892E] transition-[width] duration-200"
+                    className="h-full bg-[#1D3B2E] transition-[width] duration-150"
                     style={{ width: `${exportProgress}%` }}
                   />
                 </div>
@@ -1048,7 +1068,7 @@ export default function AdVideoStudio() {
         {/* Customization */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
           <h3 className="text-base font-serif font-semibold text-[#0E0D0B]">
-            Sesuaikan Teks Akhir Video
+            Sesuaikan Teks Video
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -1059,50 +1079,24 @@ export default function AdVideoStudio() {
                 type="text"
                 value={config.handle}
                 onChange={(e) => setConfig((prev) => ({ ...prev, handle: e.target.value }))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#B5892E]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                Alamat Website
+                Tagline Adegan Brand
               </label>
               <input
                 type="text"
-                value={config.website}
-                onChange={(e) => setConfig((prev) => ({ ...prev, website: e.target.value }))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#B5892E]"
+                value={config.tagline}
+                onChange={(e) => setConfig((prev) => ({ ...prev, tagline: e.target.value }))}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
               />
             </div>
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-              Tagline Adegan Brand
-            </label>
-            <input
-              type="text"
-              value={config.tagline}
-              onChange={(e) => setConfig((prev) => ({ ...prev, tagline: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#B5892E]"
-            />
-          </div>
-
-          <label className="flex items-start gap-3 pt-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={includeAudio}
-              onChange={(e) => setIncludeAudio(e.target.checked)}
-              className="mt-0.5 accent-[#B5892E] w-4 h-4"
-            />
-            <span className="text-xs text-slate-600 leading-relaxed">
-              <strong className="text-slate-900">Sertakan musik instrumental bebas hak cipta</strong> saat ekspor.
-              Matikan centang ini jika Anda ingin menambahkan lagu tren langsung di Instagram Reels atau TikTok.
-            </span>
-          </label>
-        </div>
-
-        {/* Helpful posting tip */}
-        <div className="border-t border-slate-200 pt-4 text-xs text-slate-500 leading-relaxed">
-          Tips unggah: Jika aplikasi editing (seperti CapCut atau Instagram mobile) meminta format <strong className="text-slate-700">MP4</strong>, cukup masukkan file <code className="text-slate-700">.webm</code> hasil unduhan ke konverter online gratis (CloudConvert) atau langsung impor di CapCut Desktop.
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Video diekspor tanpa suara agar Anda bebas menambahkan audio tren langsung di Instagram Reels/TikTok atau mengedit musik sendiri di CapCut. Tautan <span className="font-medium text-slate-700">.vercel.app</span> juga tidak ditampilkan di dalam video.
+          </p>
         </div>
       </div>
     </div>

@@ -12,34 +12,34 @@ const COPY_TEMPLATES = [
     id: 'bio-ig',
     title: 'Bio Instagram (@invitewithflux)',
     meta: 'Profil Bisnis',
-    text: `Undangan Pernikahan Digital Berkelas ✨\n10 tema eksklusif · 40+ palet warna · Edit mandiri 24/7\nMulai Rp 49.000 · Siap sebar hitungan jam\nLihat demo & pesan lewat link di bawah 👇`,
+    text: `InviteWithFlux · Undangan Pernikahan Digital ✨\nKoleksi 10 tema · 4–7 pilihan warna tiap tema\nMulai Rp 49.000 · Siap sebar hitungan jam\nLihat semua demo & pesan lewat link di bio atau DM 👇`,
   },
   {
     id: 'wa-bio',
     title: 'Info / Deskripsi WhatsApp Business',
     meta: 'Profil WA',
-    text: `InviteWithFlux (by Flux Collective)\nLayanan undangan pernikahan digital dengan 10 tema eksklusif, RSVP & buku tamu real-time, kado digital/QRIS, dan Magic Edit 24 jam. Cek katalog demo di invitewithflux.vercel.app`,
+    text: `InviteWithFlux (by Flux Collective)\nLayanan undangan pernikahan digital dengan 10 pilihan tema, RSVP & buku tamu real-time, kado digital/QRIS, dan Magic Edit 24 jam. Hubungi admin untuk link katalog demo.`,
   },
   {
     id: 'caption-reels',
     title: 'Caption Video Iklan (Reels / TikTok)',
     meta: 'Siap Posting',
-    text: `Masih bingung pilih undangan pernikahan digital yang nggak pasaran? 💍\n\nDi InviteWithFlux, tersedia 10 tema eksklusif dengan 40+ palet warna—dari Luxury Dark, Paper Minimal, Coastal Linen, sampai Deco Atelier.\n\nLengkap dengan:\n• Sapa nama tamu otomatis di link & WA\n• RSVP & buku tamu real-time + ekspor CSV/PDF\n• Amplop digital, QRIS & kado fisik\n• Magic Edit 24/7 tanpa nunggu admin\n\nMulai dari Rp 49.000 sekali bayar. Cek semua demo live di invitewithflux.vercel.app atau klik link di bio!\n\n#undangandigital #undanganpernikahandigital #weddinginvitation #persiapanpernikahan #invitewithflux`,
+    text: `Masih bingung pilih undangan pernikahan digital yang nggak pasaran? 💍\n\nDi InviteWithFlux, ada koleksi 10 tema dengan 4–7 pilihan warna di tiap temanya—mulai dari Luxury Dark, Paper Minimal, Coastal Linen, sampai Deco Atelier.\n\nLengkap dengan:\n• Sapa nama tamu otomatis di link & WA\n• RSVP & buku tamu real-time + ekspor CSV/PDF\n• Amplop digital, QRIS & kado fisik\n• Magic Edit 24/7 tanpa nunggu admin\n\nMulai dari Rp 49.000 sekali bayar. Cek link di bio atau DM kami untuk lihat semua demonya!\n\n#undangandigital #undanganpernikahandigital #weddinginvitation #persiapanpernikahan #invitewithflux`,
   },
   {
     id: 'status-wa',
     title: 'Teks Promosi WhatsApp Status',
     meta: 'Soft Selling',
-    text: `Lagi siapin pernikahan atau ada kerabat yang mau menikah? Cek 10 tema undangan digital InviteWithFlux — desain rapi, ada RSVP real-time, kado digital & QRIS, bisa edit sendiri 24 jam. Mulai Rp 49.000 aja. Coba demonya di invitewithflux.vercel.app`,
+    text: `Lagi siapin pernikahan atau ada kerabat yang mau menikah? Cek koleksi 10 tema undangan digital InviteWithFlux — desain rapi, tiap tema ada 4–7 pilihan warna, RSVP real-time, kado digital & QRIS, bisa edit sendiri 24 jam. Mulai Rp 49.000 aja. Balas chat ini kalau mau lihat demonya ya!`,
   },
 ];
 
 const LAUNCH_CHECKLIST = [
   { id: 'secret', label: 'Ganti SESSION_SECRET baru di Vercel dan redeploy' },
   { id: 'avatar', label: 'Pasang foto profil resmi @invitewithflux (dari Pengaturan Sistem)' },
-  { id: 'highlights', label: 'Unggah 5 cover highlight Instagram (Tema, Harga, Testimoni, Cara Pesan, Mitra)' },
+  { id: 'highlights', label: 'Unggah 5 cover highlight Instagram sesuai tema warna pilihan' },
   { id: 'bio', label: 'Tempel bio Instagram & deskripsi WhatsApp Business' },
-  { id: 'video', label: 'Unduh & unggah video iklan 38 detik ke Reels / TikTok' },
+  { id: 'video', label: 'Ekspor video iklan MP4 (42 detik) dan unggah ke Reels / TikTok' },
   { id: 'mitra-flyer', label: 'Unduh flyer penawaran mitra & kirim ke 3–5 WO/MUA pertama' },
   { id: 'music', label: 'Siapkan file lagu bebas hak cipta tambahan (.mp3) jika ingin katalog musik diperluas' },
 ];
@@ -175,9 +175,9 @@ export default function MarketingStudio({ initialResellers = [] }) {
   const doneCount = checkedIds.length;
 
   const tabs = [
-    { id: 'video', label: 'Video Iklan (38s)' },
-    { id: 'kit', label: 'Katalog & Highlight PNG' },
-    { id: 'templates', label: 'Template & Checklist' },
+    { id: 'video', label: 'Video Iklan' },
+    { id: 'kit', label: 'Katalog PNG' },
+    { id: 'templates', label: 'Template' },
   ];
 
   return (
@@ -201,11 +201,11 @@ export default function MarketingStudio({ initialResellers = [] }) {
               </h1>
             </div>
             <p className="text-slate-500 text-xs sm:text-sm sm:ml-11">
-              Video iklan vertikal, katalog mitra PNG, cover highlight Instagram, dan template bisnis siap pakai.
+              Video iklan MP4, katalog &amp; highlight PNG multi-tema, serta template bisnis siap pakai.
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full md:w-auto overflow-x-auto">
+          <div className="grid grid-cols-3 md:flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-full md:w-auto">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -213,7 +213,7 @@ export default function MarketingStudio({ initialResellers = [] }) {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 sm:px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center cursor-pointer ${
                     isActive
                       ? 'bg-[#0E0D0B] text-[#FAF6EE]'
                       : 'text-slate-700 hover:text-[#0E0D0B]'
