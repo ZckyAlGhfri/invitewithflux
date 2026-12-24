@@ -22,8 +22,10 @@ import {
 
 const RATIOS = [
   { id: 'story', label: 'Story 9:16', w: 1080, h: 1920, aspectClass: 'aspect-[9/16]' },
+  { id: 'threeFour', label: 'Feed 3:4', w: 1080, h: 1440, aspectClass: 'aspect-[3/4]' },
   { id: 'portrait', label: 'Feed 4:5', w: 1080, h: 1350, aspectClass: 'aspect-[4/5]' },
   { id: 'square', label: 'Square 1:1', w: 1080, h: 1080, aspectClass: 'aspect-square' },
+  { id: 'landscape', label: 'Banner 16:9', w: 1920, h: 1080, aspectClass: 'aspect-video' },
 ];
 
 const HIGHLIGHTS = [
@@ -118,11 +120,13 @@ function drawFooter(ctx, w, h, theme, cfg, padBottom) {
   ctx.fillText(line, w / 2, h - padBottom);
 }
 
-// 1. Katalog & Pricelist (responsive 9:16, 4:5, 1:1)
+// 1. Katalog & Pricelist (responsive 9:16, 3:4, 4:5, 1:1, 16:9)
 function renderPricelistCard(ratio, theme, cfg) {
   const { w, h } = ratio;
+  const isLand = ratio.id === 'landscape';
   const isCompact = ratio.id === 'square';
   const isStory = ratio.id === 'story';
+  const isTallFeed = ratio.id === 'threeFour';
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -131,7 +135,96 @@ function renderPricelistCard(ratio, theme, cfg) {
   drawThemedBackground(ctx, w, h, theme, 0.5, 0.2);
   drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
 
-  const topY = isStory ? 140 : isCompact ? 88 : 104;
+  const tiers = [
+    {
+      data: TIER_CONFIG.basic,
+      tag: 'SIMPLE & ELEGAN',
+      bullets: ['3 Tema (Luxury, Classic & Paper)', '2 Foto Galeri & 1 Rekening', 'Musik, Countdown & Maps', 'Aktif 3 Bulan'],
+      summary: '3 Tema · 2 Foto · 1 Rekening Digital · Aktif 3 Bulan',
+      highlight: false,
+    },
+    {
+      data: TIER_CONFIG.premium,
+      tag: 'PALING DIMINATI',
+      bullets: ['7 Tema (+Botanical, Modern, Coastal)', '6 Foto, Multi-Rekening & QRIS', 'RSVP, CSV & Magic Edit 24/7', 'Aktif 6 Bulan'],
+      summary: '7 Tema · 6 Foto · QRIS · RSVP & Magic Edit · 6 Bulan',
+      highlight: true,
+    },
+    {
+      data: TIER_CONFIG.exclusive,
+      tag: 'TERIMA BERES',
+      bullets: ['Semua 10 Tema (+Heritage, Velvet, Deco)', '12 Foto, Video & Kado Fisik', 'Ekspor PDF Resmi & Input Admin', 'Aktif 1 Tahun'],
+      summary: 'Semua 10 Tema · 12 Foto · Video · PDF Resmi · 1 Tahun',
+      highlight: false,
+    },
+  ];
+
+  if (isLand) {
+    // 3 equal columns side-by-side for crisp 16:9 banner
+    drawFluxEmblem(ctx, w / 2, 106, 68, {
+      dark: theme.isDark,
+      drawFrame: true,
+      strokeColor: theme.accent,
+      brightColor: theme.accentAlt || theme.accent,
+      fillColor: theme.isDark ? theme.bgMid : '#FFFFFF',
+    });
+    ctx.textAlign = 'center';
+    ctx.fillStyle = theme.accent;
+    ctx.font = `600 20px ${FONT_SANS}`;
+    ctx.fillText('KATALOG & DAFTAR HARGA', w / 2, 178);
+    ctx.fillStyle = theme.ink;
+    ctx.font = `600 62px ${FONT_SERIF}`;
+    ctx.fillText('Paket InviteWithFlux', w / 2, 246);
+
+    const padX = 96;
+    const gap = 34;
+    const colW = (w - padX * 2 - gap * 2) / 3;
+    const cardY = 304;
+    const cardH = 580;
+
+    tiers.forEach((t, i) => {
+      const cx = padX + i * (colW + gap);
+      drawRoundedRectPath(ctx, cx, cardY, colW, cardH, 28);
+      ctx.fillStyle = t.highlight ? theme.surfaceHighlight : theme.surface;
+      ctx.fill();
+      ctx.strokeStyle = t.highlight ? theme.borderStrong : theme.border;
+      ctx.lineWidth = t.highlight ? 3.5 : 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = t.highlight ? theme.accent : theme.inkMuted;
+      ctx.font = `600 18px ${FONT_SANS}`;
+      ctx.fillText(t.tag, cx + 40, cardY + 58);
+
+      ctx.fillStyle = theme.ink;
+      ctx.font = `600 46px ${FONT_SERIF}`;
+      ctx.fillText(t.data.name, cx + 40, cardY + 120);
+
+      ctx.fillStyle = theme.accent;
+      ctx.font = `600 54px ${FONT_SERIF}`;
+      ctx.fillText(formatRupiah(t.data.price), cx + 40, cardY + 198);
+
+      ctx.fillStyle = theme.inkMuted;
+      ctx.font = `500 21px ${FONT_SANS}`;
+      ctx.fillText(`${t.data.durationLabel} · Sekali bayar`, cx + 40, cardY + 236);
+
+      drawHairlineDivider(ctx, cx + colW / 2, cardY + 276, colW / 2 - 40, theme.accent, 0.28);
+
+      t.bullets.forEach((line, idx) => {
+        ctx.fillStyle = theme.accent;
+        ctx.font = `600 22px ${FONT_SANS}`;
+        ctx.fillText('•', cx + 40, cardY + 336 + idx * 54);
+        ctx.fillStyle = theme.inkMuted;
+        ctx.font = `500 22px ${FONT_SANS}`;
+        ctx.fillText(line, cx + 66, cardY + 336 + idx * 54);
+      });
+    });
+
+    drawFooter(ctx, w, h, theme, cfg, 68);
+    return canvas.toDataURL('image/png');
+  }
+
+  const topY = isStory ? 140 : isTallFeed ? 116 : isCompact ? 88 : 104;
   drawFluxEmblem(ctx, w / 2, topY, isStory ? 84 : 66, {
     dark: theme.isDark,
     drawFrame: true,
@@ -150,38 +243,11 @@ function renderPricelistCard(ratio, theme, cfg) {
   ctx.fillText('Paket InviteWithFlux', w / 2, topY + (isStory ? 168 : 132));
   drawHairlineDivider(ctx, w / 2, topY + (isStory ? 204 : 162), 180, theme.accent, 0.5);
 
-  const tiers = [
-    {
-      data: TIER_CONFIG.basic,
-      tag: 'SIMPLE & ELEGAN',
-      summary: isStory
-        ? ['3 Tema (Luxury, Classic & Paper)', '2 Foto Galeri & 1 Rekening Digital', 'Musik, Countdown & Google Maps']
-        : ['3 Tema · 2 Foto · 1 Rekening Digital · Aktif 3 Bulan'],
-      highlight: false,
-    },
-    {
-      data: TIER_CONFIG.premium,
-      tag: 'PALING DIMINATI',
-      summary: isStory
-        ? ['7 Tema (+Botanical, Modern, Celestial & Coastal)', '6 Foto Galeri, Multi-Rekening & QRIS', 'RSVP, Ekspor CSV & Magic Edit 24/7']
-        : ['7 Tema · 6 Foto · QRIS · RSVP & Magic Edit · 6 Bulan'],
-      highlight: true,
-    },
-    {
-      data: TIER_CONFIG.exclusive,
-      tag: 'TERIMA BERES',
-      summary: isStory
-        ? ['Semua 10 Tema (+Heritage, Velvet & Deco)', '12 Foto, Video & Kado Fisik', 'Ekspor PDF Resmi & Bantuan Input Admin']
-        : ['Semua 10 Tema · 12 Foto · Video · PDF Resmi · 1 Tahun'],
-      highlight: false,
-    },
-  ];
-
   const cardX = isCompact ? 76 : 86;
   const cardW = w - cardX * 2;
-  let y = topY + (isStory ? 260 : isCompact ? 202 : 214);
+  let y = topY + (isStory ? 260 : isTallFeed ? 226 : isCompact ? 202 : 214);
   const gap = isStory ? 34 : isCompact ? 20 : 28;
-  const baseH = isStory ? 350 : isCompact ? 170 : 244;
+  const baseH = isStory ? 350 : isTallFeed ? 268 : isCompact ? 170 : 244;
 
   tiers.forEach((t) => {
     const ch = t.highlight ? baseH + (isStory ? 30 : 14) : baseH;
@@ -213,7 +279,7 @@ function renderPricelistCard(ratio, theme, cfg) {
     ctx.textAlign = 'left';
     if (isStory) {
       drawHairlineDivider(ctx, w / 2, y + 162, cardW / 2 - 40, theme.accent, 0.25);
-      t.summary.forEach((line, idx) => {
+      t.bullets.slice(0, 3).forEach((line, idx) => {
         ctx.fillStyle = theme.accent;
         ctx.font = `600 24px ${FONT_SANS}`;
         ctx.fillText('•', cardX + 40, y + 214 + idx * 44);
@@ -224,9 +290,9 @@ function renderPricelistCard(ratio, theme, cfg) {
     } else {
       ctx.fillStyle = theme.inkMuted;
       ctx.font = `500 ${isCompact ? 19 : 22}px ${FONT_SANS}`;
-      const lines = wrapCanvasText(ctx, t.summary[0], cardW - 80);
+      const lines = wrapCanvasText(ctx, t.summary, cardW - 80);
       lines.forEach((ln, idx) => {
-        ctx.fillText(ln, cardX + 40, y + (isCompact ? 142 : 186) + idx * 30);
+        ctx.fillText(ln, cardX + 40, y + (isCompact ? 142 : 190) + idx * 30);
       });
     }
 
@@ -240,8 +306,10 @@ function renderPricelistCard(ratio, theme, cfg) {
 // 2. Flyer Kemitraan Vendor WO/MUA
 function renderMitraCard(ratio, theme, cfg) {
   const { w, h } = ratio;
+  const isLand = ratio.id === 'landscape';
   const isCompact = ratio.id === 'square';
   const isStory = ratio.id === 'story';
+  const isTallFeed = ratio.id === 'threeFour';
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -250,7 +318,83 @@ function renderMitraCard(ratio, theme, cfg) {
   drawThemedBackground(ctx, w, h, theme, 0.5, 0.26);
   drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
 
-  const topY = isStory ? 150 : isCompact ? 92 : 112;
+  const items = [
+    { n: '01', t: 'Kode Referral Khusus', d: 'Klien cukup menyebutkan kode Anda saat memesan.' },
+    { n: '02', t: '10 Tema Siap Jual', d: 'Lengkap dengan RSVP real-time, QRIS & Magic Edit 24 jam.' },
+    { n: '03', t: 'Rekap Komisi Rapi', d: 'Semua urusan teknis kami tangani, komisi cair rutin.' },
+  ];
+
+  if (isLand) {
+    // Balanced 2-column horizontal split
+    const leftX = 110;
+    const leftW = 790;
+    drawFluxEmblem(ctx, leftX + 42, 160, 76, {
+      dark: theme.isDark,
+      drawFrame: true,
+      strokeColor: theme.accent,
+      brightColor: theme.accentAlt || theme.accent,
+      fillColor: theme.isDark ? theme.bgMid : '#FFFFFF',
+    });
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.accent;
+    ctx.font = `600 20px ${FONT_SANS}`;
+    ctx.fillText('PROGRAM KEMITRAAN VENDOR', leftX, 252);
+
+    ctx.fillStyle = theme.ink;
+    ctx.font = `600 62px ${FONT_SERIF}`;
+    const head = wrapCanvasText(ctx, 'Ajak Klien, Terima Komisi Tanpa Ribet', leftW);
+    head.forEach((ln, i) => ctx.fillText(ln, leftX, 330 + i * 74));
+
+    const boxY = 530;
+    drawRoundedRectPath(ctx, leftX, boxY, leftW, 250, 28);
+    ctx.fillStyle = theme.surfaceHighlight;
+    ctx.fill();
+    ctx.strokeStyle = theme.borderStrong;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = theme.accent;
+    ctx.font = `600 19px ${FONT_SANS}`;
+    ctx.fillText('KOMISI FLAT PER UNDANGAN LUNAS', leftX + 44, boxY + 64);
+    ctx.fillStyle = theme.ink;
+    ctx.font = `600 64px ${FONT_SERIF}`;
+    ctx.fillText(cfg.commissionText, leftX + 44, boxY + 148);
+    ctx.fillStyle = theme.inkMuted;
+    ctx.font = `500 22px ${FONT_SANS}`;
+    ctx.fillText('Cocok untuk WO, MUA, Fotografer & Dekorator', leftX + 44, boxY + 204);
+
+    // Right column benefits
+    const rx = 966;
+    const rw = w - rx - 110;
+    items.forEach((it, i) => {
+      const iy = 190 + i * 206;
+      drawRoundedRectPath(ctx, rx, iy, rw, 174, 24);
+      ctx.fillStyle = theme.surface;
+      ctx.fill();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = theme.accent;
+      ctx.font = `600 44px ${FONT_SERIF}`;
+      ctx.fillText(it.n, rx + 36, iy + 96);
+
+      ctx.fillStyle = theme.ink;
+      ctx.font = `600 34px ${FONT_SERIF}`;
+      ctx.fillText(it.t, rx + 112, iy + 70);
+
+      ctx.fillStyle = theme.inkMuted;
+      ctx.font = `500 23px ${FONT_SANS}`;
+      const lines = wrapCanvasText(ctx, it.d, rw - 146);
+      lines.forEach((ln, li) => ctx.fillText(ln, rx + 112, iy + 112 + li * 32));
+    });
+
+    drawFooter(ctx, w, h, theme, cfg, 68);
+    return canvas.toDataURL('image/png');
+  }
+
+  const topY = isStory ? 150 : isTallFeed ? 124 : isCompact ? 92 : 112;
   drawFluxEmblem(ctx, w / 2, topY, isStory ? 92 : 68, {
     dark: theme.isDark,
     drawFrame: true,
@@ -269,10 +413,9 @@ function renderMitraCard(ratio, theme, cfg) {
   const head = wrapCanvasText(ctx, 'Ajak Klien, Terima Komisi Tanpa Ribet', w - 200);
   head.forEach((ln, i) => ctx.fillText(ln, w / 2, topY + (isStory ? 184 : 138) + i * (isCompact ? 56 : 70)));
 
-  // Commission block
   const boxX = isCompact ? 80 : 94;
   const boxW = w - boxX * 2;
-  const boxY = isStory ? 545 : isCompact ? 375 : 428;
+  const boxY = isStory ? 545 : isTallFeed ? 468 : isCompact ? 375 : 428;
   const boxH = isStory ? 260 : isCompact ? 196 : 230;
   drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 26);
   ctx.fillStyle = theme.surfaceHighlight;
@@ -293,14 +436,8 @@ function renderMitraCard(ratio, theme, cfg) {
   ctx.font = `500 ${isCompact ? 19 : 23}px ${FONT_SANS}`;
   ctx.fillText('Cocok untuk WO, MUA, Fotografer & Dekorator', w / 2, boxY + boxH - (isCompact ? 32 : 44));
 
-  const items = [
-    { n: '01', t: 'Kode Referral Khusus', d: 'Klien cukup menyebutkan kode Anda saat memesan.' },
-    { n: '02', t: '10 Tema Siap Jual', d: 'Lengkap dengan RSVP real-time, QRIS & Magic Edit 24 jam.' },
-    { n: '03', t: 'Rekap Komisi Rapi', d: 'Semua urusan teknis kami tangani, komisi cair rutin.' },
-  ];
-
-  let iy = boxY + boxH + (isStory ? 64 : isCompact ? 34 : 52);
-  const ih = isStory ? 174 : isCompact ? 104 : 138;
+  let iy = boxY + boxH + (isStory ? 64 : isTallFeed ? 56 : isCompact ? 34 : 52);
+  const ih = isStory ? 174 : isTallFeed ? 150 : isCompact ? 104 : 138;
   const igap = isStory ? 28 : isCompact ? 16 : 22;
 
   items.forEach((it) => {
@@ -335,8 +472,10 @@ function renderMitraCard(ratio, theme, cfg) {
 // 3. Panduan Cara Pesan 3 Langkah
 function renderOrderStepsCard(ratio, theme, cfg) {
   const { w, h } = ratio;
+  const isLand = ratio.id === 'landscape';
   const isCompact = ratio.id === 'square';
   const isStory = ratio.id === 'story';
+  const isTallFeed = ratio.id === 'threeFour';
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -345,7 +484,80 @@ function renderOrderStepsCard(ratio, theme, cfg) {
   drawThemedBackground(ctx, w, h, theme, 0.5, 0.25);
   drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
 
-  const topY = isStory ? 160 : isCompact ? 96 : 118;
+  const steps = [
+    {
+      num: '01',
+      title: 'Pilih Tema & Warna',
+      desc: 'Lihat 10 pilihan tema dengan 4–7 warna tiap tema. Pilih paket mulai Rp 49.000.',
+    },
+    {
+      num: '02',
+      title: 'Kirim Data Mempelai',
+      desc: 'Isi formulir singkat: nama, jadwal, lokasi peta, foto galeri, serta rekening/QRIS.',
+    },
+    {
+      num: '03',
+      title: 'Terima Link & Sebar',
+      desc: 'Dapatkan link undangan + Magic Edit 24/7. Sebar ke WhatsApp dengan nama tamu personal.',
+    },
+  ];
+
+  if (isLand) {
+    drawFluxEmblem(ctx, w / 2, 114, 72, {
+      dark: theme.isDark,
+      drawFrame: true,
+      strokeColor: theme.accent,
+      brightColor: theme.accentAlt || theme.accent,
+      fillColor: theme.isDark ? theme.bgMid : '#FFFFFF',
+    });
+    ctx.textAlign = 'center';
+    ctx.fillStyle = theme.accent;
+    ctx.font = `600 20px ${FONT_SANS}`;
+    ctx.fillText('PANDUAN PEMESANAN', w / 2, 192);
+    ctx.fillStyle = theme.ink;
+    ctx.font = `600 64px ${FONT_SERIF}`;
+    ctx.fillText('3 Langkah Mudah', w / 2, 260);
+    ctx.fillStyle = theme.inkMuted;
+    ctx.font = `500 24px ${FONT_SANS}`;
+    ctx.fillText('Siap disebar ke tamu dalam hitungan jam', w / 2, 308);
+
+    const padX = 100;
+    const gap = 36;
+    const colW = (w - padX * 2 - gap * 2) / 3;
+    const sy = 382;
+    const sh = 468;
+
+    steps.forEach((s, i) => {
+      const cx = padX + i * (colW + gap);
+      drawRoundedRectPath(ctx, cx, sy, colW, sh, 28);
+      ctx.fillStyle = theme.surface;
+      ctx.fill();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.accent;
+      ctx.font = `600 72px ${FONT_SERIF}`;
+      ctx.fillText(s.num, cx + 46, sy + 114);
+
+      drawHairlineDivider(ctx, cx + colW / 2, sy + 158, colW / 2 - 46, theme.accent, 0.3);
+
+      ctx.fillStyle = theme.ink;
+      ctx.font = `600 38px ${FONT_SERIF}`;
+      ctx.fillText(s.title, cx + 46, sy + 224);
+
+      ctx.fillStyle = theme.inkMuted;
+      ctx.font = `500 24px ${FONT_SANS}`;
+      const lines = wrapCanvasText(ctx, s.desc, colW - 92);
+      lines.forEach((ln, li) => ctx.fillText(ln, cx + 46, sy + 278 + li * 36));
+    });
+
+    drawFooter(ctx, w, h, theme, cfg, 68);
+    return canvas.toDataURL('image/png');
+  }
+
+  const topY = isStory ? 160 : isTallFeed ? 128 : isCompact ? 96 : 118;
   drawFluxEmblem(ctx, w / 2, topY, isStory ? 92 : 68, {
     dark: theme.isDark,
     drawFrame: true,
@@ -367,28 +579,10 @@ function renderOrderStepsCard(ratio, theme, cfg) {
   ctx.font = `500 ${isCompact ? 20 : 25}px ${FONT_SANS}`;
   ctx.fillText('Siap disebar ke tamu dalam hitungan jam', w / 2, topY + (isStory ? 236 : 188));
 
-  const steps = [
-    {
-      num: '01',
-      title: 'Pilih Tema & Warna',
-      desc: 'Lihat 10 pilihan tema dengan 4–7 warna tiap tema. Pilih paket mulai Rp 49.000.',
-    },
-    {
-      num: '02',
-      title: 'Kirim Data Mempelai',
-      desc: 'Isi formulir singkat: nama, jadwal, lokasi peta, foto galeri, serta rekening/QRIS.',
-    },
-    {
-      num: '03',
-      title: 'Terima Link & Sebar',
-      desc: 'Dapatkan link undangan + Magic Edit 24/7. Sebar ke WhatsApp dengan nama tamu personal.',
-    },
-  ];
-
   const boxX = isCompact ? 80 : 96;
   const boxW = w - boxX * 2;
-  let sy = topY + (isStory ? 330 : isCompact ? 250 : 265);
-  const sh = isStory ? 266 : isCompact ? 170 : 210;
+  let sy = topY + (isStory ? 330 : isTallFeed ? 286 : isCompact ? 250 : 265);
+  const sh = isStory ? 266 : isTallFeed ? 228 : isCompact ? 170 : 210;
   const sgap = isStory ? 36 : isCompact ? 22 : 28;
 
   steps.forEach((s) => {
@@ -422,9 +616,10 @@ function renderOrderStepsCard(ratio, theme, cfg) {
   return canvas.toDataURL('image/png');
 }
 
-// 4. Promo Koleksi 10 Tema (real miniature previews!)
+// 4. Promo Koleksi 10 Tema (equal 5×2 or 2×5 miniature grid)
 function renderThemeCollectionCard(ratio, theme, cfg) {
   const { w, h } = ratio;
+  const isLand = ratio.id === 'landscape';
   const isCompact = ratio.id === 'square';
   const isStory = ratio.id === 'story';
   const canvas = document.createElement('canvas');
@@ -435,30 +630,29 @@ function renderThemeCollectionCard(ratio, theme, cfg) {
   drawThemedBackground(ctx, w, h, theme, 0.5, 0.28);
   drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
 
-  const topY = isStory ? 140 : isCompact ? 88 : 108;
+  const topY = isStory ? 140 : isLand ? 96 : isCompact ? 88 : 108;
   ctx.textAlign = 'center';
   ctx.fillStyle = theme.accent;
   ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
   ctx.fillText('INVITEWITHFLUX', w / 2, topY);
 
   ctx.fillStyle = theme.ink;
-  ctx.font = `600 ${isCompact ? 50 : 66}px ${FONT_SERIF}`;
-  ctx.fillText('Koleksi 10 Tema', w / 2, topY + (isStory ? 78 : 66));
+  ctx.font = `600 ${isCompact ? 50 : 62}px ${FONT_SERIF}`;
+  ctx.fillText('Koleksi 10 Tema', w / 2, topY + (isStory ? 78 : 64));
 
   ctx.fillStyle = theme.inkMuted;
-  ctx.font = `500 ${isCompact ? 20 : 25}px ${FONT_SANS}`;
-  ctx.fillText('4–7 pilihan warna pada setiap tema', w / 2, topY + (isStory ? 128 : 110));
+  ctx.font = `500 ${isCompact ? 20 : 24}px ${FONT_SANS}`;
+  ctx.fillText('4–7 pilihan warna pada setiap tema', w / 2, topY + (isStory ? 128 : 104));
 
-  // Show a balanced 2-row x 5-col grid of ALL 10 themes with equal size!
   const cols = isStory ? 2 : 5;
   const rows = isStory ? 5 : 2;
-  const padX = isCompact ? 62 : 76;
-  const gapX = isStory ? 28 : 18;
-  const gapY = isStory ? 26 : 24;
-  const gridTop = topY + (isStory ? 176 : isCompact ? 150 : 168);
-  const availH = h - gridTop - (isStory ? 220 : 165);
+  const padX = isLand ? 116 : isCompact ? 62 : 76;
+  const gapX = isLand ? 38 : isStory ? 28 : 18;
+  const gapY = isLand ? 34 : isStory ? 26 : 24;
+  const gridTop = topY + (isStory ? 176 : isLand ? 142 : isCompact ? 150 : 168);
+  const availH = h - gridTop - (isStory ? 220 : isLand ? 148 : 165);
   const miniW = (w - padX * 2 - gapX * (cols - 1)) / cols;
-  const miniH = Math.min(isStory ? 248 : 340, (availH - gapY * (rows - 1)) / rows);
+  const miniH = Math.min(isStory ? 248 : isLand ? 330 : 370, (availH - gapY * (rows - 1)) / rows);
 
   THEME_SHOWCASE_DATA.forEach((th, idx) => {
     const col = idx % cols;
@@ -467,7 +661,6 @@ function renderThemeCollectionCard(ratio, theme, cfg) {
     const y = gridTop + row * (miniH + gapY);
 
     if (isStory) {
-      // Equal wide horizontal card in 2 columns x 5 rows
       drawRoundedRectPath(ctx, x, y, miniW, miniH, 20);
       ctx.fillStyle = theme.surface;
       ctx.fill();
@@ -481,7 +674,7 @@ function renderThemeCollectionCard(ratio, theme, cfg) {
       ctx.textAlign = 'left';
       ctx.fillStyle = theme.accent;
       ctx.font = `600 15px ${FONT_SANS}`;
-      ctx.fillText(`${th.tier.toUpperCase()}`, tx, y + 62);
+      ctx.fillText(th.tier.toUpperCase(), tx, y + 62);
 
       ctx.fillStyle = theme.ink;
       ctx.font = `600 24px ${FONT_SERIF}`;
@@ -502,23 +695,22 @@ function renderThemeCollectionCard(ratio, theme, cfg) {
         ctx.stroke();
       });
     } else {
-      // Balanced 5 x 2 grid for Feed 4:5 and Square 1:1
       const labelSpace = 58;
       const cardMiniH = Math.max(120, miniH - labelSpace);
       drawThemeMiniature(ctx, x, y, miniW, cardMiniH, th.id, th.palettes[0]);
 
       ctx.textAlign = 'center';
       ctx.fillStyle = theme.ink;
-      ctx.font = `600 ${isCompact ? 16 : 18}px ${FONT_SERIF}`;
+      ctx.font = `600 ${isCompact ? 16 : isLand ? 20 : 18}px ${FONT_SERIF}`;
       const shortName = th.name.replace(' Minimalist', '').replace(' Editorial', '');
-      ctx.fillText(shortName, x + miniW / 2, y + cardMiniH + 24);
+      ctx.fillText(shortName, x + miniW / 2, y + cardMiniH + 26);
 
-      const dotSpacing = 18;
-      const dots = th.palettes.slice(0, 5);
+      const dotSpacing = isLand ? 22 : 18;
+      const dots = th.palettes.slice(0, 6);
       const startDotX = x + miniW / 2 - ((dots.length - 1) * dotSpacing) / 2;
       dots.forEach((pal, pIdx) => {
         ctx.beginPath();
-        ctx.arc(startDotX + pIdx * dotSpacing, y + cardMiniH + 44, 6, 0, Math.PI * 2);
+        ctx.arc(startDotX + pIdx * dotSpacing, y + cardMiniH + 46, isLand ? 7 : 6, 0, Math.PI * 2);
         ctx.fillStyle = pal.hex;
         ctx.fill();
         ctx.strokeStyle = 'rgba(0,0,0,0.18)';
@@ -528,7 +720,7 @@ function renderThemeCollectionCard(ratio, theme, cfg) {
     }
   });
 
-  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : 72);
+  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : isLand ? 58 : 72);
   return canvas.toDataURL('image/png');
 }
 
@@ -580,7 +772,7 @@ export default function KitGenerator() {
   });
 
   const activeTheme = ASSET_THEMES[selectedThemeId] || ASSET_THEMES.ivory;
-  const activeRatio = RATIOS.find((r) => r.id === selectedRatioId) || RATIOS[1];
+  const activeRatio = RATIOS.find((r) => r.id === selectedRatioId) || RATIOS[2];
 
   const generateAll = useCallback(async () => {
     await ensureBrandFonts();
@@ -642,17 +834,21 @@ export default function KitGenerator() {
     },
   ];
 
+  const isWideGrid = activeRatio.id === 'landscape';
+
   return (
     <div className="space-y-8">
-      {/* Controls: Theme Preset + Aspect Ratio + Contact Info */}
+      {/* Controls: 9 Theme Presets + 5 Aspect Ratios + Contact Info */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          {/* Theme Preset Picker */}
+        <div className="space-y-5">
           <div className="space-y-2">
             <p className="text-xs font-semibold text-slate-600">
-              Tema Warna Aset · <span className="font-normal text-slate-500">{activeTheme.label} ({activeTheme.source})</span>
+              Tema Warna Aset ({ASSET_THEME_LIST.length} Preset) ·{' '}
+              <span className="font-normal text-slate-500">
+                {activeTheme.label} ({activeTheme.source})
+              </span>
             </p>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {ASSET_THEME_LIST.map((t) => {
                 const active = t.id === selectedThemeId;
                 return (
@@ -677,10 +873,9 @@ export default function KitGenerator() {
             </div>
           </div>
 
-          {/* Aspect Ratio Switcher */}
-          <div className="space-y-2 shrink-0">
-            <p className="text-xs font-semibold text-slate-600">Rasio Gambar</p>
-            <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-600">Rasio Gambar ({RATIOS.length} Ukuran)</p>
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl w-fit max-w-full">
               {RATIOS.map((r) => {
                 const active = r.id === selectedRatioId;
                 return (
@@ -740,8 +935,8 @@ export default function KitGenerator() {
         </div>
       </div>
 
-      {/* Poster Grid adapting smoothly to active ratio */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+      {/* Poster Grid adapting cleanly to vertical & landscape ratios */}
+      <div className={`grid gap-6 ${isWideGrid ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'}`}>
         {posterCards.map((card) => (
           <div key={card.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
             <div className={`bg-slate-100 ${activeRatio.aspectClass} w-full overflow-hidden`}>

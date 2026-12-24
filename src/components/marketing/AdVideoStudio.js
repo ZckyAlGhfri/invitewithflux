@@ -16,6 +16,7 @@ import {
   easeOutExpo,
   easeOutBack,
   rgba,
+  blendPalette,
   drawRoundedRectPath,
   drawFluxEmblem,
   drawThemedBackground,
@@ -30,16 +31,16 @@ import {
 const WIDTH = 1080;
 const HEIGHT = 1920;
 const FPS = 30;
-const TOTAL_DURATION = 42; // seconds
+const TOTAL_DURATION = 45; // seconds
 
 const SCENES = [
-  { id: 'hook', label: 'Pembuka', start: 0, end: 4.8 },
-  { id: 'brand', label: 'Brand', start: 4.8, end: 9.2 },
-  { id: 'themes1', label: 'Tema 1–5', start: 9.2, end: 17.6 },
-  { id: 'themes2', label: 'Tema 6–10', start: 17.6, end: 26.0 },
-  { id: 'features', label: 'Fitur', start: 26.0, end: 31.8 },
-  { id: 'pricing', label: 'Harga', start: 31.8, end: 37.2 },
-  { id: 'cta', label: 'Ajakan', start: 37.2, end: 42.0 },
+  { id: 'hook', label: 'Pembuka', start: 0, end: 4.5 },
+  { id: 'brand', label: 'Brand', start: 4.5, end: 8.6 },
+  { id: 'themes1', label: 'Tema 1–5', start: 8.6, end: 18.6 },
+  { id: 'themes2', label: 'Tema 6–10', start: 18.6, end: 28.6 },
+  { id: 'features', label: 'Fitur', start: 28.6, end: 34.4 },
+  { id: 'pricing', label: 'Harga', start: 34.4, end: 39.8 },
+  { id: 'cta', label: 'Ajakan', start: 39.8, end: 45.0 },
 ];
 
 const GOLD_CANVAS_THEME = {
@@ -156,32 +157,31 @@ function drawThemeBatchScene(ctx, time, start, end, themes, canvasTheme, directi
   const startY = 320;
   const cardX = (WIDTH - cardW) / 2;
 
-  const sweepStart = start + 1.0;
-  const sweepEnd = end - 0.8;
-  const sweepProgress = segmentProgress(time, sweepStart, sweepEnd);
-
   themes.forEach((theme, idx) => {
-    const enterStart = start + 0.25 + idx * 0.14;
-    const enterP = easeOutExpo(segmentProgress(time, enterStart, enterStart + 0.85));
+    const enterStart = start + 0.2 + idx * 0.12;
+    const enterP = easeOutExpo(segmentProgress(time, enterStart, enterStart + 0.8));
     const offsetX = (1 - enterP) * 280 * direction - exit * 120 * direction;
 
     const y = startY + idx * (cardH + gap);
 
-    // Each card sweeps smoothly across ALL its real palettes with a subtle stagger
+    // Every theme visits 100% of its real palettes (0 -> N-1) cleanly inside this batch
     const paletteCount = theme.palettes.length;
-    const waveShift = idx * 0.08;
-    const localSweep = (sweepProgress * 1.18 + waveShift) % 1;
-    const rawIdx = Math.floor(clamp01(localSweep) * paletteCount);
-    const activeIdx = Math.min(paletteCount - 1, rawIdx);
-    const activePal = theme.palettes[activeIdx];
+    const maxIndex = Math.max(0, paletteCount - 1);
+    const cardSweepStart = start + 1.0 + idx * 0.08;
+    const cardSweepEnd = end - 1.15; // clean hold on final swatch before scene exits
+    const norm = segmentProgress(time, cardSweepStart, cardSweepEnd);
+    const rawStep = norm * maxIndex;
+    const fromIdx = Math.min(maxIndex, Math.floor(rawStep));
+    const toIdx = Math.min(maxIndex, fromIdx + 1);
+    const frac = rawStep - fromIdx;
+    // Hold briefly on each color (first 36%) then smoothly cross-blend (next 64%)
+    const blendT = fromIdx === toIdx ? 0 : easeInOutCubic(clamp01((frac - 0.36) / 0.64));
 
-    // Sliding selection ring position inside the color picker row
-    const exactPos = clamp01(sweepProgress * (paletteCount - 0.001) + idx * 0.45) % paletteCount;
-    const ringIndex = Math.min(
-      paletteCount - 1,
-      Math.max(0, Math.round(exactPos))
-    );
-    const displayPal = theme.palettes[ringIndex] || activePal;
+    const palA = theme.palettes[fromIdx];
+    const palB = theme.palettes[toIdx];
+    const displayPal = blendPalette(palA, palB, blendT);
+    const ringPos = lerp(fromIdx, toIdx, blendT);
+    const nearestIdx = Math.round(ringPos);
 
     ctx.save();
     ctx.globalAlpha = sceneAlpha * clamp01(enterP);
@@ -197,36 +197,36 @@ function drawThemeBatchScene(ctx, time, start, end, themes, canvasTheme, directi
     ctx.fill();
     ctx.restore();
 
-    // Subtle colored hairline matching active palette
+    // Subtle colored hairline smoothly transitioning with palette
     drawRoundedRectPath(ctx, cardX, y, cardW, cardH, 26);
-    ctx.strokeStyle = rgba(displayPal.hex, 0.42);
+    ctx.strokeStyle = rgba(displayPal.hex, 0.46);
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    // Subtle tinted strip on left edge (soft background band, not thick stripe)
+    // Subtle ambient wash tinted by active blended palette
     ctx.save();
     drawRoundedRectPath(ctx, cardX, y, cardW, cardH, 26);
     ctx.clip();
-    const tint = ctx.createLinearGradient(cardX, y, cardX + 340, y);
-    tint.addColorStop(0, rgba(displayPal.hex, 0.09));
+    const tint = ctx.createLinearGradient(cardX, y, cardX + 380, y);
+    tint.addColorStop(0, rgba(displayPal.hex, 0.11));
     tint.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = tint;
-    ctx.fillRect(cardX, y, 340, cardH);
+    ctx.fillRect(cardX, y, 380, cardH);
     ctx.restore();
 
-    // Left: miniature invitation screen matching REAL theme layout & active color
+    // Left: miniature invitation screen morphing smoothly through every real color
     const miniW = 166;
     const miniH = 218;
     drawThemeMiniature(ctx, cardX + 24, y + 22, miniW, miniH, theme.id, displayPal);
 
-    // Right: clean editorial info + LIVE animated color picker
+    // Right: clean editorial info + smooth sliding Color Picker
     const tx = cardX + 228;
     ctx.textAlign = 'left';
 
     ctx.fillStyle = '#6B6459';
     ctx.font = `600 20px ${FONT_SANS}`;
     ctx.fillText(
-      `${theme.tier.toUpperCase()}   ·   ${paletteCount} PILIHAN WARNA`,
+      `${theme.tier.toUpperCase()}   ·   ${nearestIdx + 1}/${paletteCount} WARNA`,
       tx,
       y + 62
     );
@@ -235,49 +235,89 @@ function drawThemeBatchScene(ctx, time, start, end, themes, canvasTheme, directi
     ctx.font = `600 42px ${FONT_SERIF}`;
     ctx.fillText(theme.name, tx, y + 114);
 
-    // Active color label synced to color picker
-    ctx.fillStyle = displayPal.hex === '#FFFFFF' ? '#141414' : displayPal.hex;
-    ctx.font = `600 24px ${FONT_SANS}`;
-    ctx.fillText(`Warna: ${displayPal.name}`, tx, y + 154);
+    // Cross-fading color name synced with sliding ring
+    const nameFont = `600 24px ${FONT_SANS}`;
+    ctx.font = nameFont;
+    if (fromIdx === toIdx || blendT <= 0.01) {
+      ctx.fillStyle = palA.hex === '#FFFFFF' ? '#141414' : palA.hex;
+      ctx.fillText(`Warna: ${palA.name}`, tx, y + 154);
+    } else if (blendT >= 0.99) {
+      ctx.fillStyle = palB.hex === '#FFFFFF' ? '#141414' : palB.hex;
+      ctx.fillText(`Warna: ${palB.name}`, tx, y + 154);
+    } else {
+      ctx.save();
+      ctx.globalAlpha = sceneAlpha * clamp01(enterP) * (1 - blendT);
+      ctx.fillStyle = palA.hex === '#FFFFFF' ? '#141414' : palA.hex;
+      ctx.fillText(`Warna: ${palA.name}`, tx, y + 154 - blendT * 6);
+      ctx.restore();
 
-    // Interactive-looking Color Picker Swatch Row
+      ctx.save();
+      ctx.globalAlpha = sceneAlpha * clamp01(enterP) * blendT;
+      ctx.fillStyle = palB.hex === '#FFFFFF' ? '#141414' : palB.hex;
+      ctx.fillText(`Warna: ${palB.name}`, tx, y + 154 + (1 - blendT) * 6);
+      ctx.restore();
+    }
+
+    // Swatch Row with smoothly GLIDING outer ring
     const swatchR = 19;
     const swatchStep = 56;
     const swatchY = y + 206;
     const swatchStartX = tx + swatchR;
 
+    // Subtle track line connecting swatches + live filled progress trail
+    const lastSwatchX = swatchStartX + maxIndex * swatchStep;
+    const ringX = swatchStartX + ringPos * swatchStep;
+    if (maxIndex > 0) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(swatchStartX, swatchY);
+      ctx.lineTo(lastSwatchX, swatchY);
+      ctx.stroke();
+
+      ctx.strokeStyle = rgba(displayPal.hex, 0.36);
+      ctx.beginPath();
+      ctx.moveTo(swatchStartX, swatchY);
+      ctx.lineTo(ringX, swatchY);
+      ctx.stroke();
+    }
+
     theme.palettes.forEach((pal, pIdx) => {
       const sx = swatchStartX + pIdx * swatchStep;
-      const isSelected = pIdx === ringIndex;
+      const dist = Math.abs(ringPos - pIdx);
+      const proximity = clamp01(1 - dist);
+      const dotR = lerp(swatchR - 2, swatchR + 1.5, proximity);
 
-      if (isSelected) {
-        // Animated outer focus ring
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(sx, swatchY, swatchR + 8, 0, Math.PI * 2);
-        ctx.strokeStyle = pal.hex === '#E5CFA8' || pal.hex === '#EFE8DB' ? '#8C6A2E' : pal.hex;
-        ctx.lineWidth = 3.2;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Swatch dot
       ctx.beginPath();
-      ctx.arc(sx, swatchY, isSelected ? swatchR + 1.5 : swatchR - 1.5, 0, Math.PI * 2);
+      ctx.arc(sx, swatchY, dotR, 0, Math.PI * 2);
       ctx.fillStyle = pal.hex;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.14)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.16)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Tiny inner shine check on active swatch
-      if (isSelected) {
+      if (proximity > 0.25) {
         ctx.beginPath();
-        ctx.arc(sx, swatchY, 5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.arc(sx, swatchY, 5 * proximity, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${0.86 * proximity})`;
         ctx.fill();
       }
     });
+
+    // Smoothly gliding outer selection ring
+    const isLightSwatch =
+      displayPal.hex === '#E5CFA8' ||
+      displayPal.hex === '#EFE8DB' ||
+      displayPal.hex === '#FFFFFF' ||
+      displayPal.hex === '#C9AE7C';
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ringX, swatchY, swatchR + 8.5, 0, Math.PI * 2);
+    ctx.strokeStyle = isLightSwatch ? '#8C6A2E' : displayPal.hex;
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
   });
@@ -296,12 +336,12 @@ function renderAdFrame(ctx, time, config) {
   const { handle, tagline } = config;
 
   // ─────────────────────────────────────────────
-  // SCENE 1 (0–4.8s): Hook — Bright Ivory Linen
+  // SCENE 1 (0–4.5s): Hook — Bright Ivory Linen
   // ─────────────────────────────────────────────
-  if (time < 5.0) {
+  if (time < 4.7) {
     const tTheme = ASSET_THEMES.ivory;
     const enter = easeOutExpo(segmentProgress(time, 0, 1.0));
-    const exit = easeInOutCubic(segmentProgress(time, 4.2, 4.95));
+    const exit = easeInOutCubic(segmentProgress(time, 3.9, 4.65));
     const alpha = 1 - exit;
 
     ctx.save();
@@ -364,13 +404,13 @@ function renderAdFrame(ctx, time, config) {
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 2 (4.8–9.2s): Brand Reveal — Obsidian Gold
+  // SCENE 2 (4.5–8.6s): Brand Reveal — Obsidian Gold
   // ─────────────────────────────────────────────
-  if (time >= 4.6 && time < 9.5) {
+  if (time >= 4.3 && time < 8.9) {
     const tTheme = ASSET_THEMES.obsidian;
-    const enter = easeOutExpo(segmentProgress(time, 4.9, 5.9));
-    const fadeIn = segmentProgress(time, 4.6, 5.1);
-    const exit = easeInOutCubic(segmentProgress(time, 8.7, 9.5));
+    const enter = easeOutExpo(segmentProgress(time, 4.6, 5.6));
+    const fadeIn = segmentProgress(time, 4.3, 4.8);
+    const exit = easeInOutCubic(segmentProgress(time, 8.1, 8.9));
     const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
@@ -428,43 +468,43 @@ function renderAdFrame(ctx, time, config) {
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 3A (9.2–17.6s): Themes 1–5 — Paper Editorial
+  // SCENE 3A (8.6–18.6s): Themes 1–5 — Paper Editorial (10s smooth sweep)
   // ─────────────────────────────────────────────
-  if (time >= 9.0 && time < 17.8) {
+  if (time >= 8.4 && time < 18.8) {
     drawThemeBatchScene(
       ctx,
       time,
-      9.2,
-      17.6,
+      8.6,
+      18.6,
       THEME_SHOWCASE_DATA.slice(0, 5),
       ASSET_THEMES.paper,
-      1, // enter from right->left
+      1,
       'Bagian 1 dari 2'
     );
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 3B (17.6–26.0s): Themes 6–10 — Coastal Mist
+  // SCENE 3B (18.6–28.6s): Themes 6–10 — Coastal Mist (10s smooth sweep)
   // ─────────────────────────────────────────────
-  if (time >= 17.4 && time < 26.2) {
+  if (time >= 18.4 && time < 28.8) {
     drawThemeBatchScene(
       ctx,
       time,
-      17.6,
-      26.0,
+      18.6,
+      28.6,
       THEME_SHOWCASE_DATA.slice(5, 10),
       ASSET_THEMES.coastal,
-      -1, // enter from opposite direction!
+      -1,
       'Bagian 2 dari 2'
     );
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 4 (26.0–31.8s): Core Features — Warm Gold Canvas
+  // SCENE 4 (28.6–34.4s): Core Features — Warm Gold Canvas
   // ─────────────────────────────────────────────
-  if (time >= 25.8 && time < 32.1) {
-    const fadeIn = segmentProgress(time, 25.8, 26.35);
-    const exit = easeInOutCubic(segmentProgress(time, 31.3, 32.1));
+  if (time >= 28.4 && time < 34.7) {
+    const fadeIn = segmentProgress(time, 28.4, 28.95);
+    const exit = easeInOutCubic(segmentProgress(time, 33.9, 34.7));
     const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
@@ -491,7 +531,7 @@ function renderAdFrame(ctx, time, config) {
     ];
 
     features.forEach((feat, i) => {
-      const p = easeOutExpo(segmentProgress(time, 26.3 + i * 0.65, 27.1 + i * 0.65));
+      const p = easeOutExpo(segmentProgress(time, 28.9 + i * 0.65, 29.7 + i * 0.65));
       const y = 480 + i * 278 + (1 - p) * 52;
       const cardX = 96;
       const cardW = WIDTH - 192;
@@ -531,11 +571,11 @@ function renderAdFrame(ctx, time, config) {
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 5 (31.8–37.2s): Pricing — Marble & Teal Jewel
+  // SCENE 5 (34.4–39.8s): Pricing — Marble & Teal Jewel
   // ─────────────────────────────────────────────
-  if (time >= 31.6 && time < 37.5) {
-    const fadeIn = segmentProgress(time, 31.6, 32.15);
-    const exit = easeInOutCubic(segmentProgress(time, 36.7, 37.5));
+  if (time >= 34.2 && time < 40.1) {
+    const fadeIn = segmentProgress(time, 34.2, 34.75);
+    const exit = easeInOutCubic(segmentProgress(time, 39.3, 40.1));
     const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
@@ -579,7 +619,7 @@ function renderAdFrame(ctx, time, config) {
     ];
 
     tiers.forEach((tier, i) => {
-      const p = easeOutBack(segmentProgress(time, 32.1 + i * 0.65, 32.9 + i * 0.65));
+      const p = easeOutBack(segmentProgress(time, 34.7 + i * 0.65, 35.5 + i * 0.65));
       const x = 96;
       const w = WIDTH - 192;
       const h = tier.highlight ? 296 : 258;
@@ -633,14 +673,13 @@ function renderAdFrame(ctx, time, config) {
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 6 (37.2–42.0s): Natural Editorial Closing — Obsidian Gold
-  // NO fake clickable button, NO .vercel.app URL!
+  // SCENE 6 (39.8–45.0s): Natural Editorial Closing — Obsidian Gold
   // ─────────────────────────────────────────────
-  if (time >= 37.0) {
+  if (time >= 39.6) {
     const tTheme = ASSET_THEMES.obsidian;
-    const fadeIn = segmentProgress(time, 37.0, 37.65);
-    const enter = easeOutExpo(segmentProgress(time, 37.2, 38.3));
-    const msgIn = easeOutCubic(segmentProgress(time, 38.1, 39.0));
+    const fadeIn = segmentProgress(time, 39.6, 40.25);
+    const enter = easeOutExpo(segmentProgress(time, 39.8, 40.9));
+    const msgIn = easeOutCubic(segmentProgress(time, 40.7, 41.6));
 
     ctx.save();
     ctx.globalAlpha = fadeIn;
@@ -941,7 +980,7 @@ export default function AdVideoStudio() {
       }
 
       const url = URL.createObjectURL(blob);
-      triggerDownloadUrl(url, 'invitewithflux-iklan-reels-42s.mp4');
+      triggerDownloadUrl(url, 'invitewithflux-iklan-reels-45s.mp4');
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       setExportProgress(100);
       setExportStatus('Video MP4 tajam selesai diunduh! Siap langsung diunggah ke Instagram Reels, TikTok, atau WA Status.');
@@ -967,7 +1006,7 @@ export default function AdVideoStudio() {
           />
         </div>
         <p className="text-xs text-slate-500 mt-3 tabular-nums text-center">
-          1080 × 1920 px · 42 detik · 30 fps · MP4 (H.264, tanpa suara)
+          1080 × 1920 px · 45 detik · 30 fps · MP4 (H.264, tanpa suara)
         </p>
       </div>
 

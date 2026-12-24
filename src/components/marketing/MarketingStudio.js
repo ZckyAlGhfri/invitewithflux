@@ -39,7 +39,7 @@ const LAUNCH_CHECKLIST = [
   { id: 'avatar', label: 'Pasang foto profil resmi @invitewithflux (dari Pengaturan Sistem)' },
   { id: 'highlights', label: 'Unggah 5 cover highlight Instagram sesuai tema warna pilihan' },
   { id: 'bio', label: 'Tempel bio Instagram & deskripsi WhatsApp Business' },
-  { id: 'video', label: 'Ekspor video iklan MP4 (42 detik) dan unggah ke Reels / TikTok' },
+  { id: 'video', label: 'Ekspor video iklan MP4 (45 detik) dan unggah ke Reels / TikTok' },
   { id: 'mitra-flyer', label: 'Unduh flyer penawaran mitra & kirim ke 3–5 WO/MUA pertama' },
   { id: 'music', label: 'Siapkan file lagu bebas hak cipta tambahan (.mp3) jika ingin katalog musik diperluas' },
 ];

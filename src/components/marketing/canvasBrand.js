@@ -170,6 +170,50 @@ export const ASSET_THEMES = {
     swatch: '#0E0D0B',
     swatchRing: '#D4AF37',
   },
+  pearl: {
+    id: 'pearl',
+    label: 'Celestial Pearl',
+    source: 'Celestial Pearl',
+    isDark: false,
+    bgTop: '#FDFCF9',
+    bgMid: '#F6F1E8',
+    bgBottom: '#ECE3D3',
+    glow: 'rgba(183, 155, 104, 0.16)',
+    surface: 'rgba(255, 255, 255, 0.86)',
+    surfaceHighlight: '#FFFFFF',
+    border: 'rgba(139, 114, 70, 0.24)',
+    borderStrong: '#9A7D49',
+    ink: '#2D251A',
+    inkMuted: '#6A5D4B',
+    accent: '#8E7140',
+    accentAlt: '#6F869D',
+    ctaBg: '#2D251A',
+    ctaText: '#FDFCF9',
+    swatch: '#E5D9C3',
+    swatchRing: '#8E7140',
+  },
+  heritage: {
+    id: 'heritage',
+    label: 'Heritage Keraton',
+    source: 'Heritage Minimalist',
+    isDark: true,
+    bgTop: '#2B1D12',
+    bgMid: '#1F140C',
+    bgBottom: '#130C07',
+    glow: 'rgba(212, 160, 55, 0.20)',
+    surface: 'rgba(250, 241, 223, 0.06)',
+    surfaceHighlight: 'rgba(212, 160, 55, 0.15)',
+    border: 'rgba(212, 160, 55, 0.30)',
+    borderStrong: '#E2B653',
+    ink: '#FAF1DF',
+    inkMuted: '#D6C3A1',
+    accent: '#E2B653',
+    accentAlt: '#B4762C',
+    ctaBg: '#E2B653',
+    ctaText: '#1F140C',
+    swatch: '#5C3A1D',
+    swatchRing: '#E2B653',
+  },
 };
 
 export const ASSET_THEME_LIST = Object.values(ASSET_THEMES);
@@ -373,6 +417,28 @@ export function lerpColor(hexA, hexB, t) {
 export function rgba(hex, alpha) {
   const { r, g, b } = hexToRgb(hex);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+export function lerpHex(hexA, hexB, t) {
+  const k = clamp01(t);
+  const a = hexToRgb(hexA);
+  const b = hexToRgb(hexB);
+  const r = Math.round(lerp(a.r, b.r, k));
+  const g = Math.round(lerp(a.g, b.g, k));
+  const bl = Math.round(lerp(a.b, b.b, k));
+  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${bl.toString(16).padStart(2, '0')}`;
+}
+
+export function blendPalette(palA, palB, t) {
+  const k = clamp01(t);
+  return {
+    id: k < 0.5 ? palA.id : palB.id,
+    name: k < 0.5 ? palA.name : palB.name,
+    hex: lerpHex(palA.hex, palB.hex, k),
+    bg: lerpHex(palA.bg, palB.bg, k),
+    bg2: lerpHex(palA.bg2, palB.bg2, k),
+    ink: lerpHex(palA.ink, palB.ink, k),
+  };
 }
 
 export function drawRoundedRectPath(ctx, x, y, w, h, r) {
