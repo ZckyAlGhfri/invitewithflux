@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { TIER_CONFIG, formatRupiah } from '@/lib/tierConfig';
 import {
   ASSET_THEMES,
@@ -120,7 +120,7 @@ function drawFooter(ctx, w, h, theme, cfg, padBottom) {
   ctx.fillText(line, w / 2, h - padBottom);
 }
 
-// 1. Katalog & Pricelist (responsive 9:16, 3:4, 4:5, 1:1, 16:9)
+// 1. Katalog & Pricelist
 function renderPricelistCard(ratio, theme, cfg) {
   const { w, h } = ratio;
   const isLand = ratio.id === 'landscape';
@@ -160,7 +160,6 @@ function renderPricelistCard(ratio, theme, cfg) {
   ];
 
   if (isLand) {
-    // 3 equal columns side-by-side for crisp 16:9 banner
     drawFluxEmblem(ctx, w / 2, 106, 68, {
       dark: theme.isDark,
       drawFrame: true,
@@ -325,7 +324,6 @@ function renderMitraCard(ratio, theme, cfg) {
   ];
 
   if (isLand) {
-    // Balanced 2-column horizontal split
     const leftX = 110;
     const leftW = 790;
     drawFluxEmblem(ctx, leftX + 42, 160, 76, {
@@ -364,7 +362,6 @@ function renderMitraCard(ratio, theme, cfg) {
     ctx.font = `500 22px ${FONT_SANS}`;
     ctx.fillText('Cocok untuk WO, MUA, Fotografer & Dekorator', leftX + 44, boxY + 204);
 
-    // Right column benefits
     const rx = 966;
     const rw = w - rx - 110;
     items.forEach((it, i) => {
@@ -616,7 +613,7 @@ function renderOrderStepsCard(ratio, theme, cfg) {
   return canvas.toDataURL('image/png');
 }
 
-// 4. Promo Koleksi 10 Tema (equal 5×2 or 2×5 miniature grid)
+// 4. Koleksi 10 Tema
 function renderThemeCollectionCard(ratio, theme, cfg) {
   const { w, h } = ratio;
   const isLand = ratio.id === 'landscape';
@@ -724,6 +721,258 @@ function renderThemeCollectionCard(ratio, theme, cfg) {
   return canvas.toDataURL('image/png');
 }
 
+// 5. NEW: Spotlight 1 Tema (dedicated single-theme showcase with all palettes)
+function renderSpotlightCard(ratio, theme, cfg, spotlightTheme) {
+  const { w, h } = ratio;
+  const isLand = ratio.id === 'landscape';
+  const isCompact = ratio.id === 'square';
+  const isStory = ratio.id === 'story';
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  drawThemedBackground(ctx, w, h, theme, 0.5, 0.34);
+  drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
+
+  const palMain = spotlightTheme.palettes[0];
+
+  if (isLand) {
+    // Left oversized miniature card, right details + all swatches
+    drawThemeMiniature(ctx, 130, 148, 490, 740, spotlightTheme.id, palMain);
+
+    const rx = 700;
+    const rw = w - rx - 120;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.accent;
+    ctx.font = `600 22px ${FONT_SANS}`;
+    ctx.fillText(`SPOTLIGHT TEMA · PAKET ${spotlightTheme.tier.toUpperCase()}`, rx, 224);
+
+    ctx.fillStyle = theme.ink;
+    ctx.font = `600 74px ${FONT_SERIF}`;
+    const nm = wrapCanvasText(ctx, spotlightTheme.name, rw);
+    nm.forEach((ln, i) => ctx.fillText(ln, rx, 314 + i * 84));
+
+    const listStart = 314 + nm.length * 84 + 28;
+    ctx.fillStyle = theme.inkMuted;
+    ctx.font = `500 26px ${FONT_SANS}`;
+    ctx.fillText(`Tersedia ${spotlightTheme.palettes.length} pilihan warna:`, rx, listStart);
+
+    spotlightTheme.palettes.forEach((pal, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const sx = rx + col * 460;
+      const sy = listStart + 64 + row * 72;
+
+      ctx.beginPath();
+      ctx.arc(sx + 20, sy, 20, 0, Math.PI * 2);
+      ctx.fillStyle = pal.hex;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = theme.ink;
+      ctx.font = `500 25px ${FONT_SANS}`;
+      ctx.fillText(pal.name, sx + 56, sy + 9);
+    });
+
+    drawFooter(ctx, w, h, theme, cfg, 68);
+    return canvas.toDataURL('image/png');
+  }
+
+  const topY = isStory ? 142 : isCompact ? 82 : 108;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+  ctx.fillText(`SPOTLIGHT TEMA · ${spotlightTheme.tier.toUpperCase()}`, w / 2, topY);
+
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${isCompact ? 48 : 64}px ${FONT_SERIF}`;
+  ctx.fillText(spotlightTheme.name, w / 2, topY + (isCompact ? 56 : 74));
+
+  // Centered large theme miniature
+  const miniW = isStory ? 560 : isCompact ? 340 : 440;
+  const miniH = isStory ? 760 : isCompact ? 440 : 590;
+  const miniX = (w - miniW) / 2;
+  const miniY = topY + (isStory ? 132 : isCompact ? 88 : 114);
+  drawThemeMiniature(ctx, miniX, miniY, miniW, miniH, spotlightTheme.id, palMain);
+
+  // Palette showcase row below miniature
+  const palTop = miniY + miniH + (isStory ? 78 : isCompact ? 44 : 56);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = theme.inkMuted;
+  ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+  ctx.fillText(`${spotlightTheme.palettes.length} PILIHAN WARNA TERSEDIA`, w / 2, palTop);
+
+  const count = spotlightTheme.palettes.length;
+  const step = Math.min(130, (w - 160) / count);
+  const startX = w / 2 - ((count - 1) * step) / 2;
+  const dotY = palTop + (isStory ? 74 : isCompact ? 52 : 62);
+
+  spotlightTheme.palettes.forEach((pal, idx) => {
+    const px = startX + idx * step;
+    ctx.beginPath();
+    ctx.arc(px, dotY, isCompact ? 24 : 30, 0, Math.PI * 2);
+    ctx.fillStyle = pal.hex;
+    ctx.fill();
+    ctx.strokeStyle = theme.borderStrong;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = theme.ink;
+    ctx.font = `500 ${isCompact ? 14 : 17}px ${FONT_SANS}`;
+    const shortPal = pal.name.split(' ')[0];
+    ctx.fillText(shortPal, px, dotY + (isCompact ? 46 : 58));
+  });
+
+  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : 68);
+  return canvas.toDataURL('image/png');
+}
+
+// 6. NEW: Kartu Testimoni Klien (auto-populated from published portfolio reviews)
+function renderTestimonialCard(ratio, theme, cfg, quoteData) {
+  const { w, h } = ratio;
+  const isLand = ratio.id === 'landscape';
+  const isCompact = ratio.id === 'square';
+  const isStory = ratio.id === 'story';
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  drawThemedBackground(ctx, w, h, theme, 0.5, 0.35);
+  drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
+
+  const centerY = h * 0.48;
+  const topY = isStory ? 185 : isLand ? 128 : isCompact ? 105 : 138;
+
+  drawFluxEmblem(ctx, w / 2, topY, isCompact ? 68 : 80, {
+    dark: theme.isDark,
+    drawFrame: true,
+    strokeColor: theme.accent,
+    brightColor: theme.accentAlt || theme.accent,
+    fillColor: theme.isDark ? theme.bgMid : '#FFFFFF',
+  });
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+  ctx.fillText('KATA PENGANTIN INVITEWITHFLUX', w / 2, topY + (isCompact ? 76 : 94));
+
+  // 5 Crisp Stars
+  const stars = Math.max(1, Math.min(5, Number(quoteData.rating) || 5));
+  const starY = topY + (isCompact ? 122 : 148);
+  ctx.fillStyle = theme.accentAlt || theme.accent;
+  ctx.font = `600 ${isCompact ? 28 : 34}px ${FONT_SERIF}`;
+  ctx.fillText('★ '.repeat(stars).trim(), w / 2, starY);
+
+  // Decorative open quote mark
+  ctx.fillStyle = rgba(theme.accent, 0.25);
+  ctx.font = `600 ${isCompact ? 96 : 124}px ${FONT_SERIF}`;
+  ctx.fillText('“', w / 2, centerY - (isStory ? 190 : isLand ? 100 : 125));
+
+  // Main quote text
+  const maxTextW = isLand ? w - 420 : w - 210;
+  ctx.fillStyle = theme.ink;
+  ctx.font = `italic 500 ${isStory ? 48 : isLand ? 44 : isCompact ? 34 : 40}px ${FONT_SERIF}`;
+  const quoteLines = wrapCanvasText(ctx, `“${quoteData.quote}”`, maxTextW);
+  const lineH = isStory ? 66 : isLand ? 60 : isCompact ? 48 : 56;
+  const blockStart = centerY - ((quoteLines.length - 1) * lineH) / 2 - 20;
+  quoteLines.slice(0, 6).forEach((ln, idx) => {
+    ctx.fillText(ln, w / 2, blockStart + idx * lineH);
+  });
+
+  const afterQuoteY = blockStart + Math.min(6, quoteLines.length) * lineH + (isCompact ? 34 : 48);
+  drawHairlineDivider(ctx, w / 2, afterQuoteY, 160, theme.accent, 0.55);
+
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${isCompact ? 28 : 34}px ${FONT_SERIF}`;
+  ctx.fillText(quoteData.couple || 'Pengantin InviteWithFlux', w / 2, afterQuoteY + (isCompact ? 50 : 62));
+
+  if (quoteData.themeLabel) {
+    ctx.fillStyle = theme.inkMuted;
+    ctx.font = `500 ${isCompact ? 18 : 22}px ${FONT_SANS}`;
+    ctx.fillText(`Menggunakan tema ${quoteData.themeLabel}`, w / 2, afterQuoteY + (isCompact ? 84 : 102));
+  }
+
+  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : isLand ? 66 : 72);
+  return canvas.toDataURL('image/png');
+}
+
+// 7. NEW: Poster Info Promo / Penawaran Spesial
+function renderPromoCard(ratio, theme, cfg, promoData) {
+  const { w, h } = ratio;
+  const isLand = ratio.id === 'landscape';
+  const isCompact = ratio.id === 'square';
+  const isStory = ratio.id === 'story';
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  drawThemedBackground(ctx, w, h, theme, 0.5, 0.32);
+  drawThemedBorder(ctx, w, h, theme, isStory ? 44 : 34);
+
+  const topY = isStory ? 220 : isLand ? 132 : isCompact ? 110 : 148;
+  drawFluxEmblem(ctx, w / 2, topY, isCompact ? 72 : 86, {
+    dark: theme.isDark,
+    drawFrame: true,
+    strokeColor: theme.accent,
+    brightColor: theme.accentAlt || theme.accent,
+    fillColor: theme.isDark ? theme.bgMid : '#FFFFFF',
+  });
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isCompact ? 18 : 24}px ${FONT_SANS}`;
+  ctx.fillText(String(promoData.kicker || 'PENAWARAN SPESIAL').toUpperCase(), w / 2, topY + (isCompact ? 84 : 104));
+
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${isStory ? 74 : isLand ? 68 : isCompact ? 50 : 62}px ${FONT_SERIF}`;
+  const headLines = wrapCanvasText(ctx, promoData.headline, isLand ? w - 360 : w - 200);
+  const headGap = isStory ? 88 : isCompact ? 62 : 76;
+  const headStart = topY + (isCompact ? 148 : 182);
+  headLines.slice(0, 3).forEach((ln, i) => ctx.fillText(ln, w / 2, headStart + i * headGap));
+
+  // Highlight Price Callout Box
+  const boxW = isLand ? 1120 : w - 180;
+  const boxX = (w - boxW) / 2;
+  const boxY = headStart + Math.min(3, headLines.length) * headGap + (isStory ? 56 : isCompact ? 26 : 40);
+  const boxH = isStory ? 340 : isLand ? 250 : isCompact ? 230 : 280;
+
+  drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 30);
+  ctx.fillStyle = theme.surfaceHighlight;
+  ctx.fill();
+  ctx.strokeStyle = theme.borderStrong;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  if (promoData.oldPrice) {
+    ctx.fillStyle = theme.inkMuted;
+    ctx.font = `500 ${isCompact ? 24 : 30}px ${FONT_SANS}`;
+    ctx.fillText(promoData.oldPrice, w / 2, boxY + (isCompact ? 64 : 84));
+    const ow = ctx.measureText(promoData.oldPrice).width;
+    ctx.strokeStyle = theme.inkMuted;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - ow / 2 - 6, boxY + (isCompact ? 54 : 74));
+    ctx.lineTo(w / 2 + ow / 2 + 6, boxY + (isCompact ? 54 : 74));
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 ${isStory ? 92 : isLand ? 84 : isCompact ? 68 : 82}px ${FONT_SERIF}`;
+  ctx.fillText(promoData.promoPrice, w / 2, boxY + (isCompact ? 148 : isLand ? 168 : 190));
+
+  ctx.fillStyle = theme.inkMuted;
+  ctx.font = `500 ${isCompact ? 20 : 25}px ${FONT_SANS}`;
+  ctx.fillText(promoData.subNote, w / 2, boxY + boxH - (isCompact ? 34 : 46));
+
+  drawFooter(ctx, w, h, theme, cfg, isStory ? 110 : isLand ? 64 : 72);
+  return canvas.toDataURL('image/png');
+}
+
 function renderHighlightCover(highlight, theme) {
   const size = 1080;
   const canvas = document.createElement('canvas');
@@ -755,17 +1004,65 @@ function renderHighlightCover(highlight, theme) {
   return canvas.toDataURL('image/png');
 }
 
-export default function KitGenerator() {
+export default function KitGenerator({ portfolioItems = [] }) {
+  const realReviews = useMemo(() => {
+    return (portfolioItems || [])
+      .filter((item) => item.testimonial_text && item.testimonial_text.trim().length > 0)
+      .map((item) => ({
+        id: item.id,
+        couple:
+          item.nama_wanita && item.nama_pria
+            ? `${item.nama_wanita} & ${item.nama_pria}`
+            : 'Klien InviteWithFlux',
+        quote: item.testimonial_text.trim(),
+        rating: item.testimonial_rating || 5,
+        themeLabel:
+          THEME_SHOWCASE_DATA.find((t) => t.id === item.theme)?.name || item.theme || '',
+      }));
+  }, [portfolioItems]);
+
   const [selectedThemeId, setSelectedThemeId] = useState('ivory');
   const [selectedRatioId, setSelectedRatioId] = useState('portrait');
+  const [spotlightThemeId, setSpotlightThemeId] = useState('deco');
+  const [selectedReviewId, setSelectedReviewId] = useState(() => realReviews[0]?.id || 'sample');
+
+  const [quoteForm, setQuoteForm] = useState(() =>
+    realReviews[0]
+      ? {
+          quote: realReviews[0].quote,
+          couple: realReviews[0].couple,
+          rating: realReviews[0].rating,
+          themeLabel: realReviews[0].themeLabel,
+        }
+      : {
+          quote:
+            'Tamu-tamu kami langsung memuji tampilannya yang elegan, RSVP-nya juga gampang banget dipakai orang tua.',
+          couple: 'Sarah & Naufal',
+          rating: 5,
+          themeLabel: 'Deco Atelier',
+        }
+  );
+
+  const [promoForm, setPromoForm] = useState({
+    kicker: 'PROMO BULAN INI',
+    headline: 'Paket Lengkap Undangan Digital',
+    oldPrice: formatRupiah(TIER_CONFIG.premium.originalPrice),
+    promoPrice: formatRupiah(TIER_CONFIG.premium.price),
+    subNote: '7 Tema Pilihan · QRIS · RSVP & Magic Edit 24 Jam',
+  });
+
   const [cfg, setCfg] = useState({
     handle: '@invitewithflux',
     whatsapp: '',
     commissionText: 'Rp 25.000 – 35.000',
   });
+
   const [assets, setAssets] = useState({
     collection: '',
     pricelist: '',
+    spotlight: '',
+    testimonial: '',
+    promo: '',
     mitra: '',
     steps: '',
     highlights: [],
@@ -773,12 +1070,30 @@ export default function KitGenerator() {
 
   const activeTheme = ASSET_THEMES[selectedThemeId] || ASSET_THEMES.ivory;
   const activeRatio = RATIOS.find((r) => r.id === selectedRatioId) || RATIOS[2];
+  const spotlightTheme =
+    THEME_SHOWCASE_DATA.find((t) => t.id === spotlightThemeId) || THEME_SHOWCASE_DATA[0];
+
+  const handleSelectReview = (id) => {
+    setSelectedReviewId(id);
+    const found = realReviews.find((r) => String(r.id) === String(id));
+    if (found) {
+      setQuoteForm({
+        quote: found.quote,
+        couple: found.couple,
+        rating: found.rating,
+        themeLabel: found.themeLabel,
+      });
+    }
+  };
 
   const generateAll = useCallback(async () => {
     await ensureBrandFonts();
     setAssets({
       collection: renderThemeCollectionCard(activeRatio, activeTheme, cfg),
       pricelist: renderPricelistCard(activeRatio, activeTheme, cfg),
+      spotlight: renderSpotlightCard(activeRatio, activeTheme, cfg, spotlightTheme),
+      testimonial: renderTestimonialCard(activeRatio, activeTheme, cfg, quoteForm),
+      promo: renderPromoCard(activeRatio, activeTheme, cfg, promoForm),
       mitra: renderMitraCard(activeRatio, activeTheme, cfg),
       steps: renderOrderStepsCard(activeRatio, activeTheme, cfg),
       highlights: HIGHLIGHTS.map((h) => ({
@@ -786,7 +1101,7 @@ export default function KitGenerator() {
         url: renderHighlightCover(h, activeTheme),
       })),
     });
-  }, [activeRatio, activeTheme, cfg]);
+  }, [activeRatio, activeTheme, cfg, spotlightTheme, quoteForm, promoForm]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -807,9 +1122,30 @@ export default function KitGenerator() {
     {
       id: 'collection',
       title: 'Koleksi 10 Tema',
-      desc: 'Menampilkan seluruh 10 tema asli lengkap dengan contoh palet warna.',
+      desc: 'Menampilkan seluruh 10 tema asli lengkap dengan palet warna.',
       url: assets.collection,
       filename: `invitewithflux-10-tema-${activeTheme.id}-${activeRatio.id}.png`,
+    },
+    {
+      id: 'spotlight',
+      title: `Spotlight: ${spotlightTheme.name}`,
+      desc: 'Poster khusus untuk memamerkan 1 tema pilihan beserta semua warnanya.',
+      url: assets.spotlight,
+      filename: `invitewithflux-spotlight-${spotlightTheme.id}-${activeTheme.id}-${activeRatio.id}.png`,
+    },
+    {
+      id: 'testimonial',
+      title: 'Kartu Testimoni Klien',
+      desc: 'Mengambil ulasan asli dari Portofolio Anda (atau ubah teks bebas).',
+      url: assets.testimonial,
+      filename: `invitewithflux-testimoni-${activeTheme.id}-${activeRatio.id}.png`,
+    },
+    {
+      id: 'promo',
+      title: 'Poster Info Promo',
+      desc: 'Untuk pengumuman diskon musiman, harga spesial, atau bundling.',
+      url: assets.promo,
+      filename: `invitewithflux-promo-${activeTheme.id}-${activeRatio.id}.png`,
     },
     {
       id: 'pricelist',
@@ -838,7 +1174,7 @@ export default function KitGenerator() {
 
   return (
     <div className="space-y-8">
-      {/* Controls: 9 Theme Presets + 5 Aspect Ratios + Contact Info */}
+      {/* Controls: 13 Theme Presets + 5 Aspect Ratios + Customizers */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
         <div className="space-y-5">
           <div className="space-y-2">
@@ -897,6 +1233,7 @@ export default function KitGenerator() {
           </div>
         </div>
 
+        {/* Contact & Common Info */}
         <div className="border-t border-slate-100 pt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1.5">
@@ -933,9 +1270,98 @@ export default function KitGenerator() {
             />
           </div>
         </div>
+
+        {/* Customizer Row for New Posters: Spotlight + Testimoni + Promo */}
+        <div className="border-t border-slate-100 pt-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Spotlight Theme Selector */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold text-slate-800">Pengaturan Poster Spotlight</p>
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">Pilih Tema yang Dipamerkan</label>
+              <select
+                value={spotlightThemeId}
+                onChange={(e) => setSpotlightThemeId(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+              >
+                {THEME_SHOWCASE_DATA.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} ({t.tier} · {t.palettes.length} warna)
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Testimonial Source + Editor */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold text-slate-800">Pengaturan Kartu Testimoni</p>
+            {realReviews.length > 0 && (
+              <select
+                value={selectedReviewId}
+                onChange={(e) => handleSelectReview(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+              >
+                {realReviews.map((rev) => (
+                  <option key={rev.id} value={rev.id}>
+                    Ambil dari Portofolio: {rev.couple}
+                  </option>
+                ))}
+              </select>
+            )}
+            <input
+              type="text"
+              placeholder="Nama Pasangan"
+              value={quoteForm.couple}
+              onChange={(e) => setQuoteForm((p) => ({ ...p, couple: e.target.value }))}
+              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+            />
+            <textarea
+              rows={2}
+              placeholder="Kutipan testimoni..."
+              value={quoteForm.quote}
+              onChange={(e) => setQuoteForm((p) => ({ ...p, quote: e.target.value }))}
+              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+            />
+          </div>
+
+          {/* Promo Poster Inputs */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold text-slate-800">Pengaturan Poster Info Promo</p>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                placeholder="Label (mis. PROMO)"
+                value={promoForm.kicker}
+                onChange={(e) => setPromoForm((p) => ({ ...p, kicker: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+              />
+              <input
+                type="text"
+                placeholder="Harga Promo"
+                value={promoForm.promoPrice}
+                onChange={(e) => setPromoForm((p) => ({ ...p, promoPrice: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+              />
+            </div>
+            <input
+              type="text"
+              placeholder="Judul Promo"
+              value={promoForm.headline}
+              onChange={(e) => setPromoForm((p) => ({ ...p, headline: e.target.value }))}
+              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+            />
+            <input
+              type="text"
+              placeholder="Keterangan singkat"
+              value={promoForm.subNote}
+              onChange={(e) => setPromoForm((p) => ({ ...p, subNote: e.target.value }))}
+              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Poster Grid adapting cleanly to vertical & landscape ratios */}
+      {/* 7 Poster Grid */}
       <div className={`grid gap-6 ${isWideGrid ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'}`}>
         {posterCards.map((card) => (
           <div key={card.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
@@ -975,7 +1401,7 @@ export default function KitGenerator() {
         ))}
       </div>
 
-      {/* 5 Instagram Highlight Covers synced to active theme */}
+      {/* 5 Instagram Highlight Covers */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>

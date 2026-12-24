@@ -39,7 +39,7 @@ const LAUNCH_CHECKLIST = [
   { id: 'avatar', label: 'Pasang foto profil resmi @invitewithflux (dari Pengaturan Sistem)' },
   { id: 'highlights', label: 'Unggah 5 cover highlight Instagram sesuai tema warna pilihan' },
   { id: 'bio', label: 'Tempel bio Instagram & deskripsi WhatsApp Business' },
-  { id: 'video', label: 'Ekspor video iklan MP4 (45 detik) dan unggah ke Reels / TikTok' },
+  { id: 'video', label: 'Ekspor video iklan MP4 (34 detik) dan unggah ke Reels / TikTok' },
   { id: 'mitra-flyer', label: 'Unduh flyer penawaran mitra & kirim ke 3–5 WO/MUA pertama' },
   { id: 'music', label: 'Siapkan file lagu bebas hak cipta tambahan (.mp3) jika ingin katalog musik diperluas' },
 ];
@@ -72,7 +72,7 @@ function escapeCsvCell(value) {
   return s;
 }
 
-export default function MarketingStudio({ initialResellers = [] }) {
+export default function MarketingStudio({ initialResellers = [], portfolioItems = [] }) {
   const [activeTab, setActiveTab] = useState('video');
   const [copiedId, setCopiedId] = useState(null);
   const rawChecklist = useSyncExternalStore(
@@ -227,7 +227,7 @@ export default function MarketingStudio({ initialResellers = [] }) {
         </div>
 
         {activeTab === 'video' && <AdVideoStudio />}
-        {activeTab === 'kit' && <KitGenerator />}
+        {activeTab === 'kit' && <KitGenerator portfolioItems={portfolioItems} />}
 
         {activeTab === 'templates' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
