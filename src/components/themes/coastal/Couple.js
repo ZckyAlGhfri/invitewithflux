@@ -2,19 +2,32 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getCoastalPalette } from './palette';
+import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
 
-function CoastalArchPortrait({ person, gender, c }) {
+function CoastalArchPortrait({ person, gender, c, avatarStyle, colorVariant, noPhoto }) {
+  const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className="text-center flex flex-col items-center">
       <div className="relative w-48 h-64 sm:w-56 sm:h-72 mb-7">
         <div className="w-full h-full rounded-t-full overflow-hidden">
-          <img
-            src={person.foto}
-            alt={person.namaPanggilan}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-            draggable="false"
-          />
+          {showAvatar ? (
+            <CoupleAvatarVisual
+              gender={gender}
+              avatarStyle={avatarStyle}
+              theme="coastal"
+              colorVariant={colorVariant}
+            />
+          ) : (
+            <img
+              src={person.rawFoto}
+              alt={person.namaPanggilan}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+              draggable="false"
+            />
+          )}
         </div>
         <div
           className="pointer-events-none absolute inset-0 rounded-t-full border scale-[1.06] opacity-40"
@@ -40,22 +53,22 @@ export default function CoastalCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = getCoastalPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-
-  const svgFallback = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><rect width="100" height="120" fill="%23dce6ed"/><circle cx="50" cy="46" r="16" fill="%237a98ab"/><path d="M18 120 c0-26 16-42 32-42 s32 16 32 42 z" fill="%237a98ab"/></svg>`;
+  const noPhoto = isNoPhotoMode(data);
+  const avatarStyle = resolveAvatarStyle(data);
 
   const wanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
     namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
     ayah: data.nama_ayah_wanita || 'Nama Ayah',
     ibu: data.nama_ibu_wanita || 'Nama Ibu',
-    foto: data.foto_wanita || svgFallback,
+    rawFoto: data.foto_wanita || '',
   };
   const pria = {
     namaPanggilan: data.nama_pria || 'Mempelai Pria',
     namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
     ayah: data.nama_ayah_pria || 'Nama Ayah',
     ibu: data.nama_ibu_pria || 'Nama Ibu',
-    foto: data.foto_pria || svgFallback,
+    rawFoto: data.foto_pria || '',
   };
 
   return (
@@ -73,13 +86,13 @@ export default function CoastalCouple({ data, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-12 md:gap-8">
           <Reveal direction="up" delay={0.08}>
-            <CoastalArchPortrait person={wanita} gender="wanita" c={c} />
+            <CoastalArchPortrait person={wanita} gender="wanita" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal direction="fade" delay={0.14} className="md:pt-28">
             <span className={`block text-5xl sm:text-6xl font-serif italic opacity-75 ${c.accent}`}>&amp;</span>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <CoastalArchPortrait person={pria} gender="pria" c={c} />
+            <CoastalArchPortrait person={pria} gender="pria" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

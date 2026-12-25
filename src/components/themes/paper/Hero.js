@@ -2,11 +2,14 @@
 import Reveal from '@/components/Reveal';
 import { getPaperPalette } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function PaperHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const p = getPaperPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formattedDate = data.tanggal_akad
     ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
@@ -48,17 +51,24 @@ export default function PaperHero({ data, imgSampul, colorVariant }) {
           </Reveal>
         </div>
 
-        {/* Full-Width Sharp Edge Editorial Photo */}
+        {/* Full-Width Sharp Edge Editorial Photo or Portrait Monogram */}
         <Reveal direction="up" delay={0.22}>
-          <div className="w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden">
-            <img
-              src={imgSampul}
-              alt={`${data.nama_wanita} & ${data.nama_pria}`}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-              draggable="false"
-            />
-          </div>
+          {noPhoto ? (
+            <div className={`w-64 sm:w-72 mx-auto aspect-[4/5] border ${p.rule} overflow-hidden`}>
+              <NoPhotoCoverVisual theme="paper" colorVariant={colorVariant} initials={initials} />
+            </div>
+          ) : (
+            <div className="w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden">
+              <img
+                src={imgSampul}
+                alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+                draggable="false"
+              />
+            </div>
+          )}
         </Reveal>
 
         {/* Editorial Caption & Quote Split */}

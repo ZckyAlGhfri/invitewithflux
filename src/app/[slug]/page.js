@@ -174,6 +174,17 @@ export default async function InvitationPage({ params, searchParams }) {
     finalData.tier = ['basic', 'premium', 'exclusive'].includes(requestedTier)
       ? requestedTier
       : 'exclusive';
+    const requestedPhotoMode = String(unwrappedSearchParams.photoMode || '').toLowerCase();
+    if (requestedPhotoMode === 'no-photo' || requestedPhotoMode === 'photo') {
+      finalData.photo_mode = requestedPhotoMode;
+    } else if (slug.toLowerCase() === 'demo-nabawi') {
+      finalData.photo_mode = 'no-photo';
+      finalData.avatar_style = 'islamic';
+    }
+    const requestedAvatar = String(unwrappedSearchParams.avatar || '').toLowerCase();
+    if (['islamic', 'adat', 'formal'].includes(requestedAvatar)) {
+      finalData.avatar_style = requestedAvatar;
+    }
   } else {
     const isExpired = isDateExpired(finalData.expires_at);
     if (finalData.is_locked || isExpired) {

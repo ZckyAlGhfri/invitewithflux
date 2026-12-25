@@ -214,7 +214,7 @@ export default function TemplatesManager({ initialSettings = [], masterDemo = nu
         {/* MASTER DEMO INFO STRIP */}
         <div className="mb-6 px-4 py-3.5 rounded-2xl bg-[#FAF4E6] border border-[#D4AF37]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5A4414]">
           <p className="leading-relaxed">
-            <strong className="text-[#0E0D0B]">Satu Sumber Demo:</strong> Seluruh 10 tema demo mengambil data dari{' '}
+            <strong className="text-[#0E0D0B]">Satu Sumber Demo:</strong> Seluruh {mergedTemplates.length} tema demo mengambil data dari{' '}
             <strong>Data Demo Utama</strong> (mode Exclusive penuh + QRIS demo tertanam) sehingga hemat kuota Cloudinary dan selalu selaras.
           </p>
           {masterDemo?.nama_wanita && masterDemo?.nama_pria && (

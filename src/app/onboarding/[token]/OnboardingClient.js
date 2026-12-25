@@ -5,6 +5,7 @@ import { uploadImageFile } from '@/lib/uploadClient';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import WhatsAppHelper from '@/components/WhatsAppHelper';
+import PhotoModeSelector from '@/components/PhotoModeSelector';
 import {
   MUSIC_CATALOG,
   GREETING_PRESETS,
@@ -40,6 +41,8 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
   const [formData, setFormData] = useState({
     theme: initialTheme,
     themeColor: initialTicket?.theme_color || getDefaultColorForTheme(initialTheme),
+    photoMode: initialTicket?.photo_mode === 'no-photo' ? 'no-photo' : 'photo',
+    avatarStyle: initialTicket?.avatar_style || 'islamic',
     salamPembuka: 'universal',
     closingText: '',
     portfolioConsent: 'none',
@@ -179,12 +182,13 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
         finalData.mapLinkResepsi = '';
       }
 
+      const isNoPhoto = finalData.photoMode === 'no-photo';
       const pendingFields = [];
-      if (finalData.fotoSampul instanceof Blob || finalData.fotoSampul instanceof File) pendingFields.push('sampul');
-      if (!skip.wanita && (finalData.fotoWanita instanceof Blob || finalData.fotoWanita instanceof File)) pendingFields.push('wanita');
-      if (!skip.pria && (finalData.fotoPria instanceof Blob || finalData.fotoPria instanceof File)) pendingFields.push('pria');
+      if (!isNoPhoto && (finalData.fotoSampul instanceof Blob || finalData.fotoSampul instanceof File)) pendingFields.push('sampul');
+      if (!isNoPhoto && !skip.wanita && (finalData.fotoWanita instanceof Blob || finalData.fotoWanita instanceof File)) pendingFields.push('wanita');
+      if (!isNoPhoto && !skip.pria && (finalData.fotoPria instanceof Blob || finalData.fotoPria instanceof File)) pendingFields.push('pria');
       if (tierCfg.allowQris && (finalData.qrisUrl instanceof Blob || finalData.qrisUrl instanceof File)) pendingFields.push('qris');
-      const galleryFiles = (finalData.fotoGaleri || []).filter((f) => f instanceof Blob || f instanceof File);
+      const galleryFiles = isNoPhoto ? [] : (finalData.fotoGaleri || []).filter((f) => f instanceof Blob || f instanceof File);
       const totalUploads = pendingFields.length + galleryFiles.length;
       let uploadedCount = 0;
       const uploadedUrls = [];
@@ -202,22 +206,24 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
         return item;
       };
 
-      finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
-      if (!skip.wanita) finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
-      if (!skip.pria) finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
+      finalData.fotoSampul = isNoPhoto ? '' : await uploadIfFile(finalData.fotoSampul);
+      if (!skip.wanita) finalData.fotoWanita = isNoPhoto ? '' : await uploadIfFile(finalData.fotoWanita);
+      if (!skip.pria) finalData.fotoPria = isNoPhoto ? '' : await uploadIfFile(finalData.fotoPria);
       if (tierCfg.allowQris) {
         finalData.qrisUrl = await uploadIfFile(finalData.qrisUrl);
       } else {
         finalData.qrisUrl = '';
       }
 
-      if (finalData.fotoGaleri?.length > 0) {
+      if (!isNoPhoto && finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
         const uploadedGallery = [];
         for (const foto of validPhotos) {
           uploadedGallery.push(await uploadIfFile(foto));
         }
         finalData.fotoGaleri = uploadedGallery;
+      } else if (isNoPhoto) {
+        finalData.fotoGaleri = [];
       }
 
       setSubmitStatus('Menyimpan data undangan...');
@@ -320,7 +326,17 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* STEP 1: MEMPELAI */}
           {step === 1 && (
-            <div className="space-y-12">
+            <div className="space-y-10">
+              <PhotoModeSelector
+                photoMode={formData.photoMode}
+                avatarStyle={formData.avatarStyle}
+                theme={formData.theme}
+                colorVariant={formData.themeColor}
+                onChange={({ photoMode, avatarStyle }) =>
+                  setFormData((prev) => ({ ...prev, photoMode, avatarStyle }))
+                }
+              />
+
               <div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-5 gap-3">
                   <h3 className="font-bold text-slate-800 flex items-center gap-2.5">
@@ -333,9 +349,11 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   </label>
                 </div>
                 <div className={`transition-all duration-300 ${skip.wanita ? 'opacity-40 grayscale-[50%] pointer-events-none' : ''}`}>
-                  <div className="mb-6">
-                    <ImageUploader label="Foto Avatar Wanita (Crop 3:4)" currentImage={formData.fotoWanita} onUploadSuccess={(url) => setFormData({ ...formData, fotoWanita: url })} />
-                  </div>
+                  {formData.photoMode !== 'no-photo' && (
+                    <div className="mb-6">
+                      <ImageUploader label="Foto Avatar Wanita (Crop 3:4)" currentImage={formData.fotoWanita} onUploadSuccess={(url) => setFormData({ ...formData, fotoWanita: url })} />
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <div>
                       <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Nama Panggilan</label>
@@ -369,9 +387,11 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   </label>
                 </div>
                 <div className={`transition-all duration-300 ${skip.pria ? 'opacity-40 grayscale-[50%] pointer-events-none' : ''}`}>
-                  <div className="mb-6">
-                    <ImageUploader label="Foto Avatar Pria (Crop 3:4)" currentImage={formData.fotoPria} onUploadSuccess={(url) => setFormData({ ...formData, fotoPria: url })} />
-                  </div>
+                  {formData.photoMode !== 'no-photo' && (
+                    <div className="mb-6">
+                      <ImageUploader label="Foto Avatar Pria (Crop 3:4)" currentImage={formData.fotoPria} onUploadSuccess={(url) => setFormData({ ...formData, fotoPria: url })} />
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <div>
                       <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Nama Panggilan</label>
@@ -496,7 +516,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
 
                   <div className="text-center pt-6 border-t border-slate-200">
                     <a
-                      href={`/demo-${formData.theme}?color=${formData.themeColor}&tier=${clientTier}&isDemo=true`}
+                      href={`/demo-${formData.theme}?color=${formData.themeColor}&tier=${clientTier}&photoMode=${formData.photoMode}&avatar=${formData.avatarStyle}&isDemo=true`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-amber-600 transition-colors shadow-xl whitespace-nowrap"
@@ -594,12 +614,27 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   </div>
                 </div>
 
-                <ImageUploader
-                  label="Foto Background Utama (Crop Portrait 9:16)"
-                  aspectRatio={9 / 16}
-                  currentImage={formData.fotoSampul}
-                  onUploadSuccess={(url) => setFormData({ ...formData, fotoSampul: url })}
-                />
+                {formData.photoMode === 'no-photo' ? (
+                  <div className="p-4 rounded-2xl border border-amber-200 bg-amber-50 text-xs text-amber-800 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span>
+                      <strong>Mode Tanpa Foto aktif:</strong> Foto sampul utama &amp; galeri foto tidak diperlukan karena otomatis diganti ornamen monogram &amp; ilustrasi siluet.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setFormData((prev) => ({ ...prev, photoMode: 'photo' }))}
+                      className="shrink-0 px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-[11px] hover:bg-amber-100 cursor-pointer"
+                    >
+                      Aktifkan Upload Foto
+                    </button>
+                  </div>
+                ) : (
+                  <ImageUploader
+                    label="Foto Background Utama (Crop Portrait 9:16)"
+                    aspectRatio={9 / 16}
+                    currentImage={formData.fotoSampul}
+                    onUploadSuccess={(url) => setFormData({ ...formData, fotoSampul: url })}
+                  />
+                )}
               </div>
 
               {tierCfg.allowVideoPrewedding && (
@@ -626,7 +661,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                 </div>
               )}
 
-              {maxFoto > 0 && (
+              {maxFoto > 0 && formData.photoMode !== 'no-photo' && (
                 <div>
                   <h3 className="font-bold text-slate-800 border-b border-slate-100 pb-3 mb-5">
                     Galeri Foto Pre-Wedding

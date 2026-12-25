@@ -15,12 +15,12 @@ const OUTREACH_SCRIPTS = [
   {
     id: 'formal',
     label: 'Formal (WO / MUA)',
-    text: `Halo Kak [Nama WO/MUA],\n\nPerkenalkan saya dari InviteWithFlux (layanan undangan pernikahan digital dengan 10 tema eksklusif, RSVP & ekspor PDF resmi, serta Magic Edit 24 jam).\n\nKami membuka program kemitraan khusus untuk vendor pernikahan:\n• Klien Kakak cukup menyebutkan kode referral khusus saat pesan.\n• Komisi flat *Rp25.000–Rp35.000 per undangan lunas* (tanpa batas jumlah).\n• Rekap dan pencairan komisi rapi setiap akhir minggu/bulan.\n\nKalau Kakak berkenan, saya bisa buatkan kode khusus dan kirimkan link katalog demo supaya mudah ditunjukkan ke calon pengantin. Terima kasih banyak sebelumnya.`,
+    text: `Halo Kak [Nama WO/MUA],\n\nPerkenalkan saya dari InviteWithFlux (layanan undangan pernikahan digital dengan 16 tema pilihan, Mode Tanpa Foto, RSVP & ekspor PDF resmi, serta Magic Edit 24 jam).\n\nKami membuka program kemitraan khusus untuk vendor pernikahan:\n• Klien Kakak cukup menyebutkan kode referral khusus saat pesan.\n• Komisi flat *Rp25.000–Rp35.000 per undangan lunas* (tanpa batas jumlah).\n• Rekap dan pencairan komisi rapi setiap akhir minggu/bulan.\n\nKalau Kakak berkenan, saya bisa buatkan kode khusus dan kirimkan link katalog demo supaya mudah ditunjukkan ke calon pengantin. Terima kasih banyak sebelumnya.`,
   },
   {
     id: 'casual',
     label: 'Santai (Teman / Relasi)',
-    text: `Halo Kak [Nama],\n\nMau info nih, sekarang aku lagi buka kerja sama referral untuk undangan pernikahan digital *InviteWithFlux*. Kalau ada klien WO/MUA Kakak yang lagi butuh undangan digital, tinggal arahkan ke aku pakai kode khusus atas nama Kakak.\n\nSetiap 1 undangan yang deal & lunas, ada komisi *Rp25.000–Rp35.000* langsung masuk ke rekening Kakak. Klien juga dapat pelayanan penuh + demo 10 tema.\n\nBoleh aku bikinin kode referralnya buat jaga-jaga kalau ada klien tanya?`,
+    text: `Halo Kak [Nama],\n\nMau info nih, sekarang aku lagi buka kerja sama referral untuk undangan pernikahan digital *InviteWithFlux*. Kalau ada klien WO/MUA Kakak yang lagi butuh undangan digital, tinggal arahkan ke aku pakai kode khusus atas nama Kakak.\n\nSetiap 1 undangan yang deal & lunas, ada komisi *Rp25.000–Rp35.000* langsung masuk ke rekening Kakak. Klien juga dapat pelayanan penuh + demo 16 tema.\n\nBoleh aku bikinin kode referralnya buat jaga-jaga kalau ada klien tanya?`,
   },
 ];
 

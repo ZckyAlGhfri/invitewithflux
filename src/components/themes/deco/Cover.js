@@ -1,12 +1,15 @@
 'use client';
 import { getDecoPalette, OCTAGON_CLIP, OCTAGON_CLIP_SM } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function DecoCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const d = getDecoPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
   const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   return (
     <div
@@ -55,14 +58,20 @@ export default function DecoCover({ data, isOpened, handleOpen, tamu, imgSampul,
             className="w-40 h-48 mx-auto mb-6 p-[2px]"
             style={{ backgroundColor: d.strokeLight, clipPath: OCTAGON_CLIP }}
           >
-            <img
-              src={imgSampul}
-              alt="Sampul Undangan"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-              style={{ clipPath: OCTAGON_CLIP }}
-              draggable="false"
-            />
+            <div className="w-full h-full overflow-hidden" style={{ clipPath: OCTAGON_CLIP }}>
+              {noPhoto ? (
+                <NoPhotoCoverVisual theme="deco" colorVariant={colorVariant} initials={initials} />
+              ) : (
+                <img
+                  src={imgSampul}
+                  alt="Sampul Undangan"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                  draggable="false"
+                />
+              )}
+            </div>
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-serif tracking-wide leading-[1.06] mb-1">

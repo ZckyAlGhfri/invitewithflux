@@ -3,10 +3,12 @@ import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getPaperPalette } from './palette';
 import VideoEmbed from '@/components/VideoEmbed';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function PaperGallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
+  const noPhoto = isNoPhotoMode(data);
+  const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);
 
@@ -40,7 +42,7 @@ export default function PaperGallery({ data, colorVariant }) {
           <div className="w-full mb-10">
             <VideoEmbed
               url={videoUrl}
-              coverImage={sortedGalleries[0]?.image_url || data.foto_sampul || ''}
+              coverImage={noPhoto ? '' : sortedGalleries[0]?.image_url || data.foto_sampul || ''}
               variant="light"
               frameClass="w-full overflow-hidden"
             />
@@ -65,6 +67,8 @@ export default function PaperGallery({ data, colorVariant }) {
                     <img
                       src={item.image_url}
                       alt={`Dokumentasi ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                       draggable="false"

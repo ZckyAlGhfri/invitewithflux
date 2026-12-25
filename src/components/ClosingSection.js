@@ -14,6 +14,13 @@ import { getVelvetPalette } from '@/components/themes/velvet/palette';
 import { getPaperPalette } from '@/components/themes/paper/palette';
 import { getCoastalPalette } from '@/components/themes/coastal/palette';
 import { getDecoPalette } from '@/components/themes/deco/palette';
+import { getSerambiPalette } from '@/components/themes/serambi/palette';
+import { getNabawiPalette } from '@/components/themes/nabawi/palette';
+import { getPavilionPalette } from '@/components/themes/pavilion/palette';
+import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
+import { getDewataPalette } from '@/components/themes/dewata/palette';
+import { getChateauPalette } from '@/components/themes/chateau/palette';
+import { ScenicArchOrnament } from '@/components/themes/ScenicParallaxPrimitives';
 
 const BOT_CARD = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', label: 'text-[#4F6E52]', body: 'text-[#556B59]', divider: 'bg-[#CEDBC6]', couple: 'text-[#243628]', muted: 'text-[#556B59]' },
@@ -309,6 +316,44 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
               Kami yang berbahagia,
             </p>
             <p className="text-3xl sm:text-4xl font-serif tracking-wide">
+              {data.nama_wanita} &amp; {data.nama_pria}
+            </p>
+          </Reveal>
+        </div>
+      </section>
+    );
+  }
+
+  // 6 Scenic Parallax Themes
+  if (['serambi', 'nabawi', 'pavilion', 'mahligai', 'dewata', 'chateau'].includes(theme)) {
+    const sc =
+      theme === 'serambi'
+        ? getSerambiPalette(colorVariant)
+        : theme === 'nabawi'
+        ? getNabawiPalette(colorVariant)
+        : theme === 'pavilion'
+        ? getPavilionPalette(colorVariant)
+        : theme === 'mahligai'
+        ? getMahligaiPalette(colorVariant)
+        : theme === 'dewata'
+        ? getDewataPalette(colorVariant)
+        : getChateauPalette(colorVariant);
+    return (
+      <section className={`relative w-full ${sc.band} border-t ${sc.border} py-16 sm:py-22 px-4 sm:px-6 text-center`}>
+        <div className={`max-w-xl mx-auto ${sc.card} border ${sc.border} rounded-t-[5rem] rounded-b-3xl px-7 sm:px-10 pt-8 pb-12 shadow-md`}>
+          <Reveal direction="up">
+            <ScenicArchOrnament archStyle={theme} stroke={sc.stroke} strokeSoft={sc.strokeLight} className="w-44 mx-auto mb-3 opacity-80" />
+            <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-4 ${sc.accent}`}>
+              Terima Kasih
+            </p>
+            <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${sc.muted}`}>
+              {message}
+            </p>
+            <div className="w-10 h-px mx-auto my-7 opacity-60" style={{ backgroundColor: sc.stroke }} />
+            <p className={`text-[10px] uppercase tracking-[0.26em] mb-1.5 ${sc.muted}`}>
+              Kami yang berbahagia,
+            </p>
+            <p className={`text-3xl sm:text-4xl font-serif italic ${sc.ink}`}>
               {data.nama_wanita} &amp; {data.nama_pria}
             </p>
           </Reveal>

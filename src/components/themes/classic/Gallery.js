@@ -9,10 +9,12 @@ import {
   getGalleryItemLayout,
 } from '@/components/ThemeOrnaments';
 import VideoEmbed from '@/components/VideoEmbed';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function Gallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
+  const noPhoto = isNoPhotoMode(data);
+  const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);
 
@@ -44,7 +46,7 @@ export default function Gallery({ data, colorVariant }) {
             <div className="w-full mb-8">
               <VideoEmbed
                 url={videoUrl}
-                coverImage={sortedGalleries[0]?.image_url || data.foto_sampul || ''}
+                coverImage={noPhoto ? '' : sortedGalleries[0]?.image_url || data.foto_sampul || ''}
                 variant="light"
                 frameClass={`w-full p-2 bg-white border ${c.frame}`}
               />
@@ -59,6 +61,9 @@ export default function Gallery({ data, colorVariant }) {
                     <img
                       src={item.image_url}
                       alt={`Galeri ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                       draggable="false"
                     />

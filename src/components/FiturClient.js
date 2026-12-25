@@ -47,7 +47,9 @@ const COMPARISON_GROUPS = [
   {
     title: 'Tampilan & Pilihan Desain',
     rows: [
-      { label: 'Jumlah Tema Undangan', basic: '3 Tema', premium: '7 Tema', exclusive: '10 Tema' },
+      { label: 'Jumlah Tema Undangan', basic: '4 Tema', premium: '10 Tema', exclusive: '16 Tema' },
+      { label: 'Mode Tanpa Foto (Siluet Islami/Nusantara/Formal)', basic: true, premium: true, exclusive: true },
+      { label: 'Pembuka Scenic Parallax Berlapis', basic: '2 Lapisan (Serambi)', premium: '3 Lapisan (Nabawi & Pavilion)', exclusive: '4 Lapisan Diorama (Mahligai, Dewata, Chateau)' },
       { label: 'Warna Dasar Setiap Tema', basic: true, premium: true, exclusive: true },
       { label: 'Warna Signature Terkunci (Premium)', basic: false, premium: true, exclusive: true },
       { label: 'Warna Signature Terkunci (Exclusive)', basic: false, premium: false, exclusive: true },

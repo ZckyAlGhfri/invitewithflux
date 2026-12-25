@@ -2,6 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { BotanicalWatercolorCrest } from '@/components/ThemeOrnaments';
+import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', inner: 'bg-[#F5F8F2] border-[#DDE7D8]', textMain: 'text-[#243628]', textMuted: 'text-[#556B59]', accent: 'text-[#4F6E52]', divider: 'bg-[#CEDBC6]' },
@@ -16,28 +17,29 @@ export default function BotanicalCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
   const preset = getGreetingPreset(data.salam_pembuka);
-
-  const fallbackAvatar =
-    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23e5e7eb"/><circle cx="50" cy="38" r="15" fill="%239ca3af"/><path d="M22 100c0-18 13-32 28-32s28 14 28 32z" fill="%239ca3af"/></svg>';
+  const noPhoto = isNoPhotoMode(data);
+  const avatarStyle = resolveAvatarStyle(data);
 
   const people = [
     {
       role: 'Mempelai Wanita',
+      gender: 'wanita',
       relation: 'Putri dari',
       namaPanggilan: data.nama_wanita || 'Wanita',
       namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
       ayah: data.nama_ayah_wanita || 'Bapak',
       ibu: data.nama_ibu_wanita || 'Ibu',
-      foto: data.foto_wanita || fallbackAvatar,
+      rawFoto: data.foto_wanita || '',
     },
     {
       role: 'Mempelai Pria',
+      gender: 'pria',
       relation: 'Putra dari',
       namaPanggilan: data.nama_pria || 'Pria',
       namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
       ayah: data.nama_ayah_pria || 'Bapak',
       ibu: data.nama_ibu_pria || 'Ibu',
-      foto: data.foto_pria || fallbackAvatar,
+      rawFoto: data.foto_pria || '',
     },
   ];
 
@@ -64,11 +66,23 @@ export default function BotanicalCouple({ data, colorVariant }) {
             <Reveal key={person.role} direction="up" delay={0.1 * idx}>
               <div className={`p-6 sm:p-7 rounded-[1.75rem] border ${c.inner} flex flex-col items-center`}>
                 <div className="w-40 h-52 sm:w-44 sm:h-56 rounded-t-full overflow-hidden border-[3px] border-white shadow-sm mb-5">
-                  <img
-                    src={person.foto}
-                    alt={person.namaPanggilan}
-                    className="w-full h-full object-cover"
-                  />
+                  {noPhoto || !person.rawFoto ? (
+                    <CoupleAvatarVisual
+                      gender={person.gender}
+                      avatarStyle={avatarStyle}
+                      theme="botanical"
+                      colorVariant={colorVariant}
+                    />
+                  ) : (
+                    <img
+                      src={person.rawFoto}
+                      alt={person.namaPanggilan}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </div>
                 <p className={`text-[10px] font-bold uppercase tracking-[0.25em] ${c.accent} mb-1.5`}>
                   {person.role}

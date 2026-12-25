@@ -3,17 +3,31 @@ import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getClassicPalette } from './palette';
 import { ClassicCornerTicks, ClassicOrnamentDivider } from '@/components/ThemeOrnaments';
+import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
 
-function ClassicProfileCard({ role, namaPanggilan, namaLengkap, relation, ayah, ibu, foto, c }) {
+function ClassicProfileCard({ role, gender, namaPanggilan, namaLengkap, relation, ayah, ibu, rawFoto, noPhoto, avatarStyle, colorVariant, c }) {
+  const showAvatar = noPhoto || !rawFoto;
   return (
     <div className={`p-6 sm:p-7 border ${c.inner} flex flex-col items-center text-center`}>
       <div className={`p-1.5 border ${c.frame} bg-white mb-5`}>
         <div className="w-40 h-52 sm:w-44 sm:h-56 overflow-hidden">
-          <img
-            src={foto}
-            alt={namaPanggilan}
-            className="w-full h-full object-cover"
-          />
+          {showAvatar ? (
+            <CoupleAvatarVisual
+              gender={gender}
+              avatarStyle={avatarStyle}
+              theme="classic"
+              colorVariant={colorVariant}
+            />
+          ) : (
+            <img
+              src={rawFoto}
+              alt={namaPanggilan}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          )}
         </div>
       </div>
       <p className={`text-[10px] font-bold uppercase tracking-[0.26em] ${c.accent} mb-1.5`}>
@@ -33,9 +47,8 @@ export default function Couple({ data, colorVariant }) {
   if (!data) return null;
   const c = getClassicPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-
-  const fallbackAvatar =
-    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23e5e7eb"/><circle cx="50" cy="38" r="15" fill="%239ca3af"/><path d="M22 100c0-18 13-32 28-32s28 14 28 32z" fill="%239ca3af"/></svg>';
+  const noPhoto = isNoPhotoMode(data);
+  const avatarStyle = resolveAvatarStyle(data);
 
   return (
     <section id="couple" className="relative px-3.5 sm:px-6 py-3 sm:py-4">
@@ -59,24 +72,32 @@ export default function Couple({ data, colorVariant }) {
             <Reveal direction="up" delay={0.08}>
               <ClassicProfileCard
                 role="Mempelai Wanita"
+                gender="wanita"
                 relation="Putri dari"
                 namaPanggilan={data.nama_wanita || 'Wanita'}
                 namaLengkap={data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita'}
                 ayah={data.nama_ayah_wanita || 'Bapak'}
                 ibu={data.nama_ibu_wanita || 'Ibu'}
-                foto={data.foto_wanita || fallbackAvatar}
+                rawFoto={data.foto_wanita || ''}
+                noPhoto={noPhoto}
+                avatarStyle={avatarStyle}
+                colorVariant={colorVariant}
                 c={c}
               />
             </Reveal>
             <Reveal direction="up" delay={0.16}>
               <ClassicProfileCard
                 role="Mempelai Pria"
+                gender="pria"
                 relation="Putra dari"
                 namaPanggilan={data.nama_pria || 'Pria'}
                 namaLengkap={data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria'}
                 ayah={data.nama_ayah_pria || 'Bapak'}
                 ibu={data.nama_ibu_pria || 'Ibu'}
-                foto={data.foto_pria || fallbackAvatar}
+                rawFoto={data.foto_pria || ''}
+                noPhoto={noPhoto}
+                avatarStyle={avatarStyle}
+                colorVariant={colorVariant}
                 c={c}
               />
             </Reveal>

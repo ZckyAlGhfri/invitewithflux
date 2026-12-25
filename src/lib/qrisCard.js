@@ -9,6 +9,12 @@ const THEME_FRAMES = {
   paper: { start: '#10233F', end: '#0A1629', accent: '#9EC0EA', ink: '#10233F', badgeBg: '#EDF2F7', badgeInk: '#1E4B85' },
   coastal: { start: '#245675', end: '#17364A', accent: '#9EC6DF', ink: '#17364A', badgeBg: '#E9F1F6', badgeInk: '#245675' },
   deco: { start: '#0F3A3B', end: '#082425', accent: '#E3BE75', ink: '#0F3A3B', badgeBg: '#F7F3EC', badgeInk: '#9E752B' },
+  serambi: { start: '#9E492D', end: '#6A2E1B', accent: '#DFAA8B', ink: '#3B251B', badgeBg: '#F3E9DC', badgeInk: '#9E492D' },
+  nabawi: { start: '#1D5B40', end: '#0E3323', accent: '#E3C179', ink: '#1D2B22', badgeBg: '#EEF1EC', badgeInk: '#1D5B40' },
+  pavilion: { start: '#355A3D', end: '#1D3322', accent: '#A8C4A9', ink: '#223326', badgeBg: '#F3F6F1', badgeInk: '#355A3D' },
+  mahligai: { start: '#2B2015', end: '#17110B', accent: '#E7BF71', ink: '#17110B', badgeBg: '#FAF2E4', badgeInk: '#82581E' },
+  dewata: { start: '#21293B', end: '#121621', accent: '#E7BC78', ink: '#121621', badgeBg: '#F6F1E8', badgeInk: '#943E3B' },
+  chateau: { start: '#20273B', end: '#121622', accent: '#E3C179', ink: '#282420', badgeBg: '#F8F5EE', badgeInk: '#7A5E2B' },
 };
 
 function drawRoundRect(ctx, x, y, w, h, r) {

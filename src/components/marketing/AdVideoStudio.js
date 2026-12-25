@@ -20,6 +20,7 @@ import {
   blendAssetThemes,
   drawRoundedRectPath,
   drawFluxEmblem,
+  drawWaxSealLetterReveal,
   drawThemedBackground,
   drawThemedBorder,
   drawHairlineDivider,
@@ -32,17 +33,32 @@ import {
 const WIDTH = 1080;
 const HEIGHT = 1920;
 const FPS = 30;
-const TOTAL_DURATION = 34; // snappy 34s Reels/TikTok pacing
+const TOTAL_DURATION = 36; // 36s crisp pacing across 3 tier acts
 
 const SCENES = [
-  { id: 'hook', label: 'Pembuka', start: 0, end: 3.6 },
-  { id: 'brand', label: 'Brand', start: 3.6, end: 7.0 },
-  { id: 'themes1', label: 'Tema 1–5', start: 7.0, end: 14.5 },
-  { id: 'themes2', label: 'Tema 6–10', start: 14.5, end: 22.0 },
-  { id: 'features', label: 'Fitur', start: 22.0, end: 26.5 },
-  { id: 'pricing', label: 'Harga', start: 26.5, end: 30.5 },
-  { id: 'cta', label: 'Ajakan', start: 30.5, end: 34.0 },
+  { id: 'hook', label: 'Pembuka', start: 0, end: 3.5 },
+  { id: 'brand', label: 'Brand', start: 3.5, end: 7.2 },
+  { id: 'basic', label: 'Basic (4)', start: 7.2, end: 12.2 },
+  { id: 'premium', label: 'Premium (6)', start: 12.2, end: 18.3 },
+  { id: 'exclusive', label: 'Exclusive (6)', start: 18.3, end: 24.4 },
+  { id: 'features', label: 'Fitur', start: 24.4, end: 28.6 },
+  { id: 'pricing', label: 'Harga', start: 28.6, end: 32.6 },
+  { id: 'cta', label: 'Ajakan', start: 32.6, end: 36.0 },
 ];
+
+const DEFAULT_VIDEO_CONFIG = {
+  handle: '@invitewithflux',
+  hookKicker: 'UNDANGAN PERNIKAHAN DIGITAL',
+  hookTitle: 'Masih pakai undangan yang kaku & biasa?',
+  hookSub: 'Saatnya tampil lebih berkelas.',
+  tagline: 'Koleksi undangan digital modern dengan pembuka diorama & mode tanpa foto',
+  basicSub: 'Mulai Rp 49.000 · Pembuka 2-Layer & Support Mode Tanpa Foto',
+  premiumSub: 'Mulai Rp 84.000 · Gerbang 3-Layer, QRIS & Magic Edit 24 Jam',
+  exclusiveSub: 'Mulai Rp 139.000 · Diorama Scenic 4-Layer, Video & Ekspor PDF',
+  featureTitle: 'Semua yang Kamu Butuh',
+  ctaHeadline: 'Cek link di bio atau DM kami untuk melihat semua demonya',
+  ctaButton: 'Lihat 16 Demo Tema',
+};
 
 const GOLD_CANVAS_THEME = {
   isDark: false,
@@ -119,16 +135,16 @@ function drawSunburst(ctx, cx, cy, outerRadius, rays, rotation, colorHex, alpha)
 function drawReactiveThemeCard(ctx, time, theme, idx, cardX, y, cardW, cardH, offsetX, alpha, sweepStart, sweepEnd) {
   if (alpha <= 0.01) return;
 
+  const isCompact = cardH < 245;
   const paletteCount = theme.palettes.length;
   const maxIndex = Math.max(0, paletteCount - 1);
-  // Crisp brisk sweep visiting ALL 0 -> N-1 colors cleanly
-  const norm = segmentProgress(time, sweepStart + idx * 0.07, sweepEnd - 0.35);
+  // Smooth staggered sweep visiting ALL 0 -> N-1 colors cleanly
+  const norm = segmentProgress(time, sweepStart + idx * 0.05, sweepEnd - 0.25);
   const rawStep = norm * maxIndex;
   const fromIdx = Math.min(maxIndex, Math.floor(rawStep));
   const toIdx = Math.min(maxIndex, fromIdx + 1);
   const frac = rawStep - fromIdx;
-  // Short snappy hold (28%), swift smooth morph (72%)
-  const blendT = fromIdx === toIdx ? 0 : easeInOutCubic(clamp01((frac - 0.28) / 0.72));
+  const blendT = fromIdx === toIdx ? 0 : easeInOutCubic(clamp01((frac - 0.25) / 0.75));
 
   const palA = theme.palettes[fromIdx];
   const palB = theme.palettes[toIdx];
@@ -141,12 +157,12 @@ function drawReactiveThemeCard(ctx, time, theme, idx, cardX, y, cardW, cardH, of
   ctx.globalAlpha = alpha;
   ctx.translate(offsetX, 0);
 
-  // Entire card container shifts color smoothly!
+  // Entire card container shifts color smoothly
   ctx.save();
   ctx.shadowColor = isDarkCard ? 'rgba(0, 0, 0, 0.26)' : 'rgba(20, 18, 15, 0.10)';
-  ctx.shadowBlur = 26;
-  ctx.shadowOffsetY = 10;
-  drawRoundedRectPath(ctx, cardX, y, cardW, cardH, 28);
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 8;
+  drawRoundedRectPath(ctx, cardX, y, cardW, cardH, isCompact ? 24 : 28);
   const cardGrad = ctx.createLinearGradient(cardX, y, cardX + cardW, y + cardH);
   cardGrad.addColorStop(0, displayPal.bg);
   cardGrad.addColorStop(1, displayPal.bg2);
@@ -154,34 +170,36 @@ function drawReactiveThemeCard(ctx, time, theme, idx, cardX, y, cardW, cardH, of
   ctx.fill();
   ctx.restore();
 
-  // Ambient glow wash + radial color-change ripple inside card
+  const miniW = isCompact ? 148 : 196;
+  const miniH = cardH - (isCompact ? 30 : 42);
+  const miniPad = isCompact ? 16 : 22;
+  const tx = cardX + miniPad + miniW + (isCompact ? 26 : 34);
+
+  const swatchR = isCompact ? 15 : 19;
+  const swatchStep = isCompact ? 46 : 56;
+  const swatchY = isCompact ? y + cardH - 42 : y + cardH - 58;
+  const swatchStartX = tx + swatchR;
+  const ringX = swatchStartX + ringPos * swatchStep;
+
   ctx.save();
-  drawRoundedRectPath(ctx, cardX, y, cardW, cardH, 28);
+  drawRoundedRectPath(ctx, cardX, y, cardW, cardH, isCompact ? 24 : 28);
   ctx.clip();
 
   const cornerGlow = ctx.createRadialGradient(
-    cardX + 140,
+    cardX + miniW * 0.8,
     y + cardH / 2,
     10,
-    cardX + 140,
+    cardX + miniW * 0.8,
     y + cardH / 2,
-    cardW * 0.75
+    cardW * 0.72
   );
   cornerGlow.addColorStop(0, rgba(displayPal.hex, isDarkCard ? 0.26 : 0.18));
   cornerGlow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = cornerGlow;
   ctx.fillRect(cardX, y, cardW, cardH);
 
-  // Expanding color wave pulsing outward from swatch center on every transition!
-  const tx = cardX + 242;
-  const swatchR = 19;
-  const swatchStep = 56;
-  const swatchY = y + 206;
-  const swatchStartX = tx + swatchR;
-  const ringX = swatchStartX + ringPos * swatchStep;
-
   if (blendT > 0.02 && blendT < 0.98) {
-    const waveR = lerp(24, cardW * 0.9, easeOutCubic(blendT));
+    const waveR = lerp(22, cardW * 0.85, easeOutCubic(blendT));
     const waveAlpha = Math.sin(blendT * Math.PI) * (isDarkCard ? 0.34 : 0.24);
     ctx.beginPath();
     ctx.arc(ringX, swatchY, waveR, 0, Math.PI * 2);
@@ -190,32 +208,27 @@ function drawReactiveThemeCard(ctx, time, theme, idx, cardX, y, cardW, cardH, of
   }
   ctx.restore();
 
-  // Card hairline border matching live palette
-  drawRoundedRectPath(ctx, cardX, y, cardW, cardH, 28);
+  drawRoundedRectPath(ctx, cardX, y, cardW, cardH, isCompact ? 24 : 28);
   ctx.strokeStyle = rgba(displayPal.hex, isDarkCard ? 0.62 : 0.45);
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = isCompact ? 2.2 : 2.6;
   ctx.stroke();
 
-  // Left: Larger crisp architectural miniature screen (184x224)
-  const miniW = 184;
-  const miniH = 224;
-  drawThemeMiniature(ctx, cardX + 22, y + 21, miniW, miniH, theme.id, displayPal);
+  drawThemeMiniature(ctx, cardX + miniPad, y + (cardH - miniH) / 2, miniW, miniH, theme.id, displayPal);
 
-  // Right: High-contrast typography synced to card surface mode
+  // Typography synced to card height
   ctx.textAlign = 'left';
-  ctx.fillStyle = rgba(displayPal.ink, 0.66);
-  ctx.font = `600 20px ${FONT_SANS}`;
+  ctx.fillStyle = rgba(displayPal.ink, 0.68);
+  ctx.font = `600 ${isCompact ? 17 : 20}px ${FONT_SANS}`;
   ctx.fillText(
     `${theme.tier.toUpperCase()}   ·   ${nearestIdx + 1}/${paletteCount} WARNA`,
     tx,
-    y + 60
+    y + (isCompact ? 42 : 62)
   );
 
   ctx.fillStyle = displayPal.ink;
-  ctx.font = `600 42px ${FONT_SERIF}`;
-  ctx.fillText(theme.name, tx, y + 112);
+  ctx.font = `600 ${isCompact ? 34 : 44}px ${FONT_SERIF}`;
+  ctx.fillText(theme.name, tx, y + (isCompact ? 86 : 116));
 
-  // Cross-fading active color name
   const labelColorA =
     palA.hex === '#FFFFFF' || palA.hex === '#EFE8DB'
       ? isDarkCard
@@ -229,32 +242,33 @@ function drawReactiveThemeCard(ctx, time, theme, idx, cardX, y, cardW, cardH, of
         : '#141414'
       : palB.hex;
 
-  ctx.font = `600 25px ${FONT_SANS}`;
+  const labelY = isCompact ? y + 122 : y + 162;
+  ctx.font = `600 ${isCompact ? 21 : 25}px ${FONT_SANS}`;
   if (fromIdx === toIdx || blendT <= 0.01) {
     ctx.fillStyle = labelColorA;
-    ctx.fillText(`Warna: ${palA.name}`, tx, y + 154);
+    ctx.fillText(`Warna: ${palA.name}`, tx, labelY);
   } else if (blendT >= 0.99) {
     ctx.fillStyle = labelColorB;
-    ctx.fillText(`Warna: ${palB.name}`, tx, y + 154);
+    ctx.fillText(`Warna: ${palB.name}`, tx, labelY);
   } else {
     ctx.save();
     ctx.globalAlpha = alpha * (1 - blendT);
     ctx.fillStyle = labelColorA;
-    ctx.fillText(`Warna: ${palA.name}`, tx, y + 154 - blendT * 6);
+    ctx.fillText(`Warna: ${palA.name}`, tx, labelY - blendT * 5);
     ctx.restore();
 
     ctx.save();
     ctx.globalAlpha = alpha * blendT;
     ctx.fillStyle = labelColorB;
-    ctx.fillText(`Warna: ${palB.name}`, tx, y + 154 + (1 - blendT) * 6);
+    ctx.fillText(`Warna: ${palB.name}`, tx, labelY + (1 - blendT) * 5);
     ctx.restore();
   }
 
-  // Swatch track + gliding focus ring
+  // Swatch track + gliding selection ring
   const lastSwatchX = swatchStartX + maxIndex * swatchStep;
   if (maxIndex > 0) {
     ctx.strokeStyle = isDarkCard ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.09)';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = isCompact ? 3 : 4;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(swatchStartX, swatchY);
@@ -278,19 +292,18 @@ function drawReactiveThemeCard(ctx, time, theme, idx, cardX, y, cardW, cardH, of
     ctx.arc(sx, swatchY, dotR, 0, Math.PI * 2);
     ctx.fillStyle = pal.hex;
     ctx.fill();
-    ctx.strokeStyle = isDarkCard ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.18)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = isDarkCard ? 'rgba(255,255,255,0.32)' : 'rgba(0,0,0,0.18)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
     if (proximity > 0.25) {
       ctx.beginPath();
-      ctx.arc(sx, swatchY, 5.2 * proximity, 0, Math.PI * 2);
+      ctx.arc(sx, swatchY, (isCompact ? 4.2 : 5.2) * proximity, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255,255,255,${0.88 * proximity})`;
       ctx.fill();
     }
   });
 
-  // Smoothly gliding outer selection ring
   const isLightSwatch =
     displayPal.hex === '#E5CFA8' ||
     displayPal.hex === '#EFE8DB' ||
@@ -298,78 +311,98 @@ function drawReactiveThemeCard(ctx, time, theme, idx, cardX, y, cardW, cardH, of
     displayPal.hex === '#C9AE7C';
   ctx.save();
   ctx.beginPath();
-  ctx.arc(ringX, swatchY, swatchR + 8.5, 0, Math.PI * 2);
+  ctx.arc(ringX, swatchY, swatchR + (isCompact ? 6.5 : 8.5), 0, Math.PI * 2);
   ctx.strokeStyle = isLightSwatch ? (isDarkCard ? '#F0D484' : '#8C6A2E') : displayPal.hex;
-  ctx.lineWidth = 3.2;
+  ctx.lineWidth = isCompact ? 2.6 : 3.2;
   ctx.stroke();
   ctx.restore();
 
   ctx.restore();
 }
 
-// Unified seamless layer covering Themes 1-5 and 6-10 with overlapping staggered cross-slide
-function drawThemeShowcaseLayer(ctx, time) {
-  const layerIn = segmentProgress(time, 6.8, 7.25);
-  const layerOut = easeInOutCubic(segmentProgress(time, 21.55, 22.2));
+// Unified 3-Tier Acts Layer (7.2s–24.4s): Basic (4) -> Premium (6) -> Exclusive (6)
+function drawTierActsShowcase(ctx, time, config) {
+  const layerIn = segmentProgress(time, 7.0, 7.45);
+  const layerOut = easeInOutCubic(segmentProgress(time, 23.95, 24.55));
   const masterAlpha = Math.min(layerIn, 1 - layerOut);
   if (masterAlpha <= 0.01) return;
 
-  // Smoothly morph background from Paper Editorial -> Coastal Mist right across the handover
-  const bgMorph = easeInOutCubic(segmentProgress(time, 13.7, 15.1));
-  const bgTheme = blendAssetThemes(ASSET_THEMES.paper, ASSET_THEMES.coastal, bgMorph);
+  // Smooth 3-stage background morph: Paper -> Coastal -> Mahligai/Obsidian Dark
+  const morphToPremium = easeInOutCubic(segmentProgress(time, 11.7, 12.6));
+  const morphToExclusive = easeInOutCubic(segmentProgress(time, 17.8, 18.7));
+
+  let bgTheme = blendAssetThemes(ASSET_THEMES.paper, ASSET_THEMES.coastal, morphToPremium);
+  if (morphToExclusive > 0.001) {
+    bgTheme = blendAssetThemes(bgTheme, ASSET_THEMES.mahligai, morphToExclusive);
+  }
 
   ctx.save();
   ctx.globalAlpha = masterAlpha;
-  drawThemedBackground(ctx, WIDTH, HEIGHT, bgTheme, lerp(0.25, 0.78, bgMorph), 0.25);
+  drawThemedBackground(
+    ctx,
+    WIDTH,
+    HEIGHT,
+    bgTheme,
+    lerp(0.25, 0.72, morphToPremium) * (1 - morphToExclusive * 0.35),
+    0.24
+  );
   drawParticles(ctx, time, bgTheme.accent, 0.48);
   drawThemedBorder(ctx, WIDTH, HEIGHT, bgTheme, 40);
 
-  // Persistent header stays calm & grounded while batches cross-slide underneath
+  // Act header crossfading seamlessly without abrupt cuts
   ctx.textAlign = 'center';
   ctx.fillStyle = bgTheme.accent;
   ctx.font = `600 22px ${FONT_SANS}`;
-  ctx.fillText('INVITEWITHFLUX', WIDTH / 2, 108);
+  ctx.fillText('KOLEKSI 16 TEMA BERDASARKAN PAKET', WIDTH / 2, 108);
 
-  const headIn = easeOutCubic(segmentProgress(time, 6.95, 7.55));
-  ctx.fillStyle = bgTheme.ink;
-  ctx.font = `600 62px ${FONT_SERIF}`;
-  ctx.fillText('Koleksi 10 Tema', WIDTH / 2, 186 + (1 - headIn) * 22);
+  const actsMeta = [
+    {
+      alpha: 1 - morphToPremium,
+      title: '4 Tema Paket Basic',
+      sub: config.basicSub,
+    },
+    {
+      alpha: morphToPremium * (1 - morphToExclusive),
+      title: '+6 Tema Paket Premium',
+      sub: config.premiumSub,
+    },
+    {
+      alpha: morphToExclusive,
+      title: '+6 Tema Paket Exclusive',
+      sub: config.exclusiveSub,
+    },
+  ];
 
-  // Cross-fading batch subtitle without blinking header
-  const subTxt1 = 'Setiap tema punya 4–7 pilihan warna   ·   Bagian 1 dari 2';
-  const subTxt2 = 'Setiap tema punya 4–7 pilihan warna   ·   Bagian 2 dari 2';
-  ctx.font = `500 25px ${FONT_SANS}`;
-  if (bgMorph < 0.99) {
+  actsMeta.forEach((act) => {
+    if (act.alpha <= 0.02) return;
     ctx.save();
-    ctx.globalAlpha = masterAlpha * (1 - bgMorph);
+    ctx.globalAlpha = masterAlpha * act.alpha;
+    ctx.fillStyle = bgTheme.ink;
+    ctx.font = `600 60px ${FONT_SERIF}`;
+    ctx.fillText(act.title, WIDTH / 2, 186);
     ctx.fillStyle = bgTheme.inkMuted;
-    ctx.fillText(subTxt1, WIDTH / 2, 236 + (1 - headIn) * 16);
+    ctx.font = `500 24px ${FONT_SANS}`;
+    ctx.fillText(act.sub, WIDTH / 2, 236);
     ctx.restore();
-  }
-  if (bgMorph > 0.01) {
-    ctx.save();
-    ctx.globalAlpha = masterAlpha * bgMorph;
-    ctx.fillStyle = bgTheme.inkMuted;
-    ctx.fillText(subTxt2, WIDTH / 2, 236);
-    ctx.restore();
-  }
+  });
 
-  drawHairlineDivider(ctx, WIDTH / 2, 272, 210 * headIn, bgTheme.accent, 0.5);
+  drawHairlineDivider(ctx, WIDTH / 2, 272, 220, bgTheme.accent, 0.52);
 
-  const cardW = 940;
-  const cardH = 266;
-  const gap = 26;
-  const startY = 316;
+  const cardW = 948;
   const cardX = (WIDTH - cardW) / 2;
 
-  // BATCH 1 (Themes 1-5): enter from right (7.0-7.7s), sweep colors (7.7-13.8s), exit staggered left (13.8-14.85s)
-  if (time < 15.0) {
-    const batch1 = THEME_SHOWCASE_DATA.slice(0, 5);
-    batch1.forEach((theme, idx) => {
-      const enterP = easeOutExpo(segmentProgress(time, 7.0 + idx * 0.09, 7.7 + idx * 0.09));
-      const exitP = easeInOutCubic(segmentProgress(time, 13.75 + idx * 0.08, 14.7 + idx * 0.08));
-      const offsetX = (1 - enterP) * 980 - exitP * 1160;
-      const cardAlpha = masterAlpha * clamp01(enterP) * clamp01(1 - exitP * 0.92);
+  // ACT 1: 4 Basic Themes (7.2s - 12.2s)
+  if (time < 12.6) {
+    const basicThemes = THEME_SHOWCASE_DATA.filter((t) => t.tier === 'Basic');
+    const cardH = 316;
+    const gap = 30;
+    const startY = 330;
+
+    basicThemes.forEach((theme, idx) => {
+      const enterP = easeOutExpo(segmentProgress(time, 7.2 + idx * 0.08, 7.8 + idx * 0.08));
+      const exitP = easeInOutCubic(segmentProgress(time, 11.7 + idx * 0.07, 12.45 + idx * 0.07));
+      const offsetX = (1 - enterP) * 980 - exitP * 1120;
+      const cardAlpha = masterAlpha * clamp01(enterP) * clamp01(1 - exitP * 0.94);
       const y = startY + idx * (cardH + gap);
 
       drawReactiveThemeCard(
@@ -383,19 +416,54 @@ function drawThemeShowcaseLayer(ctx, time) {
         cardH,
         offsetX,
         cardAlpha,
-        7.65,
-        13.85
+        7.75,
+        11.65
       );
     });
   }
 
-  // BATCH 2 (Themes 6-10): enter staggered from right (13.95-14.95s) OVERLAPPING batch 1 exit!
-  if (time >= 13.85) {
-    const batch2 = THEME_SHOWCASE_DATA.slice(5, 10);
-    batch2.forEach((theme, idx) => {
-      const enterP = easeOutExpo(segmentProgress(time, 13.95 + idx * 0.09, 14.85 + idx * 0.09));
-      const exitP = easeInOutCubic(segmentProgress(time, 21.4 + idx * 0.07, 22.15 + idx * 0.07));
-      const offsetX = (1 - enterP) * 1120 - exitP * 260;
+  // ACT 2: 6 Premium Themes (12.2s - 18.3s)
+  if (time >= 11.8 && time < 18.7) {
+    const premiumThemes = THEME_SHOWCASE_DATA.filter((t) => t.tier === 'Premium');
+    const cardH = 216;
+    const gap = 18;
+    const startY = 314;
+
+    premiumThemes.forEach((theme, idx) => {
+      const enterP = easeOutExpo(segmentProgress(time, 11.9 + idx * 0.07, 12.55 + idx * 0.07));
+      const exitP = easeInOutCubic(segmentProgress(time, 17.75 + idx * 0.07, 18.55 + idx * 0.07));
+      const offsetX = (1 - enterP) * 1080 - exitP * 1120;
+      const cardAlpha = masterAlpha * clamp01(enterP) * clamp01(1 - exitP * 0.94);
+      const y = startY + idx * (cardH + gap);
+
+      drawReactiveThemeCard(
+        ctx,
+        time,
+        theme,
+        idx,
+        cardX,
+        y,
+        cardW,
+        cardH,
+        offsetX,
+        cardAlpha,
+        12.5,
+        17.7
+      );
+    });
+  }
+
+  // ACT 3: 6 Exclusive Themes (18.3s - 24.4s)
+  if (time >= 17.9) {
+    const exclusiveThemes = THEME_SHOWCASE_DATA.filter((t) => t.tier === 'Exclusive');
+    const cardH = 216;
+    const gap = 18;
+    const startY = 314;
+
+    exclusiveThemes.forEach((theme, idx) => {
+      const enterP = easeOutExpo(segmentProgress(time, 18.0 + idx * 0.07, 18.65 + idx * 0.07));
+      const exitP = easeInOutCubic(segmentProgress(time, 23.8 + idx * 0.06, 24.5 + idx * 0.06));
+      const offsetX = (1 - enterP) * 1080 - exitP * 320;
       const cardAlpha = masterAlpha * clamp01(enterP) * clamp01(1 - exitP);
       const y = startY + idx * (cardH + gap);
 
@@ -410,8 +478,8 @@ function drawThemeShowcaseLayer(ctx, time) {
         cardH,
         offsetX,
         cardAlpha,
-        14.75,
-        21.35
+        18.6,
+        23.75
       );
     });
   }
@@ -419,21 +487,21 @@ function drawThemeShowcaseLayer(ctx, time) {
   ctx.textAlign = 'center';
   ctx.fillStyle = bgTheme.inkMuted;
   ctx.font = `500 22px ${FONT_SANS}`;
-  ctx.fillText('Semua warna tersedia sesuai paket pilihan Anda', WIDTH / 2, 1806);
+  ctx.fillText('Semua tema mendukung Mode Foto maupun Mode Tanpa Foto (Syar’i / Adat)', WIDTH / 2, 1806);
 
   ctx.restore();
 }
 
 function renderAdFrame(ctx, time, config) {
-  const { handle, tagline } = config;
+  const { handle, tagline, hookKicker, hookTitle, hookSub, featureTitle, ctaHeadline, ctaButton } = config;
 
   // ─────────────────────────────────────────────
-  // SCENE 1 (0–3.6s): Hook + Elevated Star & Card Envelope Opening
+  // SCENE 1 (0–3.5s): Hook + Vertical Envelope Flap Opening
   // ─────────────────────────────────────────────
-  if (time < 3.85) {
+  if (time < 3.75) {
     const tTheme = ASSET_THEMES.ivory;
-    const enter = easeOutExpo(segmentProgress(time, 0, 0.85));
-    const exit = easeInOutCubic(segmentProgress(time, 3.1, 3.8));
+    const enter = easeOutExpo(segmentProgress(time, 0, 0.8));
+    const exit = easeInOutCubic(segmentProgress(time, 3.0, 3.7));
     const alpha = 1 - exit;
 
     ctx.save();
@@ -448,14 +516,14 @@ function renderAdFrame(ctx, time, config) {
     ctx.save();
     ctx.translate(WIDTH / 2, 740);
     ctx.scale(ringScale, ringScale);
-    ctx.rotate(lerp(0, Math.PI / 4, easeInOutQuart(segmentProgress(time, 0.9, 2.2))));
+    ctx.rotate(lerp(0, Math.PI / 4, easeInOutQuart(segmentProgress(time, 0.85, 2.1))));
     ctx.strokeStyle = rgba(tTheme.accent, 0.32);
     ctx.lineWidth = 3;
-    drawRoundedRectPath(ctx, -180, -180, 360, 360, lerp(180, 30, segmentProgress(time, 0.9, 2.2)));
+    drawRoundedRectPath(ctx, -180, -180, 360, 360, lerp(180, 30, segmentProgress(time, 0.85, 2.1)));
     ctx.stroke();
     ctx.restore();
 
-    const flapOpen = easeInOutCubic(segmentProgress(time, 1.0, 2.15));
+    const flapOpen = easeInOutCubic(segmentProgress(time, 0.9, 2.05));
     drawFluxEmblem(ctx, WIDTH / 2, 740 - exit * 70, lerp(210, 285, enter), {
       dark: false,
       drawFrame: false,
@@ -463,25 +531,25 @@ function renderAdFrame(ctx, time, config) {
       brightColor: tTheme.accentAlt,
       fillColor: tTheme.bgMid,
       flapOpen,
-      crestScale: easeOutBack(segmentProgress(time, 0.2, 0.85)),
+      crestScale: easeOutBack(segmentProgress(time, 0.2, 0.8)),
       alpha,
     });
 
-    const line1 = easeOutCubic(segmentProgress(time, 0.3, 0.9));
-    const line2 = easeOutCubic(segmentProgress(time, 0.65, 1.35));
-    const sub = easeOutCubic(segmentProgress(time, 1.4, 2.1));
+    const line1 = easeOutCubic(segmentProgress(time, 0.25, 0.85));
+    const line2 = easeOutCubic(segmentProgress(time, 0.6, 1.3));
+    const sub = easeOutCubic(segmentProgress(time, 1.35, 2.05));
 
     ctx.textAlign = 'center';
     ctx.fillStyle = tTheme.accentAlt;
     ctx.font = `600 26px ${FONT_SANS}`;
     ctx.globalAlpha = alpha * line1;
-    ctx.fillText('UNDANGAN PERNIKAHAN DIGITAL', WIDTH / 2, 1070 + (1 - line1) * 32);
+    ctx.fillText(String(hookKicker || '').toUpperCase(), WIDTH / 2, 1070 + (1 - line1) * 32);
 
     ctx.fillStyle = tTheme.ink;
     ctx.font = `600 76px ${FONT_SERIF}`;
     ctx.globalAlpha = alpha * line2;
-    const hookLines = wrapCanvasText(ctx, 'Masih pakai undangan yang kaku & biasa?', 880);
-    hookLines.forEach((ln, idx) => {
+    const hookLines = wrapCanvasText(ctx, hookTitle, 880);
+    hookLines.slice(0, 3).forEach((ln, idx) => {
       ctx.fillText(ln, WIDTH / 2, 1180 + idx * 94 + (1 - line2) * 40);
     });
 
@@ -490,88 +558,86 @@ function renderAdFrame(ctx, time, config) {
     ctx.fillStyle = tTheme.inkMuted;
     ctx.font = `500 32px ${FONT_SANS}`;
     ctx.globalAlpha = alpha * sub;
-    ctx.fillText('Saatnya tampil lebih berkelas.', WIDTH / 2, 1485 + (1 - sub) * 24);
+    ctx.fillText(hookSub, WIDTH / 2, 1485 + (1 - sub) * 24);
 
     ctx.restore();
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 2 (3.6–7.0s): Brand Reveal — Obsidian Gold
+  // SCENE 2 (3.5–7.2s): Brand Reveal — Wax Seal Stamp + Origami Folio Unfold
   // ─────────────────────────────────────────────
-  if (time >= 3.4 && time < 7.25) {
+  if (time >= 3.35 && time < 7.45) {
     const tTheme = ASSET_THEMES.obsidian;
-    const enter = easeOutExpo(segmentProgress(time, 3.6, 4.45));
-    const fadeIn = segmentProgress(time, 3.4, 3.85);
-    const exit = easeInOutCubic(segmentProgress(time, 6.6, 7.25));
+    const enter = easeOutExpo(segmentProgress(time, 3.5, 4.35));
+    const fadeIn = segmentProgress(time, 3.35, 3.8);
+    const exit = easeInOutCubic(segmentProgress(time, 6.75, 7.4));
     const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
     ctx.globalAlpha = alpha;
-    drawThemedBackground(ctx, WIDTH, HEIGHT, tTheme, 0.5, 0.40);
+    drawThemedBackground(ctx, WIDTH, HEIGHT, tTheme, 0.5, 0.38);
     drawParticles(ctx, time, tTheme.accent, 0.72);
     drawThemedBorder(ctx, WIDTH, HEIGHT, tTheme, 46);
 
-    for (let i = 0; i < 3; i++) {
-      const rp = segmentProgress(time, 3.6 + i * 0.2, 5.6 + i * 0.2);
-      ctx.beginPath();
-      ctx.arc(WIDTH / 2, 810, lerp(110, 480 + i * 90, easeOutCubic(rp)), 0, Math.PI * 2);
-      ctx.strokeStyle = rgba(tTheme.accent, (1 - rp) * 0.35);
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-    }
-
-    drawFluxEmblem(ctx, WIDTH / 2, 810 - exit * 60, lerp(165, 255, enter), {
-      dark: true,
-      drawFrame: true,
-      alpha,
-    });
+    // Distinct Wax Seal + Origami Gatefold Folio reveal (3.5s -> 6.2s)
+    const sealRevealProgress = segmentProgress(time, 3.55, 6.1);
+    drawWaxSealLetterReveal(
+      ctx,
+      WIDTH / 2,
+      790 - exit * 56,
+      lerp(220, 320, enter),
+      sealRevealProgress,
+      {
+        strokeColor: tTheme.accentAlt,
+        brightColor: tTheme.accent,
+        fillColor: '#1E1A14',
+        cardFill: '#12100C',
+        alpha,
+      }
+    );
 
     ctx.textAlign = 'center';
-    const wordIn = easeOutCubic(segmentProgress(time, 4.15, 4.95));
+    const wordIn = easeOutCubic(segmentProgress(time, 4.35, 5.1));
     ctx.globalAlpha = alpha * wordIn;
     ctx.fillStyle = tTheme.ink;
     ctx.font = `600 92px ${FONT_SERIF}`;
-    ctx.fillText('InviteWith', WIDTH / 2 - 108, 1102 + (1 - wordIn) * 32);
+    ctx.fillText('InviteWith', WIDTH / 2 - 108, 1080 + (1 - wordIn) * 32);
     ctx.fillStyle = tTheme.accent;
     ctx.font = `italic 600 92px ${FONT_SERIF}`;
-    ctx.fillText('Flux', WIDTH / 2 + 214, 1102 + (1 - wordIn) * 32);
+    ctx.fillText('Flux', WIDTH / 2 + 214, 1080 + (1 - wordIn) * 32);
 
-    const tagIn = easeOutCubic(segmentProgress(time, 4.7, 5.45));
+    const tagIn = easeOutCubic(segmentProgress(time, 4.85, 5.6));
     ctx.globalAlpha = alpha * tagIn;
-    drawHairlineDivider(ctx, WIDTH / 2, 1162, 220 * tagIn, tTheme.accent, 0.7);
+    drawHairlineDivider(ctx, WIDTH / 2, 1142, 220 * tagIn, tTheme.accent, 0.7);
     ctx.fillStyle = tTheme.inkMuted;
-    ctx.font = `500 32px ${FONT_SANS}`;
-    const subLines = wrapCanvasText(
-      ctx,
-      tagline || 'Koleksi undangan digital modern dari Flux Collective',
-      820
-    );
-    subLines.forEach((ln, idx) => {
-      ctx.fillText(ln, WIDTH / 2, 1240 + idx * 48);
+    ctx.font = `500 30px ${FONT_SANS}`;
+    const subLines = wrapCanvasText(ctx, tagline, 820);
+    subLines.slice(0, 2).forEach((ln, idx) => {
+      ctx.fillText(ln, WIDTH / 2, 1218 + idx * 46);
     });
 
-    const metIn = easeOutCubic(segmentProgress(time, 5.35, 6.0));
+    const metIn = easeOutCubic(segmentProgress(time, 5.45, 6.15));
     ctx.globalAlpha = alpha * metIn;
     ctx.fillStyle = tTheme.accent;
-    ctx.font = `600 26px ${FONT_SANS}`;
-    ctx.fillText('10 PILIHAN TEMA   ·   40+ PALET WARNA', WIDTH / 2, 1420);
+    ctx.font = `600 25px ${FONT_SANS}`;
+    ctx.fillText('16 PILIHAN TEMA   ·   75+ PALET WARNA   ·   TANPA FOTO', WIDTH / 2, 1410);
 
     ctx.restore();
   }
 
   // ─────────────────────────────────────────────
-  // SCENES 3A & 3B (7.0–22.0s): Seamless Unified 10-Theme Color Showcase
+  // SCENES 3–5 (7.2–24.4s): Unified 3-Tier Acts (Basic 4 -> Premium 6 -> Exclusive 6)
   // ─────────────────────────────────────────────
-  if (time >= 6.8 && time < 22.25) {
-    drawThemeShowcaseLayer(ctx, time);
+  if (time >= 7.0 && time < 24.6) {
+    drawTierActsShowcase(ctx, time, config);
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 4 (22.0–26.5s): Core Features — Warm Gold Canvas
+  // SCENE 6 (24.4–28.6s): Core Features — Warm Gold Canvas
   // ─────────────────────────────────────────────
-  if (time >= 21.8 && time < 26.8) {
-    const fadeIn = segmentProgress(time, 21.8, 22.3);
-    const exit = easeInOutCubic(segmentProgress(time, 26.1, 26.8));
+  if (time >= 24.2 && time < 28.9) {
+    const fadeIn = segmentProgress(time, 24.2, 24.7);
+    const exit = easeInOutCubic(segmentProgress(time, 28.2, 28.9));
     const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
@@ -583,22 +649,22 @@ function renderAdFrame(ctx, time, config) {
     ctx.textAlign = 'center';
     ctx.fillStyle = GOLD_CANVAS_THEME.accent;
     ctx.font = `600 24px ${FONT_SANS}`;
-    ctx.fillText('FITUR LENGKAP & PRAKTIS', WIDTH / 2, 265);
+    ctx.fillText('FITUR LENGKAP & FLEKSIBEL', WIDTH / 2, 265);
 
     ctx.fillStyle = GOLD_CANVAS_THEME.ink;
     ctx.font = `600 66px ${FONT_SERIF}`;
-    ctx.fillText('Semua yang Kamu Butuh', WIDTH / 2, 348);
+    ctx.fillText(featureTitle, WIDTH / 2, 348);
     drawHairlineDivider(ctx, WIDTH / 2, 396, 180, GOLD_CANVAS_THEME.accent, 0.5);
 
     const features = [
-      { num: '01', title: 'Sapa Nama Tamu Personal', desc: 'Setiap link otomatis menyapa nama tamu di undangan & pesan WA.' },
-      { num: '02', title: 'RSVP & Buku Tamu Real-time', desc: 'Pantau konfirmasi hadir, ucapan doa, dan ekspor ke CSV/PDF.' },
-      { num: '03', title: 'Kado Digital & QRIS', desc: 'Multi-rekening, salin nomor sekali ketuk, hingga alamat kado fisik.' },
-      { num: '04', title: 'Magic Edit 24 Jam', desc: 'Ubah jadwal, teks, atau foto sendiri tanpa menunggu balasan admin.' },
+      { num: '01', title: 'Mode Foto & Tanpa Foto', desc: 'Tersedia siluet Islami, Nusantara & formal — tetap elegan tanpa foto wajah.' },
+      { num: '02', title: 'Sapa Nama Tamu Personal', desc: 'Setiap link otomatis menyapa nama tamu di pembuka undangan & pesan WA.' },
+      { num: '03', title: 'RSVP, QRIS & Ekspor PDF', desc: 'Pantau konfirmasi hadir real-time, amplop digital, hingga laporan resmi.' },
+      { num: '04', title: 'Magic Edit 24 Jam', desc: 'Ubah jadwal, foto, warna tema, atau teks sendiri kapan saja tanpa antre.' },
     ];
 
     features.forEach((feat, i) => {
-      const p = easeOutExpo(segmentProgress(time, 22.2 + i * 0.42, 22.85 + i * 0.42));
+      const p = easeOutExpo(segmentProgress(time, 24.55 + i * 0.36, 25.2 + i * 0.36));
       const y = 480 + i * 278 + (1 - p) * 48;
       const cardX = 96;
       const cardW = WIDTH - 192;
@@ -622,10 +688,10 @@ function renderAdFrame(ctx, time, config) {
       ctx.fillText(feat.title, cardX + 144, y + 90);
 
       ctx.fillStyle = GOLD_CANVAS_THEME.inkMuted;
-      ctx.font = `500 26px ${FONT_SANS}`;
+      ctx.font = `500 25px ${FONT_SANS}`;
       const descLines = wrapCanvasText(ctx, feat.desc, cardW - 192);
       descLines.forEach((ln, idx) => {
-        ctx.fillText(ln, cardX + 144, y + 138 + idx * 38);
+        ctx.fillText(ln, cardX + 144, y + 138 + idx * 36);
       });
       ctx.restore();
     });
@@ -638,11 +704,11 @@ function renderAdFrame(ctx, time, config) {
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 5 (26.5–30.5s): Pricing — Marble & Teal Jewel
+  // SCENE 7 (28.6–32.6s): Pricing & Tier Benefits — Teal Jewel
   // ─────────────────────────────────────────────
-  if (time >= 26.3 && time < 30.8) {
-    const fadeIn = segmentProgress(time, 26.3, 26.8);
-    const exit = easeInOutCubic(segmentProgress(time, 30.1, 30.8));
+  if (time >= 28.4 && time < 32.85) {
+    const fadeIn = segmentProgress(time, 28.4, 28.9);
+    const exit = easeInOutCubic(segmentProgress(time, 32.2, 32.85));
     const alpha = Math.min(fadeIn, 1 - exit);
 
     ctx.save();
@@ -654,47 +720,50 @@ function renderAdFrame(ctx, time, config) {
     ctx.textAlign = 'center';
     ctx.fillStyle = TEAL_CANVAS_THEME.accent;
     ctx.font = `600 24px ${FONT_SANS}`;
-    ctx.fillText('HARGA TRANSPARAN · SEKALI BAYAR', WIDTH / 2, 270);
+    ctx.fillText('PILIHAN PAKET · SEKALI BAYAR', WIDTH / 2, 240);
 
     ctx.fillStyle = TEAL_CANVAS_THEME.ink;
     ctx.font = `600 66px ${FONT_SERIF}`;
-    ctx.fillText('Mulai dari Rp 49.000', WIDTH / 2, 358);
-    drawHairlineDivider(ctx, WIDTH / 2, 408, 190, TEAL_CANVAS_THEME.accent, 0.55);
+    ctx.fillText('Mulai dari Rp 49.000', WIDTH / 2, 326);
+    drawHairlineDivider(ctx, WIDTH / 2, 374, 190, TEAL_CANVAS_THEME.accent, 0.55);
 
     const tiers = [
       {
         name: TIER_CONFIG.basic.name,
         price: formatRupiah(TIER_CONFIG.basic.price),
         orig: formatRupiah(TIER_CONFIG.basic.originalPrice),
-        meta: '3 Tema · 2 Foto · Aktif 3 Bulan',
+        line1: '4 Tema (termasuk Serambi Courtyard 2-Layer) · Mode Tanpa Foto',
+        line2: '2 Foto Galeri · 1 Rekening · Countdown & Maps · Aktif 3 Bulan',
         highlight: false,
       },
       {
         name: TIER_CONFIG.premium.name,
         price: formatRupiah(TIER_CONFIG.premium.price),
         orig: formatRupiah(TIER_CONFIG.premium.originalPrice),
-        meta: '7 Tema · QRIS · RSVP & Magic Edit · 6 Bulan',
+        line1: '10 Tema (termasuk Gerbang 3-Layer Nabawi & Botanica Pavilion)',
+        line2: '6 Foto · Multi-Rekening & QRIS · RSVP CSV · Magic Edit 24 Jam · 6 Bln',
         highlight: true,
       },
       {
         name: TIER_CONFIG.exclusive.name,
         price: formatRupiah(TIER_CONFIG.exclusive.price),
         orig: formatRupiah(TIER_CONFIG.exclusive.originalPrice),
-        meta: 'Semua 10 Tema · Video · Ekspor PDF · 1 Tahun',
+        line1: 'Semua 16 Tema (+Diorama 4-Layer Mahligai, Dewata & Chateau)',
+        line2: '12 Foto · Video · Kado Fisik · Ekspor PDF Resmi · Terima Beres · 1 Thn',
         highlight: false,
       },
     ];
 
     tiers.forEach((tier, i) => {
-      const p = easeOutBack(segmentProgress(time, 26.7 + i * 0.4, 27.35 + i * 0.4));
-      const x = 96;
-      const w = WIDTH - 192;
-      const h = tier.highlight ? 296 : 258;
-      const y = 490 + (i === 0 ? 0 : i === 1 ? 294 : 626) + (1 - p) * 52;
+      const p = easeOutBack(segmentProgress(time, 28.75 + i * 0.36, 29.4 + i * 0.36));
+      const x = 86;
+      const w = WIDTH - 172;
+      const h = tier.highlight ? 344 : 316;
+      const y = 442 + (i === 0 ? 0 : i === 1 ? 342 : 714) + (1 - p) * 52;
 
       ctx.save();
       ctx.globalAlpha = alpha * clamp01(p);
-      drawRoundedRectPath(ctx, x, y, w, h, 30);
+      drawRoundedRectPath(ctx, x, y, w, h, 28);
       ctx.fillStyle = tier.highlight ? 'rgba(240, 212, 132, 0.14)' : TEAL_CANVAS_THEME.surface;
       ctx.fill();
       ctx.strokeStyle = tier.highlight ? '#F0D484' : TEAL_CANVAS_THEME.border;
@@ -703,59 +772,66 @@ function renderAdFrame(ctx, time, config) {
 
       ctx.textAlign = 'left';
       ctx.fillStyle = tier.highlight ? '#F0D484' : TEAL_CANVAS_THEME.inkMuted;
-      ctx.font = `600 23px ${FONT_SANS}`;
+      ctx.font = `600 22px ${FONT_SANS}`;
       ctx.fillText(
         tier.highlight ? `${tier.name.toUpperCase()}  ·  PALING DIMINATI` : tier.name.toUpperCase(),
-        x + 52,
-        y + 72
+        x + 48,
+        y + 58
       );
 
       ctx.fillStyle = TEAL_CANVAS_THEME.ink;
-      ctx.font = `600 66px ${FONT_SERIF}`;
-      ctx.fillText(tier.price, x + 52, y + 162);
+      ctx.font = `600 62px ${FONT_SERIF}`;
+      ctx.fillText(tier.price, x + 48, y + 136);
 
-      const origX = x + 478;
+      const origX = x + 462;
       ctx.fillStyle = 'rgba(198, 217, 218, 0.7)';
-      ctx.font = `500 30px ${FONT_SANS}`;
-      ctx.fillText(tier.orig, origX, y + 152);
+      ctx.font = `500 28px ${FONT_SANS}`;
+      ctx.fillText(tier.orig, origX, y + 128);
       const origW = ctx.measureText(tier.orig).width;
       ctx.strokeStyle = 'rgba(198, 217, 218, 0.7)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(origX - 4, y + 142);
-      ctx.lineTo(origX + origW + 4, y + 142);
+      ctx.moveTo(origX - 4, y + 118);
+      ctx.lineTo(origX + origW + 4, y + 118);
       ctx.stroke();
 
+      ctx.fillStyle = TEAL_CANVAS_THEME.ink;
+      ctx.font = `600 23px ${FONT_SANS}`;
+      ctx.fillText(tier.line1, x + 48, y + 206);
+
       ctx.fillStyle = TEAL_CANVAS_THEME.inkMuted;
-      ctx.font = `500 26px ${FONT_SANS}`;
-      ctx.fillText(tier.meta, x + 52, y + h - 46);
+      ctx.font = `500 22px ${FONT_SANS}`;
+      const subLines = wrapCanvasText(ctx, tier.line2, w - 96);
+      subLines.forEach((ln, li) => ctx.fillText(ln, x + 48, y + 248 + li * 34));
+
       ctx.restore();
     });
 
     ctx.textAlign = 'center';
     ctx.fillStyle = TEAL_CANVAS_THEME.inkMuted;
-    ctx.font = `500 26px ${FONT_SANS}`;
-    ctx.fillText('Tanpa biaya tersembunyi · Siap pakai langsung', WIDTH / 2, 1610);
+    ctx.font = `500 25px ${FONT_SANS}`;
+    ctx.fillText('Tanpa biaya tersembunyi · Bebas pilih Mode Foto atau Tanpa Foto', WIDTH / 2, 1650);
     ctx.restore();
   }
 
   // ─────────────────────────────────────────────
-  // SCENE 6 (30.5–34.0s): Natural Editorial Closing — Obsidian Gold
+  // SCENE 8 (32.6–36.0s): Natural Editorial Closing + Demo CTA Button — Obsidian Gold
   // ─────────────────────────────────────────────
-  if (time >= 30.3) {
+  if (time >= 32.4) {
     const tTheme = ASSET_THEMES.obsidian;
-    const fadeIn = segmentProgress(time, 30.3, 30.85);
-    const enter = easeOutExpo(segmentProgress(time, 30.5, 31.45));
-    const msgIn = easeOutCubic(segmentProgress(time, 31.2, 32.0));
+    const fadeIn = segmentProgress(time, 32.4, 32.95);
+    const enter = easeOutExpo(segmentProgress(time, 32.6, 33.5));
+    const msgIn = easeOutCubic(segmentProgress(time, 33.2, 34.0));
+    const btnIn = easeOutBack(segmentProgress(time, 33.6, 34.35));
 
     ctx.save();
     ctx.globalAlpha = fadeIn;
-    drawThemedBackground(ctx, WIDTH, HEIGHT, tTheme, 0.5, 0.42);
+    drawThemedBackground(ctx, WIDTH, HEIGHT, tTheme, 0.5, 0.40);
     drawParticles(ctx, time, tTheme.accent, 0.65);
     drawThemedBorder(ctx, WIDTH, HEIGHT, tTheme, 46);
 
-    drawSunburst(ctx, WIDTH / 2, 740, 480, 24, time * 0.16, tTheme.accent, 0.16 * enter);
-    drawFluxEmblem(ctx, WIDTH / 2, 740, lerp(180, 250, enter), {
+    drawSunburst(ctx, WIDTH / 2, 690, 460, 24, time * 0.16, tTheme.accent, 0.16 * enter);
+    drawFluxEmblem(ctx, WIDTH / 2, 690, lerp(180, 244, enter), {
       dark: true,
       drawFrame: true,
       alpha: fadeIn,
@@ -764,36 +840,48 @@ function renderAdFrame(ctx, time, config) {
     ctx.textAlign = 'center';
     ctx.fillStyle = tTheme.ink;
     ctx.font = `600 84px ${FONT_SERIF}`;
-    ctx.fillText('InviteWith', WIDTH / 2 - 98, 1020 + (1 - enter) * 32);
+    ctx.fillText('InviteWith', WIDTH / 2 - 98, 965 + (1 - enter) * 30);
     ctx.fillStyle = tTheme.accent;
     ctx.font = `italic 600 84px ${FONT_SERIF}`;
-    ctx.fillText('Flux', WIDTH / 2 + 196, 1020 + (1 - enter) * 32);
+    ctx.fillText('Flux', WIDTH / 2 + 196, 965 + (1 - enter) * 30);
 
     ctx.fillStyle = tTheme.inkMuted;
-    ctx.font = `500 28px ${FONT_SANS}`;
-    ctx.fillText('Undangan Pernikahan Digital', WIDTH / 2, 1086);
+    ctx.font = `500 27px ${FONT_SANS}`;
+    ctx.fillText('Undangan Pernikahan Digital · 16 Tema · Tanpa Foto Ready', WIDTH / 2, 1028);
 
-    drawHairlineDivider(ctx, WIDTH / 2, 1170, 200 * msgIn, tTheme.accent, 0.6);
+    drawHairlineDivider(ctx, WIDTH / 2, 1106, 200 * msgIn, tTheme.accent, 0.6);
 
     ctx.globalAlpha = fadeIn * msgIn;
     ctx.fillStyle = tTheme.ink;
-    ctx.font = `500 44px ${FONT_SERIF}`;
-    const ctaLines = wrapCanvasText(
-      ctx,
-      'Cek link di bio atau DM kami untuk melihat semua demonya',
-      780
-    );
+    ctx.font = `500 42px ${FONT_SERIF}`;
+    const ctaLines = wrapCanvasText(ctx, ctaHeadline, 790);
     ctaLines.forEach((ln, idx) => {
-      ctx.fillText(ln, WIDTH / 2, 1272 + idx * 62);
+      ctx.fillText(ln, WIDTH / 2, 1196 + idx * 58);
     });
 
-    ctx.fillStyle = tTheme.accent;
-    ctx.font = `600 38px ${FONT_SANS}`;
-    ctx.fillText(handle || '@invitewithflux', WIDTH / 2, 1485);
+    // Visual Demo CTA Pill Button
+    if (ctaButton && ctaButton.trim()) {
+      ctx.save();
+      ctx.globalAlpha = fadeIn * clamp01(btnIn);
+      const btnW = 470;
+      const btnH = 88;
+      const btnY = 1368 + (1 - clamp01(btnIn)) * 22;
+      drawRoundedRectPath(ctx, WIDTH / 2 - btnW / 2, btnY, btnW, btnH, 44);
+      ctx.fillStyle = tTheme.accent;
+      ctx.fill();
+      ctx.fillStyle = '#0E0D0B';
+      ctx.font = `700 26px ${FONT_SANS}`;
+      ctx.fillText(String(ctaButton).toUpperCase(), WIDTH / 2, btnY + 54);
+      ctx.restore();
+    }
 
-    ctx.fillStyle = 'rgba(207, 198, 180, 0.7)';
-    ctx.font = `500 24px ${FONT_SANS}`;
-    ctx.fillText('FLUX COLLECTIVE', WIDTH / 2, 1546);
+    ctx.fillStyle = tTheme.accent;
+    ctx.font = `600 36px ${FONT_SANS}`;
+    ctx.fillText(handle || '@invitewithflux', WIDTH / 2, 1552);
+
+    ctx.fillStyle = 'rgba(207, 198, 180, 0.72)';
+    ctx.font = `500 23px ${FONT_SANS}`;
+    ctx.fillText('FLUX COLLECTIVE', WIDTH / 2, 1608);
 
     ctx.restore();
   }
@@ -895,19 +983,17 @@ export default function AdVideoStudio() {
   const canvasRef = useRef(null);
   const rafRef = useRef(null);
   const playStartRef = useRef(null);
-  const timeRef = useRef(1.9);
+  const timeRef = useRef(4.8);
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(1.9);
+  const [currentTime, setCurrentTime] = useState(4.8);
   const [isExporting, setIsExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
   const [exportStatus, setExportStatus] = useState('');
   const [ready, setReady] = useState(false);
+  const [editorTab, setEditorTab] = useState('intro');
 
-  const [config, setConfig] = useState({
-    handle: '@invitewithflux',
-    tagline: 'Koleksi undangan digital modern dari Flux Collective',
-  });
+  const [config, setConfig] = useState(DEFAULT_VIDEO_CONFIG);
 
   const drawFrame = useCallback(
     (t) => {
@@ -1044,10 +1130,10 @@ export default function AdVideoStudio() {
       }
 
       const url = URL.createObjectURL(blob);
-      triggerDownloadUrl(url, 'invitewithflux-iklan-reels-34s.mp4');
+      triggerDownloadUrl(url, 'invitewithflux-iklan-reels-36s.mp4');
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       setExportProgress(100);
-      setExportStatus('Video MP4 tajam (34 detik) selesai diunduh! Siap langsung diunggah ke Instagram Reels, TikTok, atau WA Status.');
+      setExportStatus('Video MP4 (36 detik, 16 tema) selesai diunduh! Siap langsung diunggah ke Reels, TikTok, atau WA Status.');
     } catch (err) {
       setExportStatus(err?.message || 'Gagal mengekspor video MP4. Coba ulangi di Chrome terbaru.');
     } finally {
@@ -1058,10 +1144,10 @@ export default function AdVideoStudio() {
   const activeScene = SCENES.find((s) => currentTime >= s.start && currentTime < s.end) || SCENES[SCENES.length - 1];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* LEFT: 9:16 Live Preview */}
-      <div className="lg:col-span-5 flex flex-col items-center">
-        <div className="w-full max-w-[360px] rounded-2xl overflow-hidden bg-[#0E0D0B] border border-slate-200 shadow-lg">
+      <div className="lg:col-span-5 flex flex-col items-center lg:sticky lg:top-6">
+        <div className="w-full max-w-[340px] rounded-2xl overflow-hidden bg-[#0E0D0B] border border-slate-200 shadow-lg">
           <canvas
             ref={canvasRef}
             width={WIDTH}
@@ -1069,34 +1155,34 @@ export default function AdVideoStudio() {
             className="w-full h-auto block aspect-[9/16]"
           />
         </div>
-        <p className="text-xs text-slate-500 mt-3 tabular-nums text-center">
-          1080 × 1920 px · 34 detik · 30 fps · MP4 (H.264, tanpa suara)
+        <p className="text-xs text-slate-500 mt-2.5 tabular-nums text-center">
+          1080 × 1920 px · {TOTAL_DURATION} detik · 30 fps · MP4 (H.264, tanpa suara)
         </p>
       </div>
 
-      {/* RIGHT: Controls */}
-      <div className="lg:col-span-7 space-y-6">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+      {/* RIGHT: Compact Transport + Tabbed Text Editor */}
+      <div className="lg:col-span-7 space-y-5">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
             <div>
               <h2 className="text-lg font-serif font-semibold text-[#0E0D0B]">
-                Video Iklan Vertikal (Reels / TikTok / Story)
+                Video Iklan Vertikal (16 Tema · 3 Tier)
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Durasi padat 34 detik, intro amplop terbuka dengan kartu undangan &amp; bintang naik tanpa tabrakan, transisi 5+5 sambung mulus, serta seluruh kartu ikut berubah warna.
+                Scene 1 amplop klasik & Scene 2 segel lilin origami unik, diikuti showcase per tier (Basic 4 · Premium 6 · Exclusive 6) dengan siklus warna penuh.
               </p>
             </div>
-            <span className="text-xs font-mono tabular-nums text-slate-600">
+            <span className="text-xs font-mono tabular-nums text-slate-600 shrink-0">
               {currentTime.toFixed(1)}s / {TOTAL_DURATION}s
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 mb-5">
+          <div className="flex flex-wrap items-center gap-2.5 mb-4">
             <button
               type="button"
               onClick={handleTogglePlay}
               disabled={isExporting || !ready}
-              className="px-5 py-2.5 rounded-xl bg-[#0E0D0B] text-[#F0D484] hover:bg-[#1E1A15] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="px-4 py-2.5 rounded-xl bg-[#0E0D0B] text-[#F0D484] hover:bg-[#1E1A15] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               {isPlaying ? 'Jeda Pratinjau' : currentTime >= TOTAL_DURATION - 0.1 ? 'Putar Ulang' : 'Putar Pratinjau'}
             </button>
@@ -1114,12 +1200,11 @@ export default function AdVideoStudio() {
               disabled={isExporting || !ready}
               className="px-5 py-2.5 rounded-xl bg-[#1D3B2E] text-[#FAF7F1] hover:bg-[#152C22] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap sm:ml-auto"
             >
-              {isExporting ? `Merender ${exportProgress}%` : 'Unduh MP4 (34s)'}
+              {isExporting ? `Merender ${exportProgress}%` : `Unduh MP4 (${TOTAL_DURATION}s)`}
             </button>
           </div>
 
-          {/* Scrubber & Scene Jump */}
-          <div className="space-y-2.5 mb-5">
+          <div className="space-y-2.5">
             <input
               type="range"
               min={0}
@@ -1139,8 +1224,8 @@ export default function AdVideoStudio() {
                     key={scene.id}
                     type="button"
                     disabled={isExporting}
-                    onClick={() => handleSeek(scene.start + 1.2)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    onClick={() => handleSeek(scene.start + 1.1)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'bg-[#0E0D0B] text-[#FAF6EE]'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -1154,7 +1239,7 @@ export default function AdVideoStudio() {
           </div>
 
           {exportStatus && (
-            <div className="rounded-xl bg-[#FAF7F1] border border-[#D4AF37]/40 px-4 py-3 text-xs text-[#4C3B14]">
+            <div className="mt-4 rounded-xl bg-[#FAF7F1] border border-[#D4AF37]/40 px-4 py-3 text-xs text-[#4C3B14]">
               {exportStatus}
               {isExporting && (
                 <div className="w-full h-1.5 bg-[#E7DCC2] rounded-full mt-2 overflow-hidden">
@@ -1168,37 +1253,180 @@ export default function AdVideoStudio() {
           )}
         </div>
 
-        {/* Customization */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <h3 className="text-base font-serif font-semibold text-[#0E0D0B]">
-            Sesuaikan Teks Video
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                Akun Instagram / TikTok
-              </label>
-              <input
-                type="text"
-                value={config.handle}
-                onChange={(e) => setConfig((prev) => ({ ...prev, handle: e.target.value }))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                Tagline Adegan Brand
-              </label>
-              <input
-                type="text"
-                value={config.tagline}
-                onChange={(e) => setConfig((prev) => ({ ...prev, tagline: e.target.value }))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
-              />
-            </div>
+        {/* Compact Tabbed Text Customizer */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-serif font-semibold text-[#0E0D0B]">
+              Edit Teks Video Fleksibel
+            </h3>
+            <button
+              type="button"
+              onClick={() => setConfig(DEFAULT_VIDEO_CONFIG)}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              Reset Default
+            </button>
           </div>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Video diekspor tanpa suara agar Anda bebas menambahkan audio tren langsung di Instagram Reels/TikTok atau mengedit musik sendiri di CapCut. Tautan <span className="font-medium text-slate-700">.vercel.app</span> juga tidak ditampilkan di dalam video.
+
+          <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+            {[
+              { id: 'intro', label: 'Pembuka & Brand' },
+              { id: 'tiers', label: 'Subjudul Tier' },
+              { id: 'cta', label: 'Fitur & Ajakan' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setEditorTab(t.id)}
+                className={`py-2 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap text-center ${
+                  editorTab === t.id
+                    ? 'bg-white text-[#0E0D0B] shadow-xs'
+                    : 'text-slate-600 hover:text-[#0E0D0B]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {editorTab === 'intro' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Label Atas Pembuka
+                </label>
+                <input
+                  type="text"
+                  value={config.hookKicker}
+                  onChange={(e) => setConfig((p) => ({ ...p, hookKicker: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Sub-kalimat Pembuka
+                </label>
+                <input
+                  type="text"
+                  value={config.hookSub}
+                  onChange={(e) => setConfig((p) => ({ ...p, hookSub: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Headline Hook Utama (Adegan 1)
+                </label>
+                <input
+                  type="text"
+                  value={config.hookTitle}
+                  onChange={(e) => setConfig((p) => ({ ...p, hookTitle: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Tagline Adegan Brand (Adegan 2 · Segel Lilin)
+                </label>
+                <input
+                  type="text"
+                  value={config.tagline}
+                  onChange={(e) => setConfig((p) => ({ ...p, tagline: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+            </div>
+          )}
+
+          {editorTab === 'tiers' && (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Keterangan Batch 1 — Basic (4 Tema)
+                </label>
+                <input
+                  type="text"
+                  value={config.basicSub}
+                  onChange={(e) => setConfig((p) => ({ ...p, basicSub: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Keterangan Batch 2 — Premium (6 Tema)
+                </label>
+                <input
+                  type="text"
+                  value={config.premiumSub}
+                  onChange={(e) => setConfig((p) => ({ ...p, premiumSub: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Keterangan Batch 3 — Exclusive (6 Tema)
+                </label>
+                <input
+                  type="text"
+                  value={config.exclusiveSub}
+                  onChange={(e) => setConfig((p) => ({ ...p, exclusiveSub: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+            </div>
+          )}
+
+          {editorTab === 'cta' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Judul Bagian Fitur
+                </label>
+                <input
+                  type="text"
+                  value={config.featureTitle}
+                  onChange={(e) => setConfig((p) => ({ ...p, featureTitle: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Akun Instagram / TikTok
+                </label>
+                <input
+                  type="text"
+                  value={config.handle}
+                  onChange={(e) => setConfig((p) => ({ ...p, handle: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Teks Tombol Demo Penutup
+                </label>
+                <input
+                  type="text"
+                  value={config.ctaButton}
+                  onChange={(e) => setConfig((p) => ({ ...p, ctaButton: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Teks Ajakan Penutup
+                </label>
+                <input
+                  type="text"
+                  value={config.ctaHeadline}
+                  onChange={(e) => setConfig((p) => ({ ...p, ctaHeadline: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#1D3B2E]"
+                />
+              </div>
+            </div>
+          )}
+
+          <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
+            Video diekspor tanpa suara agar Anda bebas menambahkan audio tren langsung di Reels/TikTok atau CapCut.
           </p>
         </div>
       </div>

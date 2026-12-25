@@ -5,6 +5,7 @@ import Guestbook from '@/components/Guestbook';
 import ClosingSection from '@/components/ClosingSection';
 import InvitationFooter from '@/components/InvitationFooter';
 import DemoSwitcher from '@/components/DemoSwitcher';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 import useSecurity from '@/hooks/useSecurity';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getClassicPalette } from '@/components/themes/classic/palette';
@@ -115,6 +116,20 @@ import DecoLoveStory from '@/components/themes/deco/LoveStory';
 import DecoGift from '@/components/themes/deco/Gift';
 import DecoFloatingNav from '@/components/themes/deco/FloatingNav';
 
+// IMPORT 6 TEMA SCENIC PARALLAX (11–16)
+import { getSerambiPalette } from '@/components/themes/serambi/palette';
+import { SerambiCover, SerambiHero, SerambiCouple, SerambiEvent, SerambiGallery, SerambiLoveStory, SerambiGift, SerambiFloatingNav } from '@/components/themes/serambi';
+import { getNabawiPalette } from '@/components/themes/nabawi/palette';
+import { NabawiCover, NabawiHero, NabawiCouple, NabawiEvent, NabawiGallery, NabawiLoveStory, NabawiGift, NabawiFloatingNav } from '@/components/themes/nabawi';
+import { getPavilionPalette } from '@/components/themes/pavilion/palette';
+import { PavilionCover, PavilionHero, PavilionCouple, PavilionEvent, PavilionGallery, PavilionLoveStory, PavilionGift, PavilionFloatingNav } from '@/components/themes/pavilion';
+import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
+import { MahligaiCover, MahligaiHero, MahligaiCouple, MahligaiEvent, MahligaiGallery, MahligaiLoveStory, MahligaiGift, MahligaiFloatingNav } from '@/components/themes/mahligai';
+import { getDewataPalette } from '@/components/themes/dewata/palette';
+import { DewataCover, DewataHero, DewataCouple, DewataEvent, DewataGallery, DewataLoveStory, DewataGift, DewataFloatingNav } from '@/components/themes/dewata';
+import { getChateauPalette } from '@/components/themes/chateau/palette';
+import { ChateauCover, ChateauHero, ChateauCouple, ChateauEvent, ChateauGallery, ChateauLoveStory, ChateauGift, ChateauFloatingNav } from '@/components/themes/chateau';
+
 export default function InvitationClient({ data, tamu, isDemo = false }) {
   useSecurity();
 
@@ -123,6 +138,10 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [demoColor, setDemoColor] = useState(data?.theme_color || 'default');
   const [demoTier, setDemoTier] = useState(data?.tier || 'basic');
+  const [demoPhotoMode, setDemoPhotoMode] = useState(
+    data?.photo_mode === 'no-photo' ? 'no-photo' : 'photo'
+  );
+  const [demoAvatarStyle, setDemoAvatarStyle] = useState(data?.avatar_style || 'islamic');
   const audioRef = useRef(null);
 
   useEffect(() => {
@@ -190,17 +209,31 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
     };
   }, [isOpened]);
 
-  const imgSampul =
-    data?.foto_sampul ||
-    'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000';
-
   const currentTheme = data.theme || 'luxury';
   const colorVariant = isDemo ? demoColor : data.theme_color || 'default';
   const activeTier = isDemo ? demoTier : data.tier || 'basic';
-  const activeData = isDemo ? { ...data, tier: activeTier, theme_color: colorVariant } : data;
+  const activePhotoMode = isDemo ? demoPhotoMode : data?.photo_mode || 'photo';
+  const activeAvatarStyle = isDemo ? demoAvatarStyle : data?.avatar_style || 'islamic';
+  const activeData = isDemo
+    ? {
+        ...data,
+        tier: activeTier,
+        theme_color: colorVariant,
+        photo_mode: activePhotoMode,
+        avatar_style: activeAvatarStyle,
+      }
+    : data;
+  const noPhotoActive = isNoPhotoMode(activeData);
+  const imgSampul = noPhotoActive
+    ? ''
+    : data?.foto_sampul ||
+      'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000';
+
   const tierCfg = getTierConfig(activeTier);
   const showLoveStory = tierCfg.allowLoveStory;
-  const showGallery = tierCfg.maxGallery > 0 || tierCfg.allowVideoPrewedding;
+  const hasPhotos = !noPhotoActive && tierCfg.maxGallery > 0 && Array.isArray(data?.galleries) && data.galleries.length > 0;
+  const hasVideo = tierCfg.allowVideoPrewedding && Boolean(data?.video_prewedding);
+  const showGallery = hasPhotos || hasVideo;
   const showGift = tierCfg.allowDigitalGift || tierCfg.allowPhysicalGift || tierCfg.allowQris;
 
   const demoControl = isDemo ? (
@@ -208,8 +241,12 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
       currentTheme={currentTheme}
       currentColor={colorVariant}
       currentTier={activeTier}
+      currentPhotoMode={activePhotoMode}
+      currentAvatarStyle={activeAvatarStyle}
       onColorChange={setDemoColor}
       onTierChange={setDemoTier}
+      onPhotoModeChange={setDemoPhotoMode}
+      onAvatarStyleChange={setDemoAvatarStyle}
     />
   ) : null;
 
@@ -634,6 +671,61 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
           <InvitationFooter data={activeData} theme="deco" colorVariant={colorVariant} />
         </div>
         <DecoFloatingNav isOpened={isOpened} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 11–16. TEMA SCENIC PARALLAX (Serambi, Nabawi, Pavilion, Mahligai, Dewata, Chateau)
+  const scenicThemes = {
+    serambi: { pal: getSerambiPalette(colorVariant), Cover: SerambiCover, Hero: SerambiHero, Couple: SerambiCouple, LoveStory: SerambiLoveStory, Event: SerambiEvent, Gallery: SerambiGallery, Gift: SerambiGift, Nav: SerambiFloatingNav },
+    nabawi: { pal: getNabawiPalette(colorVariant), Cover: NabawiCover, Hero: NabawiHero, Couple: NabawiCouple, LoveStory: NabawiLoveStory, Event: NabawiEvent, Gallery: NabawiGallery, Gift: NabawiGift, Nav: NabawiFloatingNav },
+    pavilion: { pal: getPavilionPalette(colorVariant), Cover: PavilionCover, Hero: PavilionHero, Couple: PavilionCouple, LoveStory: PavilionLoveStory, Event: PavilionEvent, Gallery: PavilionGallery, Gift: PavilionGift, Nav: PavilionFloatingNav },
+    mahligai: { pal: getMahligaiPalette(colorVariant), Cover: MahligaiCover, Hero: MahligaiHero, Couple: MahligaiCouple, LoveStory: MahligaiLoveStory, Event: MahligaiEvent, Gallery: MahligaiGallery, Gift: MahligaiGift, Nav: MahligaiFloatingNav },
+    dewata: { pal: getDewataPalette(colorVariant), Cover: DewataCover, Hero: DewataHero, Couple: DewataCouple, LoveStory: DewataLoveStory, Event: DewataEvent, Gallery: DewataGallery, Gift: DewataGift, Nav: DewataFloatingNav },
+    chateau: { pal: getChateauPalette(colorVariant), Cover: ChateauCover, Hero: ChateauHero, Couple: ChateauCouple, LoveStory: ChateauLoveStory, Event: ChateauEvent, Gallery: ChateauGallery, Gift: ChateauGift, Nav: ChateauFloatingNav },
+  };
+
+  if (scenicThemes[currentTheme]) {
+    const S = scenicThemes[currentTheme];
+    const sp = S.pal;
+    return (
+      <div className={`${sp.canvas} ${sp.ink} min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
+        <S.Cover
+          data={activeData}
+          isOpened={isOpened}
+          handleOpen={handleOpen}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+        />
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        <button
+          type="button"
+          onClick={toggleAudio}
+          className={`fixed top-5 right-5 z-[90] w-11 h-11 ${sp.card} ${sp.borderStrong} backdrop-blur-md border rounded-full flex items-center justify-center shadow-lg transition-all ${
+            isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
+          } ${isOpened ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className={`text-[11px] font-bold ${sp.accent}`}>{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <div className="relative w-full">
+          <S.Hero data={activeData} imgSampul={imgSampul} colorVariant={colorVariant} />
+          <S.Couple data={activeData} colorVariant={colorVariant} />
+          {showLoveStory && <S.LoveStory data={activeData} colorVariant={colorVariant} />}
+          <S.Event data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showGallery && <S.Gallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <S.Gift data={activeData} colorVariant={colorVariant} />}
+          <Reveal direction="up">
+            <Guestbook invitationId={data.id} theme={currentTheme} colorVariant={colorVariant} />
+          </Reveal>
+          <ClosingSection data={activeData} theme={currentTheme} colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme={currentTheme} colorVariant={colorVariant} />
+        </div>
+        <S.Nav isOpened={isOpened} colorVariant={colorVariant} />
       </div>
     );
   }

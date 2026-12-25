@@ -2,6 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { BotanicalWatercolorHeader, BotanicalDivider } from '@/components/ThemeOrnaments';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   sage: {
@@ -58,6 +59,8 @@ export default function BotanicalHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
   const preset = getGreetingPreset(data.salam_pembuka);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formatDate = (dateString) => {
     if (!dateString) return 'Segera';
@@ -98,12 +101,20 @@ export default function BotanicalHero({ data, imgSampul, colorVariant }) {
           </Reveal>
 
           <Reveal direction="up" delay={0.28}>
-            <div className={`mt-8 w-60 sm:w-72 aspect-[3/4] rounded-t-full rounded-b-[1.75rem] p-2.5 border ${c.border} bg-white/80 shadow-md`}>
-              <img
-                src={imgSampul}
-                alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                className="w-full h-full object-cover rounded-t-full rounded-b-[1.25rem]"
-              />
+            <div className={`mt-8 w-60 sm:w-72 aspect-[3/4] rounded-t-full rounded-b-[1.75rem] p-2.5 border ${c.border} bg-white/80 shadow-md overflow-hidden`}>
+              <div className="w-full h-full rounded-t-full rounded-b-[1.25rem] overflow-hidden">
+                {noPhoto ? (
+                  <NoPhotoCoverVisual theme="botanical" colorVariant={colorVariant} initials={initials} />
+                ) : (
+                  <img
+                    src={imgSampul}
+                    alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
             </div>
           </Reveal>
 

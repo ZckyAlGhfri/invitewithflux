@@ -1,10 +1,13 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getModernPalette } from './palette';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = getModernPalette(colorVariant);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formatDate = (dateString) => {
     if (!dateString) return 'Segera';
@@ -18,14 +21,24 @@ export default function Hero({ data, imgSampul, colorVariant }) {
 
   return (
     <section id="hero" className="relative min-h-screen w-full flex flex-col justify-between bg-transparent overflow-hidden">
-      <div className="relative w-full h-[64vh] min-h-[420px] max-h-[680px]">
-        <img
-          src={imgSampul}
-          alt={`${data.nama_wanita} & ${data.nama_pria}`}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#100F0D]/40 via-transparent to-[#100F0D]" />
-      </div>
+      {noPhoto ? (
+        <div className="w-full pt-20 sm:pt-24 pb-24 flex justify-center px-6">
+          <div className="w-56 sm:w-64 aspect-[3/4] border border-white/15 overflow-hidden shadow-2xl">
+            <NoPhotoCoverVisual theme="modern" colorVariant={colorVariant} initials={initials} />
+          </div>
+        </div>
+      ) : (
+        <div className="relative w-full h-[64vh] min-h-[420px] max-h-[680px]">
+          <img
+            src={imgSampul}
+            alt={`${data.nama_wanita} & ${data.nama_pria}`}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#100F0D]/40 via-transparent to-[#100F0D]" />
+        </div>
+      )}
 
       <div className="relative z-10 w-full max-w-3xl mx-auto px-6 sm:px-10 -mt-20 pb-16 sm:pb-24 text-center">
         <Reveal direction="down">

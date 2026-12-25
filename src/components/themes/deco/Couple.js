@@ -2,22 +2,36 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getDecoPalette, OCTAGON_CLIP } from './palette';
+import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
 
-function DecoOctagonProfile({ person, gender, d }) {
+function DecoOctagonProfile({ person, gender, d, avatarStyle, colorVariant, noPhoto }) {
+  const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className="text-center flex flex-col items-center">
       <div
         className="w-48 h-60 sm:w-56 sm:h-68 p-[2px] mb-7 shadow-xl"
         style={{ backgroundColor: d.strokeLight, clipPath: OCTAGON_CLIP }}
       >
-        <img
-          src={person.foto}
-          alt={person.namaPanggilan}
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover"
-          style={{ clipPath: OCTAGON_CLIP }}
-          draggable="false"
-        />
+        <div className="w-full h-full overflow-hidden" style={{ clipPath: OCTAGON_CLIP }}>
+          {showAvatar ? (
+            <CoupleAvatarVisual
+              gender={gender}
+              avatarStyle={avatarStyle}
+              theme="deco"
+              colorVariant={colorVariant}
+            />
+          ) : (
+            <img
+              src={person.rawFoto}
+              alt={person.namaPanggilan}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+              draggable="false"
+            />
+          )}
+        </div>
       </div>
 
       <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-1.5 ${d.lacquerAccent}`}>
@@ -37,22 +51,22 @@ export default function DecoCouple({ data, colorVariant }) {
   if (!data) return null;
   const d = getDecoPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-
-  const svgFallback = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><rect width="100" height="120" fill="%231d3a3a"/><circle cx="50" cy="46" r="16" fill="%238aa39d"/><path d="M18 120 c0-26 16-42 32-42 s32 16 32 42 z" fill="%238aa39d"/></svg>`;
+  const noPhoto = isNoPhotoMode(data);
+  const avatarStyle = resolveAvatarStyle(data);
 
   const wanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
     namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
     ayah: data.nama_ayah_wanita || 'Nama Ayah',
     ibu: data.nama_ibu_wanita || 'Nama Ibu',
-    foto: data.foto_wanita || svgFallback,
+    rawFoto: data.foto_wanita || '',
   };
   const pria = {
     namaPanggilan: data.nama_pria || 'Mempelai Pria',
     namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
     ayah: data.nama_ayah_pria || 'Nama Ayah',
     ibu: data.nama_ibu_pria || 'Nama Ibu',
-    foto: data.foto_pria || svgFallback,
+    rawFoto: data.foto_pria || '',
   };
 
   return (
@@ -73,7 +87,7 @@ export default function DecoCouple({ data, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-12 md:gap-8">
           <Reveal direction="up" delay={0.08}>
-            <DecoOctagonProfile person={wanita} gender="wanita" d={d} />
+            <DecoOctagonProfile person={wanita} gender="wanita" d={d} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal direction="fade" delay={0.14} className="md:pt-24">
             <div className="flex flex-col items-center gap-3">
@@ -83,7 +97,7 @@ export default function DecoCouple({ data, colorVariant }) {
             </div>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <DecoOctagonProfile person={pria} gender="pria" d={d} />
+            <DecoOctagonProfile person={pria} gender="pria" d={d} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

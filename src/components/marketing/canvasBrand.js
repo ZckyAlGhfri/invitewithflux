@@ -289,11 +289,137 @@ export const ASSET_THEMES = {
     ctaText: '#0E0D0B',
     swatch: '#0E0D0B',
   },
+  serambi: {
+    id: 'serambi',
+    label: 'Serambi Terracotta',
+    source: 'Serambi Courtyard',
+    isDark: false,
+    bgTop: '#FCF8F2',
+    bgMid: '#FAF4EC',
+    bgBottom: '#EFE2D1',
+    glow: 'rgba(166, 83, 54, 0.14)',
+    surface: 'rgba(255, 253, 249, 0.88)',
+    surfaceHighlight: '#FFFDF9',
+    border: 'rgba(166, 83, 54, 0.24)',
+    borderStrong: '#9E492D',
+    ink: '#3B251B',
+    inkMuted: '#735141',
+    accent: '#9E492D',
+    accentAlt: '#DFAA8B',
+    ctaBg: '#9E492D',
+    ctaText: '#FFFDF9',
+    swatch: '#9E492D',
+  },
+  nabawi: {
+    id: 'nabawi',
+    label: 'Madinah Marble',
+    source: 'Sakinah Nabawi',
+    isDark: false,
+    bgTop: '#FCFBF7',
+    bgMid: '#F8F6F0',
+    bgBottom: '#E7EFEA',
+    glow: 'rgba(29, 91, 64, 0.14)',
+    surface: 'rgba(255, 255, 255, 0.90)',
+    surfaceHighlight: '#FFFFFF',
+    border: 'rgba(29, 91, 64, 0.24)',
+    borderStrong: '#1D5B40',
+    ink: '#1D2B22',
+    inkMuted: '#54665A',
+    accent: '#1D5B40',
+    accentAlt: '#A47E3B',
+    ctaBg: '#1D5B40',
+    ctaText: '#FFFFFF',
+    swatch: '#1D5B40',
+  },
+  pavilion: {
+    id: 'pavilion',
+    label: 'Botanica Glasshouse',
+    source: 'Botanica Pavilion',
+    isDark: false,
+    bgTop: '#FAFBF8',
+    bgMid: '#F3F6F1',
+    bgBottom: '#E4EDE0',
+    glow: 'rgba(53, 90, 61, 0.14)',
+    surface: 'rgba(252, 253, 251, 0.88)',
+    surfaceHighlight: '#FCFDFB',
+    border: 'rgba(63, 107, 71, 0.24)',
+    borderStrong: '#355A3D',
+    ink: '#223326',
+    inkMuted: '#556B59',
+    accent: '#355A3D',
+    accentAlt: '#A24E68',
+    ctaBg: '#355A3D',
+    ctaText: '#FFFFFF',
+    swatch: '#355A3D',
+  },
+  mahligai: {
+    id: 'mahligai',
+    label: 'Mahligai Songket',
+    source: 'Mahligai Nusantara',
+    isDark: true,
+    bgTop: '#241B12',
+    bgMid: '#17110B',
+    bgBottom: '#0D0906',
+    glow: 'rgba(231, 191, 113, 0.22)',
+    surface: 'rgba(250, 242, 228, 0.06)',
+    surfaceHighlight: 'rgba(231, 191, 113, 0.15)',
+    border: 'rgba(231, 191, 113, 0.30)',
+    borderStrong: '#E7BF71',
+    ink: '#FAF2E4',
+    inkMuted: '#D4C2A8',
+    accent: '#E7BF71',
+    accentAlt: '#B67736',
+    ctaBg: '#E7BF71',
+    ctaText: '#17110B',
+    swatch: '#2B2015',
+  },
+  dewata: {
+    id: 'dewata',
+    label: 'Tirta Pura Senja',
+    source: 'Tirta Dewata',
+    isDark: true,
+    bgTop: '#1A2030',
+    bgMid: '#121621',
+    bgBottom: '#0A0C14',
+    glow: 'rgba(231, 188, 120, 0.22)',
+    surface: 'rgba(246, 241, 232, 0.06)',
+    surfaceHighlight: 'rgba(231, 188, 120, 0.15)',
+    border: 'rgba(231, 188, 120, 0.30)',
+    borderStrong: '#E7BC78',
+    ink: '#F6F1E8',
+    inkMuted: '#C2C7D6',
+    accent: '#E7BC78',
+    accentAlt: '#8EA8C3',
+    ctaBg: '#E7BC78',
+    ctaText: '#121621',
+    swatch: '#191F2E',
+  },
+  chateau: {
+    id: 'chateau',
+    label: 'Chateau Limestone',
+    source: 'Imperial Chateau',
+    isDark: false,
+    bgTop: '#FCFBF7',
+    bgMid: '#F8F5EE',
+    bgBottom: '#EAE2D2',
+    glow: 'rgba(149, 118, 61, 0.16)',
+    surface: 'rgba(255, 255, 255, 0.88)',
+    surfaceHighlight: '#FFFFFF',
+    border: 'rgba(149, 118, 61, 0.26)',
+    borderStrong: '#7A5E2B',
+    ink: '#282420',
+    inkMuted: '#635C54',
+    accent: '#7A5E2B',
+    accentAlt: '#95763D',
+    ctaBg: '#7A5E2B',
+    ctaText: '#FFFFFF',
+    swatch: '#7A5E2B',
+  },
 };
 
 export const ASSET_THEME_LIST = Object.values(ASSET_THEMES);
 
-// Exact palettes for all 10 InviteWithFlux themes (synced with tierConfig.js)
+// Exact palettes for all 16 InviteWithFlux themes (synced with tierConfig.js)
 export const THEME_SHOWCASE_DATA = [
   {
     id: 'luxury',
@@ -425,6 +551,81 @@ export const THEME_SHOWCASE_DATA = [
       { id: 'claret', name: 'Cartier Claret', hex: '#5E1E2C', bg: '#F8F6F4', bg2: '#F1DFE3', ink: '#3B121B' },
       { id: 'bronze', name: 'Bronze Marquetry', hex: '#522F1C', bg: '#F8F5F0', bg2: '#EDE0D2', ink: '#331D11' },
       { id: 'tuxedo', name: 'Tuxedo Ivory', hex: '#131315', bg: '#F8F7F4', bg2: '#E4E4E1', ink: '#131315' },
+    ],
+  },
+  {
+    id: 'serambi',
+    name: 'Serambi Courtyard',
+    tier: 'Basic',
+    mode: 'light',
+    palettes: [
+      { id: 'terracotta', name: 'Terracotta Senja', hex: '#9E492D', bg: '#FAF4EC', bg2: '#EEDBCC', ink: '#3B251B' },
+      { id: 'sandstone', name: 'Warm Sandstone', hex: '#7F5B28', bg: '#F7F3EA', bg2: '#EAE0CC', ink: '#352B1E' },
+      { id: 'sage-plaza', name: 'Olive Courtyard', hex: '#3C5941', bg: '#F2F4EE', bg2: '#DCE5D7', ink: '#223026' },
+      { id: 'indigo-dusk', name: 'Twilight Veranda', hex: '#E3BE7A', bg: '#182135', bg2: '#0E1422', ink: '#F5F1E8' },
+      { id: 'emerald-courtyard', name: 'Emerald Atrium', hex: '#DFBD76', bg: '#132922', bg2: '#091511', ink: '#F5EFE6' },
+    ],
+  },
+  {
+    id: 'nabawi',
+    name: 'Sakinah Nabawi',
+    tier: 'Premium',
+    mode: 'light',
+    palettes: [
+      { id: 'madinah', name: 'Madinah Marble', hex: '#1D5B40', bg: '#F8F6F0', bg2: '#DDEAE2', ink: '#1D2B22' },
+      { id: 'emerald-marble', name: 'Emerald Night', hex: '#E3C179', bg: '#112B20', bg2: '#07140E', ink: '#F7F2E8' },
+      { id: 'desert-ivory', name: 'Desert Ivory', hex: '#7F5922', bg: '#FAF5EB', bg2: '#EDE0CA', ink: '#352A1D' },
+      { id: 'qibla-teal', name: 'Qibla Turquoise', hex: '#125C61', bg: '#EEF5F4', bg2: '#D4E9E8', ink: '#113335' },
+      { id: 'layl-indigo', name: 'Midnight Indigo', hex: '#E5C17A', bg: '#161F34', bg2: '#0B101C', ink: '#F5EFE6' },
+    ],
+  },
+  {
+    id: 'pavilion',
+    name: 'Botanica Pavilion',
+    tier: 'Premium',
+    mode: 'light',
+    palettes: [
+      { id: 'glasshouse', name: 'Sage Glasshouse', hex: '#355A3D', bg: '#F3F6F1', bg2: '#DCE7D8', ink: '#223326' },
+      { id: 'sakura-mist', name: 'Sakura Mist', hex: '#8F4259', bg: '#FCF4F6', bg2: '#F2DCE3', ink: '#3F232C' },
+      { id: 'twilight-garden', name: 'Wisteria Slate', hex: '#54477C', bg: '#F2F1F7', bg2: '#DFDCEB', ink: '#28243A' },
+      { id: 'amber-autumn', name: 'Autumn Amber', hex: '#944D23', bg: '#FAF3EB', bg2: '#EEDCC9', ink: '#3B2618' },
+      { id: 'ivory-orchid', name: 'Orchid Night', hex: '#DFC180', bg: '#18271F', bg2: '#0C1410', ink: '#F5EFE6' },
+    ],
+  },
+  {
+    id: 'mahligai',
+    name: 'Mahligai Nusantara',
+    tier: 'Exclusive',
+    mode: 'dark',
+    palettes: [
+      { id: 'songket-emas', name: 'Songket Emas', hex: '#E7BF71', bg: '#211810', bg2: '#110C08', ink: '#FAF2E4' },
+      { id: 'merah-delima', name: 'Merah Delima', hex: '#E8C078', bg: '#301218', bg2: '#19080B', ink: '#FBF2EB' },
+      { id: 'zamrud-minang', name: 'Zamrud Minang', hex: '#E5C175', bg: '#122920', bg2: '#08140F', ink: '#F7F1E5' },
+      { id: 'gading-pelaminan', name: 'Gading Pelaminan', hex: '#82581E', bg: '#FAF5EB', bg2: '#ECE0CA', ink: '#2F2216' },
+    ],
+  },
+  {
+    id: 'dewata',
+    name: 'Tirta Dewata',
+    tier: 'Exclusive',
+    mode: 'dark',
+    palettes: [
+      { id: 'pura-senja', name: 'Pura Senja', hex: '#E7BC78', bg: '#191F2E', bg2: '#0C1018', ink: '#F6F1E8' },
+      { id: 'teratai-puri', name: 'Teratai Puri', hex: '#943E3B', bg: '#FAF3F1', bg2: '#EEDBD7', ink: '#3A2221' },
+      { id: 'tirta-laut', name: 'Tirta Biru Agung', hex: '#195A6B', bg: '#EFF5F6', bg2: '#D7E7EB', ink: '#143038' },
+      { id: 'cemara-bali', name: 'Cemara Tropis', hex: '#DFBE7B', bg: '#182920', bg2: '#0B140F', ink: '#F5EFE6' },
+    ],
+  },
+  {
+    id: 'chateau',
+    name: 'Imperial Chateau',
+    tier: 'Exclusive',
+    mode: 'light',
+    palettes: [
+      { id: 'limestone-gold', name: 'Limestone & Gold', hex: '#7A5E2B', bg: '#F8F5EE', bg2: '#E9DFCE', ink: '#282420' },
+      { id: 'soir-paris', name: 'Soir de Paris', hex: '#E3C179', bg: '#181E2E', bg2: '#0B0E17', ink: '#F5F0E6' },
+      { id: 'versailles-sage', name: 'Versailles Sage', hex: '#3A563E', bg: '#F2F4EE', bg2: '#DBE4D6', ink: '#233025' },
+      { id: 'bordeaux-grand', name: 'Grand Bordeaux', hex: '#E5C180', bg: '#2E131B', bg2: '#16080C', ink: '#FAF2EC' },
     ],
   },
 ];
@@ -923,6 +1124,101 @@ export function drawThemeMiniature(ctx, x, y, w, h, themeId, pal) {
     ctx.beginPath();
     ctx.arc(cx, y + 24, 3.8, 0, Math.PI * 2);
     ctx.fill();
+  } else if (themeId === 'serambi') {
+    const wash = ctx.createRadialGradient(cx, y + h * 0.28, 0, cx, y + h * 0.28, w * 0.7);
+    wash.addColorStop(0, rgba(pal.hex, 0.28));
+    wash.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = rgba(pal.hex, 0.65);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x + 16, y + h - 14);
+    ctx.lineTo(x + 16, y + h * 0.42);
+    ctx.arc(cx, y + h * 0.42, w / 2 - 16, Math.PI, 0, false);
+    ctx.lineTo(x + w - 16, y + h - 14);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = rgba(pal.hex, 0.25);
+    ctx.fillRect(x + 22, y + h - 22, w - 44, 6);
+  } else if (themeId === 'nabawi') {
+    const glow = ctx.createRadialGradient(cx, y + 26, 0, cx, y + 26, w * 0.65);
+    glow.addColorStop(0, rgba(pal.hex, 0.28));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = rgba(pal.hex, 0.72);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x + 16, y + h - 14);
+    ctx.lineTo(x + 16, y + h * 0.46);
+    ctx.quadraticCurveTo(x + 18, y + 28, cx, y + 14);
+    ctx.quadraticCurveTo(x + w - 18, y + 28, x + w - 16, y + h * 0.46);
+    ctx.lineTo(x + w - 16, y + h - 14);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = pal.hex;
+    ctx.beginPath();
+    ctx.arc(cx, y + 24, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (themeId === 'pavilion') {
+    ctx.strokeStyle = rgba(pal.hex, 0.56);
+    ctx.lineWidth = 1.5;
+    drawRoundedRectPath(ctx, x + 14, y + 14, w - 28, h - 28, w * 0.42);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, y + 14);
+    ctx.lineTo(cx, y + 40);
+    ctx.moveTo(x + 28, y + 40);
+    ctx.lineTo(x + w - 28, y + 40);
+    ctx.stroke();
+    ctx.fillStyle = rgba(pal.hex, 0.34);
+    ctx.beginPath();
+    ctx.ellipse(x + 24, y + h - 22, 18, 7, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + w - 24, y + h - 22, 18, 7, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (themeId === 'mahligai') {
+    ctx.strokeStyle = rgba(pal.hex, 0.78);
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(x + 12, y + 12, w - 24, h - 24);
+    ctx.fillStyle = rgba(pal.hex, 0.32);
+    ctx.beginPath();
+    ctx.moveTo(x + 18, y + 46);
+    ctx.quadraticCurveTo(x + w * 0.3, y + 36, x + w * 0.24, y + 18);
+    ctx.lineTo(cx, y + 36);
+    ctx.lineTo(x + w * 0.76, y + 18);
+    ctx.quadraticCurveTo(x + w * 0.7, y + 36, x + w - 18, y + 46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = pal.hex;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  } else if (themeId === 'dewata') {
+    ctx.fillStyle = rgba(pal.hex, 0.26);
+    ctx.fillRect(x + 14, y + 18, 18, h - 36);
+    ctx.fillRect(x + w - 32, y + 18, 18, h - 36);
+    ctx.strokeStyle = pal.hex;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(x + 14, y + 14, w - 28, h - 28);
+    ctx.beginPath();
+    ctx.moveTo(x + 28, y + h - 22);
+    ctx.quadraticCurveTo(cx, y + h - 30, x + w - 28, y + h - 22);
+    ctx.stroke();
+  } else if (themeId === 'chateau') {
+    ctx.strokeStyle = pal.hex;
+    ctx.lineWidth = 1.8;
+    drawRoundedRectPath(ctx, x + 14, y + 16, w - 28, h - 32, (w - 28) / 2);
+    ctx.stroke();
+    ctx.strokeStyle = rgba(pal.hex, 0.42);
+    ctx.lineWidth = 1;
+    drawRoundedRectPath(ctx, x + 20, y + 22, w - 40, h - 44, (w - 40) / 2);
+    ctx.stroke();
+    ctx.fillStyle = pal.hex;
+    ctx.beginPath();
+    ctx.arc(cx, y + 26, 4, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     ctx.strokeStyle = pal.hex;
     ctx.lineWidth = 3;
@@ -1017,4 +1313,306 @@ export function triggerDownloadUrl(url, filename) {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+}
+
+// Distinct Scene 2 animation: Wax Seal stamp + horizontal origami gatefold stationery open
+export function drawWaxSealLetterReveal(ctx, cx, cy, size, progress, options = {}) {
+  const {
+    strokeColor = BRAND_COLORS.gold,
+    brightColor = BRAND_COLORS.goldBright,
+    fillColor = BRAND_COLORS.charcoal,
+    cardFill = '#1D1913',
+    alpha = 1,
+  } = options;
+
+  const p = clamp01(progress);
+  const wingOpen = easeInOutQuart(clamp01((p - 0.30) / 0.48));
+  const crestRise = easeOutBack(clamp01((p - 0.48) / 0.42));
+  const sealImpact = easeOutCubic(clamp01(p / 0.28));
+  const sealFade = clamp01(1 - (p - 0.28) / 0.26);
+
+  const w = size;
+  const h = size * 0.72;
+  const halfW = w / 2;
+
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(cx, cy);
+
+  // Expanding golden impact ripple when wax seal sets (0 -> 0.4)
+  if (p > 0.08 && p < 0.52) {
+    const rProg = clamp01((p - 0.08) / 0.44);
+    ctx.beginPath();
+    ctx.arc(0, 0, lerp(18, w * 0.65, easeOutCubic(rProg)), 0, Math.PI * 2);
+    ctx.strokeStyle = rgba(brightColor, (1 - rProg) * 0.45);
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  }
+
+  // Inner embossed gold stationery card (revealed cleanly as left & right wings part)
+  drawRoundedRectPath(ctx, -halfW, -h / 2, w, h, 18);
+  ctx.fillStyle = cardFill;
+  ctx.fill();
+  ctx.strokeStyle = rgba(brightColor, 0.55 + wingOpen * 0.35);
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Inner letterpress gold border & monogram crest
+  if (wingOpen > 0.08) {
+    ctx.save();
+    ctx.globalAlpha *= wingOpen;
+    drawRoundedRectPath(ctx, -halfW + 14, -h / 2 + 14, w - 28, h - 28, 12);
+    ctx.strokeStyle = rgba(strokeColor, 0.45);
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Rising interior crest diamond + initials inside the folio
+    const emblemScale = lerp(0.55, 1.0, crestRise);
+    ctx.save();
+    ctx.translate(0, lerp(16, -4, crestRise));
+    ctx.scale(emblemScale, emblemScale);
+    ctx.strokeStyle = brightColor;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.lineTo(34, 0);
+    ctx.lineTo(0, 34);
+    ctx.lineTo(-34, 0);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = brightColor;
+    ctx.textAlign = 'center';
+    ctx.font = `italic 600 28px ${FONT_SERIF}`;
+    ctx.fillText('F', 0, 10);
+    ctx.restore();
+
+    // Subtle interior stationery lines below crest
+    ctx.strokeStyle = rgba(brightColor, 0.42);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-halfW * 0.44, h * 0.25);
+    ctx.lineTo(halfW * 0.44, h * 0.25);
+    ctx.moveTo(-halfW * 0.28, h * 0.34);
+    ctx.lineTo(halfW * 0.28, h * 0.34);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Left & Right Origami Gatefold Wings swinging outward smoothly
+  const doorVisible = 1 - clamp01((wingOpen - 0.85) / 0.15);
+  if (doorVisible > 0.02) {
+    const scaleX = lerp(1, 0.08, wingOpen);
+    const leftEdgeX = -halfW;
+    const rightEdgeX = halfW;
+
+    // Left gatefold door
+    ctx.save();
+    ctx.globalAlpha *= doorVisible;
+    ctx.translate(leftEdgeX, 0);
+    ctx.scale(scaleX, 1);
+    drawRoundedRectPath(ctx, 0, -h / 2, halfW, h, 10);
+    ctx.fillStyle = fillColor;
+    ctx.fill();
+    ctx.strokeStyle = rgba(strokeColor, 0.8);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // Right gatefold door
+    ctx.save();
+    ctx.globalAlpha *= doorVisible;
+    ctx.translate(rightEdgeX, 0);
+    ctx.scale(scaleX, 1);
+    drawRoundedRectPath(ctx, -halfW, -h / 2, halfW, h, 10);
+    ctx.fillStyle = fillColor;
+    ctx.fill();
+    ctx.strokeStyle = rgba(strokeColor, 0.8);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Center Wax Seal stamping & dissolving before wings unfold
+  if (sealFade > 0.02) {
+    const stampScale = lerp(1.55, 1.0, sealImpact) * lerp(0.85, 1, sealFade);
+    ctx.save();
+    ctx.globalAlpha *= sealFade;
+    ctx.scale(stampScale, stampScale);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.135, 0, Math.PI * 2);
+    ctx.fillStyle = strokeColor;
+    ctx.fill();
+    ctx.strokeStyle = brightColor;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.095, 0, Math.PI * 2);
+    ctx.strokeStyle = fillColor;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Tiny diamond star embossed on wax seal
+    ctx.fillStyle = fillColor;
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(4, -4);
+    ctx.lineTo(10, 0);
+    ctx.lineTo(4, 4);
+    ctx.lineTo(0, 10);
+    ctx.lineTo(-4, 4);
+    ctx.lineTo(-10, 0);
+    ctx.lineTo(-4, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+// Arched couple silhouette & botanical monogram visual for Mode Tanpa Foto posters
+export function drawNoPhotoMonogramVisual(ctx, cx, cy, archW, archH, theme, initials = 'N & A') {
+  ctx.save();
+  const x = cx - archW / 2;
+  const y = cy - archH / 2;
+  const r = archW / 2;
+
+  ctx.beginPath();
+  ctx.moveTo(x, y + archH);
+  ctx.lineTo(x, y + r);
+  ctx.arc(cx, y + r, r, Math.PI, 0, false);
+  ctx.lineTo(x + archW, y + archH);
+  ctx.closePath();
+
+  ctx.fillStyle = theme.surfaceHighlight || theme.surface;
+  ctx.fill();
+  ctx.strokeStyle = theme.borderStrong || theme.accent;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Inner fine arch
+  const inX = x + 16;
+  const inW = archW - 32;
+  const inR = inW / 2;
+  ctx.beginPath();
+  ctx.moveTo(inX, y + archH - 16);
+  ctx.lineTo(inX, y + 16 + inR);
+  ctx.arc(cx, y + 16 + inR, inR, Math.PI, 0, false);
+  ctx.lineTo(inX + inW, y + archH - 16);
+  ctx.closePath();
+  ctx.strokeStyle = rgba(theme.accent, 0.4);
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Twin graceful silhouette medallions
+  const silY = cy - archH * 0.06;
+  const gap = archW * 0.16;
+
+  [-gap, gap].forEach((dx, idx) => {
+    const mx = cx + dx;
+    ctx.save();
+    ctx.fillStyle = rgba(theme.accent, idx === 0 ? 0.2 : 0.28);
+    ctx.beginPath();
+    ctx.arc(mx, silY - 22, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(mx - 36, silY + 46);
+    ctx.quadraticCurveTo(mx, silY + 4, mx + 36, silY + 46);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(mx, silY - 22, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Elegant initials plate below medallions
+  ctx.textAlign = 'center';
+  ctx.fillStyle = theme.accent;
+  ctx.font = `italic 600 ${Math.round(archW * 0.15)}px ${FONT_SERIF}`;
+  ctx.fillText(initials, cx, cy + archH * 0.26);
+
+  ctx.fillStyle = theme.inkMuted;
+  ctx.font = `600 ${Math.max(13, Math.round(archW * 0.048))}px ${FONT_SANS}`;
+  ctx.fillText('MODE TANPA FOTO · SYAR’I READY', cx, cy + archH * 0.36);
+
+  ctx.restore();
+}
+
+// Sleek smartphone hardware frame previewing any theme miniature
+export function drawPhoneMockupFrame(ctx, cx, y, phoneW, phoneH, themeId, pal, coupleTitle = 'Rania & Bagas', dateText = 'Sabtu · 18 Juli 2027') {
+  const x = cx - phoneW / 2;
+  ctx.save();
+
+  ctx.shadowColor = 'rgba(0,0,0,0.28)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 14;
+  drawRoundedRectPath(ctx, x, y, phoneW, phoneH, 46);
+  ctx.fillStyle = '#141311';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  drawRoundedRectPath(ctx, x, y, phoneW, phoneH, 46);
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  const pad = 16;
+  const scrX = x + pad;
+  const scrY = y + pad;
+  const scrW = phoneW - pad * 2;
+  const scrH = phoneH - pad * 2;
+
+  drawRoundedRectPath(ctx, scrX, scrY, scrW, scrH, 34);
+  ctx.clip();
+
+  // Render full theme miniature filling upper 76% of phone screen
+  const heroH = Math.round(scrH * 0.78);
+  drawThemeMiniature(ctx, scrX - 4, scrY - 4, scrW + 8, heroH + 8, themeId, pal);
+
+  // Clean bottom invitation summary bar inside phone viewport
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(scrX, scrY + heroH, scrW, scrH - heroH);
+
+  // Override couple text with customizable sample if drawn neatly on bottom overlay card
+  const cardY = scrY + heroH - 22;
+  drawRoundedRectPath(ctx, scrX + 18, cardY, scrW - 36, scrH - heroH + 6, 18);
+  ctx.fillStyle = pal.bg2;
+  ctx.fill();
+  ctx.strokeStyle = rgba(pal.hex, 0.55);
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = pal.ink;
+  ctx.font = `italic 600 ${Math.round(phoneW * 0.088)}px ${FONT_SERIF}`;
+  ctx.fillText(coupleTitle, cx, cardY + 46);
+
+  ctx.fillStyle = pal.hex;
+  ctx.font = `600 ${Math.round(phoneW * 0.036)}px ${FONT_SANS}`;
+  ctx.fillText(dateText, cx, cardY + 78);
+
+  // Bottom pill button inside phone
+  const btnW = scrW * 0.62;
+  drawRoundedRectPath(ctx, cx - btnW / 2, cardY + 96, btnW, 34, 17);
+  ctx.fillStyle = pal.hex;
+  ctx.fill();
+  ctx.fillStyle = pal.bg;
+  ctx.font = `700 ${Math.round(phoneW * 0.031)}px ${FONT_SANS}`;
+  ctx.fillText('BUKA UNDANGAN', cx, cardY + 118);
+
+  // Dynamic Island top pill
+  drawRoundedRectPath(ctx, cx - 44, scrY + 12, 88, 22, 11);
+  ctx.fillStyle = '#0B0A09';
+  ctx.fill();
+
+  ctx.restore();
 }

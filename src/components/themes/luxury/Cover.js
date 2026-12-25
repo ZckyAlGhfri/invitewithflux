@@ -1,15 +1,13 @@
 'use client';
-import { motion } from 'framer-motion';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function Cover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
 
   const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
-  // =========================================================
-  // 1. KAMUS WARNA (THE COLOR DICTIONARY)
-  // Di sinilah letak rahasia 1 Tema bisa jadi 50 Varian
-  // =========================================================
   const themeStyles = {
     gold: {
       subtext: "text-amber-300",
@@ -43,14 +41,23 @@ export default function Cover({ data, isOpened, handleOpen, tamu, imgSampul, col
     }
   };
 
-  // 2. Ambil gaya berdasarkan prop colorVariant (Default ke 'gold')
   const currentStyle = themeStyles[colorVariant] || themeStyles.gold;
 
   return (
-    <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[3500ms] ease-in-out ${isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-      <div className="absolute inset-0 bg-slate-950/60 z-10"></div>
-      <img src={imgSampul} alt="Cover" className="absolute inset-0 w-full h-full object-cover scale-105 blur-sm" />
-      
+    <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#0A0D14] transition-opacity duration-[1200ms] ease-out ${isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className="absolute inset-0 bg-slate-950/65 z-10 pointer-events-none"></div>
+      {noPhoto ? (
+        <NoPhotoCoverVisual theme="luxury" colorVariant={colorVariant} initials={initials} className="absolute inset-0 opacity-45" />
+      ) : (
+        <img
+          src={imgSampul}
+          alt="Cover"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-55"
+        />
+      )}
+
       <div className="relative z-20 flex flex-col items-center justify-center text-center px-6 w-full max-w-lg">
         {/* Suntikkan warna dari currentStyle */}
         <p className={`${currentStyle.subtext} tracking-[0.4em] text-xs font-bold uppercase mb-4 drop-shadow-md`}>The Wedding Of</p>

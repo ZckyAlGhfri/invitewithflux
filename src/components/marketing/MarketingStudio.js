@@ -12,25 +12,25 @@ const COPY_TEMPLATES = [
     id: 'bio-ig',
     title: 'Bio Instagram (@invitewithflux)',
     meta: 'Profil Bisnis',
-    text: `InviteWithFlux · Undangan Pernikahan Digital ✨\nKoleksi 10 tema · 4–7 pilihan warna tiap tema\nMulai Rp 49.000 · Siap sebar hitungan jam\nLihat semua demo & pesan lewat link di bio atau DM 👇`,
+    text: `InviteWithFlux · Undangan Pernikahan Digital ✨\nKoleksi 16 tema · Pembuka Diorama Parallax & Mode Tanpa Foto\nMulai Rp 49.000 · Siap sebar hitungan jam\nLihat semua demo & pesan lewat link di bio atau DM 👇`,
   },
   {
     id: 'wa-bio',
     title: 'Info / Deskripsi WhatsApp Business',
     meta: 'Profil WA',
-    text: `InviteWithFlux (by Flux Collective)\nLayanan undangan pernikahan digital dengan 10 pilihan tema, RSVP & buku tamu real-time, kado digital/QRIS, dan Magic Edit 24 jam. Hubungi admin untuk link katalog demo.`,
+    text: `InviteWithFlux (by Flux Collective)\nLayanan undangan pernikahan digital dengan 16 pilihan tema (termasuk Mode Tanpa Foto Syar'i/Adat & pembuka diorama parallax), RSVP & buku tamu real-time, kado digital/QRIS, serta Magic Edit 24 jam.`,
   },
   {
     id: 'caption-reels',
     title: 'Caption Video Iklan (Reels / TikTok)',
     meta: 'Siap Posting',
-    text: `Masih bingung pilih undangan pernikahan digital yang nggak pasaran? 💍\n\nDi InviteWithFlux, ada koleksi 10 tema dengan 4–7 pilihan warna di tiap temanya—mulai dari Luxury Dark, Paper Minimal, Coastal Linen, sampai Deco Atelier.\n\nLengkap dengan:\n• Sapa nama tamu otomatis di link & WA\n• RSVP & buku tamu real-time + ekspor CSV/PDF\n• Amplop digital, QRIS & kado fisik\n• Magic Edit 24/7 tanpa nunggu admin\n\nMulai dari Rp 49.000 sekali bayar. Cek link di bio atau DM kami untuk lihat semua demonya!\n\n#undangandigital #undanganpernikahandigital #weddinginvitation #persiapanpernikahan #invitewithflux`,
+    text: `Masih bingung pilih undangan pernikahan digital yang nggak pasaran? 💍\n\nDi InviteWithFlux, ada koleksi 16 tema dengan 4–7 pilihan warna di tiap temanya—mulai dari Luxury Dark, Serambi Courtyard, Sakinah Nabawi, Botanica Pavilion, sampai Mahligai Nusantara & Imperial Chateau.\n\nLengkap dengan:\n• Mode Foto & Mode Tanpa Foto (Siluet Islami/Adat/Formal)\n• Pembuka Gerbang 3-Layer & Diorama 4-Layer Parallax\n• Sapa nama tamu otomatis + RSVP & ekspor CSV/PDF\n• Amplop digital, QRIS & Magic Edit 24 jam\n\nMulai dari Rp 49.000 sekali bayar. Cek link di bio atau DM kami untuk lihat semua demonya!\n\n#undangandigital #undanganpernikahandigital #weddinginvitation #undangantanpafoto #invitewithflux`,
   },
   {
     id: 'status-wa',
     title: 'Teks Promosi WhatsApp Status',
     meta: 'Soft Selling',
-    text: `Lagi siapin pernikahan atau ada kerabat yang mau menikah? Cek koleksi 10 tema undangan digital InviteWithFlux — desain rapi, tiap tema ada 4–7 pilihan warna, RSVP real-time, kado digital & QRIS, bisa edit sendiri 24 jam. Mulai Rp 49.000 aja. Balas chat ini kalau mau lihat demonya ya!`,
+    text: `Lagi siapin pernikahan atau ada kerabat yang mau menikah? Cek koleksi 16 tema undangan digital InviteWithFlux — desain rapi, pembuka gerbang parallax mewah, tersedia Mode Tanpa Foto (Syar'i/Adat), RSVP real-time & QRIS, bisa edit sendiri 24 jam. Mulai Rp 49.000 aja. Balas chat ini kalau mau lihat demonya ya!`,
   },
 ];
 
@@ -39,8 +39,8 @@ const LAUNCH_CHECKLIST = [
   { id: 'avatar', label: 'Pasang foto profil resmi @invitewithflux (dari Pengaturan Sistem)' },
   { id: 'highlights', label: 'Unggah 5 cover highlight Instagram sesuai tema warna pilihan' },
   { id: 'bio', label: 'Tempel bio Instagram & deskripsi WhatsApp Business' },
-  { id: 'video', label: 'Ekspor video iklan MP4 (34 detik) dan unggah ke Reels / TikTok' },
-  { id: 'mitra-flyer', label: 'Unduh flyer penawaran mitra & kirim ke 3–5 WO/MUA pertama' },
+  { id: 'video', label: 'Ekspor video iklan MP4 (36 detik, 16 tema) dan unggah ke Reels / TikTok' },
+  { id: 'mitra-flyer', label: 'Unduh flyer penawaran mitra & poster Mode Tanpa Foto lalu bagikan ke WO/MUA' },
   { id: 'music', label: 'Siapkan file lagu bebas hak cipta tambahan (.mp3) jika ingin katalog musik diperluas' },
 ];
 

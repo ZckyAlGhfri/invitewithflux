@@ -2,21 +2,34 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getPaperPalette } from './palette';
+import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
 
-function BroadsheetRow({ person, gender, index, reverse, p }) {
+function BroadsheetRow({ person, gender, index, reverse, p, avatarStyle, colorVariant, noPhoto }) {
+  const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div
       className={`grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-10 items-center py-10 sm:py-14 border-b ${p.rule}`}
     >
       <div className={`md:col-span-5 ${reverse ? 'md:order-2' : 'md:order-1'}`}>
         <div className="aspect-[4/5] w-full max-w-sm overflow-hidden">
-          <img
-            src={person.foto}
-            alt={person.namaPanggilan}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-            draggable="false"
-          />
+          {showAvatar ? (
+            <CoupleAvatarVisual
+              gender={gender}
+              avatarStyle={avatarStyle}
+              theme="paper"
+              colorVariant={colorVariant}
+            />
+          ) : (
+            <img
+              src={person.rawFoto}
+              alt={person.namaPanggilan}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+              draggable="false"
+            />
+          )}
         </div>
       </div>
 
@@ -52,22 +65,22 @@ export default function PaperCouple({ data, colorVariant }) {
   if (!data) return null;
   const p = getPaperPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-
-  const svgFallback = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><rect width="100" height="120" fill="%23e8e8e4"/><circle cx="50" cy="46" r="16" fill="%238e908a"/><path d="M18 120 c0-26 16-42 32-42 s32 16 32 42 z" fill="%238e908a"/></svg>`;
+  const noPhoto = isNoPhotoMode(data);
+  const avatarStyle = resolveAvatarStyle(data);
 
   const wanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
     namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
     ayah: data.nama_ayah_wanita || 'Nama Ayah',
     ibu: data.nama_ibu_wanita || 'Nama Ibu',
-    foto: data.foto_wanita || svgFallback,
+    rawFoto: data.foto_wanita || '',
   };
   const pria = {
     namaPanggilan: data.nama_pria || 'Mempelai Pria',
     namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
     ayah: data.nama_ayah_pria || 'Nama Ayah',
     ibu: data.nama_ibu_pria || 'Nama Ibu',
-    foto: data.foto_pria || svgFallback,
+    rawFoto: data.foto_pria || '',
   };
 
   return (
@@ -90,10 +103,10 @@ export default function PaperCouple({ data, colorVariant }) {
         </Reveal>
 
         <Reveal direction="up" delay={0.08}>
-          <BroadsheetRow person={wanita} gender="wanita" index="01" reverse={false} p={p} />
+          <BroadsheetRow person={wanita} gender="wanita" index="01" reverse={false} p={p} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
         </Reveal>
         <Reveal direction="up" delay={0.14}>
-          <BroadsheetRow person={pria} gender="pria" index="02" reverse={true} p={p} />
+          <BroadsheetRow person={pria} gender="pria" index="02" reverse={true} p={p} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
         </Reveal>
       </div>
     </section>

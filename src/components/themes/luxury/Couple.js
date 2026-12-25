@@ -3,16 +3,32 @@ import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getLuxuryPalette } from './palette';
 import { LuxuryGoldHairline } from '@/components/ThemeOrnaments';
+import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
 
-function LuxuryProfileCard({ person, gender, c }) {
+function LuxuryProfileCard({ person, gender, c, avatarStyle, colorVariant, noPhoto }) {
+  const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className={`flex flex-col items-center px-6 py-10 bg-white/[0.03] backdrop-blur-sm rounded-[2rem] border ${c.border} stationery-card-dark text-center`}>
       <div className={`relative w-40 h-40 sm:w-48 sm:h-48 mb-6 p-1.5 rounded-full border ${c.borderStrong}`}>
-        <img
-          src={person.foto}
-          alt={person.namaPanggilan}
-          className="rounded-full w-full h-full object-cover"
-        />
+        <div className="w-full h-full rounded-full overflow-hidden">
+          {showAvatar ? (
+            <CoupleAvatarVisual
+              gender={gender}
+              avatarStyle={avatarStyle}
+              theme="luxury"
+              colorVariant={colorVariant}
+            />
+          ) : (
+            <img
+              src={person.rawFoto}
+              alt={person.namaPanggilan}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="rounded-full w-full h-full object-cover"
+            />
+          )}
+        </div>
       </div>
       <p className={`text-[10px] uppercase tracking-[0.32em] ${c.accent} mb-2`}>
         {gender === 'wanita' ? 'Mempelai Wanita' : 'Mempelai Pria'}
@@ -35,15 +51,15 @@ export default function Mempelai({ data, trigger, colorVariant }) {
   if (!data) return null;
   const c = getLuxuryPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-
-  const svgFallback = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23181c28"/><circle cx="50" cy="40" r="15" fill="%23475569"/><path d="M20 100 c0-20 15-35 30-35 s30 15 30 35 z" fill="%23475569"/></svg>`;
+  const noPhoto = isNoPhotoMode(data);
+  const avatarStyle = resolveAvatarStyle(data);
 
   const mempelaiWanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
     namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
     ayah: data.nama_ayah_wanita || 'Nama Ayah',
     ibu: data.nama_ibu_wanita || 'Nama Ibu',
-    foto: data.foto_wanita || svgFallback,
+    rawFoto: data.foto_wanita || '',
   };
 
   const mempelaiPria = {
@@ -51,7 +67,7 @@ export default function Mempelai({ data, trigger, colorVariant }) {
     namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
     ayah: data.nama_ayah_pria || 'Nama Ayah',
     ibu: data.nama_ibu_pria || 'Nama Ibu',
-    foto: data.foto_pria || svgFallback,
+    rawFoto: data.foto_pria || '',
   };
 
   return (
@@ -76,7 +92,7 @@ export default function Mempelai({ data, trigger, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] items-center gap-8 md:gap-8">
           <Reveal trigger={trigger} direction="up" delay={0.1}>
-            <LuxuryProfileCard person={mempelaiWanita} gender="wanita" c={c} />
+            <LuxuryProfileCard person={mempelaiWanita} gender="wanita" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal trigger={trigger} direction="fade" delay={0.2}>
             <div className={`text-5xl sm:text-6xl ${c.accentSoft} font-serif italic text-center`}>
@@ -84,7 +100,7 @@ export default function Mempelai({ data, trigger, colorVariant }) {
             </div>
           </Reveal>
           <Reveal trigger={trigger} direction="up" delay={0.18}>
-            <LuxuryProfileCard person={mempelaiPria} gender="pria" c={c} />
+            <LuxuryProfileCard person={mempelaiPria} gender="pria" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

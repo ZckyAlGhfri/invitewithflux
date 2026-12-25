@@ -3,10 +3,12 @@ import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getCoastalPalette } from './palette';
 import VideoEmbed from '@/components/VideoEmbed';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function CoastalGallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
+  const noPhoto = isNoPhotoMode(data);
+  const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);
 
@@ -33,7 +35,7 @@ export default function CoastalGallery({ data, colorVariant }) {
           <div className="w-full max-w-3xl mx-auto mb-12">
             <VideoEmbed
               url={videoUrl}
-              coverImage={sortedGalleries[0]?.image_url || data.foto_sampul || ''}
+              coverImage={noPhoto ? '' : sortedGalleries[0]?.image_url || data.foto_sampul || ''}
               variant="light"
               frameClass="w-full rounded-[2rem] overflow-hidden shadow-lg"
             />
@@ -57,6 +59,8 @@ export default function CoastalGallery({ data, colorVariant }) {
                   <img
                     src={item.image_url}
                     alt={`Galeri ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                     draggable="false"

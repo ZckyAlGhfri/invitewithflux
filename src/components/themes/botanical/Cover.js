@@ -1,5 +1,6 @@
 'use client';
 import { BotanicalWatercolorCrest, BotanicalWatercolorCorners, BotanicalDivider } from '@/components/ThemeOrnaments';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   sage: { bg: 'bg-[#E9EFE5]', card: 'bg-[#FCFDFB] border-[#D7E2D1]', textMain: 'text-[#243628]', textMuted: 'text-[#556B59]', accent: 'text-[#4F6E52]', btn: 'bg-[#2E4632] hover:bg-[#3F5E44] text-white' },
@@ -14,21 +15,26 @@ export default function BotanicalCover({ data, isOpened, handleOpen, tamu, imgSa
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
   const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[1200ms] ease-in-out texture-paper ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[1100ms] ease-out texture-paper ${
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       } ${c.bg}`}
     >
-      <div className="absolute inset-0 z-0">
-        <img
-          src={imgSampul}
-          alt="Cover"
-          className="w-full h-full object-cover opacity-15"
-        />
-        <div className={`absolute inset-0 ${c.bg} opacity-80 texture-paper`} />
-      </div>
+      {!noPhoto && (
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src={imgSampul}
+            alt="Cover"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover opacity-15"
+          />
+          <div className={`absolute inset-0 ${c.bg} opacity-80 texture-paper`} />
+        </div>
+      )}
 
       <div className="relative z-10 w-full max-w-md px-4 sm:px-6 text-center">
         <div className={`relative rounded-[2.25rem] border ${c.card} stationery-card overflow-hidden`}>

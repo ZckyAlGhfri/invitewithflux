@@ -3,11 +3,14 @@ import Reveal from '@/components/Reveal';
 import { getVelvetPalette } from './palette';
 import { VelvetArchCrest } from '@/components/ThemeOrnaments';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function VelvetHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const v = getVelvetPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formattedDate = data.tanggal_akad
     ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
@@ -32,12 +35,20 @@ export default function VelvetHero({ data, imgSampul, colorVariant }) {
 
           <Reveal direction="up" delay={0.18}>
             <div className={`w-52 h-68 sm:w-64 sm:h-80 mx-auto mb-8 p-2 rounded-t-full rounded-b-2xl border ${v.borderStrong}`}>
-              <img
-                src={imgSampul}
-                alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                className="w-full h-full object-cover rounded-t-full rounded-b-xl"
-                draggable="false"
-              />
+              <div className="w-full h-full rounded-t-full rounded-b-xl overflow-hidden">
+                {noPhoto ? (
+                  <NoPhotoCoverVisual theme="velvet" colorVariant={colorVariant} initials={initials} />
+                ) : (
+                  <img
+                    src={imgSampul}
+                    alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                    draggable="false"
+                  />
+                )}
+              </div>
             </div>
           </Reveal>
 

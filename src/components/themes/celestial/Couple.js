@@ -3,17 +3,33 @@ import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getCelestialPalette } from './palette';
 import { CelestialPearlDivider } from '@/components/ThemeOrnaments';
+import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
 
-function CelestialProfile({ person, gender, c }) {
+function CelestialProfile({ person, gender, c, avatarStyle, colorVariant, noPhoto }) {
+  const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className="flex flex-col items-center text-center">
       <div className={`w-40 h-52 sm:w-44 sm:h-56 p-1.5 rounded-t-full rounded-b-2xl border ${c.archBorder} mb-5 bg-white/75`}>
-        <img
-          src={person.foto}
-          alt={person.namaPanggilan}
-          className="w-full h-full object-cover rounded-t-full rounded-b-xl"
-          draggable="false"
-        />
+        <div className="w-full h-full rounded-t-full rounded-b-xl overflow-hidden">
+          {showAvatar ? (
+            <CoupleAvatarVisual
+              gender={gender}
+              avatarStyle={avatarStyle}
+              theme="celestial"
+              colorVariant={colorVariant}
+            />
+          ) : (
+            <img
+              src={person.rawFoto}
+              alt={person.namaPanggilan}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover rounded-t-full rounded-b-xl"
+              draggable="false"
+            />
+          )}
+        </div>
       </div>
       <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-1.5 ${c.accent}`}>
         {gender === 'wanita' ? 'Mempelai Wanita' : 'Mempelai Pria'}
@@ -32,22 +48,22 @@ export default function CelestialCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = getCelestialPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-
-  const svgFallback = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><rect width="100" height="120" fill="%23eae6df"/><circle cx="50" cy="46" r="16" fill="%23b5ab9c"/><path d="M18 120 c0-26 16-42 32-42 s32 16 32 42 z" fill="%23b5ab9c"/></svg>`;
+  const noPhoto = isNoPhotoMode(data);
+  const avatarStyle = resolveAvatarStyle(data);
 
   const mempelaiWanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
     namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
     ayah: data.nama_ayah_wanita || 'Nama Ayah',
     ibu: data.nama_ibu_wanita || 'Nama Ibu',
-    foto: data.foto_wanita || svgFallback,
+    rawFoto: data.foto_wanita || '',
   };
   const mempelaiPria = {
     namaPanggilan: data.nama_pria || 'Mempelai Pria',
     namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
     ayah: data.nama_ayah_pria || 'Nama Ayah',
     ibu: data.nama_ibu_pria || 'Nama Ibu',
-    foto: data.foto_pria || svgFallback,
+    rawFoto: data.foto_pria || '',
   };
 
   return (
@@ -66,13 +82,13 @@ export default function CelestialCouple({ data, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] items-center gap-8 md:gap-6">
           <Reveal direction="up" delay={0.1}>
-            <CelestialProfile person={mempelaiWanita} gender="wanita" c={c} />
+            <CelestialProfile person={mempelaiWanita} gender="wanita" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal direction="fade" delay={0.15}>
             <span className={`block text-5xl font-serif italic ${c.accentSoft}`}>&amp;</span>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <CelestialProfile person={mempelaiPria} gender="pria" c={c} />
+            <CelestialProfile person={mempelaiPria} gender="pria" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

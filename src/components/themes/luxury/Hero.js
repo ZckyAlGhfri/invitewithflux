@@ -1,11 +1,12 @@
 'use client';
-import { motion } from 'framer-motion';
 import Reveal from '@/components/Reveal';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
-  // ================= KAMUS WARNA =================
   const themeStyles = {
     gold: {
       primary: "text-amber-400",
@@ -34,29 +35,39 @@ export default function Hero({ data, imgSampul, colorVariant }) {
     }
   };
   const currentStyle = themeStyles[colorVariant] || themeStyles.gold;
-  // ===============================================
 
   const formatDate = (dateString) => new Date(dateString).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <section id="hero" className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-[#0A0D14]">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0D14]/75 via-[#0A0D14]/40 to-[#0A0D14] z-10 pointer-events-none"></div>
-      <div className="absolute inset-x-0 top-1/3 h-64 bg-amber-300/5 blur-3xl z-10 pointer-events-none animate-shimmer-soft"></div>
-      
-      <motion.img 
-        src={imgSampul} 
-        alt="Hero Background" 
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-70"
-        animate={{ scale: [1, 1.12, 1] }} 
-        transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-      />
-      
-      <div className="relative z-20 flex flex-col items-center justify-center text-center px-5 w-full h-full pt-16 pb-10">
-        <Reveal direction="down" delay={0.5}>
+    <section id="hero" className="relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-[#0A0D14]">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0D14]/75 via-[#0A0D14]/45 to-[#0A0D14] z-10 pointer-events-none"></div>
+      <div className="absolute inset-x-0 top-1/3 h-64 bg-amber-300/10 rounded-full z-10 pointer-events-none animate-ambient-breath" />
+
+      {noPhoto ? (
+        <NoPhotoCoverVisual theme="luxury" colorVariant={colorVariant} className="absolute inset-0 opacity-35 pointer-events-none" />
+      ) : (
+        <img
+          src={imgSampul}
+          alt="Hero Background"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-70"
+        />
+      )}
+
+      <div className="relative z-20 flex flex-col items-center justify-center text-center px-5 w-full min-h-screen pt-16 pb-20">
+        {noPhoto && (
+          <Reveal direction="down" delay={0.1}>
+            <div className="w-36 h-44 sm:w-44 sm:h-52 rounded-t-full rounded-b-2xl overflow-hidden border border-white/15 mb-6 shadow-2xl">
+              <NoPhotoCoverVisual theme="luxury" colorVariant={colorVariant} initials={initials} />
+            </div>
+          </Reveal>
+        )}
+        <Reveal direction="down" delay={0.25}>
           <p className={`text-[10px] md:text-xs uppercase tracking-[0.45em] sm:tracking-[0.6em] mb-5 ${currentStyle.secondary} font-bold drop-shadow-lg`}>Menyambut Hari Bahagia</p>
         </Reveal>
-        
-        <Reveal delay={0.7}>
+
+        <Reveal delay={0.4}>
           <h2 className="text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-serif text-white mb-6 leading-[1.08] drop-shadow-[0_4px_40px_rgba(0,0,0,0.8)]">
             {data.nama_wanita} <span className={`text-3xl sm:text-4xl md:text-7xl mx-1.5 sm:mx-2 font-light ${currentStyle.primary}`}>&amp;</span> {data.nama_pria}
           </h2>

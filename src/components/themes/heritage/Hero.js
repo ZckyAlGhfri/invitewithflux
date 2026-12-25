@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { HeritageFrameCorners } from '@/components/ThemeOrnaments';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   teak: {
@@ -43,6 +44,8 @@ const PALETTES = {
 export default function HeritageHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formatDate = (dateString) => {
     if (!dateString) return 'Segera';
@@ -75,12 +78,18 @@ export default function HeritageHero({ data, imgSampul, colorVariant }) {
           </Reveal>
 
           <Reveal direction="up" delay={0.25}>
-            <div className={`w-64 h-80 md:w-72 md:h-96 border ${c.border} p-2 mb-8`}>
-              <img
-                src={imgSampul}
-                alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                className="w-full h-full object-cover"
-              />
+            <div className={`w-64 h-80 md:w-72 md:h-96 border ${c.border} p-2 mb-8 overflow-hidden`}>
+              {noPhoto ? (
+                <NoPhotoCoverVisual theme="heritage" colorVariant={colorVariant} initials={initials} />
+              ) : (
+                <img
+                  src={imgSampul}
+                  alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              )}
             </div>
           </Reveal>
 

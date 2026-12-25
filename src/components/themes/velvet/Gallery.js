@@ -4,10 +4,12 @@ import { getTierConfig } from '@/lib/tierConfig';
 import { getVelvetPalette } from './palette';
 import { VelvetArchCrest, getGalleryContainerClass, getGalleryItemLayout } from '@/components/ThemeOrnaments';
 import VideoEmbed from '@/components/VideoEmbed';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function VelvetGallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
+  const noPhoto = isNoPhotoMode(data);
+  const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);
 
@@ -35,7 +37,7 @@ export default function VelvetGallery({ data, colorVariant }) {
           <div className="w-full max-w-3xl mx-auto mb-10">
             <VideoEmbed
               url={videoUrl}
-              coverImage={sortedGalleries[0]?.image_url || data.foto_sampul || ''}
+              coverImage={noPhoto ? '' : sortedGalleries[0]?.image_url || data.foto_sampul || ''}
               variant="dark"
               frameClass={`w-full p-2 rounded-2xl border ${v.borderStrong} ${v.card}`}
             />
@@ -55,6 +57,9 @@ export default function VelvetGallery({ data, colorVariant }) {
                   <img
                     src={item.image_url}
                     alt={`Gallery ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover rounded-lg"
                     draggable="false"
                   />

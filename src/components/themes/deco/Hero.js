@@ -2,11 +2,14 @@
 import Reveal from '@/components/Reveal';
 import { getDecoPalette, OCTAGON_CLIP } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function DecoHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const d = getDecoPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formattedDate = data.tanggal_akad
     ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
@@ -76,13 +79,18 @@ export default function DecoHero({ data, imgSampul, colorVariant }) {
           >
             <div className={`${d.marble} p-2`} style={{ clipPath: OCTAGON_CLIP }}>
               <div className="aspect-[4/5] w-full overflow-hidden" style={{ clipPath: OCTAGON_CLIP }}>
-                <img
-                  src={imgSampul}
-                  alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                  draggable="false"
-                />
+                {noPhoto ? (
+                  <NoPhotoCoverVisual theme="deco" colorVariant={colorVariant} initials={initials} />
+                ) : (
+                  <img
+                    src={imgSampul}
+                    alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                    draggable="false"
+                  />
+                )}
               </div>
             </div>
           </div>

@@ -50,6 +50,12 @@ export default async function AdminDashboard(props) {
     paper: { label: 'Paper Minimal', css: 'bg-[#F5F2EC] text-[#2B2620] border border-[#D7CFC3]' },
     coastal: { label: 'Coastal Linen', css: 'bg-[#E9F2F7] text-[#2B5670] border border-[#BFD5E2]' },
     deco: { label: 'Deco Atelier', css: 'bg-[#171310] text-[#DFBD78] border border-[#D4AF5A]/50' },
+    serambi: { label: 'Serambi Courtyard', css: 'bg-[#F3E9DC] text-[#9E492D] border border-[#DFAA8B]' },
+    nabawi: { label: 'Sakinah Nabawi', css: 'bg-[#E2EFE7] text-[#1D5B40] border border-[#A5CEB6]' },
+    pavilion: { label: 'Botanica Pavilion', css: 'bg-[#E9EFE5] text-[#355A3D] border border-[#BBD0B9]' },
+    mahligai: { label: 'Mahligai Nusantara', css: 'bg-[#211810] text-[#E7BF71] border border-[#B28138]' },
+    dewata: { label: 'Tirta Dewata', css: 'bg-[#191F2E] text-[#E7BC78] border border-[#6E5C3E]' },
+    chateau: { label: 'Imperial Chateau', css: 'bg-[#EFEAE0] text-[#7A5E2B] border border-[#D8C294]' },
   };
 
   const showPending = stats.pending > 0 || statusFilter === 'pending_order';

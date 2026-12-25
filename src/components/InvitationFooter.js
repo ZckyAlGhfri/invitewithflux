@@ -2,6 +2,12 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getSerambiPalette } from '@/components/themes/serambi/palette';
+import { getNabawiPalette } from '@/components/themes/nabawi/palette';
+import { getPavilionPalette } from '@/components/themes/pavilion/palette';
+import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
+import { getDewataPalette } from '@/components/themes/dewata/palette';
+import { getChateauPalette } from '@/components/themes/chateau/palette';
 
 const IconClose = () => (
   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -282,6 +288,32 @@ function getFooterThemeStyles(theme, colorVariant) {
     return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
+  if (['serambi', 'nabawi', 'pavilion', 'mahligai', 'dewata', 'chateau'].includes(theme)) {
+    const sp =
+      theme === 'serambi'
+        ? getSerambiPalette(colorVariant)
+        : theme === 'nabawi'
+        ? getNabawiPalette(colorVariant)
+        : theme === 'pavilion'
+        ? getPavilionPalette(colorVariant)
+        : theme === 'mahligai'
+        ? getMahligaiPalette(colorVariant)
+        : theme === 'dewata'
+        ? getDewataPalette(colorVariant)
+        : getChateauPalette(colorVariant);
+    return {
+      wrap: `${sp.band} ${sp.ink}`,
+      muted: sp.muted,
+      link: `${sp.accent} hover:opacity-80`,
+      divider: sp.line,
+      modal: `${sp.card} ${sp.ink} ${sp.border}`,
+      modalRow: `${sp.band} ${sp.border}`,
+      icon: sp.accent,
+      btn: sp.btn,
+      btnGhost: `${sp.border} ${sp.ink}`,
+    };
+  }
+
   // luxury (unified dark obsidian)
   const luxAccents = {
     gold: { link: 'text-amber-300 hover:text-amber-200', icon: 'text-amber-300', btn: 'bg-amber-300 text-[#0B0D14] hover:bg-amber-200', border: 'border-amber-300/25' },
@@ -338,19 +370,31 @@ export default function InvitationFooter({
       ? 'Transisi ombak penuh & aksen pesisir Mediterania oleh InviteWithFlux Studio'
       : theme === 'deco'
       ? 'Bingkai oktagonal & pola sunburst Art Deco oleh InviteWithFlux Studio'
+      : theme === 'serambi'
+      ? 'Ilustrasi lanskap Serambi Courtyard 2-lapisan oleh InviteWithFlux Studio'
+      : theme === 'nabawi'
+      ? 'Ilustrasi gerbang marmer Islami Sakinah Nabawi 3-lapisan oleh InviteWithFlux Studio'
+      : theme === 'pavilion'
+      ? 'Ilustrasi taman & konservatori Botanica Pavilion 3-lapisan oleh InviteWithFlux Studio'
+      : theme === 'mahligai'
+      ? 'Diorama 4-lapisan Mahligai Nusantara & aksen songket oleh InviteWithFlux Studio'
+      : theme === 'dewata'
+      ? 'Diorama 4-lapisan pura Candi Bentar Tirta Dewata oleh InviteWithFlux Studio'
+      : theme === 'chateau'
+      ? 'Diorama 4-lapisan istana & orangerie Imperial Chateau oleh InviteWithFlux Studio'
       : 'Tipografi editorial & tata letak oleh InviteWithFlux Studio';
 
   const roundedModal =
-    theme === 'botanical' || theme === 'celestial' || theme === 'coastal'
+    theme === 'botanical' || theme === 'celestial' || theme === 'coastal' || theme === 'serambi' || theme === 'nabawi' || theme === 'pavilion'
       ? 'rounded-[2rem]'
-      : theme === 'luxury' || theme === 'velvet'
+      : theme === 'luxury' || theme === 'velvet' || theme === 'mahligai' || theme === 'dewata' || theme === 'chateau'
       ? 'rounded-3xl'
       : theme === 'modern' || theme === 'paper' || theme === 'deco'
       ? 'rounded-none'
       : 'rounded-xl';
 
   const roundedBtn =
-    theme === 'botanical' || theme === 'celestial' || theme === 'luxury' || theme === 'velvet' || theme === 'coastal'
+    theme === 'botanical' || theme === 'celestial' || theme === 'luxury' || theme === 'velvet' || theme === 'coastal' || ['serambi', 'nabawi', 'pavilion', 'mahligai', 'dewata', 'chateau'].includes(theme)
       ? 'rounded-full'
       : theme === 'modern' || theme === 'paper' || theme === 'deco'
       ? 'rounded-none'

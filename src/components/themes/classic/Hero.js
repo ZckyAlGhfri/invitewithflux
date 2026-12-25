@@ -2,10 +2,13 @@
 import Reveal from '@/components/Reveal';
 import { getClassicPalette } from './palette';
 import { ClassicCornerTicks, ClassicOrnamentDivider } from '@/components/ThemeOrnaments';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = getClassicPalette(colorVariant);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formatDate = (dateString) => {
     if (!dateString) return 'Segera';
@@ -48,11 +51,17 @@ export default function Hero({ data, imgSampul, colorVariant }) {
           <Reveal direction="up" delay={0.28}>
             <div className={`mt-8 border ${c.frame} p-2 bg-white shadow-sm`}>
               <div className="w-60 sm:w-72 aspect-[3/4] overflow-hidden">
-                <img
-                  src={imgSampul}
-                  alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                  className="w-full h-full object-cover"
-                />
+                {noPhoto ? (
+                  <NoPhotoCoverVisual theme="classic" colorVariant={colorVariant} initials={initials} />
+                ) : (
+                  <img
+                    src={imgSampul}
+                    alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </div>
             </div>
           </Reveal>

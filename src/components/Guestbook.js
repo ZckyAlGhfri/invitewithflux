@@ -7,6 +7,12 @@ import { getVelvetPalette } from '@/components/themes/velvet/palette';
 import { getPaperPalette } from '@/components/themes/paper/palette';
 import { getCoastalPalette } from '@/components/themes/coastal/palette';
 import { getDecoPalette } from '@/components/themes/deco/palette';
+import { getSerambiPalette } from '@/components/themes/serambi/palette';
+import { getNabawiPalette } from '@/components/themes/nabawi/palette';
+import { getPavilionPalette } from '@/components/themes/pavilion/palette';
+import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
+import { getDewataPalette } from '@/components/themes/dewata/palette';
+import { getChateauPalette } from '@/components/themes/chateau/palette';
 import { ClassicCornerTicks } from '@/components/ThemeOrnaments';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
@@ -111,10 +117,35 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       };
       return map[v] || map.teak;
     }
+    if (t === 'serambi') return getSerambiPalette(v);
+    if (t === 'nabawi') return getNabawiPalette(v);
+    if (t === 'pavilion') return getPavilionPalette(v);
+    if (t === 'mahligai') return getMahligaiPalette(v);
+    if (t === 'dewata') return getDewataPalette(v);
+    if (t === 'chateau') return getChateauPalette(v);
     return {};
   };
 
   const c = getColorData(theme, colorVariant);
+
+  const scenicStyle = ['serambi', 'nabawi', 'pavilion', 'mahligai', 'dewata', 'chateau'].includes(theme)
+    ? {
+        section: `px-6 sm:px-10 py-20 sm:py-24 ${c.canvas}`,
+        wrap: 'max-w-3xl mx-auto',
+        title: `text-3xl sm:text-5xl font-serif ${c.ink} mb-2`,
+        sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+        container: `${c.card} border ${c.border} rounded-3xl p-6 sm:p-9 mb-8 shadow-sm`,
+        label: `text-[10px] font-bold uppercase tracking-[0.26em] ${c.accent}`,
+        input: `w-full px-4 py-3 ${c.isDark ? 'bg-black/25 text-white placeholder:text-white/35' : 'bg-white text-slate-900'} border ${c.border} rounded-xl outline-none text-sm`,
+        button: `w-full py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
+        pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+        item: `${c.card} border ${c.border} rounded-2xl p-5 shadow-xs`,
+        name: `font-serif text-lg ${c.ink}`,
+        badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
+        text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+        tanggal: `text-[10px] ${c.muted} opacity-65`,
+      }
+    : null;
 
   const styles = {
     luxury: {
@@ -292,11 +323,17 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       coastal: { Hadir: 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border border-amber-200' },
       deco: { Hadir: 'bg-emerald-50 text-emerald-900 border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border-amber-200' },
       heritage: { Hadir: 'bg-emerald-900/50 text-emerald-200 border border-emerald-700/60', 'Tidak Hadir': 'bg-red-900/50 text-red-200 border border-red-700/60', 'Masih Ragu': 'bg-amber-900/50 text-amber-200 border border-amber-700/60' },
+      serambi: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
+      nabawi: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
+      pavilion: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
+      mahligai: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
+      dewata: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
+      chateau: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
     };
     return map[currentTheme]?.[status] || 'opacity-70';
   };
 
-  const current = styles[theme] || styles.luxury;
+  const current = scenicStyle || styles[theme] || styles.luxury;
 
   const content = (
     <>

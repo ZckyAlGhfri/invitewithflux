@@ -2,11 +2,14 @@
 import Reveal from '@/components/Reveal';
 import { getCoastalPalette } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function CoastalHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = getCoastalPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formattedDate = data.tanggal_akad
     ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
@@ -36,13 +39,18 @@ export default function CoastalHero({ data, imgSampul, colorVariant }) {
         <Reveal direction="up" delay={0.1} className="md:col-span-6 flex justify-center md:justify-start">
           <div className="relative w-full max-w-[340px] sm:max-w-[390px]">
             <div className="w-full aspect-[3/4] rounded-t-full overflow-hidden">
-              <img
-                src={imgSampul}
-                alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-                draggable="false"
-              />
+              {noPhoto ? (
+                <NoPhotoCoverVisual theme="coastal" colorVariant={colorVariant} initials={initials} />
+              ) : (
+                <img
+                  src={imgSampul}
+                  alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                  draggable="false"
+                />
+              )}
             </div>
             {/* Decorative floating offset arc line */}
             <div

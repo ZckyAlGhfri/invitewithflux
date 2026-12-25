@@ -2,6 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { HeritageFrameCorners } from '@/components/ThemeOrnaments';
+import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   teak: { bg: 'bg-[#231A14]', textMain: 'text-[#F8EFE2]', textMuted: 'text-[#CBBBA6]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/35' },
@@ -15,28 +16,29 @@ export default function HeritageCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
   const preset = getGreetingPreset(data.salam_pembuka);
-
-  const fallbackAvatar =
-    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23d6d3d1"/><circle cx="50" cy="38" r="15" fill="%2378716c"/><path d="M22 100c0-18 13-32 28-32s28 14 28 32z" fill="%2378716c"/></svg>';
+  const noPhoto = isNoPhotoMode(data);
+  const avatarStyle = resolveAvatarStyle(data);
 
   const coupleList = [
     {
       role: 'Mempelai Putri',
+      gender: 'wanita',
       relation: 'Putri terkasih dari',
       namaPanggilan: data.nama_wanita || 'Wanita',
       namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
       ayah: data.nama_ayah_wanita || 'Bapak',
       ibu: data.nama_ibu_wanita || 'Ibu',
-      foto: data.foto_wanita || fallbackAvatar,
+      rawFoto: data.foto_wanita || '',
     },
     {
       role: 'Mempelai Putra',
+      gender: 'pria',
       relation: 'Putra terkasih dari',
       namaPanggilan: data.nama_pria || 'Pria',
       namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
       ayah: data.nama_ayah_pria || 'Bapak',
       ibu: data.nama_ibu_pria || 'Ibu',
-      foto: data.foto_pria || fallbackAvatar,
+      rawFoto: data.foto_pria || '',
     },
   ];
 
@@ -57,12 +59,24 @@ export default function HeritageCouple({ data, colorVariant }) {
             <Reveal key={person.role} direction={idx === 0 ? 'left' : 'right'} delay={0.1 * idx}>
               <div className={`relative p-7 sm:p-8 border ${c.border} ${c.bg} flex flex-col items-center`}>
                 <HeritageFrameCorners colorVariant={colorVariant} />
-                <div className={`w-48 h-60 p-1.5 border ${c.border} mb-6`}>
-                  <img
-                    src={person.foto}
-                    alt={person.namaPanggilan}
-                    className="w-full h-full object-cover"
-                  />
+                <div className={`w-48 h-60 p-1.5 border ${c.border} mb-6 overflow-hidden`}>
+                  {noPhoto || !person.rawFoto ? (
+                    <CoupleAvatarVisual
+                      gender={person.gender}
+                      avatarStyle={avatarStyle}
+                      theme="heritage"
+                      colorVariant={colorVariant}
+                    />
+                  ) : (
+                    <img
+                      src={person.rawFoto}
+                      alt={person.namaPanggilan}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </div>
                 <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${c.accent} mb-2`}>
                   {person.role}

@@ -3,11 +3,14 @@ import Reveal from '@/components/Reveal';
 import { getCelestialPalette } from './palette';
 import { CelestialWatercolorHeader, CelestialPearlDivider } from '@/components/ThemeOrnaments';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function CelestialHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = getCelestialPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formattedDate = data.tanggal_akad
     ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
@@ -33,12 +36,20 @@ export default function CelestialHero({ data, imgSampul, colorVariant }) {
           <Reveal direction="up" delay={0.2}>
             <div className={`relative w-56 h-72 sm:w-64 sm:h-80 p-2 rounded-t-full rounded-b-[1.75rem] border ${c.archBorder} mb-7 bg-white/60 mx-auto`}>
               <div className={`w-full h-full p-1 rounded-t-full rounded-b-[1.35rem] border ${c.archBorder} opacity-100`}>
-                <img
-                  src={imgSampul}
-                  alt={`${data.nama_wanita} & ${data.nama_pria}`}
-                  className="w-full h-full object-cover rounded-t-full rounded-b-[1.15rem]"
-                  draggable="false"
-                />
+                <div className="w-full h-full rounded-t-full rounded-b-[1.15rem] overflow-hidden">
+                  {noPhoto ? (
+                    <NoPhotoCoverVisual theme="celestial" colorVariant={colorVariant} initials={initials} />
+                  ) : (
+                    <img
+                      src={imgSampul}
+                      alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                      draggable="false"
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </Reveal>

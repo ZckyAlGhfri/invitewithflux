@@ -64,6 +64,8 @@ const OPTIONAL_NEW_COLUMNS = [
   'show_in_portfolio',
   'testimonial_text',
   'testimonial_rating',
+  'photo_mode',
+  'avatar_style',
 ];
 
 function isMissingOptionalColumnError(error) {
@@ -181,6 +183,12 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateS
       ? formData.qrisUrl.trim()
       : null;
 
+  const safePhotoMode = formData.photoMode === 'no-photo' ? 'no-photo' : 'photo';
+  const safeAvatarStyle =
+    formData.avatarStyle === 'adat' || formData.avatarStyle === 'formal'
+      ? formData.avatarStyle
+      : 'islamic';
+
   return {
     cfg,
     safeTheme,
@@ -195,6 +203,8 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateS
     safePhysicalGift: cfg.allowPhysicalGift ? formData.alamatKadoFisik || null : null,
     safePhysicalGiftMap: cfg.allowPhysicalGift ? sanitizeOptionalMapUrl(formData.mapLinkKadoFisik) : null,
     safeVideoPrewedding: cfg.allowVideoPrewedding ? formData.videoPrewedding || null : null,
+    safePhotoMode,
+    safeAvatarStyle,
   };
 }
 
@@ -568,6 +578,8 @@ export async function submitOnboardingData(token, formData) {
   const { error: updateError } = await updateInvitationWithOptionalColumns(invite.id, {
     theme: sanitized.safeTheme,
     theme_color: sanitized.safeColor,
+    photo_mode: sanitized.safePhotoMode,
+    avatar_style: sanitized.safeAvatarStyle,
     salam_pembuka: sanitized.safeSalamPembuka,
     qris_url: sanitized.safeQrisUrl,
     closing_text: sanitized.safeClosingText,
@@ -706,6 +718,8 @@ export async function updateClientByAdmin(id, formData) {
     tier: newTier,
     theme: sanitized.safeTheme,
     theme_color: sanitized.safeColor,
+    photo_mode: sanitized.safePhotoMode,
+    avatar_style: sanitized.safeAvatarStyle,
     salam_pembuka: sanitized.safeSalamPembuka,
     qris_url: isMasterDemo ? DEMO_QRIS_DATA_URI : sanitized.safeQrisUrl,
     closing_text: sanitized.safeClosingText,
@@ -1028,6 +1042,8 @@ export async function updateClientByToken(token, formData) {
   const { error: updateError } = await updateInvitationWithOptionalColumns(invite.id, {
     theme: sanitized.safeTheme,
     theme_color: sanitized.safeColor,
+    photo_mode: sanitized.safePhotoMode,
+    avatar_style: sanitized.safeAvatarStyle,
     salam_pembuka: sanitized.safeSalamPembuka,
     qris_url: sanitized.safeQrisUrl,
     closing_text: sanitized.safeClosingText,

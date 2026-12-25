@@ -5,6 +5,7 @@ import { getInvitationForAdmin } from '@/lib/actions';
 import { uploadImageFile } from '@/lib/uploadClient';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
+import PhotoModeSelector from '@/components/PhotoModeSelector';
 import Link from 'next/link';
 import {
   THEME_CATALOG,
@@ -33,6 +34,8 @@ export default function AdminEditPage() {
     tier: 'basic',
     theme: 'luxury',
     themeColor: 'gold',
+    photoMode: 'photo',
+    avatarStyle: 'islamic',
     salamPembuka: 'universal',
     closingText: '',
     qrisUrl: '',
@@ -131,6 +134,8 @@ export default function AdminEditPage() {
         tier: masterFlag ? 'exclusive' : invite.tier || 'basic',
         theme: loadedTheme,
         themeColor: invite.theme_color || getDefaultColorForTheme(loadedTheme),
+        photoMode: invite.photo_mode === 'no-photo' ? 'no-photo' : 'photo',
+        avatarStyle: invite.avatar_style || 'islamic',
         salamPembuka: invite.salam_pembuka || 'universal',
         closingText: invite.closing_text || '',
         qrisUrl: invite.qris_url || '',
@@ -269,15 +274,17 @@ export default function AdminEditPage() {
         return item;
       };
 
-      finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
-      finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
-      finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
+      if (finalData.photoMode !== 'no-photo') {
+        finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
+        finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
+        finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
+      }
       if (tierCfg.allowQris && !isDemo) {
         finalData.qrisUrl = await uploadIfFile(finalData.qrisUrl);
       } else if (!tierCfg.allowQris) {
         finalData.qrisUrl = '';
       }
-      if (finalData.fotoGaleri?.length > 0) {
+      if (finalData.photoMode !== 'no-photo' && finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
         finalData.fotoGaleri = await Promise.all(validPhotos.map((foto) => uploadIfFile(foto)));
       }
@@ -355,7 +362,7 @@ export default function AdminEditPage() {
               </h1>
               <p className="text-slate-500 text-sm">
                 {isMasterDemo
-                  ? 'Satu sumber data penuh (Exclusive) yang dipakai bersama oleh seluruh 10 tema demo.'
+                  ? 'Satu sumber data penuh (Exclusive) yang dipakai bersama oleh seluruh 16 tema demo.'
                   : isDemo
                   ? 'Perubahan khusus admin — langsung tampil pada halaman preview publik.'
                   : 'Atur paket, tema, dan revisi data klien secara langsung.'}
@@ -498,16 +505,30 @@ export default function AdminEditPage() {
 
           <div className="p-8 md:p-12 bg-white min-h-[500px]">
             {activeTab === 1 && (
-              <div className="space-y-6">
-                <div className="border-b border-slate-100 pb-4 mb-6">
-                  <h2 className="text-xl font-bold text-slate-800">Foto Sampul Depan</h2>
-                </div>
-                <ImageUploader
-                  label="Upload Foto (Crop 9:16 Portrait)"
-                  aspectRatio={9 / 16}
-                  currentImage={formData.fotoSampul}
-                  onUploadSuccess={(url) => setFormData({ ...formData, fotoSampul: url })}
+              <div className="space-y-8">
+                <PhotoModeSelector
+                  photoMode={formData.photoMode}
+                  avatarStyle={formData.avatarStyle}
+                  theme={formData.theme}
+                  colorVariant={formData.themeColor}
+                  onChange={({ photoMode, avatarStyle }) =>
+                    setFormData((prev) => ({ ...prev, photoMode, avatarStyle }))
+                  }
                 />
+
+                {formData.photoMode !== 'no-photo' && (
+                  <div>
+                    <div className="border-b border-slate-100 pb-4 mb-6">
+                      <h2 className="text-xl font-bold text-slate-800">Foto Sampul Depan</h2>
+                    </div>
+                    <ImageUploader
+                      label="Upload Foto (Crop 9:16 Portrait)"
+                      aspectRatio={9 / 16}
+                      currentImage={formData.fotoSampul}
+                      onUploadSuccess={(url) => setFormData({ ...formData, fotoSampul: url })}
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -520,13 +541,19 @@ export default function AdminEditPage() {
                       Mempelai Wanita
                     </h2>
                   </div>
-                  <div className="mb-8">
-                    <ImageUploader
-                      label="Foto Avatar Wanita (Crop 3:4)"
-                      currentImage={formData.fotoWanita}
-                      onUploadSuccess={(url) => setFormData({ ...formData, fotoWanita: url })}
-                    />
-                  </div>
+                  {formData.photoMode === 'no-photo' ? (
+                    <div className="mb-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                      Mode Tanpa Foto aktif — potret mempelai wanita memakai ilustrasi siluet.
+                    </div>
+                  ) : (
+                    <div className="mb-8">
+                      <ImageUploader
+                        label="Foto Avatar Wanita (Crop 3:4)"
+                        currentImage={formData.fotoWanita}
+                        onUploadSuccess={(url) => setFormData({ ...formData, fotoWanita: url })}
+                      />
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <input type="text" name="namaWanita" value={formData.namaWanita} onChange={handleChange} placeholder="Nama Panggilan" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-amber-400 transition-colors" />
                     <input type="text" name="namaLengkapWanita" value={formData.namaLengkapWanita} onChange={handleChange} placeholder="Nama Lengkap & Gelar" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-amber-400 transition-colors" />
@@ -541,13 +568,19 @@ export default function AdminEditPage() {
                       Mempelai Pria
                     </h2>
                   </div>
-                  <div className="mb-8">
-                    <ImageUploader
-                      label="Foto Avatar Pria (Crop 3:4)"
-                      currentImage={formData.fotoPria}
-                      onUploadSuccess={(url) => setFormData({ ...formData, fotoPria: url })}
-                    />
-                  </div>
+                  {formData.photoMode === 'no-photo' ? (
+                    <div className="mb-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                      Mode Tanpa Foto aktif — potret mempelai pria memakai ilustrasi siluet.
+                    </div>
+                  ) : (
+                    <div className="mb-8">
+                      <ImageUploader
+                        label="Foto Avatar Pria (Crop 3:4)"
+                        currentImage={formData.fotoPria}
+                        onUploadSuccess={(url) => setFormData({ ...formData, fotoPria: url })}
+                      />
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <input type="text" name="namaPria" value={formData.namaPria} onChange={handleChange} placeholder="Nama Panggilan" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-amber-400 transition-colors" />
                     <input type="text" name="namaLengkapPria" value={formData.namaLengkapPria} onChange={handleChange} placeholder="Nama Lengkap & Gelar" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-amber-400 transition-colors" />
@@ -586,31 +619,42 @@ export default function AdminEditPage() {
                       </div>
                     )}
 
-                    <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <h3 className="font-bold text-slate-800">Jumlah Slot Foto</h3>
-                        <p className="text-xs text-slate-500 mt-1">Batas maksimal: {maxFoto} foto</p>
+                    {formData.photoMode === 'no-photo' ? (
+                      <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 leading-relaxed">
+                        <p className="font-bold mb-1">Mode Tanpa Foto Aktif</p>
+                        <p className="text-xs text-amber-800">
+                          Galeri foto otomatis disembunyikan karena undangan klien menggunakan Mode Tanpa Foto. Ubah ke mode &ldquo;Dengan Foto&rdquo; di Tab Cover jika ingin menampilkan galeri foto.
+                        </p>
                       </div>
-                      <div className="flex items-center gap-3 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
-                        <button type="button" onClick={() => setJumlahFoto(Math.max(1, jumlahFoto - 1))} className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-lg">-</button>
-                        <span className="w-8 text-center font-bold text-slate-800 text-lg tabular-nums">{jumlahFoto}</span>
-                        <button type="button" onClick={() => setJumlahFoto(Math.min(maxFoto, jumlahFoto + 1))} className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-lg">+</button>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {Array.from({ length: Math.min(jumlahFoto, maxFoto) }).map((_, index) => (
-                        <div key={index} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative group">
-                          <div className="absolute -top-3 -left-3 w-8 h-8 bg-amber-500 text-white text-xs font-bold flex items-center justify-center rounded-full border-4 border-white z-10">
-                            {index + 1}
+                    ) : (
+                      <>
+                        <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div>
+                            <h3 className="font-bold text-slate-800">Jumlah Slot Foto</h3>
+                            <p className="text-xs text-slate-500 mt-1">Batas maksimal: {maxFoto} foto</p>
                           </div>
-                          <ImageUploader
-                            label={`Foto Galeri ${index + 1}`}
-                            currentImage={formData.fotoGaleri ? formData.fotoGaleri[index] : null}
-                            onUploadSuccess={(url) => handleUpdateGaleriArray(index, url)}
-                          />
+                          <div className="flex items-center gap-3 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
+                            <button type="button" onClick={() => setJumlahFoto(Math.max(1, jumlahFoto - 1))} className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-lg">-</button>
+                            <span className="w-8 text-center font-bold text-slate-800 text-lg tabular-nums">{jumlahFoto}</span>
+                            <button type="button" onClick={() => setJumlahFoto(Math.min(maxFoto, jumlahFoto + 1))} className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-lg">+</button>
+                          </div>
                         </div>
-                      ))}
-                    </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {Array.from({ length: Math.min(jumlahFoto, maxFoto) }).map((_, index) => (
+                            <div key={index} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative group">
+                              <div className="absolute -top-3 -left-3 w-8 h-8 bg-amber-500 text-white text-xs font-bold flex items-center justify-center rounded-full border-4 border-white z-10">
+                                {index + 1}
+                              </div>
+                              <ImageUploader
+                                label={`Foto Galeri ${index + 1}`}
+                                currentImage={formData.fotoGaleri ? formData.fotoGaleri[index] : null}
+                                onUploadSuccess={(url) => handleUpdateGaleriArray(index, url)}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
               </div>

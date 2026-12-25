@@ -7,6 +7,7 @@ import {
   getGalleryItemLayout,
 } from '@/components/ThemeOrnaments';
 import VideoEmbed from '@/components/VideoEmbed';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', textMain: 'text-[#243628]', accent: 'text-[#4F6E52]', border: 'border-[#CEDBC6]' },
@@ -19,7 +20,8 @@ const PALETTES = {
 
 export default function BotanicalGallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const hasPhotos = tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
+  const noPhoto = isNoPhotoMode(data);
+  const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);
 
@@ -48,7 +50,7 @@ export default function BotanicalGallery({ data, colorVariant }) {
           <div className="w-full mb-8">
             <VideoEmbed
               url={videoUrl}
-              coverImage={sortedGalleries[0]?.image_url || data.foto_sampul || ''}
+              coverImage={noPhoto ? '' : sortedGalleries[0]?.image_url || data.foto_sampul || ''}
               variant="light"
               frameClass={`w-full p-2 bg-white rounded-2xl border ${c.border} shadow-sm`}
             />
@@ -63,6 +65,9 @@ export default function BotanicalGallery({ data, colorVariant }) {
                   <img
                     src={item.image_url}
                     alt={`Galeri ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                     draggable="false"
                   />

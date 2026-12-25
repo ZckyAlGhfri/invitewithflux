@@ -1,12 +1,15 @@
 'use client';
 import { getPaperPalette } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function PaperCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const p = getPaperPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
   const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const shortDate = data.tanggal_akad
     ? new Date(data.tanggal_akad).toLocaleDateString('id-ID', {
@@ -22,20 +25,37 @@ export default function PaperCover({ data, isOpened, handleOpen, tamu, imgSampul
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* Top Split Full-Bleed Editorial Photo */}
-      <div className="relative w-full h-[50vh] min-h-[260px] shrink-0 overflow-hidden">
-        <img
-          src={imgSampul}
-          alt={`${data.nama_wanita} & ${data.nama_pria}`}
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover"
-          draggable="false"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
-        <div className="absolute top-5 left-5 right-5 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.28em] text-white/95">
-          <span>Edisi Pernikahan</span>
-          {shortDate && <span className="tabular-nums">{shortDate}</span>}
-        </div>
+      {/* Top Split Full-Bleed Editorial Photo or Monogram Crest */}
+      <div className="relative w-full h-[48vh] min-h-[250px] shrink-0 overflow-hidden flex items-center justify-center">
+        {noPhoto ? (
+          <>
+            <div className={`w-full h-full ${p.band} flex items-center justify-center pt-6`}>
+              <div className={`w-36 sm:w-44 aspect-[4/5] border ${p.rule} overflow-hidden shadow-sm`}>
+                <NoPhotoCoverVisual theme="paper" colorVariant={colorVariant} initials={initials} />
+              </div>
+            </div>
+            <div className={`absolute top-5 left-5 right-5 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.28em] ${p.muted}`}>
+              <span>Edisi Pernikahan</span>
+              {shortDate && <span className="tabular-nums">{shortDate}</span>}
+            </div>
+          </>
+        ) : (
+          <>
+            <img
+              src={imgSampul}
+              alt={`${data.nama_wanita} & ${data.nama_pria}`}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+              draggable="false"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
+            <div className="absolute top-5 left-5 right-5 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.28em] text-white/95">
+              <span>Edisi Pernikahan</span>
+              {shortDate && <span className="tabular-nums">{shortDate}</span>}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Bottom Swiss Broadsheet Typography Sheet — No Boxed Card */}

@@ -2,36 +2,51 @@
 import { getVelvetPalette } from './palette';
 import { VelvetArchCrest } from '@/components/ThemeOrnaments';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function VelvetCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const v = getVelvetPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
   const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-4 py-6 ${v.shell} texture-obsidian transition-opacity duration-[1200ms] ease-out ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-4 py-6 ${v.shell} texture-obsidian transition-opacity duration-[1100ms] ease-out ${
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      <img
-        src={imgSampul}
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-20 blur-[2px] scale-105"
-        draggable="false"
-      />
+      {!noPhoto && (
+        <img
+          src={imgSampul}
+          alt=""
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-20"
+          draggable="false"
+        />
+      )}
       <div className={`absolute inset-0 bg-gradient-to-b ${v.glow} pointer-events-none`} />
 
       <div className={`relative z-10 w-full max-w-md border p-2 ${v.borderStrong} bg-black/25 backdrop-blur-md rounded-t-[10rem] rounded-b-2xl`}>
         <div className={`border ${v.border} px-6 sm:px-8 pt-10 pb-8 text-center rounded-t-[9.5rem] rounded-b-xl ${v.card}`}>
           <div className={`w-32 h-40 sm:w-36 sm:h-44 mx-auto mb-5 p-1.5 rounded-t-full rounded-b-xl border ${v.borderStrong}`}>
-            <img
-              src={imgSampul}
-              alt="Sampul Undangan"
-              className="w-full h-full object-cover rounded-t-full rounded-b-lg"
-              draggable="false"
-            />
+            <div className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden">
+              {noPhoto ? (
+                <NoPhotoCoverVisual theme="velvet" colorVariant={colorVariant} initials={initials} />
+              ) : (
+                <img
+                  src={imgSampul}
+                  alt="Sampul Undangan"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                  draggable="false"
+                />
+              )}
+            </div>
           </div>
 
           <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${v.brass}`}>

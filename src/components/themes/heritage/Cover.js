@@ -1,4 +1,5 @@
 'use client';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   teak: {
@@ -47,17 +48,26 @@ export default function HeritageCover({ data, isOpened, handleOpen, tamu, imgSam
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
   const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[1400ms] ease-in-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[1200ms] ease-out ${
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       } ${c.bg}`}
     >
-      <div className="absolute inset-0 z-0">
-        <img src={imgSampul} alt="Cover" className="w-full h-full object-cover opacity-20" />
-        <div className={`absolute inset-0 ${c.bg} opacity-80`}></div>
-      </div>
+      {!noPhoto && (
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src={imgSampul}
+            alt="Cover"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover opacity-20"
+          />
+          <div className={`absolute inset-0 ${c.bg} opacity-80`}></div>
+        </div>
+      )}
 
       <div className="relative z-10 w-full max-w-md px-6 text-center">
         <div className={`relative border ${c.card} p-2 shadow-2xl`}>

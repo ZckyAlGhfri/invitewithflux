@@ -1,26 +1,32 @@
 'use client';
 import { getClassicPalette } from './palette';
 import { ClassicCornerTicks, ClassicOrnamentDivider } from '@/components/ThemeOrnaments';
+import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function Cover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const isSpecificGuest = tamu !== 'Tamu Undangan';
   const c = getClassicPalette(colorVariant);
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[1200ms] ease-in-out texture-linen ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-[1100ms] ease-out texture-linen ${
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       } ${c.canvas}`}
     >
-      <div className="absolute inset-0 z-0">
-        <img
-          src={imgSampul}
-          alt="Cover"
-          className="w-full h-full object-cover opacity-15 blur-md grayscale-[35%]"
-        />
-        <div className={`absolute inset-0 ${c.canvas} opacity-80 texture-linen`} />
-      </div>
+      {!noPhoto && (
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src={imgSampul}
+            alt="Cover"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover opacity-15 grayscale-[35%]"
+          />
+          <div className={`absolute inset-0 ${c.canvas} opacity-80 texture-linen`} />
+        </div>
+      )}
 
       <div className="relative z-10 flex flex-col items-center justify-center text-center px-5 w-full max-w-md">
         <div className={`relative w-full border ${c.card} p-2.5 stationery-card`}>

@@ -1,12 +1,15 @@
 'use client';
 import { getCoastalPalette } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function CoastalCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = getCoastalPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
   const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   return (
     <div
@@ -14,18 +17,23 @@ export default function CoastalCover({ data, isOpened, handleOpen, tamu, imgSamp
         isOpened ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* Full-bleed atmospheric background photo */}
-      <img
-        src={imgSampul}
-        alt=""
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover opacity-55 scale-105"
-        draggable="false"
-      />
+      {/* Full-bleed atmospheric background photo or No-Photo soft wash */}
+      {!noPhoto && (
+        <img
+          src={imgSampul}
+          alt=""
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-55"
+          draggable="false"
+        />
+      )}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 pointer-events-none"
         style={{
-          background: `linear-gradient(180deg, ${c.deepHex}66 0%, ${c.deepHex}22 38%, ${c.deepHex}DD 76%, ${c.deepHex} 100%)`,
+          background: noPhoto
+            ? `radial-gradient(circle at 50% 35%, rgba(255,255,255,0.12) 0%, ${c.deepHex} 74%)`
+            : `linear-gradient(180deg, ${c.deepHex}66 0%, ${c.deepHex}22 38%, ${c.deepHex}DD 76%, ${c.deepHex} 100%)`,
         }}
       />
 
@@ -46,8 +54,16 @@ export default function CoastalCover({ data, isOpened, handleOpen, tamu, imgSamp
         </p>
       </div>
 
+      {noPhoto && (
+        <div className="relative z-10 my-auto px-6 flex justify-center">
+          <div className="w-40 h-52 sm:w-44 sm:h-56 rounded-t-full overflow-hidden border border-white/25 shadow-2xl">
+            <NoPhotoCoverVisual theme="coastal" colorVariant={colorVariant} initials={initials} />
+          </div>
+        </div>
+      )}
+
       {/* Bottom Open Shoreline Content */}
-      <div className="relative z-10 mt-auto pb-12 sm:pb-16 px-6 text-center max-w-lg mx-auto w-full">
+      <div className={`relative z-10 ${noPhoto ? '' : 'mt-auto'} pb-12 sm:pb-16 px-6 text-center max-w-lg mx-auto w-full`}>
         <h1 className="text-5xl sm:text-6xl font-serif italic text-white leading-[1.06] mb-3 drop-shadow-sm">
           {data.nama_wanita}
           <span className="not-italic font-light text-3xl sm:text-4xl mx-2.5 text-white/80">&amp;</span>

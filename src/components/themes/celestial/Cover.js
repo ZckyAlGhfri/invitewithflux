@@ -2,12 +2,15 @@
 import { getCelestialPalette } from './palette';
 import { CelestialWatercolorHeader, CelestialPearlDivider } from '@/components/ThemeOrnaments';
 import { getGreetingPreset } from '@/lib/tierConfig';
+import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
 
 export default function CelestialCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = getCelestialPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
   const isSpecificGuest = tamu !== 'Tamu Undangan';
+  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   return (
     <div
@@ -20,12 +23,20 @@ export default function CelestialCover({ data, isOpened, handleOpen, tamu, imgSa
 
         <div className="relative z-10 w-full px-6 sm:px-8 pb-8 pt-1 flex flex-col items-center">
           <div className={`w-36 h-44 sm:w-40 sm:h-48 p-1.5 rounded-t-full rounded-b-2xl border ${c.archBorder} mb-5 bg-white/70`}>
-            <img
-              src={imgSampul}
-              alt="Sampul Undangan"
-              className="w-full h-full object-cover rounded-t-full rounded-b-xl"
-              draggable="false"
-            />
+            <div className="w-full h-full rounded-t-full rounded-b-xl overflow-hidden">
+              {noPhoto ? (
+                <NoPhotoCoverVisual theme="celestial" colorVariant={colorVariant} initials={initials} />
+              ) : (
+                <img
+                  src={imgSampul}
+                  alt="Sampul Undangan"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                  draggable="false"
+                />
+              )}
+            </div>
           </div>
 
           <p className={`text-[10px] font-bold uppercase tracking-[0.34em] mb-2 ${c.accent}`}>

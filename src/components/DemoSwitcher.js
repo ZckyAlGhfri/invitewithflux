@@ -13,6 +13,8 @@ import {
   formatRupiah,
 } from '@/lib/tierConfig';
 
+import { AVATAR_STYLE_OPTIONS } from '@/components/NoPhotoVisuals';
+
 const TIER_SUMMARY = {
   basic: '2 foto · 1 rek · Tanpa Love Story/QRIS',
   premium: '6 foto · 5 rek · QRIS · 3 Story · 4 Rules',
@@ -29,14 +31,19 @@ export default function DemoSwitcher({
   currentTheme,
   currentColor,
   currentTier,
+  currentPhotoMode = 'photo',
+  currentAvatarStyle = 'islamic',
   onColorChange,
   onTierChange,
+  onPhotoModeChange,
+  onAvatarStyleChange,
 }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const activeTheme = getThemeById(currentTheme);
   const activeTierCfg = getTierConfig(currentTier);
   const themeNeedsHigherTier = getTierRank(currentTier) < getTierRank(activeTheme.minTier);
+  const isNoPhoto = currentPhotoMode === 'no-photo';
 
   useEffect(() => {
     if (!open) return;
@@ -47,55 +54,96 @@ export default function DemoSwitcher({
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const syncQuery = (overrides = {}) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('color', overrides.color ?? currentColor);
+    url.searchParams.set('tier', overrides.tier ?? currentTier);
+    url.searchParams.set('photoMode', overrides.photoMode ?? currentPhotoMode);
+    url.searchParams.set('avatar', overrides.avatar ?? currentAvatarStyle);
+    window.history.replaceState({}, '', url.toString());
+  };
+
   const handleSelectTheme = (theme) => {
     if (theme.id === currentTheme) return;
     setOpen(false);
-    router.push(`${theme.demoSlug}?color=${theme.colors[0].id}&tier=${currentTier}`);
+    router.push(
+      `${theme.demoSlug}?color=${theme.colors[0].id}&tier=${currentTier}&photoMode=${currentPhotoMode}&avatar=${currentAvatarStyle}`
+    );
   };
 
   const handleSelectColor = (colorId) => {
     onColorChange(colorId);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('color', colorId);
-      url.searchParams.set('tier', currentTier);
-      window.history.replaceState({}, '', url.toString());
-    }
+    syncQuery({ color: colorId });
   };
 
   const handleSelectTier = (tierId) => {
     onTierChange(tierId);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('color', currentColor);
-      url.searchParams.set('tier', tierId);
-      window.history.replaceState({}, '', url.toString());
+    syncQuery({ tier: tierId });
+  };
+
+  const handleSelectPhotoMode = (mode) => {
+    if (onPhotoModeChange) onPhotoModeChange(mode);
+    syncQuery({ photoMode: mode });
+  };
+
+  const handleSelectAvatarStyle = (style) => {
+    if (onAvatarStyleChange) onAvatarStyleChange(style);
+    syncQuery({ avatar: style, photoMode: 'no-photo' });
+    if (onPhotoModeChange && currentPhotoMode !== 'no-photo') {
+      onPhotoModeChange('no-photo');
     }
   };
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Buka Pengaturan Demo"
-        className="fixed top-4 left-4 z-[120] flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#12110F]/88 text-[#F5EFE4] border border-white/20 backdrop-blur-md shadow-xl hover:bg-[#1E1C18] transition-colors cursor-pointer"
-      >
-        <svg className="w-3.5 h-3.5 text-[#E5C687]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
-          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
-          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
-          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
-          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
-        </svg>
-        <span className="text-[10px] font-bold uppercase tracking-[0.18em]">
-          Demo
-        </span>
-        <span className="w-1 h-1 rounded-full bg-[#E5C687]" aria-hidden="true" />
-        <span className="text-[10px] font-medium text-white/75 capitalize">
-          {currentTier}
-        </span>
-      </button>
+      <div className="fixed top-4 left-3 sm:left-4 z-[120] flex items-center gap-1.5 max-w-[calc(100vw-78px)]">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Buka Pengaturan Demo"
+          className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-full bg-[#12110F]/88 text-[#F5EFE4] border border-white/20 backdrop-blur-md shadow-xl hover:bg-[#1E1C18] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <svg className="w-3.5 h-3.5 text-[#E5C687] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+          </svg>
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em]">Demo</span>
+          <span className="w-1 h-1 rounded-full bg-[#E5C687] hidden sm:inline-block" aria-hidden="true" />
+          <span className="text-[10px] font-medium text-white/75 capitalize hidden sm:inline-block">
+            {currentTier}
+          </span>
+        </button>
+
+        {/* Quick Foto / Tanpa Foto toggle matching real client use case */}
+        <div
+          className="flex items-center p-0.5 rounded-full bg-[#12110F]/88 border border-white/20 backdrop-blur-md shadow-xl shrink-0"
+          role="group"
+          aria-label="Mode Tampilan Foto"
+        >
+          <button
+            type="button"
+            onClick={() => handleSelectPhotoMode('photo')}
+            className={`px-2.5 py-1.5 rounded-full text-[9px] sm:text-[10px] font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+              !isNoPhoto ? 'bg-[#E5C687] text-[#12110F]' : 'text-white/75 hover:text-white'
+            }`}
+          >
+            Foto
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSelectPhotoMode('no-photo')}
+            className={`px-2.5 py-1.5 rounded-full text-[9px] sm:text-[10px] font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+              isNoPhoto ? 'bg-[#E5C687] text-[#12110F]' : 'text-white/75 hover:text-white'
+            }`}
+          >
+            Tanpa Foto
+          </button>
+        </div>
+      </div>
 
       <AnimatePresence>
         {open && (
@@ -124,7 +172,7 @@ export default function DemoSwitcher({
                     Pratinjau Interaktif
                   </p>
                   <h3 className="text-lg font-serif font-semibold text-stone-900">
-                    Tema, Warna &amp; Tier
+                    Tema, Warna, Mode &amp; Tier
                   </h3>
                 </div>
                 <button
@@ -140,6 +188,60 @@ export default function DemoSwitcher({
               </div>
 
               <div className="overflow-y-auto px-5 py-5 space-y-6">
+                {/* 0. Photo vs No-Photo Mode */}
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500 mb-2.5">
+                    Mode Tampilan Mempelai
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectPhotoMode('photo')}
+                      className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                        !isNoPhoto
+                          ? 'bg-stone-900 text-white border-stone-900'
+                          : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
+                      }`}
+                    >
+                      Dengan Foto
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectPhotoMode('no-photo')}
+                      className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                        isNoPhoto
+                          ? 'bg-stone-900 text-white border-stone-900'
+                          : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
+                      }`}
+                    >
+                      Tanpa Foto (Avatar)
+                    </button>
+                  </div>
+                  {isNoPhoto && (
+                    <div className="mt-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-400 mb-1.5">
+                        Gaya Ilustrasi Avatar
+                      </p>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {AVATAR_STYLE_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleSelectAvatarStyle(opt.id)}
+                            className={`py-2 px-2 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
+                              currentAvatarStyle === opt.id
+                                ? 'border-amber-600 bg-amber-50 text-amber-900 font-semibold'
+                                : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
+                            }`}
+                          >
+                            {opt.shortLabel}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* 1. Tier Simulator */}
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
