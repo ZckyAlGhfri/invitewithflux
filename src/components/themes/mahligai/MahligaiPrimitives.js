@@ -1,6 +1,6 @@
 'use client';
 
-import { useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 /**
  * Minangkabau Gonjong & Songket diamond filigree crest
@@ -19,8 +19,55 @@ export function MahligaiGonjongCrest({ stroke = '#E7BF71', strokeSoft = '#F4DCA3
 }
 
 /**
+ * Royal Minang Sunburst & Celestial Arch Mandala (for No-Photo hero sky balance)
+ */
+export function MahligaiSkyMandala({ stroke = '#E7BF71', strokeSoft = '#F4DCA3', initials = '', className = '' }) {
+  return (
+    <div className={`relative flex flex-col items-center justify-center pointer-events-none select-none ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 320 130" fill="none" className="w-60 sm:w-72 md:w-80 h-auto opacity-80">
+        {/* Celestial Minang double arch halo */}
+        <path d="M34 114 C34 48 92 14 160 14 C228 14 286 48 286 114" stroke={stroke} strokeWidth="1.15" strokeOpacity="0.6" />
+        <path d="M52 114 C52 58 100 26 160 26 C220 26 268 58 268 114" stroke={strokeSoft} strokeWidth="0.85" strokeDasharray="3 5" strokeOpacity="0.65" />
+        {/* Delicate sunburst rays */}
+        {[-48, -24, 0, 24, 48].map((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          return (
+            <line
+              key={deg}
+              x1="160"
+              y1="108"
+              x2={160 + Math.sin(rad) * 86}
+              y2={108 - Math.cos(rad) * 82}
+              stroke={strokeSoft}
+              strokeWidth="0.7"
+              strokeOpacity="0.32"
+            />
+          );
+        })}
+        {/* Inner songket diamond medallion */}
+        <circle cx="160" cy="70" r="28" fill={stroke} fillOpacity="0.1" stroke={stroke} strokeWidth="1.2" strokeOpacity="0.75" />
+        <polygon points="160,38 192,70 160,102 128,70" stroke={strokeSoft} strokeWidth="0.9" strokeOpacity="0.6" />
+        {initials ? (
+          <text
+            x="160"
+            y="76"
+            textAnchor="middle"
+            fill={stroke}
+            fontSize="16"
+            fontStyle="italic"
+            fontFamily="Georgia, serif"
+            letterSpacing="3"
+          >
+            {initials}
+          </text>
+        ) : null}
+      </svg>
+    </div>
+  );
+}
+
+/**
  * Woven Minangkabau Songket gold-lattice trim ribbon separating every Mahligai band cleanly.
- * Works regardless of which optional tier/photo sections precede or follow it.
  */
 export function MahligaiSongketDivider({ palette }) {
   const p = palette;
@@ -54,33 +101,196 @@ export function MahligaiSongketDivider({ palette }) {
 }
 
 /**
- * Swaying top-left & top-right watercolor floral corner bouquets using trimmed floral-corner.webp.
- * Right side sits inside a static horizontal mirror wrapper (`-scale-x-100`) so transform-origin stays exact.
+ * Multi-layer textured background atmosphere for sections below hero:
+ * - Woven Songket subtle diamond damask texture
+ * - Faint atmospheric sky watercolor glow
+ * - Optional faint misty Sumatran mountain silhouette along the lower horizon
+ * - Outer vertical gold framing rules on wider screens
  */
-export function MahligaiCornerFlorals({ className = '' }) {
+export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMountain = false }) {
+  const p = palette;
+  const strokeColor = p.stroke || '#C59A45';
+  const isLightCream = !p.isDark && variant === 'canvas';
+
   return (
-    <div className={`pointer-events-none absolute inset-x-0 top-0 h-44 overflow-hidden z-[2] ${className}`} aria-hidden="true">
-      <div className="absolute -top-2 -left-3">
-        <img
-          src="/assets/images/themes/mahligai/floral-corner.webp"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="animate-mahligai-sway-left w-20 sm:w-28 md:w-32 h-auto opacity-85 select-none"
-          draggable="false"
-        />
-      </div>
-      <div className="absolute -top-2 -right-3 -scale-x-100">
-        <img
-          src="/assets/images/themes/mahligai/floral-corner.webp"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="animate-mahligai-sway-left w-20 sm:w-28 md:w-32 h-auto opacity-85 select-none"
-          draggable="false"
-        />
-      </div>
+    <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+      {/* 1. Woven Songket Lattice Damask Pattern */}
+      <div
+        className="absolute inset-0"
+        style={{
+          opacity: isLightCream ? 0.08 : 0.065,
+          backgroundImage: `repeating-linear-gradient(45deg, transparent 0 26px, ${strokeColor} 26px 27px), repeating-linear-gradient(-45deg, transparent 0 26px, ${strokeColor} 26px 27px)`,
+        }}
+      />
+
+      {/* 2. Faint Watercolor Sky & Warm Halo Depth */}
+      <img
+        src="/assets/images/themes/mahligai/sky.webp"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className={`w-full h-full object-cover ${isLightCream ? 'opacity-20 mix-blend-multiply' : 'opacity-[0.07] mix-blend-screen'}`}
+        draggable="false"
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(circle at 50% 18%, ${strokeColor}18 0%, transparent 58%)`,
+        }}
+      />
+
+      {/* 3. Subtle Mountain Horizon Silhouette peeking gently behind landmark bands */}
+      {withMountain && (
+        <div
+          className="absolute inset-x-0 bottom-0 h-44 sm:h-60"
+          style={{
+            maskImage: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%)',
+          }}
+        >
+          <img
+            src="/assets/images/themes/mahligai/mountain.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover object-bottom opacity-[0.14]"
+            draggable="false"
+          />
+        </div>
+      )}
+
+      {/* 4. Gold Hairline Vertical Borders on Tablet/Desktop */}
+      <div
+        className="hidden sm:block absolute inset-y-4 left-4 md:left-7 w-px opacity-25"
+        style={{ backgroundColor: strokeColor }}
+      />
+      <div
+        className="hidden sm:block absolute inset-y-4 right-4 md:right-7 w-px opacity-25"
+        style={{ backgroundColor: strokeColor }}
+      />
     </div>
+  );
+}
+
+/**
+ * Diorama-Style Corner & Side Florals that glide inward smoothly when section enters viewport
+ */
+export function MahligaiCornerFlorals({ showBottom = false, className = '' }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  const innerLeft = (
+    <div className="absolute -top-2 -left-3">
+      <img
+        src="/assets/images/themes/mahligai/floral-corner.webp"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="animate-mahligai-sway-left w-24 sm:w-32 md:w-36 h-auto opacity-85 select-none"
+        draggable="false"
+      />
+    </div>
+  );
+
+  const innerRight = (
+    <div className="absolute -top-2 -right-3 -scale-x-100">
+      <img
+        src="/assets/images/themes/mahligai/floral-corner.webp"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="animate-mahligai-sway-left w-24 sm:w-32 md:w-36 h-auto opacity-85 select-none"
+        draggable="false"
+      />
+    </div>
+  );
+
+  return (
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden z-[2] ${className}`} aria-hidden="true">
+      {prefersReducedMotion ? (
+        <>
+          {innerLeft}
+          {innerRight}
+        </>
+      ) : (
+        <>
+          <motion.div
+            initial={{ opacity: 0, x: -28 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-x-0 top-0 h-52"
+          >
+            {innerLeft}
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, x: 28 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-x-0 top-0 h-52"
+          >
+            {innerRight}
+          </motion.div>
+        </>
+      )}
+
+      {showBottom && (
+        <>
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -24 }}
+            whileInView={{ opacity: 0.78, x: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden sm:block absolute -bottom-3 -left-4"
+          >
+            <img
+              src="/assets/images/themes/mahligai/floral-corner.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-24 md:w-32 h-auto select-none"
+              draggable="false"
+            />
+          </motion.div>
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 24 }}
+            whileInView={{ opacity: 0.78, x: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden sm:block absolute -bottom-3 -right-4 -scale-x-100"
+          >
+            <img
+              src="/assets/images/themes/mahligai/floral-corner.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-24 md:w-32 h-auto select-none"
+              draggable="false"
+            />
+          </motion.div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Diorama Layered Reveal — scale + glide rise matching the hero diorama physics
+ */
+export function MahligaiStageReveal({ children, delay = 0, className = '' }) {
+  const prefersReducedMotion = useReducedMotion();
+  if (prefersReducedMotion) return <div className={className}>{children}</div>;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 34, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 

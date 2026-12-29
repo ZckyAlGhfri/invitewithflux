@@ -2,7 +2,6 @@
 
 import { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 import { getMahligaiPalette } from './palette';
@@ -10,20 +9,23 @@ import {
   MahligaiArchCard,
   MahligaiCornerFlorals,
   MahligaiGonjongCrest,
+  MahligaiSectionAtmosphere,
+  MahligaiSkyMandala,
   MahligaiSongketDivider,
+  MahligaiStageReveal,
 } from './MahligaiPrimitives';
 
 /**
  * Mahligai Nusantara Choreographed Entrance & Multi-Layer WebP Diorama Stage.
- * - Initial (`!isOpened`): Carved Minang wooden doors meet seam-to-seam with 0px center gap + arched cover plaque.
+ * - Initial (`!isOpened`): Twin carved Minang doors & warm ivory cover plaque sit fixed over viewport (zero scroll lock trap on reload).
  * - On Open (`isOpened`):
- *     0.0s–0.7s: Cover plaque fades out cleanly
- *     0.0s–1.8s: Doors part outward left & right
- *     0.6s–4.2s: Distant emerald mountain silhouette glides upward behind palace
- *     1.3s–4.9s: Watercolor Rumah Gadang palace glides up into lower-center focus
- *     2.0s–5.0s: Lush peony floral corners slide inward from left & right
- *     4.3s–5.5s: Couple names & date fade in LAST in upper safe sky band (never overlapping Rumah Gadang spires)
- * - Skip ("Lewati"): Visible at top-right while intro is running (`isOpened && !introDone`), snaps all layers instantly.
+ *     0.0s–0.55s: Cover plaque fades out cleanly
+ *     0.0s–1.70s: Doors glide outward left & right
+ *     0.3s–3.10s: Misty emerald mountains glide smoothly upward (with bottom alpha dissolve — zero exposed hard seam)
+ *     0.75s–3.95s: Watercolor Rumah Gadang palace rises gracefully into lower focal zone above bottom nav
+ *     1.4s–4.20s: Lush peony floral corners slide inward symmetrically
+ *     3.5s–4.80s: Upper sky atmosphere (blended cover photo panorama OR celestial Songket sunburst mandala), names & date fade in last above spires
+ * - Skip ("Lewati Intro"): Available at top-right while intro plays.
  */
 export function MahligaiHeroStage({
   data,
@@ -69,32 +71,36 @@ export function MahligaiHeroStage({
 
   const doorTransition = skipMotion
     ? 'none'
-    : 'transform 1800ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease 1400ms';
+    : 'transform 1700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 550ms ease 1250ms';
 
   const mountainTransition = skipMotion
     ? 'none'
-    : 'transform 3600ms cubic-bezier(0.2, 0.7, 0.2, 1) 600ms';
+    : 'transform 2800ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms, opacity 1200ms ease 250ms';
 
   const houseTransition = skipMotion
     ? 'none'
-    : 'transform 3800ms cubic-bezier(0.2, 0.7, 0.2, 1) 1300ms';
+    : 'transform 3200ms cubic-bezier(0.2, 0.7, 0.2, 1) 750ms';
 
   const floralTransition = skipMotion
     ? 'none'
-    : 'transform 3200ms cubic-bezier(0.2, 0.7, 0.2, 1) 2000ms';
+    : 'transform 2800ms cubic-bezier(0.2, 0.7, 0.2, 1) 1400ms';
+
+  const skyFeatureTransition = skipMotion
+    ? 'none'
+    : 'opacity 1400ms ease-out 2600ms, transform 1400ms ease-out 2600ms';
 
   const namesTransition = skipMotion
     ? 'none'
-    : 'opacity 1200ms ease-out 4300ms, transform 1200ms ease-out 4300ms';
+    : 'opacity 1200ms ease-out 3500ms, transform 1200ms ease-out 3500ms';
 
   return (
     <>
       <section
         id="hero"
         ref={heroRef}
-        className={`relative w-full h-[100dvh] min-h-[600px] max-h-[1060px] overflow-hidden select-none ${p.canvas}`}
+        className={`relative w-full h-[100dvh] min-h-[620px] max-h-[1060px] overflow-hidden select-none ${p.canvas}`}
       >
-        {/* 1. ATMOSPHERIC SKY BACKDROP */}
+        {/* 1. ATMOSPHERIC SKY & CLIENT PHOTO / CELESTIAL SKY COMPOSITION */}
         <div className="absolute inset-0">
           <img
             src="/assets/images/themes/mahligai/sky.webp"
@@ -105,6 +111,31 @@ export function MahligaiHeroStage({
             style={{ filter: p.scenicFilter || 'none' }}
             draggable="false"
           />
+
+          {/* Client Cover Photo blended seamlessly as atmospheric upper sky panorama when Cover Photo mode is active */}
+          {!noPhoto && (
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-[66%] overflow-hidden"
+              style={{
+                opacity: isOpened ? 1 : 0,
+                transform: isOpened ? 'scale(1)' : 'scale(1.06)',
+                transition: skyFeatureTransition,
+                maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.62) 48%, transparent 94%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.62) 48%, transparent 94%)',
+              }}
+            >
+              <img
+                src={imgSampul}
+                alt=""
+                referrerPolicy="no-referrer"
+                decoding="async"
+                className="w-full h-full object-cover object-center opacity-50 sm:opacity-45"
+                style={{ filter: 'saturate(0.88) contrast(1.03)' }}
+                draggable="false"
+              />
+            </div>
+          )}
+
           {p.skyTint && (
             <div
               className="absolute inset-0 pointer-events-none"
@@ -117,39 +148,42 @@ export function MahligaiHeroStage({
           />
         </div>
 
-        {/* 2. LAYER PARALLAX: DISTANT SUMATRAN MOUNTAIN RANGE */}
+        {/* 2. LAYER PARALLAX: DISTANT SUMATRAN MOUNTAIN RANGE (bottom feathered cleanly into horizon) */}
         <motion.div
           style={parallaxActive ? { y: mtScrollY } : undefined}
-          className="pointer-events-none absolute inset-x-0 bottom-[10%] sm:bottom-[12%] z-[2] flex justify-center"
+          className="pointer-events-none absolute inset-x-0 bottom-[52px] sm:bottom-[58px] z-[2] flex justify-center"
         >
           <div
             className="w-full max-w-[1920px]"
             style={{
-              transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 62%, 0)',
+              opacity: isOpened ? 1 : 0,
+              transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 26%, 0)',
               transition: mountainTransition,
-              willChange: 'transform',
+              willChange: 'transform, opacity',
+              maskImage: 'linear-gradient(to bottom, #000 0%, #000 66%, rgba(0,0,0,0.4) 86%, transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 66%, rgba(0,0,0,0.4) 86%, transparent 100%)',
             }}
           >
             <img
               src="/assets/images/themes/mahligai/mountain.webp"
               alt=""
               decoding="async"
-              className="w-full h-auto max-h-[26dvh] sm:max-h-[30dvh] md:max-h-[32dvh] object-cover object-bottom opacity-95"
+              className="w-full h-[30dvh] sm:h-[36dvh] lg:h-[40dvh] object-cover object-bottom opacity-95"
               style={{ filter: p.scenicFilter || 'none' }}
               draggable="false"
             />
           </div>
         </motion.div>
 
-        {/* 3. LAYER FOCAL: RUMAH GADANG PALACE (never obscured by couple text or monogram) */}
+        {/* 3. LAYER FOCAL: RUMAH GADANG PALACE (grounded cleanly above FloatingNav dock) */}
         <motion.div
           style={parallaxActive ? { y: rgScrollY } : undefined}
-          className="pointer-events-none absolute inset-x-0 bottom-[3%] sm:bottom-[4%] z-[3] flex justify-center px-2 sm:px-6"
+          className="pointer-events-none absolute inset-x-0 bottom-[64px] sm:bottom-[70px] z-[3] flex justify-center px-2 sm:px-6"
         >
           <div
             className="w-full flex justify-center"
             style={{
-              transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 120%, 0)',
+              transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 48%, 0)',
               transition: houseTransition,
               willChange: 'transform',
             }}
@@ -158,14 +192,14 @@ export function MahligaiHeroStage({
               src="/assets/images/themes/mahligai/rumah-gadang.webp"
               alt="Ilustrasi Rumah Gadang Mahligai Nusantara"
               decoding="async"
-              className="w-[96%] max-w-[520px] sm:max-w-[640px] lg:max-w-[740px] xl:max-w-[820px] h-auto max-h-[41dvh] sm:max-h-[45dvh] lg:max-h-[47dvh] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(12,6,4,0.34)]"
+              className="w-[95%] max-w-[500px] sm:max-w-[620px] lg:max-w-[720px] xl:max-w-[790px] h-auto max-h-[38dvh] sm:max-h-[42dvh] lg:max-h-[45dvh] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(12,6,4,0.34)]"
               style={{ filter: p.scenicFilter || 'none' }}
               draggable="false"
             />
           </div>
         </motion.div>
 
-        {/* 4. FOREGROUND CORNER FLORALS SLIDING FROM LEFT & RIGHT */}
+        {/* 4. FOREGROUND CORNER FLORALS SLIDING SYMMETRICALLY FROM LEFT & RIGHT */}
         <div
           className="pointer-events-none absolute -bottom-3 -left-4 sm:-left-6 z-[4]"
           style={{
@@ -202,13 +236,13 @@ export function MahligaiHeroStage({
 
         {/* Bottom horizon blend into Songket border strip */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-20 z-[4]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-24 z-[4]"
           style={{
-            background: `linear-gradient(to bottom, transparent, ${p.canvasHex}e6 88%, ${p.canvasHex})`,
+            background: `linear-gradient(to bottom, transparent, ${p.canvasHex}e6 74%, ${p.canvasHex})`,
           }}
         />
 
-        {/* 5. TOP SAFE SKY HEADER — NAMES FADE IN LAST ABOVE RUMAH GADANG */}
+        {/* 5. TOP SAFE SKY HEADER — COUPLE NAMES, CAMEO OR CELESTIAL MANDALA STRICTLY ABOVE RUMAH GADANG */}
         <motion.div
           style={parallaxActive ? { y: headerScrollY } : undefined}
           className="relative z-[6] pt-16 sm:pt-20 md:pt-22 px-5 text-center pointer-events-none"
@@ -221,10 +255,9 @@ export function MahligaiHeroStage({
               willChange: 'opacity, transform',
             }}
           >
-            {/* Compact sky crest / cameo photo — strictly above text in upper sky, never touching Rumah Gadang */}
             {!noPhoto ? (
-              <div className="mb-2.5 flex justify-center">
-                <div className={`w-12 h-14 sm:w-14 sm:h-16 rounded-t-full rounded-b-lg border p-0.5 shadow-md ${p.borderStrong} ${p.card}`}>
+              <div className="mb-3 flex justify-center">
+                <div className={`w-14 h-16 sm:w-16 sm:h-20 rounded-t-full rounded-b-lg border-2 p-0.5 shadow-lg ${p.borderStrong} ${p.card}`}>
                   <img
                     src={imgSampul}
                     alt={`${data.nama_wanita} & ${data.nama_pria}`}
@@ -238,7 +271,7 @@ export function MahligaiHeroStage({
               <MahligaiGonjongCrest
                 stroke={p.heroStroke}
                 strokeSoft={p.strokeLight}
-                className="w-28 sm:w-36 mx-auto mb-1 opacity-90"
+                className="w-32 sm:w-40 mx-auto mb-1.5 opacity-95"
               />
             )}
 
@@ -262,18 +295,28 @@ export function MahligaiHeroStage({
 
             {formattedDate && (
               <p
-                className={`mt-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] ${p.heroTitleInk} opacity-90`}
+                className={`mt-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] ${p.heroTitleInk} opacity-95`}
                 style={{ textShadow: p.heroTitleShadow }}
               >
                 {formattedDate}
               </p>
             )}
+
+            {/* Fill empty upper sky zone harmoniously in No-Photo mode without touching Rumah Gadang spires */}
+            {noPhoto && (
+              <MahligaiSkyMandala
+                stroke={p.heroStroke}
+                strokeSoft={p.strokeLight}
+                initials={initials}
+                className="mt-2 sm:mt-3"
+              />
+            )}
           </div>
         </motion.div>
 
-        {/* Scroll cue at bottom margin once intro is finished */}
+        {/* Scroll cue at bottom margin once intro settles */}
         <div
-          className={`pointer-events-none absolute inset-x-0 bottom-4 z-[7] flex justify-center transition-opacity duration-700 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-3 z-[7] flex justify-center transition-opacity duration-700 ${
             introDone ? 'opacity-85' : 'opacity-0'
           }`}
         >
@@ -285,11 +328,9 @@ export function MahligaiHeroStage({
           </span>
         </div>
 
-        {/* 6. TWIN CARVED WOOD DOORS — CLOSED OVER HERO BEFORE OPEN, PART SEAMLESSLY LEFT & RIGHT */}
+        {/* 6. TWIN CARVED WOOD DOORS (fixed while sealed so reload never traps user at lower scroll!) */}
         <div
-          className={`pointer-events-none absolute inset-0 z-[20] flex overflow-hidden ${
-            isOpened ? '' : ''
-          }`}
+          className={`pointer-events-none ${isOpened ? 'absolute inset-0 z-[20]' : 'fixed inset-0 z-[100]'} flex overflow-hidden`}
           aria-hidden="true"
         >
           <div
@@ -309,10 +350,7 @@ export function MahligaiHeroStage({
               style={{ filter: p.doorFilter || 'none' }}
               draggable="false"
             />
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{ background: p.doorVignette }}
-            />
+            <div className="absolute inset-0 pointer-events-none" style={{ background: p.doorVignette }} />
           </div>
           <div
             className="relative w-1/2 h-full overflow-hidden"
@@ -331,41 +369,38 @@ export function MahligaiHeroStage({
               style={{ filter: p.doorFilter || 'none' }}
               draggable="false"
             />
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{ background: p.doorVignette }}
-            />
+            <div className="absolute inset-0 pointer-events-none" style={{ background: p.doorVignette }} />
           </div>
         </div>
 
-        {/* 7. CENTERED ARCHED INVITATION PLAQUE OVER CLOSED DOORS */}
+        {/* 7. CENTERED HARMONIZED IVORY PARCHMENT INVITATION PLAQUE OVER CLOSED DOORS */}
         <div
-          className={`absolute inset-0 z-[30] flex items-center justify-center px-4 pt-12 pb-6 transition-all duration-700 ease-out ${
+          className={`${isOpened ? 'absolute' : 'fixed'} inset-0 z-[110] flex items-center justify-center px-4 pt-12 pb-6 transition-all duration-550 ease-out ${
             isOpened ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
           }`}
         >
-          <div className="w-full max-w-[350px] sm:max-w-sm">
+          <div className="w-full max-w-[308px] sm:max-w-[348px]">
             <div
-              className={`rounded-t-[9rem] rounded-b-2xl border-2 ${p.borderStrong} ${p.coverCard} backdrop-blur-md p-1.5 shadow-2xl`}
+              className={`rounded-t-[8.5rem] rounded-b-2xl border-2 ${p.coverPlaqueBorderStrong} ${p.coverPlaqueCard} backdrop-blur-md p-1.5 shadow-[0_24px_60px_rgba(12,4,6,0.58)]`}
             >
               <div
-                className={`rounded-t-[8.5rem] rounded-b-xl border ${p.border} px-6 sm:px-7 pt-5 pb-7 text-center`}
+                className={`rounded-t-[8rem] rounded-b-xl border ${p.coverPlaqueBorder} px-5 sm:px-7 pt-5 pb-6 text-center`}
               >
                 <MahligaiGonjongCrest
-                  stroke={p.stroke}
-                  strokeSoft={p.strokeLight}
-                  className="w-36 sm:w-44 mx-auto mb-1"
+                  stroke={p.coverPlaqueStroke}
+                  strokeSoft="#D8B36A"
+                  className="w-32 sm:w-40 mx-auto mb-1"
                 />
 
-                <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-3 ${p.accent}`}>
+                <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2.5 ${p.coverPlaqueAccent}`}>
                   {preset.kicker}
                 </p>
 
                 {/* Arched Cover Frame — photo or clean ornamental crest inside closed cover card */}
-                <div className={`w-24 h-28 sm:w-28 sm:h-34 mx-auto mb-3.5 rounded-t-full rounded-b-xl overflow-hidden border-2 p-0.5 shadow-inner ${p.borderStrong}`}>
+                <div className={`w-22 h-26 sm:w-26 sm:h-30 mx-auto mb-3 rounded-t-full rounded-b-xl overflow-hidden border-2 p-0.5 shadow-sm ${p.coverPlaqueBorderStrong}`}>
                   <div className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden">
                     {noPhoto ? (
-                      <NoPhotoCoverVisual theme="mahligai" colorVariant={colorVariant} initials={initials} />
+                      <NoPhotoCoverVisual theme="mahligai" colorVariant="gading-pelaminan" initials={initials} />
                     ) : (
                       <img
                         src={imgSampul}
@@ -379,16 +414,16 @@ export function MahligaiHeroStage({
                   </div>
                 </div>
 
-                <h2 className={`text-3xl sm:text-4xl font-serif leading-[1.06] ${p.ink}`}>
+                <h2 className={`text-3xl sm:text-4xl font-serif leading-[1.06] ${p.coverPlaqueInk}`}>
                   {data.nama_wanita}
-                  <span className={`block text-lg font-serif italic my-0.5 ${p.accent}`}>&amp;</span>
+                  <span className={`block text-lg font-serif italic my-0.5 ${p.coverPlaqueAccent}`}>&amp;</span>
                   {data.nama_pria}
                 </h2>
 
-                <div className={`my-4 py-3 border-y ${p.border}`}>
-                  <p className={`text-[10px] uppercase tracking-[0.26em] mb-0.5 ${p.muted}`}>Kepada Yth.</p>
-                  <p className={`text-lg sm:text-xl font-serif capitalize leading-snug ${p.ink}`}>{tamu}</p>
-                  <p className={`text-[11px] italic mt-1 leading-snug ${p.muted}`}>
+                <div className={`my-3.5 py-2.5 border-y ${p.coverPlaqueBorder}`}>
+                  <p className={`text-[10px] uppercase tracking-[0.24em] mb-0.5 ${p.coverPlaqueMuted}`}>Kepada Yth.</p>
+                  <p className={`text-lg font-serif capitalize leading-snug ${p.coverPlaqueInk}`}>{tamu}</p>
+                  <p className={`text-[11px] italic mt-1 leading-snug ${p.coverPlaqueMuted}`}>
                     {isSpecificGuest
                       ? 'Mohon maaf apabila ada kesalahan penulisan nama atau gelar'
                       : 'Merupakan kehormatan bagi kami atas kehadiran Anda'}
@@ -398,7 +433,7 @@ export function MahligaiHeroStage({
                 <button
                   type="button"
                   onClick={handleOpen}
-                  className={`w-full min-h-[44px] py-3 rounded-full text-[11px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer shadow-lg ${p.btn}`}
+                  className={`w-full min-h-[44px] py-3 rounded-full text-[11px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer shadow-md ${p.coverPlaqueBtn}`}
                 >
                   Buka Undangan
                 </button>
@@ -419,19 +454,20 @@ export function MahligaiHeroStage({
         )}
       </section>
 
-      {/* QUOTE / AR-RUM 21 ARCH SECTION RIGHT BELOW HERO */}
+      {/* QUOTE / AR-RUM 21 ARCH SECTION WITH RICH ATMOSPHERE & DIORAMA REVEAL */}
       {data.quotes && (
         <>
-          <MahligaiSongketDivider palette={p} topBgHex={p.canvasHex} bottomBgHex={p.canvasHex} />
-          <section className={`relative w-full py-16 sm:py-24 overflow-hidden ${p.canvas}`}>
-            <MahligaiCornerFlorals />
-            <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-10 text-center">
-              <Reveal direction="up">
+          <MahligaiSongketDivider palette={p} />
+          <section className={`relative w-full py-20 sm:py-26 overflow-hidden ${p.canvas}`}>
+            <MahligaiSectionAtmosphere palette={p} variant="canvas" withMountain />
+            <MahligaiCornerFlorals showBottom />
+            <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-14 text-center">
+              <MahligaiStageReveal>
                 <MahligaiArchCard palette={p}>
                   <MahligaiGonjongCrest
                     stroke={p.stroke}
                     strokeSoft={p.strokeLight}
-                    className="w-36 mx-auto mb-3 opacity-85"
+                    className="w-36 mx-auto mb-3 opacity-90"
                   />
                   <p className={`text-[10px] font-bold uppercase tracking-[0.36em] mb-4 ${p.accent}`}>
                     Firman &amp; Doa
@@ -440,7 +476,7 @@ export function MahligaiHeroStage({
                     &ldquo;{data.quotes}&rdquo;
                   </p>
                 </MahligaiArchCard>
-              </Reveal>
+              </MahligaiStageReveal>
             </div>
           </section>
         </>

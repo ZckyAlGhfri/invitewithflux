@@ -157,6 +157,15 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
   const mahligaiTimerRef = useRef(null);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  useEffect(() => {
     if (!data?.tanggal_akad) return;
     const rawDate = String(data.tanggal_akad).trim();
     const dateOnly = rawDate.includes('T') ? rawDate.split('T')[0] : rawDate;
@@ -199,7 +208,7 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
     }
     setIsOpened(true);
 
-    if (data?.theme === 'mahligai') {
+    if ((data?.theme || 'luxury') === 'mahligai') {
       const reducedMotion =
         typeof window !== 'undefined' &&
         window.matchMedia &&
@@ -210,7 +219,7 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
         if (mahligaiTimerRef.current) clearTimeout(mahligaiTimerRef.current);
         mahligaiTimerRef.current = setTimeout(() => {
           setMahligaiIntroDone(true);
-        }, 5600);
+        }, 4900);
       }
     }
   };

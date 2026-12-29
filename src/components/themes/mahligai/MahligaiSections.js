@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import Reveal from '@/components/Reveal';
 import { getGreetingPreset, getTierConfig } from '@/lib/tierConfig';
 import {
   CoupleAvatarVisual,
@@ -18,7 +17,9 @@ import {
   MahligaiArchCard,
   MahligaiCornerFlorals,
   MahligaiGonjongCrest,
+  MahligaiSectionAtmosphere,
   MahligaiSongketDivider,
+  MahligaiStageReveal,
 } from './MahligaiPrimitives';
 
 function isValidMapUrl(raw) {
@@ -27,7 +28,7 @@ function isValidMapUrl(raw) {
 }
 
 /**
- * Couple Section — Mahligai Nusantara double-gold oval/arch portrait medallions + Band contrast fidelity
+ * Couple Section — Mahligai Nusantara double-gold oval/arch portrait medallions + textured layered backdrop
  */
 export function MahligaiCoupleSection({ data, colorVariant }) {
   if (!data) return null;
@@ -57,7 +58,7 @@ export function MahligaiCoupleSection({ data, colorVariant }) {
     return (
       <div className="text-center flex flex-col items-center">
         <div
-          className={`w-44 h-56 sm:w-52 sm:h-68 p-1.5 rounded-t-full rounded-b-[4rem] border-2 mb-6 shadow-xl ${p.borderStrong} ${p.bandCard}`}
+          className={`w-48 h-60 sm:w-56 sm:h-72 p-1.5 rounded-t-full rounded-b-[4rem] border-2 mb-6 shadow-xl ${p.borderStrong} ${p.bandCard}`}
         >
           <div className={`w-full h-full rounded-t-full rounded-b-[3.6rem] overflow-hidden border ${p.bandBorder}`}>
             {showAvatar ? (
@@ -99,32 +100,33 @@ export function MahligaiCoupleSection({ data, colorVariant }) {
   return (
     <>
       <MahligaiSongketDivider palette={p} />
-      <section id="couple" className={`relative w-full py-20 sm:py-26 overflow-hidden ${p.band}`}>
-        <MahligaiCornerFlorals />
+      <section id="couple" className={`relative w-full py-20 sm:py-28 overflow-hidden ${p.band}`}>
+        <MahligaiSectionAtmosphere palette={p} variant="band" withMountain />
+        <MahligaiCornerFlorals showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-14 text-center">
-          <Reveal direction="up">
+          <MahligaiStageReveal>
             <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-40 mx-auto mb-3 opacity-90" />
             <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.bandAccent}`}>Mempelai</p>
             <h2 className={`text-3xl sm:text-5xl font-serif mb-4 ${p.bandInk}`}>{preset.greeting}</h2>
             <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-14 ${p.bandMuted}`}>
               Dengan memohon rahmat dan ridho-Nya, kami bermaksud menyelenggarakan pernikahan putra-putri kami:
             </p>
-          </Reveal>
+          </MahligaiStageReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-12 md:gap-8">
-            <Reveal direction="up" delay={0.08}>
+            <MahligaiStageReveal delay={0.1}>
               {renderPerson(wanita, 'wanita')}
-            </Reveal>
-            <Reveal direction="fade" delay={0.14} className="md:pt-24">
+            </MahligaiStageReveal>
+            <MahligaiStageReveal delay={0.18} className="md:pt-24">
               <div className="flex flex-col items-center gap-2">
                 <span className="w-px h-8 hidden md:block opacity-50" style={{ backgroundColor: p.stroke }} />
                 <span className={`block text-5xl font-serif italic ${p.bandAccent}`}>&amp;</span>
                 <span className="w-px h-8 hidden md:block opacity-50" style={{ backgroundColor: p.stroke }} />
               </div>
-            </Reveal>
-            <Reveal direction="up" delay={0.2}>
+            </MahligaiStageReveal>
+            <MahligaiStageReveal delay={0.26}>
               {renderPerson(pria, 'pria')}
-            </Reveal>
+            </MahligaiStageReveal>
           </div>
         </div>
       </section>
@@ -133,7 +135,7 @@ export function MahligaiCoupleSection({ data, colorVariant }) {
 }
 
 /**
- * Event & Arched Countdown Section — Canvas surface with arched countdown & double-ruled event arch cards
+ * Event & Arched Countdown Section — Rich Songket textured backdrop + diorama-reveal event arches
  */
 export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
   if (!data) return null;
@@ -187,10 +189,11 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
   return (
     <>
       <MahligaiSongketDivider palette={p} />
-      <section id="event" className={`relative w-full py-20 sm:py-26 overflow-hidden ${p.canvas}`}>
-        <MahligaiCornerFlorals />
+      <section id="event" className={`relative w-full py-20 sm:py-28 overflow-hidden ${p.canvas}`}>
+        <MahligaiSectionAtmosphere palette={p} variant="canvas" withMountain />
+        <MahligaiCornerFlorals showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-14">
-          <Reveal direction="up">
+          <MahligaiStageReveal>
             <div className="text-center mb-10">
               <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>
@@ -198,10 +201,10 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.ink}`}>Rangkaian Acara</h2>
             </div>
-          </Reveal>
+          </MahligaiStageReveal>
 
           {timeLeft && (
-            <Reveal direction="up" delay={0.06}>
+            <MahligaiStageReveal delay={0.08}>
               <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto mb-14 text-center">
                 {[
                   { label: 'Hari', value: timeLeft.days },
@@ -222,12 +225,12 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
                   </div>
                 ))}
               </div>
-            </Reveal>
+            </MahligaiStageReveal>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-8">
             {events.map((ev, idx) => (
-              <Reveal key={ev.title} direction="up" delay={idx * 0.1} className="h-full">
+              <MahligaiStageReveal key={ev.title} delay={0.1 + idx * 0.12} className="h-full">
                 <MahligaiArchCard palette={p} className="h-full" innerClassName="h-full flex flex-col text-center">
                   <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-2 ${p.accent}`}>{ev.label}</p>
                   <h3 className={`text-2xl sm:text-3xl font-serif mb-3 ${p.ink}`}>{ev.title}</h3>
@@ -266,12 +269,12 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
                     )}
                   </div>
                 </MahligaiArchCard>
-              </Reveal>
+              </MahligaiStageReveal>
             ))}
           </div>
 
           {tierCfg.allowHouseRules && rules.length > 0 && (
-            <div className={`mt-14 pt-10 border-t ${p.border} text-center`}>
+            <MahligaiStageReveal delay={0.14} className={`mt-14 pt-10 border-t ${p.border} text-center`}>
               <p className={`text-[10px] font-bold uppercase tracking-[0.36em] mb-2 ${p.accent}`}>Adab &amp; Etiket</p>
               <h3 className={`text-2xl sm:text-3xl font-serif mb-8 ${p.ink}`}>Tata Tertib Acara</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
@@ -281,7 +284,7 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
                   </div>
                 ))}
               </div>
-            </div>
+            </MahligaiStageReveal>
           )}
         </div>
       </section>
@@ -290,7 +293,7 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
 }
 
 /**
- * Love Story Section — Vertical Gold-Accented Timeline matching Songket heritage typography
+ * Love Story Section — Vertical Gold-Accented Timeline over layered textured band
  */
 export function MahligaiLoveStorySection({ data, colorVariant }) {
   if (!data || !data.love_story) return null;
@@ -310,10 +313,11 @@ export function MahligaiLoveStorySection({ data, colorVariant }) {
   return (
     <>
       <MahligaiSongketDivider palette={p} />
-      <section id="lovestory" className={`relative w-full py-20 sm:py-26 overflow-hidden ${p.band}`}>
-        <MahligaiCornerFlorals />
+      <section id="lovestory" className={`relative w-full py-20 sm:py-28 overflow-hidden ${p.band}`}>
+        <MahligaiSectionAtmosphere palette={p} variant="band" />
+        <MahligaiCornerFlorals showBottom />
         <div className="relative z-10 max-w-3xl mx-auto px-6 sm:px-14">
-          <Reveal direction="up">
+          <MahligaiStageReveal>
             <div className="text-center mb-12">
               <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-90" />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.bandAccent}`}>
@@ -321,11 +325,11 @@ export function MahligaiLoveStorySection({ data, colorVariant }) {
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.bandInk}`}>Kisah Kami</h2>
             </div>
-          </Reveal>
+          </MahligaiStageReveal>
 
           <ol className="relative border-l-2 ml-3 sm:ml-6 space-y-8" style={{ borderColor: p.stroke }}>
             {stories.map((story, idx) => (
-              <Reveal key={idx} direction="up" delay={idx * 0.08}>
+              <MahligaiStageReveal key={idx} delay={idx * 0.1}>
                 <li className="relative pl-7 sm:pl-9">
                   <span
                     className="absolute -left-[7px] top-1.5 w-3 h-3 rotate-45 border"
@@ -338,7 +342,7 @@ export function MahligaiLoveStorySection({ data, colorVariant }) {
                   <h3 className={`text-xl sm:text-2xl font-serif mb-1.5 ${p.bandInk}`}>{story.title}</h3>
                   <p className={`text-sm leading-relaxed whitespace-pre-line ${p.bandMuted}`}>{story.text}</p>
                 </li>
-              </Reveal>
+              </MahligaiStageReveal>
             ))}
           </ol>
         </div>
@@ -348,7 +352,7 @@ export function MahligaiLoveStorySection({ data, colorVariant }) {
 }
 
 /**
- * Gallery Section — Arched portrait frames on canvas with spotlight first frame + Prewedding Video embed
+ * Gallery Section — Arched portrait frames on textured canvas with spotlight lead frame + Prewedding Video embed
  */
 export function MahligaiGallerySection({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
@@ -367,10 +371,11 @@ export function MahligaiGallerySection({ data, colorVariant }) {
   return (
     <>
       <MahligaiSongketDivider palette={p} />
-      <section id="gallery" className={`relative w-full py-20 sm:py-26 overflow-hidden ${p.canvas}`}>
-        <MahligaiCornerFlorals />
+      <section id="gallery" className={`relative w-full py-20 sm:py-28 overflow-hidden ${p.canvas}`}>
+        <MahligaiSectionAtmosphere palette={p} variant="canvas" />
+        <MahligaiCornerFlorals showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-14">
-          <Reveal direction="up">
+          <MahligaiStageReveal>
             <div className="text-center mb-12">
               <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>
@@ -378,17 +383,17 @@ export function MahligaiGallerySection({ data, colorVariant }) {
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.ink}`}>Galeri Momen</h2>
             </div>
-          </Reveal>
+          </MahligaiStageReveal>
 
           {hasVideo && (
-            <div className={`w-full max-w-3xl mx-auto mb-12 p-1.5 rounded-t-[2.5rem] rounded-b-2xl border-2 ${p.borderStrong} ${p.card} shadow-md`}>
+            <MahligaiStageReveal delay={0.08} className={`w-full max-w-3xl mx-auto mb-12 p-1.5 rounded-t-[2.5rem] rounded-b-2xl border-2 ${p.borderStrong} ${p.card} shadow-md`}>
               <VideoEmbed
                 url={videoUrl}
                 coverImage={noPhoto ? '' : sortedGalleries[0]?.image_url || data.foto_sampul || ''}
                 variant={p.isDark ? 'dark' : 'light'}
                 frameClass="w-full rounded-t-[2.1rem] rounded-b-xl overflow-hidden"
               />
-            </div>
+            </MahligaiStageReveal>
           )}
 
           {hasPhotos && (
@@ -396,10 +401,9 @@ export function MahligaiGallerySection({ data, colorVariant }) {
               {sortedGalleries.map((item, idx) => {
                 const isLead = idx === 0 && sortedGalleries.length >= 3;
                 return (
-                  <Reveal
+                  <MahligaiStageReveal
                     key={item.id || idx}
-                    delay={idx * 0.05}
-                    direction="up"
+                    delay={0.06 + idx * 0.06}
                     className={isLead ? 'col-span-2 sm:col-span-1' : ''}
                   >
                     <div
@@ -419,7 +423,7 @@ export function MahligaiGallerySection({ data, colorVariant }) {
                         />
                       </div>
                     </div>
-                  </Reveal>
+                  </MahligaiStageReveal>
                 );
               })}
             </div>
@@ -431,7 +435,7 @@ export function MahligaiGallerySection({ data, colorVariant }) {
 }
 
 /**
- * Gift Section — Double-ruled Mahligai Arch Container with Transfer / QRIS / Physical Gift tabs
+ * Gift Section — Double-ruled Mahligai Arch Container on Songket-textured band
  */
 export function MahligaiGiftSection({ data, colorVariant }) {
   const [copiedId, setCopiedId] = useState(null);
@@ -474,10 +478,11 @@ export function MahligaiGiftSection({ data, colorVariant }) {
   return (
     <>
       <MahligaiSongketDivider palette={p} />
-      <section id="gift" className={`relative w-full py-20 sm:py-26 overflow-hidden ${p.band}`}>
-        <MahligaiCornerFlorals />
+      <section id="gift" className={`relative w-full py-20 sm:py-28 overflow-hidden ${p.band}`}>
+        <MahligaiSectionAtmosphere palette={p} variant="band" />
+        <MahligaiCornerFlorals showBottom />
         <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-14 text-center">
-          <Reveal direction="up">
+          <MahligaiStageReveal>
             <MahligaiArchCard palette={p}>
               <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>Doa &amp; Tanda Kasih</p>
@@ -560,7 +565,7 @@ export function MahligaiGiftSection({ data, colorVariant }) {
                 </div>
               )}
             </MahligaiArchCard>
-          </Reveal>
+          </MahligaiStageReveal>
         </div>
       </section>
     </>

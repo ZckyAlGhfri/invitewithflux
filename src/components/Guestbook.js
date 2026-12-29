@@ -18,7 +18,9 @@ import {
   MahligaiArchCard,
   MahligaiCornerFlorals,
   MahligaiGonjongCrest,
+  MahligaiSectionAtmosphere,
   MahligaiSongketDivider,
+  MahligaiStageReveal,
 } from '@/components/themes/mahligai/MahligaiPrimitives';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
@@ -414,9 +416,11 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       </div>
 
       {theme === 'mahligai' ? (
-        <MahligaiArchCard palette={c} className="mb-10" innerClassName="pt-12 sm:pt-14">
-          {formBlock}
-        </MahligaiArchCard>
+        <MahligaiStageReveal>
+          <MahligaiArchCard palette={c} className="mb-10" innerClassName="pt-12 sm:pt-14">
+            {formBlock}
+          </MahligaiArchCard>
+        </MahligaiStageReveal>
       ) : (
         <div className={current.container}>{formBlock}</div>
       )}
@@ -450,7 +454,8 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
     <>
       {theme === 'mahligai' && <MahligaiSongketDivider palette={c} />}
       <section id="rsvp" className={current.section}>
-        {theme === 'mahligai' && <MahligaiCornerFlorals />}
+        {theme === 'mahligai' && <MahligaiSectionAtmosphere palette={c} variant="canvas" withMountain />}
+        {theme === 'mahligai' && <MahligaiCornerFlorals showBottom />}
         <div className={current.wrap}>
           {theme === 'classic' ? (
             <div className={current.innerWrap}>

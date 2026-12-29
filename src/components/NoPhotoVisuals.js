@@ -462,7 +462,7 @@ export function CoupleAvatarVisual({
         />
       </svg>
 
-      {/* Transparent PNG Watercolor Portrait */}
+      {/* Transparent WebP Watercolor Portrait with smooth bottom brush-edge mask dissolve */}
       <img
         src={src}
         alt={isWoman ? 'Ilustrasi Cat Air Mempelai Wanita' : 'Ilustrasi Cat Air Mempelai Pria'}
@@ -470,16 +470,11 @@ export function CoupleAvatarVisual({
         referrerPolicy="no-referrer"
         draggable="false"
         onError={() => setImgFailed(true)}
-        className="relative z-10 w-[92%] h-[92%] object-contain object-bottom drop-shadow-[0_6px_14px_rgba(0,0,0,0.14)]"
-      />
-
-      {/* Soft bottom vignette fade so bust brush edge melts gently into card */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 z-20"
+        className="relative z-10 w-[86%] h-[92%] pt-2 object-contain object-bottom drop-shadow-[0_6px_14px_rgba(0,0,0,0.14)]"
         style={{
-          background: `linear-gradient(to top, ${tok.bg} 4%, transparent 100%)`,
+          maskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,0.45) 89%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,0.45) 89%, transparent 100%)',
         }}
-        aria-hidden="true"
       />
     </div>
   );

@@ -24,7 +24,9 @@ import { ScenicArchOrnament } from '@/components/themes/ScenicParallaxPrimitives
 import {
   MahligaiCornerFlorals,
   MahligaiGonjongCrest,
+  MahligaiSectionAtmosphere,
   MahligaiSongketDivider,
+  MahligaiStageReveal,
 } from '@/components/themes/mahligai/MahligaiPrimitives';
 
 const BOT_CARD = {
@@ -329,35 +331,25 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
     );
   }
 
-  // Mahligai Nusantara Dusk Sky & Grounded Rumah Gadang Closing Scene
+  // Mahligai Nusantara Dusk Sky & Grounded Mountain + Rumah Gadang Closing Diorama
   if (theme === 'mahligai') {
     const mp = getMahligaiPalette(colorVariant);
     return (
       <>
         <MahligaiSongketDivider palette={mp} />
         <section
-          className={`relative w-full overflow-hidden text-center pt-16 sm:pt-22 pb-44 sm:pb-60 px-6 ${mp.ink}`}
+          className={`relative w-full overflow-hidden text-center pt-16 sm:pt-24 pb-48 sm:pb-64 px-6 ${mp.ink}`}
           style={{ background: mp.closingGradient }}
         >
-          {/* Subtle dusk sky texture tint */}
-          <img
-            src="/assets/images/themes/mahligai/sky.webp"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-soft-light"
-            aria-hidden="true"
-            draggable="false"
-          />
-
+          <MahligaiSectionAtmosphere palette={mp} variant="canvas" />
           <MahligaiCornerFlorals />
 
           <div className="relative z-10 max-w-xl mx-auto">
-            <Reveal direction="up">
+            <MahligaiStageReveal>
               <MahligaiGonjongCrest
                 stroke={mp.isDark ? mp.stroke : '#6D1228'}
                 strokeSoft={mp.strokeLight}
-                className="w-40 mx-auto mb-3 opacity-85"
+                className="w-40 mx-auto mb-3 opacity-90"
               />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-4 ${mp.accent}`}>
                 Terima Kasih
@@ -372,7 +364,27 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
               <p className={`text-3xl sm:text-5xl font-serif italic ${mp.ink}`}>
                 {data.nama_wanita} &amp; {data.nama_pria}
               </p>
-            </Reveal>
+            </MahligaiStageReveal>
+          </div>
+
+          {/* Grounded Mountain Silhouette behind Rumah Gadang dusk finale */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[4]"
+            style={{
+              maskImage: 'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
+            }}
+            aria-hidden="true"
+          >
+            <img
+              src="/assets/images/themes/mahligai/mountain.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-full h-36 sm:h-48 object-cover object-bottom opacity-60"
+              style={{ filter: mp.scenicFilter || 'none' }}
+              draggable="false"
+            />
           </div>
 
           {/* Grounded Rumah Gadang dusk illustration anchored strictly at bottom edge */}
@@ -382,7 +394,7 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
               alt=""
               loading="lazy"
               decoding="async"
-              className="w-[88%] max-w-[440px] sm:max-w-[540px] h-auto max-h-[210px] sm:max-h-[250px] object-contain object-bottom opacity-85"
+              className="w-[88%] max-w-[440px] sm:max-w-[540px] h-auto max-h-[210px] sm:max-h-[250px] object-contain object-bottom opacity-90"
               style={{ filter: mp.scenicFilter || 'none' }}
               draggable="false"
             />
