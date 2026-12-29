@@ -123,8 +123,17 @@ import { getNabawiPalette } from '@/components/themes/nabawi/palette';
 import { NabawiCover, NabawiHero, NabawiCouple, NabawiEvent, NabawiGallery, NabawiLoveStory, NabawiGift, NabawiFloatingNav } from '@/components/themes/nabawi';
 import { getPavilionPalette } from '@/components/themes/pavilion/palette';
 import { PavilionCover, PavilionHero, PavilionCouple, PavilionEvent, PavilionGallery, PavilionLoveStory, PavilionGift, PavilionFloatingNav } from '@/components/themes/pavilion';
-import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
-import { MahligaiCover, MahligaiHero, MahligaiCouple, MahligaiEvent, MahligaiGallery, MahligaiLoveStory, MahligaiGift, MahligaiFloatingNav } from '@/components/themes/mahligai';
+import {
+  getMahligaiPalette,
+  MahligaiHeroStage,
+  MahligaiCouple,
+  MahligaiEvent,
+  MahligaiGallery,
+  MahligaiLoveStory,
+  MahligaiGift,
+  MahligaiFloatingNav,
+  MahligaiPetals,
+} from '@/components/themes/mahligai';
 import { getDewataPalette } from '@/components/themes/dewata/palette';
 import { DewataCover, DewataHero, DewataCouple, DewataEvent, DewataGallery, DewataLoveStory, DewataGift, DewataFloatingNav } from '@/components/themes/dewata';
 import { getChateauPalette } from '@/components/themes/chateau/palette';
@@ -142,7 +151,10 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
     data?.photo_mode || 'photo'
   );
   const [demoAvatarStyle, setDemoAvatarStyle] = useState(data?.avatar_style || 'islamic');
+  const [mahligaiIntroDone, setMahligaiIntroDone] = useState(false);
+  const [mahligaiInstant, setMahligaiInstant] = useState(false);
   const audioRef = useRef(null);
+  const mahligaiTimerRef = useRef(null);
 
   useEffect(() => {
     if (!data?.tanggal_akad) return;
@@ -186,7 +198,37 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
       setIsPlaying(true);
     }
     setIsOpened(true);
+
+    if (data?.theme === 'mahligai') {
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        setMahligaiIntroDone(true);
+      } else {
+        if (mahligaiTimerRef.current) clearTimeout(mahligaiTimerRef.current);
+        mahligaiTimerRef.current = setTimeout(() => {
+          setMahligaiIntroDone(true);
+        }, 5600);
+      }
+    }
   };
+
+  const handleSkipMahligaiIntro = () => {
+    if (mahligaiTimerRef.current) {
+      clearTimeout(mahligaiTimerRef.current);
+      mahligaiTimerRef.current = null;
+    }
+    setMahligaiInstant(true);
+    setMahligaiIntroDone(true);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (mahligaiTimerRef.current) clearTimeout(mahligaiTimerRef.current);
+    };
+  }, []);
 
   const toggleAudio = () => {
     if (!audioRef.current) return;
@@ -680,12 +722,61 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
     );
   }
 
-  // 11–16. TEMA SCENIC PARALLAX (Serambi, Nabawi, Pavilion, Mahligai, Dewata, Chateau)
+  // 14. TEMA MAHLIGAI NUSANTARA (Pilot Diorama 4-Layer Stage + Songket & Arch Editorial Below Hero)
+  if (currentTheme === 'mahligai') {
+    const mp = getMahligaiPalette(colorVariant);
+    return (
+      <div className={`${mp.canvas} ${mp.ink} min-h-screen font-sans overflow-x-hidden relative`}>
+        {demoControl}
+        <audio ref={audioRef} src={data.music_url} loop />
+
+        {/* Audio toggle appears seamlessly after intro settles (zero overlap with Lewati button) */}
+        <button
+          type="button"
+          onClick={toggleAudio}
+          className={`fixed top-4 right-4 z-[90] w-11 h-11 ${mp.card} ${mp.borderStrong} backdrop-blur-md border rounded-full flex items-center justify-center shadow-lg transition-all ${
+            isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
+          } ${isOpened && mahligaiIntroDone ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          aria-label="Toggle Musik"
+        >
+          <span className={`text-[11px] font-bold ${mp.accent}`}>{isPlaying ? 'II' : '▶'}</span>
+        </button>
+
+        <MahligaiPetals active={isOpened && mahligaiIntroDone} colorHex={mp.petalHex} />
+
+        <div className="relative w-full">
+          <MahligaiHeroStage
+            data={activeData}
+            isOpened={isOpened}
+            introDone={mahligaiIntroDone}
+            introInstant={mahligaiInstant}
+            handleOpen={handleOpen}
+            onSkipIntro={handleSkipMahligaiIntro}
+            tamu={tamu}
+            imgSampul={imgSampul}
+            colorVariant={colorVariant}
+          />
+          <MahligaiCouple data={activeData} colorVariant={colorVariant} />
+          <MahligaiEvent data={activeData} timeLeft={timeLeft} colorVariant={colorVariant} />
+          {showLoveStory && <MahligaiLoveStory data={activeData} colorVariant={colorVariant} />}
+          {showGallery && <MahligaiGallery data={activeData} colorVariant={colorVariant} />}
+          {showGift && <MahligaiGift data={activeData} colorVariant={colorVariant} />}
+          <Reveal direction="up">
+            <Guestbook invitationId={data.id} theme="mahligai" colorVariant={colorVariant} />
+          </Reveal>
+          <ClosingSection data={activeData} theme="mahligai" colorVariant={colorVariant} />
+          <InvitationFooter data={activeData} theme="mahligai" colorVariant={colorVariant} />
+        </div>
+        <MahligaiFloatingNav visible={isOpened && mahligaiIntroDone} colorVariant={colorVariant} />
+      </div>
+    );
+  }
+
+  // 11–13, 15–16. TEMA SCENIC PARALLAX LAINNYA (Serambi, Nabawi, Pavilion, Dewata, Chateau)
   const scenicThemes = {
     serambi: { pal: getSerambiPalette(colorVariant), Cover: SerambiCover, Hero: SerambiHero, Couple: SerambiCouple, LoveStory: SerambiLoveStory, Event: SerambiEvent, Gallery: SerambiGallery, Gift: SerambiGift, Nav: SerambiFloatingNav },
     nabawi: { pal: getNabawiPalette(colorVariant), Cover: NabawiCover, Hero: NabawiHero, Couple: NabawiCouple, LoveStory: NabawiLoveStory, Event: NabawiEvent, Gallery: NabawiGallery, Gift: NabawiGift, Nav: NabawiFloatingNav },
     pavilion: { pal: getPavilionPalette(colorVariant), Cover: PavilionCover, Hero: PavilionHero, Couple: PavilionCouple, LoveStory: PavilionLoveStory, Event: PavilionEvent, Gallery: PavilionGallery, Gift: PavilionGift, Nav: PavilionFloatingNav },
-    mahligai: { pal: getMahligaiPalette(colorVariant), Cover: MahligaiCover, Hero: MahligaiHero, Couple: MahligaiCouple, LoveStory: MahligaiLoveStory, Event: MahligaiEvent, Gallery: MahligaiGallery, Gift: MahligaiGift, Nav: MahligaiFloatingNav },
     dewata: { pal: getDewataPalette(colorVariant), Cover: DewataCover, Hero: DewataHero, Couple: DewataCouple, LoveStory: DewataLoveStory, Event: DewataEvent, Gallery: DewataGallery, Gift: DewataGift, Nav: DewataFloatingNav },
     chateau: { pal: getChateauPalette(colorVariant), Cover: ChateauCover, Hero: ChateauHero, Couple: ChateauCouple, LoveStory: ChateauLoveStory, Event: ChateauEvent, Gallery: ChateauGallery, Gift: ChateauGift, Nav: ChateauFloatingNav },
   };

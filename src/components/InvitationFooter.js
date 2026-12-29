@@ -288,7 +288,24 @@ function getFooterThemeStyles(theme, colorVariant) {
     return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
-  if (['serambi', 'nabawi', 'pavilion', 'mahligai', 'dewata', 'chateau'].includes(theme)) {
+  if (theme === 'mahligai') {
+    const mp = getMahligaiPalette(colorVariant);
+    return {
+      wrap: `${mp.band} ${mp.bandInk}`,
+      muted: mp.bandMuted,
+      link: `${mp.bandAccent} hover:opacity-80`,
+      divider: mp.line,
+      modal: `${mp.card} ${mp.ink} ${mp.border}`,
+      modalRow: `${mp.isDark ? 'bg-black/20' : 'bg-[#F5EDE0]'} ${mp.border}`,
+      modalMuted: mp.muted,
+      modalLink: `${mp.accent} hover:opacity-80`,
+      icon: mp.accent,
+      btn: mp.btn,
+      btnGhost: `${mp.border} ${mp.ink}`,
+    };
+  }
+
+  if (['serambi', 'nabawi', 'pavilion', 'dewata', 'chateau'].includes(theme)) {
     const sp =
       theme === 'serambi'
         ? getSerambiPalette(colorVariant)
@@ -296,8 +313,6 @@ function getFooterThemeStyles(theme, colorVariant) {
         ? getNabawiPalette(colorVariant)
         : theme === 'pavilion'
         ? getPavilionPalette(colorVariant)
-        : theme === 'mahligai'
-        ? getMahligaiPalette(colorVariant)
         : theme === 'dewata'
         ? getDewataPalette(colorVariant)
         : getChateauPalette(colorVariant);

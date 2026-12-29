@@ -14,6 +14,12 @@ import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
 import { getDewataPalette } from '@/components/themes/dewata/palette';
 import { getChateauPalette } from '@/components/themes/chateau/palette';
 import { ClassicCornerTicks } from '@/components/ThemeOrnaments';
+import {
+  MahligaiArchCard,
+  MahligaiCornerFlorals,
+  MahligaiGonjongCrest,
+  MahligaiSongketDivider,
+} from '@/components/themes/mahligai/MahligaiPrimitives';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
   const [listUcapan, setListUcapan] = useState([]);
@@ -128,7 +134,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
 
   const c = getColorData(theme, colorVariant);
 
-  const scenicStyle = ['serambi', 'nabawi', 'pavilion', 'mahligai', 'dewata', 'chateau'].includes(theme)
+  const scenicStyle = ['serambi', 'nabawi', 'pavilion', 'dewata', 'chateau'].includes(theme)
     ? {
         section: `px-6 sm:px-10 py-20 sm:py-24 ${c.canvas}`,
         wrap: 'max-w-3xl mx-auto',
@@ -144,6 +150,23 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
         badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
         text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
         tanggal: `text-[10px] ${c.muted} opacity-65`,
+      }
+    : theme === 'mahligai'
+    ? {
+        section: `relative overflow-hidden px-5 sm:px-14 py-20 sm:py-26 ${c.canvas}`,
+        wrap: 'relative z-10 max-w-3xl mx-auto',
+        title: `text-3xl sm:text-5xl font-serif ${c.ink} mb-2`,
+        sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+        container: 'mb-10',
+        label: `text-[10px] font-bold uppercase tracking-[0.26em] ${c.accent}`,
+        input: `w-full min-h-[44px] px-4 py-3 ${c.isDark ? 'bg-black/25 text-[#FAF2E4] placeholder:text-[#FAF2E4]/35' : 'bg-white text-[#4E1122] placeholder:text-[#4E1122]/40'} border ${c.border} rounded-xl outline-none text-sm ${c.focus}`,
+        button: `w-full min-h-[44px] py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
+        pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+        item: `${c.card} border ${c.borderStrong} rounded-2xl p-5 shadow-sm`,
+        name: `font-serif text-lg ${c.ink}`,
+        badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
+        text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
+        tanggal: `text-[10px] ${c.muted} opacity-75`,
       }
     : null;
 
@@ -335,55 +358,68 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
 
   const current = scenicStyle || styles[theme] || styles.luxury;
 
+  const formBlock = (
+    <>
+      {statusNote && (
+        <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
+          {statusNote}
+        </div>
+      )}
+      <form onSubmit={handleSubmit} className="space-y-5 text-left">
+        <div className="hidden" aria-hidden="true">
+          <label htmlFor={`website-${invitationId}`}>Website</label>
+          <input
+            id={`website-${invitationId}`}
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
+
+        <div>
+          <label className={`block mb-2 ${current.label}`}>Nama Lengkap</label>
+          <input type="text" name="nama" maxLength={80} placeholder="Masukkan nama Anda" className={current.input} required />
+        </div>
+
+        <div>
+          <label className={`block mb-2 ${current.label}`}>Konfirmasi Kehadiran</label>
+          <select name="kehadiran" className={current.input} required>
+            <option value="Hadir">Hadir</option>
+            <option value="Tidak Hadir">Tidak Hadir</option>
+            <option value="Masih Ragu">Masih Ragu</option>
+          </select>
+        </div>
+
+        <div>
+          <label className={`block mb-2 ${current.label}`}>Ucapan &amp; Doa</label>
+          <textarea name="pesan" rows="4" maxLength={500} placeholder="Tuliskan ucapan Anda..." className={current.input + ' resize-none'} required />
+        </div>
+
+        <button type="submit" disabled={isSending} className={current.button}>
+          {isSending ? 'Mengirim...' : 'Kirim Ucapan'}
+        </button>
+      </form>
+    </>
+  );
+
   const content = (
     <>
       <div className="text-center mb-10">
+        {theme === 'mahligai' && (
+          <MahligaiGonjongCrest stroke={c.stroke} strokeSoft={c.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+        )}
         <h2 className={current.title}>Ucapan &amp; Doa</h2>
         <p className={current.sub}>Berikan doa restu Anda untuk kedua mempelai</p>
       </div>
 
-      <div className={current.container}>
-        {statusNote && (
-          <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
-            {statusNote}
-          </div>
-        )}
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="hidden" aria-hidden="true">
-            <label htmlFor={`website-${invitationId}`}>Website</label>
-            <input
-              id={`website-${invitationId}`}
-              type="text"
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-            />
-          </div>
-
-          <div>
-            <label className={`block mb-2 ${current.label}`}>Nama Lengkap</label>
-            <input type="text" name="nama" maxLength={80} placeholder="Masukkan nama Anda" className={current.input} required />
-          </div>
-
-          <div>
-            <label className={`block mb-2 ${current.label}`}>Konfirmasi Kehadiran</label>
-            <select name="kehadiran" className={current.input} required>
-              <option value="Hadir">Hadir</option>
-              <option value="Tidak Hadir">Tidak Hadir</option>
-              <option value="Masih Ragu">Masih Ragu</option>
-            </select>
-          </div>
-
-          <div>
-            <label className={`block mb-2 ${current.label}`}>Ucapan &amp; Doa</label>
-            <textarea name="pesan" rows="4" maxLength={500} placeholder="Tuliskan ucapan Anda..." className={current.input + ' resize-none'} required />
-          </div>
-
-          <button type="submit" disabled={isSending} className={current.button}>
-            {isSending ? 'Mengirim...' : 'Kirim Ucapan'}
-          </button>
-        </form>
-      </div>
+      {theme === 'mahligai' ? (
+        <MahligaiArchCard palette={c} className="mb-10" innerClassName="pt-12 sm:pt-14">
+          {formBlock}
+        </MahligaiArchCard>
+      ) : (
+        <div className={current.container}>{formBlock}</div>
+      )}
 
       <div className={current.pesan}>
         {loading ? (
@@ -411,17 +447,21 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
   );
 
   return (
-    <section id="rsvp" className={current.section}>
-      <div className={current.wrap}>
-        {theme === 'classic' ? (
-          <div className={current.innerWrap}>
-            <ClassicCornerTicks borderClass={c.tick} />
-            {content}
-          </div>
-        ) : (
-          content
-        )}
-      </div>
-    </section>
+    <>
+      {theme === 'mahligai' && <MahligaiSongketDivider palette={c} />}
+      <section id="rsvp" className={current.section}>
+        {theme === 'mahligai' && <MahligaiCornerFlorals />}
+        <div className={current.wrap}>
+          {theme === 'classic' ? (
+            <div className={current.innerWrap}>
+              <ClassicCornerTicks borderClass={c.tick} />
+              {content}
+            </div>
+          ) : (
+            content
+          )}
+        </div>
+      </section>
+    </>
   );
 }

@@ -188,6 +188,58 @@ body {
   will-change: transform, opacity;
 }
 
+@keyframes mahligaiSwayLeft {
+  0%, 100% {
+    transform: scaleY(-1) rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scaleY(-1) rotate(4.5deg) translate3d(2px, 2px, 0);
+  }
+}
+
+@keyframes mahligaiSwayRight {
+  0%, 100% {
+    transform: scale(-1, -1) rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(-1, -1) rotate(4.5deg) translate3d(2px, 2px, 0);
+  }
+}
+
+@keyframes mahligaiPetalFall {
+  0% {
+    transform: translate3d(0, -32px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(48px, 108vh, 0) rotate(440deg);
+    opacity: 0;
+  }
+}
+
+.animate-mahligai-sway-left {
+  transform-origin: top left;
+  animation: mahligaiSwayLeft 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mahligai-sway-right {
+  transform-origin: top left;
+  animation: mahligaiSwayRight 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mahligai-petal {
+  animation: mahligaiPetalFall linear infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sway-slow,
   .animate-sway-reverse,
@@ -195,7 +247,10 @@ body {
   .animate-shimmer-soft,
   .animate-gold-sweep,
   .animate-sheen-dark,
-  .animate-ambient-breath {
+  .animate-ambient-breath,
+  .animate-mahligai-sway-left,
+  .animate-mahligai-sway-right,
+  .animate-mahligai-petal {
     animation: none !important;
   }
   html {

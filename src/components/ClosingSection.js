@@ -21,6 +21,11 @@ import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
 import { getDewataPalette } from '@/components/themes/dewata/palette';
 import { getChateauPalette } from '@/components/themes/chateau/palette';
 import { ScenicArchOrnament } from '@/components/themes/ScenicParallaxPrimitives';
+import {
+  MahligaiCornerFlorals,
+  MahligaiGonjongCrest,
+  MahligaiSongketDivider,
+} from '@/components/themes/mahligai/MahligaiPrimitives';
 
 const BOT_CARD = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', label: 'text-[#4F6E52]', body: 'text-[#556B59]', divider: 'bg-[#CEDBC6]', couple: 'text-[#243628]', muted: 'text-[#556B59]' },
@@ -324,8 +329,93 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
     );
   }
 
-  // 6 Scenic Parallax Themes
-  if (['serambi', 'nabawi', 'pavilion', 'mahligai', 'dewata', 'chateau'].includes(theme)) {
+  // Mahligai Nusantara Dusk Sky & Grounded Rumah Gadang Closing Scene
+  if (theme === 'mahligai') {
+    const mp = getMahligaiPalette(colorVariant);
+    return (
+      <>
+        <MahligaiSongketDivider palette={mp} />
+        <section
+          className={`relative w-full overflow-hidden text-center pt-16 sm:pt-22 pb-44 sm:pb-60 px-6 ${mp.ink}`}
+          style={{ background: mp.closingGradient }}
+        >
+          {/* Subtle dusk sky texture tint */}
+          <img
+            src="/assets/images/themes/mahligai/sky.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-soft-light"
+            aria-hidden="true"
+            draggable="false"
+          />
+
+          <MahligaiCornerFlorals />
+
+          <div className="relative z-10 max-w-xl mx-auto">
+            <Reveal direction="up">
+              <MahligaiGonjongCrest
+                stroke={mp.isDark ? mp.stroke : '#6D1228'}
+                strokeSoft={mp.strokeLight}
+                className="w-40 mx-auto mb-3 opacity-85"
+              />
+              <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-4 ${mp.accent}`}>
+                Terima Kasih
+              </p>
+              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${mp.muted}`}>
+                {message}
+              </p>
+              <div className="w-12 h-px mx-auto my-7 opacity-65" style={{ backgroundColor: mp.stroke }} />
+              <p className={`text-[10px] uppercase tracking-[0.26em] mb-2 ${mp.muted}`}>
+                Kami yang berbahagia,
+              </p>
+              <p className={`text-3xl sm:text-5xl font-serif italic ${mp.ink}`}>
+                {data.nama_wanita} &amp; {data.nama_pria}
+              </p>
+            </Reveal>
+          </div>
+
+          {/* Grounded Rumah Gadang dusk illustration anchored strictly at bottom edge */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex justify-center px-4" aria-hidden="true">
+            <img
+              src="/assets/images/themes/mahligai/rumah-gadang.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-[88%] max-w-[440px] sm:max-w-[540px] h-auto max-h-[210px] sm:max-h-[250px] object-contain object-bottom opacity-85"
+              style={{ filter: mp.scenicFilter || 'none' }}
+              draggable="false"
+            />
+          </div>
+
+          {/* Bottom corner florals framing the Rumah Gadang base */}
+          <div className="pointer-events-none absolute -bottom-3 -left-4 z-[6]" aria-hidden="true">
+            <img
+              src="/assets/images/themes/mahligai/floral-corner.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-24 sm:w-32 h-auto opacity-85"
+              draggable="false"
+            />
+          </div>
+          <div className="pointer-events-none absolute -bottom-3 -right-4 z-[6] -scale-x-100" aria-hidden="true">
+            <img
+              src="/assets/images/themes/mahligai/floral-corner.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-24 sm:w-32 h-auto opacity-85"
+              draggable="false"
+            />
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  // Other 5 Scenic Parallax Themes
+  if (['serambi', 'nabawi', 'pavilion', 'dewata', 'chateau'].includes(theme)) {
     const sc =
       theme === 'serambi'
         ? getSerambiPalette(colorVariant)
@@ -333,8 +423,6 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
         ? getNabawiPalette(colorVariant)
         : theme === 'pavilion'
         ? getPavilionPalette(colorVariant)
-        : theme === 'mahligai'
-        ? getMahligaiPalette(colorVariant)
         : theme === 'dewata'
         ? getDewataPalette(colorVariant)
         : getChateauPalette(colorVariant);
