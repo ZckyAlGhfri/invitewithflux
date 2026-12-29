@@ -2,9 +2,9 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getCoastalPalette } from './palette';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
-function CoastalArchPortrait({ person, gender, c, avatarStyle, colorVariant, noPhoto }) {
+function CoastalArchPortrait({ person, gender, c, avatarStyle, coupleMode, colorVariant, noPhoto }) {
   const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className="text-center flex flex-col items-center">
@@ -14,6 +14,8 @@ function CoastalArchPortrait({ person, gender, c, avatarStyle, colorVariant, noP
             <CoupleAvatarVisual
               gender={gender}
               avatarStyle={avatarStyle}
+              coupleMode={coupleMode}
+              personName={person.namaPanggilan}
               theme="coastal"
               colorVariant={colorVariant}
             />
@@ -53,8 +55,9 @@ export default function CoastalCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = getCoastalPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   const wanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
@@ -86,13 +89,13 @@ export default function CoastalCouple({ data, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-12 md:gap-8">
           <Reveal direction="up" delay={0.08}>
-            <CoastalArchPortrait person={wanita} gender="wanita" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <CoastalArchPortrait person={wanita} gender="wanita" c={c} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal direction="fade" delay={0.14} className="md:pt-28">
             <span className={`block text-5xl sm:text-6xl font-serif italic opacity-75 ${c.accent}`}>&amp;</span>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <CoastalArchPortrait person={pria} gender="pria" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <CoastalArchPortrait person={pria} gender="pria" c={c} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

@@ -3,9 +3,9 @@ import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getCelestialPalette } from './palette';
 import { CelestialPearlDivider } from '@/components/ThemeOrnaments';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
-function CelestialProfile({ person, gender, c, avatarStyle, colorVariant, noPhoto }) {
+function CelestialProfile({ person, gender, c, avatarStyle, coupleMode, colorVariant, noPhoto }) {
   const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className="flex flex-col items-center text-center">
@@ -15,6 +15,8 @@ function CelestialProfile({ person, gender, c, avatarStyle, colorVariant, noPhot
             <CoupleAvatarVisual
               gender={gender}
               avatarStyle={avatarStyle}
+              coupleMode={coupleMode}
+              personName={person.namaPanggilan}
               theme="celestial"
               colorVariant={colorVariant}
             />
@@ -48,8 +50,9 @@ export default function CelestialCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = getCelestialPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   const mempelaiWanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
@@ -82,13 +85,13 @@ export default function CelestialCouple({ data, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] items-center gap-8 md:gap-6">
           <Reveal direction="up" delay={0.1}>
-            <CelestialProfile person={mempelaiWanita} gender="wanita" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <CelestialProfile person={mempelaiWanita} gender="wanita" c={c} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal direction="fade" delay={0.15}>
             <span className={`block text-5xl font-serif italic ${c.accentSoft}`}>&amp;</span>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <CelestialProfile person={mempelaiPria} gender="pria" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <CelestialProfile person={mempelaiPria} gender="pria" c={c} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

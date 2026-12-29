@@ -3,13 +3,13 @@ import Reveal from '@/components/Reveal';
 import { getVelvetPalette } from './palette';
 import { VelvetArchCrest } from '@/components/ThemeOrnaments';
 import { getGreetingPreset } from '@/lib/tierConfig';
-import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function VelvetHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const v = getVelvetPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formattedDate = data.tanggal_akad

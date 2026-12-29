@@ -1,13 +1,13 @@
 'use client';
 import { getClassicPalette } from './palette';
 import { ClassicCornerTicks, ClassicOrnamentDivider } from '@/components/ThemeOrnaments';
-import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function Cover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const isSpecificGuest = tamu !== 'Tamu Undangan';
   const c = getClassicPalette(colorVariant);
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
 
   return (
     <div

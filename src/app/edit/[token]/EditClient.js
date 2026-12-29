@@ -7,6 +7,7 @@ import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import WhatsAppHelper from '@/components/WhatsAppHelper';
 import PhotoModeSelector from '@/components/PhotoModeSelector';
+import { resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import {
   MUSIC_CATALOG,
   GREETING_PRESETS,
@@ -91,7 +92,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
     tier: initialData.tier || 'basic',
     theme: initialTheme,
     themeColor: initialData.theme_color || getDefaultColorForTheme(initialTheme),
-    photoMode: initialData.photo_mode === 'no-photo' ? 'no-photo' : 'photo',
+    photoMode: initialData.photo_mode || 'photo',
     avatarStyle: initialData.avatar_style || 'islamic',
     salamPembuka: initialData.salam_pembuka || 'universal',
     closingText: initialData.closing_text || '',
@@ -330,8 +331,14 @@ export default function EditClient({ initialData, templateSettings = [] }) {
         return item;
       };
 
-      if (finalData.photoMode !== 'no-photo') {
+      const submitPolicy = resolvePhotoPolicy({
+        photo_mode: finalData.photoMode,
+        avatar_style: finalData.avatarStyle,
+      });
+      if (submitPolicy.cover === 'photo') {
         finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
+      }
+      if (submitPolicy.couple === 'photo') {
         finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
         finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
       }
@@ -341,7 +348,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
         finalData.qrisUrl = '';
       }
 
-      if (finalData.photoMode !== 'no-photo' && finalData.fotoGaleri?.length > 0) {
+      if (submitPolicy.gallery === 'show' && finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
         finalData.fotoGaleri = await Promise.all(validPhotos.map((foto) => uploadIfFile(foto)));
       }
@@ -395,6 +402,10 @@ export default function EditClient({ initialData, templateSettings = [] }) {
   ];
 
   const activeThemeMeta = getThemeById(formData.theme);
+  const photoPolicy = resolvePhotoPolicy({
+    photo_mode: formData.photoMode,
+    avatar_style: formData.avatarStyle,
+  });
 
   return (
     <div className="min-h-screen bg-slate-50 p-0 sm:p-4 md:p-8 font-sans pb-40 flex justify-center selection:bg-amber-200">
@@ -588,7 +599,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                   }}
                 />
 
-                {formData.photoMode !== 'no-photo' && (
+                {photoPolicy.cover === 'photo' && (
                   <div>
                     <div className="border-b border-slate-100 pb-3 md:pb-4 mb-5 md:mb-6">
                       <h2 className="text-lg md:text-xl font-bold text-slate-800">Foto Sampul Depan</h2>
@@ -620,9 +631,9 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                       Mempelai Wanita
                     </h2>
                   </div>
-                  {formData.photoMode === 'no-photo' ? (
+                  {photoPolicy.couple !== 'photo' ? (
                     <div className="mb-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                      Mode Tanpa Foto aktif — potret mempelai wanita memakai ilustrasi siluet.
+                      Profil mempelai memakai {photoPolicy.couple === 'monogram' ? 'Monogram Murni' : 'Ilustrasi Cat Air'} — ubah di Tab Cover &amp; Tema jika ingin memakai foto asli.
                     </div>
                   ) : (
                     <div className="mb-6">
@@ -657,9 +668,9 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-800 border-b border-slate-100 pb-3 mb-5">2. Mempelai Pria</h3>
-                  {formData.photoMode === 'no-photo' ? (
+                  {photoPolicy.couple !== 'photo' ? (
                     <div className="mb-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                      Mode Tanpa Foto aktif — potret mempelai pria memakai ilustrasi siluet.
+                      Profil mempelai memakai {photoPolicy.couple === 'monogram' ? 'Monogram Murni' : 'Ilustrasi Cat Air'}.
                     </div>
                   ) : (
                     <div className="mb-6">
@@ -731,11 +742,11 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                       </div>
                     )}
 
-                    {formData.photoMode === 'no-photo' ? (
+                    {photoPolicy.gallery === 'hide' ? (
                       <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 leading-relaxed">
-                        <p className="font-bold mb-1">Mode Tanpa Foto Aktif</p>
+                        <p className="font-bold mb-1">Galeri Foto Disembunyikan</p>
                         <p className="text-xs text-amber-800">
-                          Galeri foto otomatis disembunyikan dari halaman undangan karena Mode Tanpa Foto sedang dipilih. Anda tetap bisa melampirkan Video Pre-Wedding di atas (jika paket Exclusive) atau beralih ke mode &ldquo;Dengan Foto&rdquo; di Tab Cover.
+                          Galeri foto tidak ditampilkan di undangan. Anda tetap bisa melampirkan Video Pre-Wedding di atas (paket Exclusive) atau aktifkan kembali galeri di Tab Cover &amp; Tema.
                         </p>
                       </div>
                     ) : (

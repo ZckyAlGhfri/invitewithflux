@@ -2,7 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { BotanicalWatercolorCrest } from '@/components/ThemeOrnaments';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', inner: 'bg-[#F5F8F2] border-[#DDE7D8]', textMain: 'text-[#243628]', textMuted: 'text-[#556B59]', accent: 'text-[#4F6E52]', divider: 'bg-[#CEDBC6]' },
@@ -17,8 +17,9 @@ export default function BotanicalCouple({ data, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   const people = [
     {
@@ -70,6 +71,8 @@ export default function BotanicalCouple({ data, colorVariant }) {
                     <CoupleAvatarVisual
                       gender={person.gender}
                       avatarStyle={avatarStyle}
+                      coupleMode={photoPolicy.couple}
+                      personName={person.namaPanggilan}
                       theme="botanical"
                       colorVariant={colorVariant}
                     />

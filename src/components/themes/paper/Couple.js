@@ -2,9 +2,9 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getPaperPalette } from './palette';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
-function BroadsheetRow({ person, gender, index, reverse, p, avatarStyle, colorVariant, noPhoto }) {
+function BroadsheetRow({ person, gender, index, reverse, p, avatarStyle, coupleMode, colorVariant, noPhoto }) {
   const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div
@@ -16,6 +16,8 @@ function BroadsheetRow({ person, gender, index, reverse, p, avatarStyle, colorVa
             <CoupleAvatarVisual
               gender={gender}
               avatarStyle={avatarStyle}
+              coupleMode={coupleMode}
+              personName={person.namaPanggilan}
               theme="paper"
               colorVariant={colorVariant}
             />
@@ -65,8 +67,9 @@ export default function PaperCouple({ data, colorVariant }) {
   if (!data) return null;
   const p = getPaperPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   const wanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
@@ -103,10 +106,10 @@ export default function PaperCouple({ data, colorVariant }) {
         </Reveal>
 
         <Reveal direction="up" delay={0.08}>
-          <BroadsheetRow person={wanita} gender="wanita" index="01" reverse={false} p={p} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+          <BroadsheetRow person={wanita} gender="wanita" index="01" reverse={false} p={p} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
         </Reveal>
         <Reveal direction="up" delay={0.14}>
-          <BroadsheetRow person={pria} gender="pria" index="02" reverse={true} p={p} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+          <BroadsheetRow person={pria} gender="pria" index="02" reverse={true} p={p} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
         </Reveal>
       </div>
     </section>

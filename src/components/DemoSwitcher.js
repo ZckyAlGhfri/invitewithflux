@@ -12,8 +12,11 @@ import {
   getColorMinTier,
   formatRupiah,
 } from '@/lib/tierConfig';
-
-import { AVATAR_STYLE_OPTIONS } from '@/components/NoPhotoVisuals';
+import {
+  AVATAR_STYLE_OPTIONS,
+  resolvePhotoPolicy,
+  serializePhotoPolicy,
+} from '@/components/NoPhotoVisuals';
 
 const TIER_SUMMARY = {
   basic: '2 foto · 1 rek · Tanpa Love Story/QRIS',
@@ -43,7 +46,12 @@ export default function DemoSwitcher({
   const activeTheme = getThemeById(currentTheme);
   const activeTierCfg = getTierConfig(currentTier);
   const themeNeedsHigherTier = getTierRank(currentTier) < getTierRank(activeTheme.minTier);
-  const isNoPhoto = currentPhotoMode === 'no-photo';
+
+  const policy = resolvePhotoPolicy({
+    photo_mode: currentPhotoMode,
+    avatar_style: currentAvatarStyle,
+  });
+  const isNoPhotoQuickActive = !policy.isFullPhoto;
 
   useEffect(() => {
     if (!open) return;
@@ -68,7 +76,9 @@ export default function DemoSwitcher({
     if (theme.id === currentTheme) return;
     setOpen(false);
     router.push(
-      `${theme.demoSlug}?color=${theme.colors[0].id}&tier=${currentTier}&photoMode=${currentPhotoMode}&avatar=${currentAvatarStyle}`
+      `${theme.demoSlug}?color=${theme.colors[0].id}&tier=${currentTier}&photoMode=${encodeURIComponent(
+        currentPhotoMode
+      )}&avatar=${encodeURIComponent(currentAvatarStyle)}`
     );
   };
 
@@ -82,16 +92,36 @@ export default function DemoSwitcher({
     syncQuery({ tier: tierId });
   };
 
-  const handleSelectPhotoMode = (mode) => {
-    if (onPhotoModeChange) onPhotoModeChange(mode);
-    syncQuery({ photoMode: mode });
+  const updateGranular = (nextCover, nextCouple, nextGallery, nextWcStyle = policy.watercolorStyle) => {
+    const serialized = serializePhotoPolicy({
+      cover: nextCover,
+      couple: nextCouple,
+      gallery: nextGallery,
+    });
+    const nextAvatar = nextCouple === 'monogram' ? 'monogram' : nextWcStyle;
+    if (onPhotoModeChange) onPhotoModeChange(serialized);
+    if (onAvatarStyleChange) onAvatarStyleChange(nextAvatar);
+    syncQuery({ photoMode: serialized, avatar: nextAvatar });
   };
 
-  const handleSelectAvatarStyle = (style) => {
-    if (onAvatarStyleChange) onAvatarStyleChange(style);
-    syncQuery({ avatar: style, photoMode: 'no-photo' });
-    if (onPhotoModeChange && currentPhotoMode !== 'no-photo') {
-      onPhotoModeChange('no-photo');
+  const handleQuickPreset = (preset) => {
+    if (preset === 'photo') {
+      updateGranular('photo', 'photo', 'show', policy.watercolorStyle);
+    } else {
+      updateGranular(
+        'ornament',
+        policy.couple === 'monogram' ? 'monogram' : 'watercolor',
+        'hide',
+        policy.watercolorStyle
+      );
+    }
+  };
+
+  const handleSelectStyleOption = (styleId) => {
+    if (styleId === 'monogram') {
+      updateGranular(policy.cover, 'monogram', policy.gallery, policy.watercolorStyle);
+    } else {
+      updateGranular(policy.cover, 'watercolor', policy.gallery, styleId);
     }
   };
 
@@ -112,7 +142,7 @@ export default function DemoSwitcher({
             <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
           </svg>
           <span className="text-[10px] font-bold uppercase tracking-[0.16em]">Demo</span>
-          <span className="w-1 h-1 rounded-full bg-[#E5C687] hidden sm:inline-block" aria-hidden="true" />
+          <span className="text-[10px] text-white/40 hidden sm:inline-block" aria-hidden="true">·</span>
           <span className="text-[10px] font-medium text-white/75 capitalize hidden sm:inline-block">
             {currentTier}
           </span>
@@ -126,21 +156,21 @@ export default function DemoSwitcher({
         >
           <button
             type="button"
-            onClick={() => handleSelectPhotoMode('photo')}
+            onClick={() => handleQuickPreset('photo')}
             className={`px-2.5 py-1.5 rounded-full text-[9px] sm:text-[10px] font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
-              !isNoPhoto ? 'bg-[#E5C687] text-[#12110F]' : 'text-white/75 hover:text-white'
+              !isNoPhotoQuickActive ? 'bg-[#E5C687] text-[#12110F]' : 'text-white/75 hover:text-white'
             }`}
           >
             Foto
           </button>
           <button
             type="button"
-            onClick={() => handleSelectPhotoMode('no-photo')}
+            onClick={() => handleQuickPreset('no-photo')}
             className={`px-2.5 py-1.5 rounded-full text-[9px] sm:text-[10px] font-semibold tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
-              isNoPhoto ? 'bg-[#E5C687] text-[#12110F]' : 'text-white/75 hover:text-white'
+              isNoPhotoQuickActive ? 'bg-[#E5C687] text-[#12110F]' : 'text-white/75 hover:text-white'
             }`}
           >
-            Tanpa Foto
+            {policy.isCustom ? 'Kustom' : 'Tanpa Foto'}
           </button>
         </div>
       </div>
@@ -179,7 +209,7 @@ export default function DemoSwitcher({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Tutup panel demo"
-                  className="w-9 h-9 rounded-full border border-stone-200 flex items-center justify-center text-stone-600 hover:bg-stone-100 cursor-pointer"
+                  className="w-10 h-10 rounded-full border border-stone-200 flex items-center justify-center text-stone-600 hover:bg-stone-100 cursor-pointer"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M18 6 6 18M6 6l12 12" />
@@ -188,55 +218,148 @@ export default function DemoSwitcher({
               </div>
 
               <div className="overflow-y-auto px-5 py-5 space-y-6">
-                {/* 0. Photo vs No-Photo Mode */}
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500 mb-2.5">
-                    Mode Tampilan Mempelai
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectPhotoMode('photo')}
-                      className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                        !isNoPhoto
-                          ? 'bg-stone-900 text-white border-stone-900'
-                          : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
-                      }`}
-                    >
-                      Dengan Foto
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectPhotoMode('no-photo')}
-                      className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                        isNoPhoto
-                          ? 'bg-stone-900 text-white border-stone-900'
-                          : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
-                      }`}
-                    >
-                      Tanpa Foto (Avatar)
-                    </button>
+                {/* 0. Granular Photo / No-Photo Controls */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500">
+                      Kontrol Foto Per Bagian
+                    </p>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleQuickPreset('photo')}
+                        className={`px-2.5 py-1 rounded-md text-[10px] font-semibold border cursor-pointer ${
+                          policy.isFullPhoto
+                            ? 'bg-stone-900 text-white border-stone-900'
+                            : 'bg-white text-stone-600 border-stone-200'
+                        }`}
+                      >
+                        Semua Foto
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickPreset('no-photo')}
+                        className={`px-2.5 py-1 rounded-md text-[10px] font-semibold border cursor-pointer ${
+                          policy.isFullNoPhoto
+                            ? 'bg-amber-600 text-white border-amber-600'
+                            : 'bg-white text-stone-600 border-stone-200'
+                        }`}
+                      >
+                        Tanpa Foto
+                      </button>
+                    </div>
                   </div>
-                  {isNoPhoto && (
-                    <div className="mt-2.5">
+
+                  {/* Cover / Sampul */}
+                  <div className="flex items-center justify-between gap-2 py-2 border-b border-stone-100">
+                    <span className="text-xs font-medium text-stone-700">Sampul</span>
+                    <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => updateGranular('photo', policy.couple, policy.gallery)}
+                        className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          policy.cover === 'photo' ? 'bg-stone-900 text-white' : 'text-stone-600'
+                        }`}
+                      >
+                        Foto
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateGranular('ornament', policy.couple, policy.gallery)}
+                        className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          policy.cover === 'ornament' ? 'bg-amber-600 text-white' : 'text-stone-600'
+                        }`}
+                      >
+                        Ornamen
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Couple / Profil Mempelai */}
+                  <div className="flex items-center justify-between gap-2 py-2 border-b border-stone-100">
+                    <span className="text-xs font-medium text-stone-700">Mempelai</span>
+                    <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => updateGranular(policy.cover, 'photo', policy.gallery)}
+                        className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          policy.couple === 'photo' ? 'bg-stone-900 text-white' : 'text-stone-600'
+                        }`}
+                      >
+                        Foto
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateGranular(policy.cover, 'watercolor', policy.gallery)}
+                        className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          policy.couple === 'watercolor' ? 'bg-amber-600 text-white' : 'text-stone-600'
+                        }`}
+                      >
+                        Cat Air
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateGranular(policy.cover, 'monogram', policy.gallery)}
+                        className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          policy.couple === 'monogram' ? 'bg-amber-600 text-white' : 'text-stone-600'
+                        }`}
+                      >
+                        Monogram
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Gallery */}
+                  <div className="flex items-center justify-between gap-2 py-2 border-b border-stone-100">
+                    <span className="text-xs font-medium text-stone-700">Galeri Foto</span>
+                    <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => updateGranular(policy.cover, policy.couple, 'show')}
+                        className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          policy.gallery === 'show' ? 'bg-stone-900 text-white' : 'text-stone-600'
+                        }`}
+                      >
+                        Tampil
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateGranular(policy.cover, policy.couple, 'hide')}
+                        className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          policy.gallery === 'hide' ? 'bg-amber-600 text-white' : 'text-stone-600'
+                        }`}
+                      >
+                        Sembunyikan
+                      </button>
+                    </div>
+                  </div>
+
+                  {policy.couple !== 'photo' && (
+                    <div className="pt-1">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-400 mb-1.5">
-                        Gaya Ilustrasi Avatar
+                        Gaya Visual Mempelai
                       </p>
-                      <div className="grid grid-cols-3 gap-1.5">
-                        {AVATAR_STYLE_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => handleSelectAvatarStyle(opt.id)}
-                            className={`py-2 px-2 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer ${
-                              currentAvatarStyle === opt.id
-                                ? 'border-amber-600 bg-amber-50 text-amber-900 font-semibold'
-                                : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
-                            }`}
-                          >
-                            {opt.shortLabel}
-                          </button>
-                        ))}
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {AVATAR_STYLE_OPTIONS.map((opt) => {
+                          const activeStyle =
+                            policy.couple === 'monogram'
+                              ? opt.id === 'monogram'
+                              : policy.watercolorStyle === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleSelectStyleOption(opt.id)}
+                              className={`min-h-[40px] py-2 px-2.5 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                                activeStyle
+                                  ? 'border-amber-600 bg-amber-50 text-amber-900 font-semibold'
+                                  : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
+                              }`}
+                            >
+                              {opt.shortLabel}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -261,7 +384,7 @@ export default function DemoSwitcher({
                           key={tierId}
                           type="button"
                           onClick={() => handleSelectTier(tierId)}
-                          className={`py-2.5 px-2 rounded-xl border text-center transition-colors cursor-pointer ${
+                          className={`min-h-[42px] py-2.5 px-2 rounded-xl border text-center transition-colors cursor-pointer ${
                             active
                               ? 'bg-stone-900 text-white border-stone-900'
                               : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
@@ -301,7 +424,7 @@ export default function DemoSwitcher({
                           key={col.id}
                           type="button"
                           onClick={() => handleSelectColor(col.id)}
-                          className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                          className={`min-h-[42px] flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                             selected
                               ? 'border-stone-900 bg-stone-100'
                               : 'border-stone-200 bg-white hover:border-stone-300'
@@ -346,7 +469,7 @@ export default function DemoSwitcher({
                                   key={theme.id}
                                   type="button"
                                   onClick={() => handleSelectTheme(theme)}
-                                  className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                                  className={`min-h-[42px] w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                                     selected
                                       ? 'border-stone-900 bg-stone-900 text-white'
                                       : 'border-stone-200 bg-white text-stone-800 hover:border-stone-400'
@@ -381,7 +504,7 @@ export default function DemoSwitcher({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="px-5 py-2 rounded-full bg-stone-900 text-white text-[10px] font-bold uppercase tracking-[0.2em] cursor-pointer"
+                  className="min-h-[40px] px-5 py-2 rounded-full bg-stone-900 text-white text-[10px] font-bold uppercase tracking-[0.2em] cursor-pointer"
                 >
                   Terapkan
                 </button>

@@ -6,6 +6,7 @@ import { uploadImageFile } from '@/lib/uploadClient';
 import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import PhotoModeSelector from '@/components/PhotoModeSelector';
+import { resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import Link from 'next/link';
 import {
   THEME_CATALOG,
@@ -134,7 +135,7 @@ export default function AdminEditPage() {
         tier: masterFlag ? 'exclusive' : invite.tier || 'basic',
         theme: loadedTheme,
         themeColor: invite.theme_color || getDefaultColorForTheme(loadedTheme),
-        photoMode: invite.photo_mode === 'no-photo' ? 'no-photo' : 'photo',
+        photoMode: invite.photo_mode || 'photo',
         avatarStyle: invite.avatar_style || 'islamic',
         salamPembuka: invite.salam_pembuka || 'universal',
         closingText: invite.closing_text || '',
@@ -274,8 +275,14 @@ export default function AdminEditPage() {
         return item;
       };
 
-      if (finalData.photoMode !== 'no-photo') {
+      const submitPolicy = resolvePhotoPolicy({
+        photo_mode: finalData.photoMode,
+        avatar_style: finalData.avatarStyle,
+      });
+      if (submitPolicy.cover === 'photo') {
         finalData.fotoSampul = await uploadIfFile(finalData.fotoSampul);
+      }
+      if (submitPolicy.couple === 'photo') {
         finalData.fotoWanita = await uploadIfFile(finalData.fotoWanita);
         finalData.fotoPria = await uploadIfFile(finalData.fotoPria);
       }
@@ -284,7 +291,7 @@ export default function AdminEditPage() {
       } else if (!tierCfg.allowQris) {
         finalData.qrisUrl = '';
       }
-      if (finalData.photoMode !== 'no-photo' && finalData.fotoGaleri?.length > 0) {
+      if (submitPolicy.gallery === 'show' && finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
         finalData.fotoGaleri = await Promise.all(validPhotos.map((foto) => uploadIfFile(foto)));
       }
@@ -332,6 +339,10 @@ export default function AdminEditPage() {
   }
 
   const activeThemeMeta = getThemeById(formData.theme);
+  const photoPolicy = resolvePhotoPolicy({
+    photo_mode: formData.photoMode,
+    avatar_style: formData.avatarStyle,
+  });
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans pb-32 flex justify-center selection:bg-amber-200">
@@ -516,7 +527,7 @@ export default function AdminEditPage() {
                   }
                 />
 
-                {formData.photoMode !== 'no-photo' && (
+                {photoPolicy.cover === 'photo' && (
                   <div>
                     <div className="border-b border-slate-100 pb-4 mb-6">
                       <h2 className="text-xl font-bold text-slate-800">Foto Sampul Depan</h2>
@@ -541,9 +552,9 @@ export default function AdminEditPage() {
                       Mempelai Wanita
                     </h2>
                   </div>
-                  {formData.photoMode === 'no-photo' ? (
+                  {photoPolicy.couple !== 'photo' ? (
                     <div className="mb-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                      Mode Tanpa Foto aktif — potret mempelai wanita memakai ilustrasi siluet.
+                      Profil mempelai memakai {photoPolicy.couple === 'monogram' ? 'Monogram Murni' : 'Ilustrasi Cat Air'} — ubah di Tab Cover jika ingin memakai foto asli.
                     </div>
                   ) : (
                     <div className="mb-8">
@@ -568,9 +579,9 @@ export default function AdminEditPage() {
                       Mempelai Pria
                     </h2>
                   </div>
-                  {formData.photoMode === 'no-photo' ? (
+                  {photoPolicy.couple !== 'photo' ? (
                     <div className="mb-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                      Mode Tanpa Foto aktif — potret mempelai pria memakai ilustrasi siluet.
+                      Profil mempelai memakai {photoPolicy.couple === 'monogram' ? 'Monogram Murni' : 'Ilustrasi Cat Air'}.
                     </div>
                   ) : (
                     <div className="mb-8">
@@ -619,11 +630,11 @@ export default function AdminEditPage() {
                       </div>
                     )}
 
-                    {formData.photoMode === 'no-photo' ? (
+                    {photoPolicy.gallery === 'hide' ? (
                       <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 leading-relaxed">
-                        <p className="font-bold mb-1">Mode Tanpa Foto Aktif</p>
+                        <p className="font-bold mb-1">Galeri Foto Disembunyikan</p>
                         <p className="text-xs text-amber-800">
-                          Galeri foto otomatis disembunyikan karena undangan klien menggunakan Mode Tanpa Foto. Ubah ke mode &ldquo;Dengan Foto&rdquo; di Tab Cover jika ingin menampilkan galeri foto.
+                          Galeri foto tidak ditampilkan di undangan. Aktifkan kembali pada bagian kontrol galeri di Tab Cover jika diperlukan.
                         </p>
                       </div>
                     ) : (

@@ -175,15 +175,19 @@ export default async function InvitationPage({ params, searchParams }) {
       ? requestedTier
       : 'exclusive';
     const requestedPhotoMode = String(unwrappedSearchParams.photoMode || '').toLowerCase();
-    if (requestedPhotoMode === 'no-photo' || requestedPhotoMode === 'photo') {
+    if (
+      requestedPhotoMode === 'no-photo' ||
+      requestedPhotoMode === 'photo' ||
+      requestedPhotoMode.startsWith('custom:')
+    ) {
       finalData.photo_mode = requestedPhotoMode;
     } else if (slug.toLowerCase() === 'demo-nabawi') {
       finalData.photo_mode = 'no-photo';
       finalData.avatar_style = 'islamic';
     }
     const requestedAvatar = String(unwrappedSearchParams.avatar || '').toLowerCase();
-    if (['islamic', 'adat', 'formal'].includes(requestedAvatar)) {
-      finalData.avatar_style = requestedAvatar;
+    if (['islamic', 'adat', 'universal', 'formal', 'monogram'].includes(requestedAvatar)) {
+      finalData.avatar_style = requestedAvatar === 'formal' ? 'universal' : requestedAvatar;
     }
   } else {
     const isExpired = isDateExpired(finalData.expires_at);

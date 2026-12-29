@@ -3,9 +3,9 @@ import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getLuxuryPalette } from './palette';
 import { LuxuryGoldHairline } from '@/components/ThemeOrnaments';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
-function LuxuryProfileCard({ person, gender, c, avatarStyle, colorVariant, noPhoto }) {
+function LuxuryProfileCard({ person, gender, c, avatarStyle, coupleMode, colorVariant, noPhoto }) {
   const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className={`flex flex-col items-center px-6 py-10 bg-white/[0.03] backdrop-blur-sm rounded-[2rem] border ${c.border} stationery-card-dark text-center`}>
@@ -15,6 +15,8 @@ function LuxuryProfileCard({ person, gender, c, avatarStyle, colorVariant, noPho
             <CoupleAvatarVisual
               gender={gender}
               avatarStyle={avatarStyle}
+              coupleMode={coupleMode}
+              personName={person.namaPanggilan}
               theme="luxury"
               colorVariant={colorVariant}
             />
@@ -51,8 +53,9 @@ export default function Mempelai({ data, trigger, colorVariant }) {
   if (!data) return null;
   const c = getLuxuryPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   const mempelaiWanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
@@ -92,7 +95,7 @@ export default function Mempelai({ data, trigger, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] items-center gap-8 md:gap-8">
           <Reveal trigger={trigger} direction="up" delay={0.1}>
-            <LuxuryProfileCard person={mempelaiWanita} gender="wanita" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <LuxuryProfileCard person={mempelaiWanita} gender="wanita" c={c} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal trigger={trigger} direction="fade" delay={0.2}>
             <div className={`text-5xl sm:text-6xl ${c.accentSoft} font-serif italic text-center`}>
@@ -100,7 +103,7 @@ export default function Mempelai({ data, trigger, colorVariant }) {
             </div>
           </Reveal>
           <Reveal trigger={trigger} direction="up" delay={0.18}>
-            <LuxuryProfileCard person={mempelaiPria} gender="pria" c={c} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <LuxuryProfileCard person={mempelaiPria} gender="pria" c={c} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

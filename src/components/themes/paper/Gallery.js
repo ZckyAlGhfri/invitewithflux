@@ -3,11 +3,11 @@ import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getPaperPalette } from './palette';
 import VideoEmbed from '@/components/VideoEmbed';
-import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { isGalleryHidden } from '@/components/NoPhotoVisuals';
 
 export default function PaperGallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const noPhoto = isNoPhotoMode(data);
+  const noPhoto = isGalleryHidden(data);
   const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);

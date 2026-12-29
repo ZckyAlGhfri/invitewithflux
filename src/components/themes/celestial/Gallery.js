@@ -4,11 +4,11 @@ import { getTierConfig } from '@/lib/tierConfig';
 import { getCelestialPalette } from './palette';
 import { CelestialPearlDivider, getGalleryContainerClass, getGalleryItemLayout } from '@/components/ThemeOrnaments';
 import VideoEmbed from '@/components/VideoEmbed';
-import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { isGalleryHidden } from '@/components/NoPhotoVisuals';
 
 export default function CelestialGallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const noPhoto = isNoPhotoMode(data);
+  const noPhoto = isGalleryHidden(data);
   const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);

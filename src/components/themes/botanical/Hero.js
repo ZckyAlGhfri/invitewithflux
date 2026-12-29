@@ -2,7 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { BotanicalWatercolorHeader, BotanicalDivider } from '@/components/ThemeOrnaments';
-import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   sage: {
@@ -59,7 +59,7 @@ export default function BotanicalHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formatDate = (dateString) => {

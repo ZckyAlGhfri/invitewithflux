@@ -3,7 +3,7 @@ import Reveal from '@/components/Reveal';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getGalleryContainerClass, getGalleryItemLayout } from '@/components/ThemeOrnaments';
 import VideoEmbed from '@/components/VideoEmbed';
-import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { isGalleryHidden } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   teak: { bg: 'bg-[#1D1510]', textMain: 'text-[#F8EFE2]', accent: 'text-[#D6A65A]', border: 'border-[#C89B54]/40' },
@@ -15,7 +15,7 @@ const PALETTES = {
 
 export default function HeritageGallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const noPhoto = isNoPhotoMode(data);
+  const noPhoto = isGalleryHidden(data);
   const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);

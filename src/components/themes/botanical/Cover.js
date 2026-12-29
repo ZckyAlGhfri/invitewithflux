@@ -1,6 +1,6 @@
 'use client';
 import { BotanicalWatercolorCrest, BotanicalWatercolorCorners, BotanicalDivider } from '@/components/ThemeOrnaments';
-import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   sage: { bg: 'bg-[#E9EFE5]', card: 'bg-[#FCFDFB] border-[#D7E2D1]', textMain: 'text-[#243628]', textMuted: 'text-[#556B59]', accent: 'text-[#4F6E52]', btn: 'bg-[#2E4632] hover:bg-[#3F5E44] text-white' },
@@ -15,7 +15,7 @@ export default function BotanicalCover({ data, isOpened, handleOpen, tamu, imgSa
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.sage;
   const isSpecificGuest = tamu !== 'Tamu Undangan';
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
 
   return (
     <div

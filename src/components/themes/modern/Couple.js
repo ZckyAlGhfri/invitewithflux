@@ -2,9 +2,9 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getModernPalette } from './palette';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
-function EditorialProfile({ role, gender, namaPanggilan, namaLengkap, relation, ayah, ibu, rawFoto, noPhoto, avatarStyle, colorVariant, accentClass }) {
+function EditorialProfile({ role, gender, namaPanggilan, namaLengkap, relation, ayah, ibu, rawFoto, noPhoto, avatarStyle, coupleMode, colorVariant, accentClass }) {
   const showAvatar = noPhoto || !rawFoto;
   return (
     <div className="text-center flex flex-col items-center">
@@ -13,6 +13,8 @@ function EditorialProfile({ role, gender, namaPanggilan, namaLengkap, relation, 
           <CoupleAvatarVisual
             gender={gender}
             avatarStyle={avatarStyle}
+            coupleMode={coupleMode}
+            personName={namaPanggilan}
             theme="modern"
             colorVariant={colorVariant}
           />
@@ -42,8 +44,9 @@ export default function Couple({ data, colorVariant }) {
   if (!data) return null;
   const c = getModernPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   return (
     <section id="couple" className="relative py-20 sm:py-28 px-6 bg-transparent">
@@ -77,6 +80,7 @@ export default function Couple({ data, colorVariant }) {
               rawFoto={data.foto_wanita || ''}
               noPhoto={noPhoto}
               avatarStyle={avatarStyle}
+              coupleMode={photoPolicy.couple}
               colorVariant={colorVariant}
               accentClass={c.accent}
             />
@@ -93,6 +97,7 @@ export default function Couple({ data, colorVariant }) {
               rawFoto={data.foto_pria || ''}
               noPhoto={noPhoto}
               avatarStyle={avatarStyle}
+              coupleMode={photoPolicy.couple}
               colorVariant={colorVariant}
               accentClass={c.accent}
             />

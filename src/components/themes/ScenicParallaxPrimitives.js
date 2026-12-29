@@ -7,8 +7,10 @@ import { getGreetingPreset, getTierConfig } from '@/lib/tierConfig';
 import {
   CoupleAvatarVisual,
   NoPhotoCoverVisual,
-  isNoPhotoMode,
-  resolveAvatarStyle,
+  isCoverNoPhoto,
+  isCoupleNoPhoto,
+  isGalleryHidden,
+  resolvePhotoPolicy,
 } from '@/components/NoPhotoVisuals';
 import VideoEmbed from '@/components/VideoEmbed';
 import GiftBankCarousel from '@/components/GiftBankCarousel';
@@ -142,7 +144,7 @@ export function ScenicParallaxCover({
   const p = palette;
   const preset = getGreetingPreset(data.salam_pembuka);
   const isSpecificGuest = tamu !== 'Tamu Undangan';
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const durationClass =
@@ -347,7 +349,7 @@ export function ScenicParallaxHero({
   if (!data) return null;
   const p = palette;
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formattedDate = data.tanggal_akad
@@ -485,8 +487,9 @@ export function ScenicCoupleSection({ themeId, data, colorVariant, palette, arch
   if (!data) return null;
   const p = palette;
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   const wanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
@@ -513,6 +516,8 @@ export function ScenicCoupleSection({ themeId, data, colorVariant, palette, arch
               <CoupleAvatarVisual
                 gender={gender}
                 avatarStyle={avatarStyle}
+                coupleMode={photoPolicy.couple}
+                personName={person.namaPanggilan}
                 theme={themeId}
                 colorVariant={colorVariant}
               />
@@ -773,7 +778,7 @@ export function ScenicEventSection({ data, timeLeft, palette }) {
  */
 export function ScenicGallerySection({ data, palette }) {
   const tierCfg = getTierConfig(data?.tier);
-  const noPhoto = isNoPhotoMode(data);
+  const noPhoto = isGalleryHidden(data);
   const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);

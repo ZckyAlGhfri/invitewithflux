@@ -1,14 +1,14 @@
 'use client';
 import { getPaperPalette } from './palette';
 import { getGreetingPreset } from '@/lib/tierConfig';
-import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function PaperCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
   if (!data) return null;
   const p = getPaperPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
   const isSpecificGuest = tamu !== 'Tamu Undangan';
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const shortDate = data.tanggal_akad

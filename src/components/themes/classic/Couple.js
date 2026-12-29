@@ -3,9 +3,9 @@ import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getClassicPalette } from './palette';
 import { ClassicCornerTicks, ClassicOrnamentDivider } from '@/components/ThemeOrnaments';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
-function ClassicProfileCard({ role, gender, namaPanggilan, namaLengkap, relation, ayah, ibu, rawFoto, noPhoto, avatarStyle, colorVariant, c }) {
+function ClassicProfileCard({ role, gender, namaPanggilan, namaLengkap, relation, ayah, ibu, rawFoto, noPhoto, avatarStyle, coupleMode, colorVariant, c }) {
   const showAvatar = noPhoto || !rawFoto;
   return (
     <div className={`p-6 sm:p-7 border ${c.inner} flex flex-col items-center text-center`}>
@@ -15,6 +15,8 @@ function ClassicProfileCard({ role, gender, namaPanggilan, namaLengkap, relation
             <CoupleAvatarVisual
               gender={gender}
               avatarStyle={avatarStyle}
+              coupleMode={coupleMode}
+              personName={namaPanggilan}
               theme="classic"
               colorVariant={colorVariant}
             />
@@ -47,8 +49,9 @@ export default function Couple({ data, colorVariant }) {
   if (!data) return null;
   const c = getClassicPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   return (
     <section id="couple" className="relative px-3.5 sm:px-6 py-3 sm:py-4">
@@ -81,6 +84,7 @@ export default function Couple({ data, colorVariant }) {
                 rawFoto={data.foto_wanita || ''}
                 noPhoto={noPhoto}
                 avatarStyle={avatarStyle}
+                coupleMode={photoPolicy.couple}
                 colorVariant={colorVariant}
                 c={c}
               />
@@ -97,6 +101,7 @@ export default function Couple({ data, colorVariant }) {
                 rawFoto={data.foto_pria || ''}
                 noPhoto={noPhoto}
                 avatarStyle={avatarStyle}
+                coupleMode={photoPolicy.couple}
                 colorVariant={colorVariant}
                 c={c}
               />

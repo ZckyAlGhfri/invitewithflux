@@ -1,37 +1,148 @@
 'use client';
 
+import { useState } from 'react';
+
 export const AVATAR_STYLE_OPTIONS = [
   {
     id: 'islamic',
-    label: 'Islami (Hijab & Jas/Peci)',
+    label: 'Islami (Syar’i)',
     shortLabel: 'Islami',
-    desc: 'Siluet elegan berhijab & jas dengan peci tanpa wajah, cocok untuk konsep syar’i.',
+    desc: 'Ilustrasi cat air pengantin berhijab & jas berpeci tanpa detail wajah.',
   },
   {
     id: 'adat',
-    label: 'Adat Nusantara (Kebaya & Beskap)',
+    label: 'Adat Nusantara',
     shortLabel: 'Nusantara',
-    desc: 'Siluet kebaya berhias bros & beskap klasik bernuansa keraton Nusantara.',
+    desc: 'Ilustrasi cat air kebaya melati & beskap keraton beraksen emas.',
   },
   {
-    id: 'formal',
-    label: 'Modern Formal (Gaun & Tuksedo)',
-    shortLabel: 'Formal',
-    desc: 'Siluet gaun pengantin & tuksedo dasi kupu-kupu bergaya editorial.',
+    id: 'universal',
+    label: 'Universal Modern',
+    shortLabel: 'Universal',
+    desc: 'Ilustrasi cat air gaun & tuksedo klasik bergaya stationery editorial.',
+  },
+  {
+    id: 'monogram',
+    label: 'Monogram Murni',
+    shortLabel: 'Monogram',
+    desc: 'Hanya inisial mempelai berbingkai cincin & flora, tanpa figur manusia.',
   },
 ];
 
-export function isNoPhotoMode(data) {
-  return data?.photo_mode === 'no-photo' || data?.no_photo_mode === true;
-}
+export const WATERCOLOR_AVATAR_OPTIONS = AVATAR_STYLE_OPTIONS.filter(
+  (o) => o.id !== 'monogram'
+);
 
-export function resolveAvatarStyle(data) {
-  const s = data?.avatar_style;
-  if (s === 'islamic' || s === 'adat' || s === 'formal') return s;
+const AVATAR_IMAGE_MAP = {
+  islamic: {
+    wanita: '/assets/avatars/islamic-bride.webp',
+    pria: '/assets/avatars/islamic-groom.webp',
+  },
+  adat: {
+    wanita: '/assets/avatars/adat-bride.webp',
+    pria: '/assets/avatars/adat-groom.webp',
+  },
+  universal: {
+    wanita: '/assets/avatars/universal-bride.webp',
+    pria: '/assets/avatars/universal-groom.webp',
+  },
+};
+
+export function normalizeAvatarStyle(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === 'adat') return 'adat';
+  if (s === 'universal' || s === 'formal') return 'universal';
+  if (s === 'monogram') return 'monogram';
   return 'islamic';
 }
 
-function getThemeVisualTokens(theme = 'luxury', colorVariant = 'default') {
+export function resolveAvatarStyle(data) {
+  return normalizeAvatarStyle(data?.avatar_style ?? data?.avatarStyle);
+}
+
+/**
+ * Resolves independent per-section photo settings while remaining 100%
+ * backward-compatible with legacy `photo_mode` ('photo' | 'no-photo').
+ * Encoded format when mixed: `custom:c=photo|ornament,p=photo|watercolor|monogram,g=show|hide`
+ */
+export function resolvePhotoPolicy(data) {
+  const style = resolveAvatarStyle(data);
+  const watercolorStyle = style === 'monogram' ? 'islamic' : style;
+  const rawMode = String(data?.photo_mode ?? data?.photoMode ?? '').trim().toLowerCase();
+
+  let cover = 'photo';
+  let couple = 'photo';
+  let gallery = 'show';
+
+  if (rawMode === 'no-photo' || data?.no_photo_mode === true) {
+    cover = 'ornament';
+    couple = style === 'monogram' ? 'monogram' : 'watercolor';
+    gallery = 'hide';
+  } else if (rawMode.startsWith('custom:')) {
+    const body = rawMode.slice('custom:'.length);
+    const pairs = body.split(',');
+    for (const part of pairs) {
+      const [k, v] = part.split('=').map((s) => (s || '').trim());
+      if (k === 'c' && (v === 'photo' || v === 'ornament')) cover = v;
+      if (k === 'p' && (v === 'photo' || v === 'watercolor' || v === 'monogram')) couple = v;
+      if (k === 'g' && (v === 'show' || v === 'hide')) gallery = v;
+    }
+  }
+
+  // Allow explicit overrides if supplied in client UI state
+  if (data?.coverMode === 'photo' || data?.coverMode === 'ornament') cover = data.coverMode;
+  if (data?.coupleMode === 'photo' || data?.coupleMode === 'watercolor' || data?.coupleMode === 'monogram') {
+    couple = data.coupleMode;
+  }
+  if (data?.galleryMode === 'show' || data?.galleryMode === 'hide') gallery = data.galleryMode;
+
+  if (style === 'monogram' && couple === 'watercolor') {
+    couple = 'monogram';
+  }
+
+  const isFullPhoto = cover === 'photo' && couple === 'photo' && gallery === 'show';
+  const isFullNoPhoto = cover === 'ornament' && couple !== 'photo' && gallery === 'hide';
+
+  return {
+    cover,
+    couple,
+    gallery,
+    avatarStyle: couple === 'monogram' ? 'monogram' : watercolorStyle,
+    watercolorStyle,
+    isFullPhoto,
+    isFullNoPhoto,
+    isCustom: !isFullPhoto && !isFullNoPhoto,
+  };
+}
+
+export function serializePhotoPolicy({ cover = 'photo', couple = 'photo', gallery = 'show' }) {
+  const c = cover === 'ornament' ? 'ornament' : 'photo';
+  const p = couple === 'watercolor' || couple === 'monogram' ? couple : 'photo';
+  const g = gallery === 'hide' ? 'hide' : 'show';
+
+  if (c === 'photo' && p === 'photo' && g === 'show') return 'photo';
+  if (c === 'ornament' && p !== 'photo' && g === 'hide') return 'no-photo';
+  return `custom:c=${c},p=${p},g=${g}`;
+}
+
+export function isCoverNoPhoto(data) {
+  return resolvePhotoPolicy(data).cover === 'ornament';
+}
+
+export function isCoupleNoPhoto(data) {
+  return resolvePhotoPolicy(data).couple !== 'photo';
+}
+
+export function isGalleryHidden(data) {
+  return resolvePhotoPolicy(data).gallery === 'hide';
+}
+
+export function isNoPhotoMode(data) {
+  const p = resolvePhotoPolicy(data);
+  return p.isFullNoPhoto || (p.cover === 'ornament' && p.couple !== 'photo');
+}
+
+export function getThemeVisualTokens(theme = 'luxury', colorVariant = 'default') {
   const t = String(theme || 'luxury').toLowerCase();
   const c = String(colorVariant || 'default').toLowerCase();
 
@@ -201,7 +312,6 @@ function getThemeVisualTokens(theme = 'luxury', colorVariant = 'default') {
     return { isDark: false, bg: '#F4EFE5', accent: '#7A5E2B', soft: '#D2BE95', attire: '#4F3D1B', attire2: '#755B2B', ink: '#282420', muted: '#635C54' };
   }
 
-  // Classic (default light ivory linen)
   const classicMap = {
     sapphire: { bg: '#F7F5F0', accent: '#1D3252', soft: '#B2BED1', attire: '#162742', attire2: '#2B4570' },
     gold: { bg: '#F8F4EC', accent: '#8C6A2E', soft: '#D4C29F', attire: '#543E1A', attire2: '#7D5E29' },
@@ -215,263 +325,168 @@ function getThemeVisualTokens(theme = 'luxury', colorVariant = 'default') {
 }
 
 /**
- * Refined faceless architectural SVG portrait for Bride or Groom.
- * Adapts palette & attire style seamlessly across every theme.
+ * Pure typographic & botanical crest without human figures.
  */
-export function CoupleAvatarVisual({
+export function PureMonogramPortrait({
+  tok,
+  initial = '',
   gender = 'wanita',
-  avatarStyle = 'islamic',
-  theme = 'luxury',
-  colorVariant = 'default',
   className = '',
 }) {
-  const tok = getThemeVisualTokens(theme, colorVariant);
-  const style = avatarStyle === 'adat' || avatarStyle === 'formal' ? avatarStyle : 'islamic';
-  const isWoman = gender === 'wanita' || gender === 'woman' || gender === 'bride';
-
-  const skinFill = tok.isDark ? '#E9D6C3' : '#EDD8C5';
-  const gownLight = tok.isDark ? '#F3ECE0' : '#FFFFFF';
-  const veilFill = tok.isDark ? 'rgba(250, 246, 238, 0.22)' : 'rgba(255, 255, 255, 0.65)';
+  const letter = (initial || (gender === 'wanita' ? 'W' : 'P')).trim().charAt(0).toUpperCase();
 
   return (
     <div
       className={`relative w-full h-full flex items-center justify-center overflow-hidden select-none ${className}`}
       style={{
-        background: `radial-gradient(circle at 50% 34%, ${tok.soft}33 0%, ${tok.bg} 78%)`,
+        background: `radial-gradient(circle at 50% 42%, ${tok.soft}44 0%, ${tok.bg} 82%)`,
       }}
-      aria-label={isWoman ? 'Ilustrasi Mempelai Wanita' : 'Ilustrasi Mempelai Pria'}
+      aria-label={gender === 'wanita' ? 'Monogram Mempelai Wanita' : 'Monogram Mempelai Pria'}
     >
       <svg
-        viewBox="0 0 240 300"
+        viewBox="0 0 240 280"
         className="w-full h-full"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
       >
-        {/* Subtle arched halo frame */}
         <path
-          d="M36 286 V126 C36 66 74 28 120 28 C166 28 204 66 204 126 V286"
+          d="M32 254 V116 C32 62 72 28 120 28 C168 28 208 62 208 116 V254 Z"
           fill="none"
           stroke={tok.accent}
-          strokeOpacity="0.28"
+          strokeOpacity="0.34"
           strokeWidth="1.2"
         />
-        <circle cx="120" cy="112" r="58" fill={tok.accent} fillOpacity="0.09" />
+        <circle cx="120" cy="140" r="64" fill={tok.accent} fillOpacity="0.08" stroke={tok.accent} strokeOpacity="0.45" strokeWidth="1.2" />
+        <circle cx="120" cy="140" r="54" fill="none" stroke={tok.accent} strokeOpacity="0.28" strokeWidth="0.9" strokeDasharray="3 4" />
 
-        {/* Delicate botanical sprigs flanking behind */}
-        <g stroke={tok.accent} strokeOpacity="0.42" fill="none" strokeWidth="1.2" strokeLinecap="round">
-          <path d="M50 232 C42 198 48 166 64 140" />
-          <path d="M52 198 C38 192 34 182 36 174 C44 178 50 186 52 198 Z" fill={tok.accent} fillOpacity="0.18" />
-          <path d="M58 172 C46 164 43 154 47 146 C55 152 59 161 58 172 Z" fill={tok.accent} fillOpacity="0.18" />
-          <path d="M190 232 C198 198 192 166 176 140" />
-          <path d="M188 198 C202 192 206 182 204 174 C196 178 190 186 188 198 Z" fill={tok.accent} fillOpacity="0.18" />
-          <path d="M182 172 C194 164 197 154 193 146 C185 152 181 161 182 172 Z" fill={tok.accent} fillOpacity="0.18" />
+        {/* Delicate botanical leaves top & bottom */}
+        <g stroke={tok.accent} strokeOpacity="0.72" fill="none" strokeWidth="1.3" strokeLinecap="round">
+          <path d="M90 66 Q120 56 150 66" />
+          <path d="M120 52 L124 58 L120 64 L116 58 Z" fill={tok.accent} fillOpacity="0.4" />
+          <path d="M84 218 Q120 230 156 218" />
+          <path d="M100 220 C94 211 88 210 85 213 C88 218 94 221 100 220 Z" fill={tok.accent} fillOpacity="0.25" />
+          <path d="M140 220 C146 211 152 210 155 213 C152 218 146 221 140 220 Z" fill={tok.accent} fillOpacity="0.25" />
         </g>
 
-        {isWoman ? (
-          <g>
-            {/* Veil / outer drape */}
-            {style === 'islamic' && (
-              <path
-                d="M120 56 C158 56 182 90 186 148 L194 282 H46 L54 148 C58 90 82 56 120 56 Z"
-                fill={tok.attire2}
-                opacity="0.32"
-              />
-            )}
-            {style === 'formal' && (
-              <path
-                d="M120 68 C154 74 178 106 184 162 L196 292 H44 L56 162 C62 106 86 74 120 68 Z"
-                fill={veilFill}
-              />
-            )}
-
-            {/* Neck & head */}
-            <rect x="110" y="132" width="20" height="28" rx="8" fill={skinFill} />
-
-            {/* Dress / Kebaya torso */}
-            {style === 'islamic' ? (
-              <>
-                <path
-                  d="M44 300 C46 226 68 182 96 168 L120 180 L144 168 C172 182 194 226 196 300 Z"
-                  fill={gownLight}
-                />
-                {/* Hijab wrap cleanly covering hair, neck & chest */}
-                <path
-                  d="M120 66 C92 66 74 88 72 122 C70 158 76 194 120 202 C164 194 170 158 168 122 C166 88 148 66 120 66 Z"
-                  fill={tok.isDark ? '#E9E0D1' : tok.attire2}
-                  opacity={tok.isDark ? '0.94' : '0.92'}
-                />
-                <ellipse cx="120" cy="112" rx="26" ry="30" fill={skinFill} />
-                <path
-                  d="M90 112 C90 82 104 72 120 72 C136 72 150 82 150 112 C144 92 134 86 120 86 C106 86 96 92 90 112 Z"
-                  fill={tok.isDark ? '#F5EFE3' : tok.attire}
-                />
-                {/* Diagonal satin shawl fold */}
-                <path
-                  d="M78 156 C96 184 126 194 156 178 C154 206 138 220 114 220 C90 220 76 194 78 156 Z"
-                  fill={tok.accent}
-                  opacity="0.72"
-                />
-                {/* Delicate tiara crest */}
-                <path
-                  d="M104 71 L112 63 L120 68 L128 63 L136 71"
-                  fill="none"
-                  stroke={tok.accent}
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </>
-            ) : style === 'adat' ? (
-              <>
-                {/* Sanggul hair bun */}
-                <circle cx="120" cy="84" r="24" fill={tok.attire} />
-                <circle cx="120" cy="110" r="26" fill={skinFill} />
-                <path
-                  d="M94 106 C96 84 108 78 120 78 C132 78 144 84 146 106 C138 92 128 89 120 89 C112 89 102 92 94 106 Z"
-                  fill={tok.attire}
-                />
-                {/* Siger / Cunduk Mentul gold ornament */}
-                <path
-                  d="M95 82 L106 62 L120 72 L134 62 L145 82"
-                  fill="none"
-                  stroke={tok.accent}
-                  strokeWidth="2.4"
-                  strokeLinejoin="round"
-                />
-                <circle cx="120" cy="58" r="3" fill={tok.accent} />
-                <circle cx="106" cy="60" r="2.2" fill={tok.accent} />
-                <circle cx="134" cy="60" r="2.2" fill={tok.accent} />
-                {/* Kebaya silhouette & kutubaru */}
-                <path
-                  d="M46 300 C50 222 72 178 104 162 L120 198 L136 162 C168 178 190 222 194 300 Z"
-                  fill={tok.attire}
-                />
-                <rect x="109" y="176" width="22" height="86" rx="4" fill={tok.attire2} />
-                {/* Gold triple brooch */}
-                <circle cx="120" cy="196" r="4.2" fill={tok.accent} />
-                <circle cx="120" cy="215" r="3.6" fill={tok.accent} />
-                <circle cx="120" cy="233" r="3.2" fill={tok.accent} />
-              </>
-            ) : (
-              <>
-                {/* Modern formal bridal silhouette */}
-                <circle cx="120" cy="108" r="26" fill={skinFill} />
-                <path
-                  d="M93 108 C92 78 106 68 120 68 C134 68 148 78 147 108 C142 90 132 84 120 84 C108 84 98 90 93 108 Z"
-                  fill={tok.attire}
-                />
-                <circle cx="120" cy="67" r="10" fill={tok.attire} />
-                <path
-                  d="M107 74 L120 66 L133 74"
-                  fill="none"
-                  stroke={tok.accent}
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                {/* Gown bodice */}
-                <path
-                  d="M48 300 C52 228 74 184 98 172 C108 184 132 184 142 172 C166 184 188 228 192 300 Z"
-                  fill={gownLight}
-                />
-                <path
-                  d="M98 172 C108 188 132 188 142 172"
-                  fill="none"
-                  stroke={tok.accent}
-                  strokeWidth="1.8"
-                />
-              </>
-            )}
-          </g>
-        ) : (
-          <g>
-            {/* Neck & head */}
-            <rect x="108" y="130" width="24" height="32" rx="9" fill={skinFill} />
-            <ellipse cx="120" cy="106" rx="26" ry="30" fill={skinFill} />
-
-            {/* Hair / Peci / Blangkon */}
-            {style === 'islamic' ? (
-              <>
-                <path d="M94 98 C96 86 144 86 146 98" fill={tok.attire} />
-                <path
-                  d="M92 92 L95 66 C96 61 144 61 145 66 L148 92 Z"
-                  fill={tok.attire}
-                />
-                <rect x="92" y="88" width="56" height="4" fill={tok.accent} opacity="0.85" />
-              </>
-            ) : style === 'adat' ? (
-              <>
-                <path
-                  d="M92 98 C90 74 104 66 120 66 C136 66 150 74 148 98 Z"
-                  fill={tok.attire}
-                />
-                <path
-                  d="M94 90 Q120 82 146 90"
-                  fill="none"
-                  stroke={tok.accent}
-                  strokeWidth="2.5"
-                />
-              </>
-            ) : (
-              <path
-                d="M93 102 C92 74 106 64 122 64 C138 64 149 76 147 102 C142 86 130 82 118 82 C106 82 97 88 93 102 Z"
-                fill={tok.attire}
-              />
-            )}
-
-            {/* Groom suit / beskap torso */}
-            <path
-              d="M40 300 C42 222 68 176 102 162 L120 176 L138 162 C172 176 198 222 200 300 Z"
-              fill={tok.attire}
-            />
-
-            {style === 'adat' ? (
-              <>
-                {/* Beskap diagonal trim & gold chain */}
-                <path
-                  d="M104 162 L134 222 L134 300"
-                  fill="none"
-                  stroke={tok.accent}
-                  strokeWidth="2.4"
-                />
-                <circle cx="118" cy="184" r="3" fill={tok.accent} />
-                <circle cx="127" cy="202" r="3" fill={tok.accent} />
-                <path
-                  d="M134 206 C148 214 156 226 164 218"
-                  fill="none"
-                  stroke={tok.accent}
-                  strokeWidth="1.8"
-                />
-              </>
-            ) : (
-              <>
-                {/* Crisp white shirt V + lapel */}
-                <polygon points="104,162 120,236 136,162" fill={gownLight} />
-                <polygon points="104,162 90,192 106,222 120,236" fill={tok.attire2} />
-                <polygon points="136,162 150,192 134,222 120,236" fill={tok.attire2} />
-                {style === 'formal' ? (
-                  <>
-                    {/* Bowtie */}
-                    <polygon points="120,174 108,168 108,180" fill={tok.accent} />
-                    <polygon points="120,174 132,168 132,180" fill={tok.accent} />
-                    <circle cx="120" cy="174" r="3" fill={tok.accent} />
-                  </>
-                ) : (
-                  /* Crisp straight tie */
-                  <polygon points="116,174 124,174 126,224 120,234 114,224" fill={tok.accent} opacity="0.9" />
-                )}
-                {/* Pocket square */}
-                <polygon points="148,214 166,214 162,202 152,206" fill={tok.accent} opacity="0.85" />
-              </>
-            )}
-          </g>
-        )}
+        <text
+          x="120"
+          y="160"
+          textAnchor="middle"
+          fill={tok.accent}
+          fontSize="68"
+          fontStyle="italic"
+          fontFamily="Georgia, 'Times New Roman', serif"
+          letterSpacing="2"
+        >
+          {letter}
+        </text>
       </svg>
     </div>
   );
 }
 
 /**
- * Refined monogram/rings emblem replacing prewedding cover photo in No-Photo Mode.
+ * High-craft transparent watercolor portrait OR Pure Monogram crest.
+ * Adapts backdrop halo & vignette cleanly on both dark and light themes.
+ */
+export function CoupleAvatarVisual({
+  gender = 'wanita',
+  avatarStyle = 'islamic',
+  coupleMode,
+  theme = 'luxury',
+  colorVariant = 'default',
+  initials = '',
+  personName = '',
+  className = '',
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const tok = getThemeVisualTokens(theme, colorVariant);
+  const normalizedStyle = normalizeAvatarStyle(avatarStyle);
+  const useMonogram = coupleMode === 'monogram' || normalizedStyle === 'monogram' || imgFailed;
+  const isWoman = gender === 'wanita' || gender === 'woman' || gender === 'bride';
+
+  if (useMonogram) {
+    const cleanParts = String(initials || '')
+      .split(/&|,|\//)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const derivedInitial =
+      personName ||
+      (isWoman ? cleanParts[0] : cleanParts[1]) ||
+      cleanParts[0] ||
+      '';
+    return (
+      <PureMonogramPortrait
+        tok={tok}
+        initial={derivedInitial}
+        gender={isWoman ? 'wanita' : 'pria'}
+        className={className}
+      />
+    );
+  }
+
+  const wcStyle = normalizedStyle === 'adat' || normalizedStyle === 'universal' ? normalizedStyle : 'islamic';
+  const roleKey = isWoman ? 'wanita' : 'pria';
+  const src = AVATAR_IMAGE_MAP[wcStyle]?.[roleKey] || AVATAR_IMAGE_MAP.islamic[roleKey];
+
+  return (
+    <div
+      className={`relative w-full h-full flex items-end justify-center overflow-hidden select-none ${className}`}
+      style={{
+        background: tok.isDark
+          ? `radial-gradient(circle at 50% 44%, rgba(250, 244, 232, 0.28) 0%, ${tok.soft}45 48%, ${tok.bg} 92%)`
+          : `radial-gradient(circle at 50% 42%, #FFFDF9 0%, ${tok.soft}35 55%, ${tok.bg} 92%)`,
+      }}
+      aria-label={isWoman ? 'Ilustrasi Mempelai Wanita' : 'Ilustrasi Mempelai Pria'}
+    >
+      {/* Subtle arched halo frame line */}
+      <svg
+        viewBox="0 0 240 300"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <path
+          d="M28 286 V120 C28 58 70 22 120 22 C170 22 212 58 212 120 V286"
+          fill="none"
+          stroke={tok.accent}
+          strokeOpacity={tok.isDark ? '0.32' : '0.26'}
+          strokeWidth="1.2"
+        />
+        <circle
+          cx="120"
+          cy="118"
+          r="76"
+          fill={tok.isDark ? '#FAF4E8' : tok.accent}
+          fillOpacity={tok.isDark ? '0.10' : '0.06'}
+        />
+      </svg>
+
+      {/* Transparent PNG Watercolor Portrait */}
+      <img
+        src={src}
+        alt={isWoman ? 'Ilustrasi Cat Air Mempelai Wanita' : 'Ilustrasi Cat Air Mempelai Pria'}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        draggable="false"
+        onError={() => setImgFailed(true)}
+        className="relative z-10 w-[92%] h-[92%] object-contain object-bottom drop-shadow-[0_6px_14px_rgba(0,0,0,0.14)]"
+      />
+
+      {/* Soft bottom vignette fade so bust brush edge melts gently into card */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 z-20"
+        style={{
+          background: `linear-gradient(to top, ${tok.bg} 4%, transparent 100%)`,
+        }}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+/**
+ * Refined monogram/rings emblem replacing prewedding cover photo in No-Photo Cover Mode.
  */
 export function NoPhotoCoverVisual({
   theme = 'luxury',
@@ -503,7 +518,6 @@ export function NoPhotoCoverVisual({
         </defs>
         <rect width="240" height="300" fill="url(#np-glow)" />
 
-        {/* Architectural double arch crest */}
         <path
           d="M28 272 V118 C28 60 68 24 120 24 C172 24 212 60 212 118 V272 Z"
           fill="none"

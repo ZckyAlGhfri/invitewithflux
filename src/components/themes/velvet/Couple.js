@@ -3,9 +3,9 @@ import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getVelvetPalette } from './palette';
 import { VelvetArchCrest } from '@/components/ThemeOrnaments';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
-function VelvetProfile({ person, gender, v, avatarStyle, colorVariant, noPhoto }) {
+function VelvetProfile({ person, gender, v, avatarStyle, coupleMode, colorVariant, noPhoto }) {
   const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className={`border ${v.border} rounded-t-[8rem] rounded-b-2xl p-6 sm:p-8 text-center ${v.inner}`}>
@@ -15,6 +15,8 @@ function VelvetProfile({ person, gender, v, avatarStyle, colorVariant, noPhoto }
             <CoupleAvatarVisual
               gender={gender}
               avatarStyle={avatarStyle}
+              coupleMode={coupleMode}
+              personName={person.namaPanggilan}
               theme="velvet"
               colorVariant={colorVariant}
             />
@@ -48,8 +50,9 @@ export default function VelvetCouple({ data, colorVariant }) {
   if (!data) return null;
   const v = getVelvetPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   const mempelaiWanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
@@ -82,13 +85,13 @@ export default function VelvetCouple({ data, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] items-center gap-7 md:gap-6">
           <Reveal direction="up" delay={0.1}>
-            <VelvetProfile person={mempelaiWanita} gender="wanita" v={v} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <VelvetProfile person={mempelaiWanita} gender="wanita" v={v} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal direction="fade" delay={0.15}>
             <span className={`block text-5xl font-serif italic ${v.brassSoft}`}>&amp;</span>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <VelvetProfile person={mempelaiPria} gender="pria" v={v} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <VelvetProfile person={mempelaiPria} gender="pria" v={v} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

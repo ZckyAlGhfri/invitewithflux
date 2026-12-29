@@ -1,5 +1,5 @@
 'use client';
-import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   teak: {
@@ -48,7 +48,7 @@ export default function HeritageCover({ data, isOpened, handleOpen, tamu, imgSam
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
   const isSpecificGuest = tamu !== 'Tamu Undangan';
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
 
   return (
     <div

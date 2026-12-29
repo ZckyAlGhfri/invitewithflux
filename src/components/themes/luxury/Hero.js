@@ -1,10 +1,10 @@
 'use client';
 import Reveal from '@/components/Reveal';
-import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const themeStyles = {

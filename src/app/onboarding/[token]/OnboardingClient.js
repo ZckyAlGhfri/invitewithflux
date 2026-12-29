@@ -6,6 +6,7 @@ import MusicPreview from '@/components/MusicPreview';
 import ImageUploader from '@/components/ImageUploader';
 import WhatsAppHelper from '@/components/WhatsAppHelper';
 import PhotoModeSelector from '@/components/PhotoModeSelector';
+import { resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import {
   MUSIC_CATALOG,
   GREETING_PRESETS,
@@ -41,7 +42,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
   const [formData, setFormData] = useState({
     theme: initialTheme,
     themeColor: initialTicket?.theme_color || getDefaultColorForTheme(initialTheme),
-    photoMode: initialTicket?.photo_mode === 'no-photo' ? 'no-photo' : 'photo',
+    photoMode: initialTicket?.photo_mode || 'photo',
     avatarStyle: initialTicket?.avatar_style || 'islamic',
     salamPembuka: 'universal',
     closingText: '',
@@ -86,6 +87,10 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
   const maxLoveStory = tierCfg.maxLoveStory;
   const maxHouseRules = tierCfg.maxHouseRules;
   const totalSteps = 5;
+  const photoPolicy = resolvePhotoPolicy({
+    photo_mode: formData.photoMode,
+    avatar_style: formData.avatarStyle,
+  });
 
   const handleThemeSelect = (selectedTheme) => {
     const defaultColorForTheme = getDefaultColorForTier(clientTier, selectedTheme, templateSettings);
@@ -182,13 +187,20 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
         finalData.mapLinkResepsi = '';
       }
 
-      const isNoPhoto = finalData.photoMode === 'no-photo';
+      const submitPolicy = resolvePhotoPolicy({
+        photo_mode: finalData.photoMode,
+        avatar_style: finalData.avatarStyle,
+      });
+      const skipCoverPhoto = submitPolicy.cover === 'ornament';
+      const skipCouplePhoto = submitPolicy.couple !== 'photo';
+      const skipGalleryPhoto = submitPolicy.gallery === 'hide';
+
       const pendingFields = [];
-      if (!isNoPhoto && (finalData.fotoSampul instanceof Blob || finalData.fotoSampul instanceof File)) pendingFields.push('sampul');
-      if (!isNoPhoto && !skip.wanita && (finalData.fotoWanita instanceof Blob || finalData.fotoWanita instanceof File)) pendingFields.push('wanita');
-      if (!isNoPhoto && !skip.pria && (finalData.fotoPria instanceof Blob || finalData.fotoPria instanceof File)) pendingFields.push('pria');
+      if (!skipCoverPhoto && (finalData.fotoSampul instanceof Blob || finalData.fotoSampul instanceof File)) pendingFields.push('sampul');
+      if (!skipCouplePhoto && !skip.wanita && (finalData.fotoWanita instanceof Blob || finalData.fotoWanita instanceof File)) pendingFields.push('wanita');
+      if (!skipCouplePhoto && !skip.pria && (finalData.fotoPria instanceof Blob || finalData.fotoPria instanceof File)) pendingFields.push('pria');
       if (tierCfg.allowQris && (finalData.qrisUrl instanceof Blob || finalData.qrisUrl instanceof File)) pendingFields.push('qris');
-      const galleryFiles = isNoPhoto ? [] : (finalData.fotoGaleri || []).filter((f) => f instanceof Blob || f instanceof File);
+      const galleryFiles = skipGalleryPhoto ? [] : (finalData.fotoGaleri || []).filter((f) => f instanceof Blob || f instanceof File);
       const totalUploads = pendingFields.length + galleryFiles.length;
       let uploadedCount = 0;
       const uploadedUrls = [];
@@ -206,23 +218,23 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
         return item;
       };
 
-      finalData.fotoSampul = isNoPhoto ? '' : await uploadIfFile(finalData.fotoSampul);
-      if (!skip.wanita) finalData.fotoWanita = isNoPhoto ? '' : await uploadIfFile(finalData.fotoWanita);
-      if (!skip.pria) finalData.fotoPria = isNoPhoto ? '' : await uploadIfFile(finalData.fotoPria);
+      finalData.fotoSampul = skipCoverPhoto ? '' : await uploadIfFile(finalData.fotoSampul);
+      if (!skip.wanita) finalData.fotoWanita = skipCouplePhoto ? '' : await uploadIfFile(finalData.fotoWanita);
+      if (!skip.pria) finalData.fotoPria = skipCouplePhoto ? '' : await uploadIfFile(finalData.fotoPria);
       if (tierCfg.allowQris) {
         finalData.qrisUrl = await uploadIfFile(finalData.qrisUrl);
       } else {
         finalData.qrisUrl = '';
       }
 
-      if (!isNoPhoto && finalData.fotoGaleri?.length > 0) {
+      if (!skipGalleryPhoto && finalData.fotoGaleri?.length > 0) {
         const validPhotos = finalData.fotoGaleri.filter((foto) => foto);
         const uploadedGallery = [];
         for (const foto of validPhotos) {
           uploadedGallery.push(await uploadIfFile(foto));
         }
         finalData.fotoGaleri = uploadedGallery;
-      } else if (isNoPhoto) {
+      } else if (skipGalleryPhoto) {
         finalData.fotoGaleri = [];
       }
 
@@ -349,7 +361,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   </label>
                 </div>
                 <div className={`transition-all duration-300 ${skip.wanita ? 'opacity-40 grayscale-[50%] pointer-events-none' : ''}`}>
-                  {formData.photoMode !== 'no-photo' && (
+                  {photoPolicy.couple === 'photo' && (
                     <div className="mb-6">
                       <ImageUploader label="Foto Avatar Wanita (Crop 3:4)" currentImage={formData.fotoWanita} onUploadSuccess={(url) => setFormData({ ...formData, fotoWanita: url })} />
                     </div>
@@ -387,7 +399,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   </label>
                 </div>
                 <div className={`transition-all duration-300 ${skip.pria ? 'opacity-40 grayscale-[50%] pointer-events-none' : ''}`}>
-                  {formData.photoMode !== 'no-photo' && (
+                  {photoPolicy.couple === 'photo' && (
                     <div className="mb-6">
                       <ImageUploader label="Foto Avatar Pria (Crop 3:4)" currentImage={formData.fotoPria} onUploadSuccess={(url) => setFormData({ ...formData, fotoPria: url })} />
                     </div>
@@ -516,7 +528,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
 
                   <div className="text-center pt-6 border-t border-slate-200">
                     <a
-                      href={`/demo-${formData.theme}?color=${formData.themeColor}&tier=${clientTier}&photoMode=${formData.photoMode}&avatar=${formData.avatarStyle}&isDemo=true`}
+                      href={`/demo-${formData.theme}?color=${formData.themeColor}&tier=${clientTier}&photoMode=${encodeURIComponent(formData.photoMode)}&avatar=${encodeURIComponent(formData.avatarStyle)}&isDemo=true`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-amber-600 transition-colors shadow-xl whitespace-nowrap"
@@ -614,18 +626,11 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                   </div>
                 </div>
 
-                {formData.photoMode === 'no-photo' ? (
+                {photoPolicy.cover === 'ornament' ? (
                   <div className="p-4 rounded-2xl border border-amber-200 bg-amber-50 text-xs text-amber-800 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <span>
-                      <strong>Mode Tanpa Foto aktif:</strong> Foto sampul utama &amp; galeri foto tidak diperlukan karena otomatis diganti ornamen monogram &amp; ilustrasi siluet.
+                      <strong>Sampul Ornamen Monogram aktif:</strong> Sampul undangan menampilkan ornamen cincin &amp; inisial tema tanpa perlu mengunggah foto sampul.
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setFormData((prev) => ({ ...prev, photoMode: 'photo' }))}
-                      className="shrink-0 px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-[11px] hover:bg-amber-100 cursor-pointer"
-                    >
-                      Aktifkan Upload Foto
-                    </button>
                   </div>
                 ) : (
                   <ImageUploader
@@ -661,7 +666,7 @@ export default function OnboardingClient({ token, initialTicket, templateSetting
                 </div>
               )}
 
-              {maxFoto > 0 && formData.photoMode !== 'no-photo' && (
+              {maxFoto > 0 && photoPolicy.gallery === 'show' && (
                 <div>
                   <h3 className="font-bold text-slate-800 border-b border-slate-100 pb-3 mb-5">
                     Galeri Foto Pre-Wedding

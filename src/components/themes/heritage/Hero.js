@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { HeritageFrameCorners } from '@/components/ThemeOrnaments';
-import { NoPhotoCoverVisual, isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   teak: {
@@ -44,7 +44,7 @@ const PALETTES = {
 export default function HeritageHero({ data, imgSampul, colorVariant }) {
   if (!data) return null;
   const c = PALETTES[colorVariant] || PALETTES.teak;
-  const noPhoto = isNoPhotoMode(data) || !imgSampul;
+  const noPhoto = isCoverNoPhoto(data) || !imgSampul;
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
 
   const formatDate = (dateString) => {

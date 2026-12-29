@@ -987,8 +987,8 @@ function renderNoPhotoFeatureCard(ratio, theme, cfg, mockupCouple) {
     .join(' & ') || 'R & B';
 
   const points = [
-    { t: 'Tanpa Foto Wajah, Tetap Mewah', d: 'Slot foto diganti ilustrasi lengkung & monogram kaligrafi.' },
-    { t: '3 Pilihan Gaya Siluet', d: 'Islami, Nusantara Adat, maupun Monogram Formal.' },
+    { t: 'Ilustrasi Cat Air & Monogram Murni', d: 'Tersedia set Islami, Adat, Universal, atau Monogram inisial murni.' },
+    { t: 'Bebas Atur Per Bagian', d: 'Pisah kontrol foto Sampul, Profil Mempelai, maupun Galeri secara fleksibel.' },
     { t: 'Hadir di Semua 16 Tema', d: 'Tersedia sejak paket Basic hingga Diorama Exclusive.' },
   ];
 
@@ -1675,8 +1675,8 @@ export default function KitGenerator({ portfolioItems = [] }) {
     {
       id: 'nophoto',
       category: 'education',
-      title: 'Mode Tanpa Foto (Syar’i / Adat)',
-      desc: 'Edukasi undangan elegan tanpa menampilkan foto wajah pengantin.',
+      title: 'Mode Tanpa Foto (Cat Air / Monogram)',
+      desc: 'Edukasi undangan tanpa foto dengan ilustrasi cat air, monogram murni & kontrol per bagian.',
       url: assets.nophoto,
       filename: `invitewithflux-tanpa-foto-${activeTheme.id}-${activeRatio.id}.png`,
     },

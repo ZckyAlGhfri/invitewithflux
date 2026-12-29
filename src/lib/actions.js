@@ -183,10 +183,40 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateS
       ? formData.qrisUrl.trim()
       : null;
 
-  const safePhotoMode = formData.photoMode === 'no-photo' ? 'no-photo' : 'photo';
+  const rawPhotoMode = String(formData.photoMode || '').trim().toLowerCase();
+  let safePhotoMode = 'photo';
+  if (rawPhotoMode === 'no-photo') {
+    safePhotoMode = 'no-photo';
+  } else if (rawPhotoMode.startsWith('custom:')) {
+    let c = 'photo';
+    let p = 'photo';
+    let g = 'show';
+    rawPhotoMode
+      .slice('custom:'.length)
+      .split(',')
+      .forEach((pair) => {
+        const [k, val] = pair.split('=').map((s) => (s || '').trim());
+        if (k === 'c' && (val === 'photo' || val === 'ornament')) c = val;
+        if (k === 'p' && (val === 'photo' || val === 'watercolor' || val === 'monogram')) p = val;
+        if (k === 'g' && (val === 'show' || val === 'hide')) g = val;
+      });
+    if (c === 'photo' && p === 'photo' && g === 'show') {
+      safePhotoMode = 'photo';
+    } else if (c === 'ornament' && p !== 'photo' && g === 'hide') {
+      safePhotoMode = 'no-photo';
+    } else {
+      safePhotoMode = `custom:c=${c},p=${p},g=${g}`;
+    }
+  }
+
+  const rawStyle = String(formData.avatarStyle || '').trim().toLowerCase();
   const safeAvatarStyle =
-    formData.avatarStyle === 'adat' || formData.avatarStyle === 'formal'
-      ? formData.avatarStyle
+    rawStyle === 'adat'
+      ? 'adat'
+      : rawStyle === 'universal' || rawStyle === 'formal'
+      ? 'universal'
+      : rawStyle === 'monogram'
+      ? 'monogram'
       : 'islamic';
 
   return {

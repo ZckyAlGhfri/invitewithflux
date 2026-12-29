@@ -2,9 +2,9 @@
 import Reveal from '@/components/Reveal';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { getDecoPalette, OCTAGON_CLIP } from './palette';
-import { CoupleAvatarVisual, isNoPhotoMode, resolveAvatarStyle } from '@/components/NoPhotoVisuals';
+import { CoupleAvatarVisual, isCoupleNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 
-function DecoOctagonProfile({ person, gender, d, avatarStyle, colorVariant, noPhoto }) {
+function DecoOctagonProfile({ person, gender, d, avatarStyle, coupleMode, colorVariant, noPhoto }) {
   const showAvatar = noPhoto || !person.rawFoto;
   return (
     <div className="text-center flex flex-col items-center">
@@ -17,6 +17,8 @@ function DecoOctagonProfile({ person, gender, d, avatarStyle, colorVariant, noPh
             <CoupleAvatarVisual
               gender={gender}
               avatarStyle={avatarStyle}
+              coupleMode={coupleMode}
+              personName={person.namaPanggilan}
               theme="deco"
               colorVariant={colorVariant}
             />
@@ -51,8 +53,9 @@ export default function DecoCouple({ data, colorVariant }) {
   if (!data) return null;
   const d = getDecoPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
-  const noPhoto = isNoPhotoMode(data);
-  const avatarStyle = resolveAvatarStyle(data);
+  const photoPolicy = resolvePhotoPolicy(data);
+  const noPhoto = isCoupleNoPhoto(data);
+  const avatarStyle = photoPolicy.avatarStyle;
 
   const wanita = {
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
@@ -87,7 +90,7 @@ export default function DecoCouple({ data, colorVariant }) {
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-12 md:gap-8">
           <Reveal direction="up" delay={0.08}>
-            <DecoOctagonProfile person={wanita} gender="wanita" d={d} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <DecoOctagonProfile person={wanita} gender="wanita" d={d} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
           <Reveal direction="fade" delay={0.14} className="md:pt-24">
             <div className="flex flex-col items-center gap-3">
@@ -97,7 +100,7 @@ export default function DecoCouple({ data, colorVariant }) {
             </div>
           </Reveal>
           <Reveal direction="up" delay={0.2}>
-            <DecoOctagonProfile person={pria} gender="pria" d={d} avatarStyle={avatarStyle} colorVariant={colorVariant} noPhoto={noPhoto} />
+            <DecoOctagonProfile person={pria} gender="pria" d={d} avatarStyle={avatarStyle} coupleMode={photoPolicy.couple} colorVariant={colorVariant} noPhoto={noPhoto} />
           </Reveal>
         </div>
       </div>

@@ -5,7 +5,7 @@ import Guestbook from '@/components/Guestbook';
 import ClosingSection from '@/components/ClosingSection';
 import InvitationFooter from '@/components/InvitationFooter';
 import DemoSwitcher from '@/components/DemoSwitcher';
-import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import useSecurity from '@/hooks/useSecurity';
 import { getTierConfig } from '@/lib/tierConfig';
 import { getClassicPalette } from '@/components/themes/classic/palette';
@@ -139,7 +139,7 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
   const [demoColor, setDemoColor] = useState(data?.theme_color || 'default');
   const [demoTier, setDemoTier] = useState(data?.tier || 'basic');
   const [demoPhotoMode, setDemoPhotoMode] = useState(
-    data?.photo_mode === 'no-photo' ? 'no-photo' : 'photo'
+    data?.photo_mode || 'photo'
   );
   const [demoAvatarStyle, setDemoAvatarStyle] = useState(data?.avatar_style || 'islamic');
   const audioRef = useRef(null);
@@ -223,15 +223,20 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
         avatar_style: activeAvatarStyle,
       }
     : data;
-  const noPhotoActive = isNoPhotoMode(activeData);
-  const imgSampul = noPhotoActive
-    ? ''
-    : data?.foto_sampul ||
-      'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000';
+  const photoPolicy = resolvePhotoPolicy(activeData);
+  const imgSampul =
+    photoPolicy.cover === 'ornament'
+      ? ''
+      : data?.foto_sampul ||
+        'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000';
 
   const tierCfg = getTierConfig(activeTier);
   const showLoveStory = tierCfg.allowLoveStory;
-  const hasPhotos = !noPhotoActive && tierCfg.maxGallery > 0 && Array.isArray(data?.galleries) && data.galleries.length > 0;
+  const hasPhotos =
+    photoPolicy.gallery !== 'hide' &&
+    tierCfg.maxGallery > 0 &&
+    Array.isArray(data?.galleries) &&
+    data.galleries.length > 0;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(data?.video_prewedding);
   const showGallery = hasPhotos || hasVideo;
   const showGift = tierCfg.allowDigitalGift || tierCfg.allowPhysicalGift || tierCfg.allowQris;

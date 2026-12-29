@@ -7,7 +7,7 @@ import {
   getGalleryItemLayout,
 } from '@/components/ThemeOrnaments';
 import VideoEmbed from '@/components/VideoEmbed';
-import { isNoPhotoMode } from '@/components/NoPhotoVisuals';
+import { isGalleryHidden } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', textMain: 'text-[#243628]', accent: 'text-[#4F6E52]', border: 'border-[#CEDBC6]' },
@@ -20,7 +20,7 @@ const PALETTES = {
 
 export default function BotanicalGallery({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
-  const noPhoto = isNoPhotoMode(data);
+  const noPhoto = isGalleryHidden(data);
   const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
   const videoUrl = data?.video_prewedding;
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);
