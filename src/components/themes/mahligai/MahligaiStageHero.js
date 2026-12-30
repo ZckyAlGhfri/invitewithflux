@@ -48,7 +48,12 @@ export function MahligaiHeroStage({
     offset: ['start start', 'end start'],
   });
 
-  const parallaxActive = introDone && !prefersReducedMotion;
+  const isLowSpec =
+    typeof navigator !== 'undefined' &&
+    ((typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
+      (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 3));
+
+  const parallaxActive = introDone && !prefersReducedMotion && !isLowSpec;
   const mtScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
   const rgScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '3%']);
   const headerScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
@@ -68,7 +73,6 @@ export function MahligaiHeroStage({
         '/assets/images/themes/mahligai/mountain.webp',
         '/assets/images/themes/mahligai/rumah-gadang.webp',
         '/assets/images/themes/mahligai/floral-corner.webp',
-        '/assets/images/themes/mahligai/sky-soft.webp',
         '/assets/images/themes/mahligai/mountain-horizon.webp',
         `/assets/avatars/${avatarStyle}-bride.webp`,
         `/assets/avatars/${avatarStyle}-groom.webp`,
@@ -381,126 +385,130 @@ export function MahligaiHeroStage({
           </span>
         </div>
 
-        {/* 6. TWIN CARVED WOOD DOORS (fixed while sealed so reload never traps user at lower scroll!) */}
-        <div
-          className={`pointer-events-none ${isOpened ? 'absolute inset-0 z-[20]' : 'fixed inset-0 z-[100]'} flex overflow-hidden`}
-          aria-hidden="true"
-        >
+        {/* 6. TWIN CARVED WOOD DOORS (unmounted completely once intro finishes to free mobile GPU RAM!) */}
+        {!introDone && (
           <div
-            className="relative w-1/2 h-full overflow-hidden"
-            style={{
-              transform: isOpened ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, 0, 0)',
-              opacity: isOpened ? 0 : 1,
-              transition: doorTransition,
-              willChange: introDone ? 'auto' : 'transform, opacity',
-            }}
+            className={`pointer-events-none ${isOpened ? 'absolute inset-0 z-[20]' : 'fixed inset-0 z-[100]'} flex overflow-hidden`}
+            aria-hidden="true"
           >
-            <img
-              src="/assets/images/themes/mahligai/door-left.webp"
-              alt=""
-              decoding="async"
-              className="w-full h-full object-cover object-right"
-              style={{ filter: p.doorFilter || 'none' }}
-              draggable="false"
-            />
-            <div className="absolute inset-0 pointer-events-none" style={{ background: p.doorVignette }} />
+            <div
+              className="relative w-1/2 h-full overflow-hidden"
+              style={{
+                transform: isOpened ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, 0, 0)',
+                opacity: isOpened ? 0 : 1,
+                transition: doorTransition,
+                willChange: 'transform, opacity',
+              }}
+            >
+              <img
+                src="/assets/images/themes/mahligai/door-left.webp"
+                alt=""
+                decoding="async"
+                className="w-full h-full object-cover object-right"
+                style={{ filter: p.doorFilter || 'none' }}
+                draggable="false"
+              />
+              <div className="absolute inset-0 pointer-events-none" style={{ background: p.doorVignette }} />
+            </div>
+            <div
+              className="relative w-1/2 h-full overflow-hidden"
+              style={{
+                transform: isOpened ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 0, 0)',
+                opacity: isOpened ? 0 : 1,
+                transition: doorTransition,
+                willChange: 'transform, opacity',
+              }}
+            >
+              <img
+                src="/assets/images/themes/mahligai/door-right.webp"
+                alt=""
+                decoding="async"
+                className="w-full h-full object-cover object-left"
+                style={{ filter: p.doorFilter || 'none' }}
+                draggable="false"
+              />
+              <div className="absolute inset-0 pointer-events-none" style={{ background: p.doorVignette }} />
+            </div>
           </div>
-          <div
-            className="relative w-1/2 h-full overflow-hidden"
-            style={{
-              transform: isOpened ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 0, 0)',
-              opacity: isOpened ? 0 : 1,
-              transition: doorTransition,
-              willChange: introDone ? 'auto' : 'transform, opacity',
-            }}
-          >
-            <img
-              src="/assets/images/themes/mahligai/door-right.webp"
-              alt=""
-              decoding="async"
-              className="w-full h-full object-cover object-left"
-              style={{ filter: p.doorFilter || 'none' }}
-              draggable="false"
-            />
-            <div className="absolute inset-0 pointer-events-none" style={{ background: p.doorVignette }} />
-          </div>
-        </div>
+        )}
 
         {/* 7. CENTERED HARMONIZED IVORY PARCHMENT INVITATION PLAQUE OVER CLOSED DOORS */}
-        <div
-          className={`${isOpened ? 'absolute' : 'fixed'} inset-0 z-[110] flex items-center justify-center px-4 pt-12 pb-6 transition-all duration-550 ease-out ${
-            isOpened ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
-          }`}
-        >
-          <div className="w-full max-w-[308px] sm:max-w-[348px]">
-            <div
-              className={`rounded-t-[8.5rem] rounded-b-2xl border-2 ${p.coverPlaqueBorderStrong} ${p.coverPlaqueCard} backdrop-blur-md p-1.5 shadow-[0_24px_60px_rgba(12,4,6,0.58)]`}
-            >
+        {!introDone && (
+          <div
+            className={`${isOpened ? 'absolute' : 'fixed'} inset-0 z-[110] flex items-center justify-center px-4 pt-12 pb-6 transition-all duration-550 ease-out ${
+              isOpened ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
+            }`}
+          >
+            <div className="w-full max-w-[308px] sm:max-w-[348px]">
               <div
-                className={`rounded-t-[8rem] rounded-b-xl border ${p.coverPlaqueBorder} px-5 sm:px-7 pt-5 pb-6 text-center`}
+                className={`rounded-t-[8.5rem] rounded-b-2xl border-2 ${p.coverPlaqueBorderStrong} ${p.coverPlaqueCard} p-1.5 shadow-[0_24px_60px_rgba(12,4,6,0.58)]`}
               >
-                <MahligaiGonjongCrest
-                  stroke={p.coverPlaqueStroke}
-                  strokeSoft="#D8B36A"
-                  className="w-32 sm:w-40 mx-auto mb-1"
-                />
-
-                <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2.5 ${p.coverPlaqueAccent}`}>
-                  {preset.kicker}
-                </p>
-
-                {/* Arched Cover Frame — photo or clean ornamental crest inside closed cover card */}
-                <div className={`w-22 h-26 sm:w-26 sm:h-30 mx-auto mb-3 rounded-t-full rounded-b-xl overflow-hidden border-2 p-0.5 shadow-sm ${p.coverPlaqueBorderStrong}`}>
-                  <div className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden">
-                    {noPhoto ? (
-                      <NoPhotoCoverVisual theme="mahligai" colorVariant="gading-pelaminan" initials={initials} />
-                    ) : (
-                      <img
-                        src={imgSampul}
-                        alt="Sampul Undangan"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                        draggable="false"
-                      />
-                    )}
-                  </div>
-                </div>
-
-                <h2 className={`text-3xl sm:text-4xl font-serif leading-[1.06] ${p.coverPlaqueInk}`}>
-                  {data.nama_wanita}
-                  <span className={`block text-lg font-serif italic my-0.5 ${p.coverPlaqueAccent}`}>&amp;</span>
-                  {data.nama_pria}
-                </h2>
-
-                <div className={`my-3.5 py-2.5 border-y ${p.coverPlaqueBorder}`}>
-                  <p className={`text-[10px] uppercase tracking-[0.24em] mb-0.5 ${p.coverPlaqueMuted}`}>Kepada Yth.</p>
-                  <p className={`text-lg font-serif capitalize leading-snug ${p.coverPlaqueInk}`}>{tamu}</p>
-                  <p className={`text-[11px] italic mt-1 leading-snug ${p.coverPlaqueMuted}`}>
-                    {isSpecificGuest
-                      ? 'Mohon maaf apabila ada kesalahan penulisan nama atau gelar'
-                      : 'Merupakan kehormatan bagi kami atas kehadiran Anda'}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleOpen}
-                  className={`w-full min-h-[44px] py-3 rounded-full text-[11px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer shadow-md ${p.coverPlaqueBtn}`}
+                <div
+                  className={`rounded-t-[8rem] rounded-b-xl border ${p.coverPlaqueBorder} px-5 sm:px-7 pt-5 pb-6 text-center`}
                 >
-                  Buka Undangan
-                </button>
+                  <MahligaiGonjongCrest
+                    stroke={p.coverPlaqueStroke}
+                    strokeSoft="#D8B36A"
+                    className="w-32 sm:w-40 mx-auto mb-1"
+                  />
+
+                  <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2.5 ${p.coverPlaqueAccent}`}>
+                    {preset.kicker}
+                  </p>
+
+                  {/* Arched Cover Frame — photo or clean ornamental crest inside closed cover card */}
+                  <div className={`w-22 h-26 sm:w-26 sm:h-30 mx-auto mb-3 rounded-t-full rounded-b-xl overflow-hidden border-2 p-0.5 shadow-sm ${p.coverPlaqueBorderStrong}`}>
+                    <div className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden">
+                      {noPhoto ? (
+                        <NoPhotoCoverVisual theme="mahligai" colorVariant="gading-pelaminan" initials={initials} />
+                      ) : (
+                        <img
+                          src={imgSampul}
+                          alt="Sampul Undangan"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                          draggable="false"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  <h2 className={`text-3xl sm:text-4xl font-serif leading-[1.06] ${p.coverPlaqueInk}`}>
+                    {data.nama_wanita}
+                    <span className={`block text-lg font-serif italic my-0.5 ${p.coverPlaqueAccent}`}>&amp;</span>
+                    {data.nama_pria}
+                  </h2>
+
+                  <div className={`my-3.5 py-2.5 border-y ${p.coverPlaqueBorder}`}>
+                    <p className={`text-[10px] uppercase tracking-[0.24em] mb-0.5 ${p.coverPlaqueMuted}`}>Kepada Yth.</p>
+                    <p className={`text-lg font-serif capitalize leading-snug ${p.coverPlaqueInk}`}>{tamu}</p>
+                    <p className={`text-[11px] italic mt-1 leading-snug ${p.coverPlaqueMuted}`}>
+                      {isSpecificGuest
+                        ? 'Mohon maaf apabila ada kesalahan penulisan nama atau gelar'
+                        : 'Merupakan kehormatan bagi kami atas kehadiran Anda'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleOpen}
+                    className={`w-full min-h-[44px] py-3 rounded-full text-[11px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer shadow-md ${p.coverPlaqueBtn}`}
+                  >
+                    Buka Undangan
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* 8. TOMBOL LEWATI (SKIP INTRO) — visible cleanly at top-right during opening animation */}
         {isOpened && !introDone && (
           <button
             type="button"
             onClick={onSkipIntro}
-            className={`fixed top-4 right-4 z-[95] min-h-[44px] px-4 py-2 rounded-full border backdrop-blur-md text-[10px] font-bold uppercase tracking-[0.22em] shadow-lg transition-colors cursor-pointer whitespace-nowrap ${p.skipBtn}`}
+            className={`fixed top-4 right-4 z-[95] min-h-[44px] px-4 py-2 rounded-full border text-[10px] font-bold uppercase tracking-[0.22em] shadow-lg transition-colors cursor-pointer whitespace-nowrap ${p.skipBtn}`}
           >
             Lewati Intro →
           </button>
@@ -515,7 +523,7 @@ export function MahligaiHeroStage({
             <MahligaiSectionAtmosphere palette={p} variant="canvas" withMountain />
             <MahligaiCornerFlorals showBottom />
             <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-14 text-center">
-              <MahligaiStageReveal>
+              <MahligaiStageReveal duration={2.15} y={42}>
                 <MahligaiArchCard palette={p}>
                   <MahligaiGonjongCrest
                     stroke={p.stroke}

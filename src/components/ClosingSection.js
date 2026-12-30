@@ -345,7 +345,7 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
           <MahligaiCornerFlorals sway />
 
           <div className="relative z-10 max-w-xl mx-auto">
-            <MahligaiStageReveal>
+            <MahligaiStageReveal duration={2.2} y={44}>
               <MahligaiGonjongCrest
                 stroke={mp.isDark ? mp.stroke : '#6D1228'}
                 strokeSoft={mp.strokeLight}

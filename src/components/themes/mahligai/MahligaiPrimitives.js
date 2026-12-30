@@ -101,10 +101,9 @@ export function MahligaiSongketDivider({ palette }) {
 }
 
 /**
- * Multi-layer textured background atmosphere for sections below hero:
- * - Woven Songket subtle diamond damask texture
- * - Lightweight pre-decoded atmospheric sky wash (zero mix-blend GPU cost)
- * - Lightweight Sumatran mountain horizon silhouette
+ * Lightweight atmospheric background for sections below hero:
+ * - Woven Songket subtle diamond damask texture + warm radial halo glow (pure CSS — 0 extra GPU image layers)
+ * - Optional Sumatran mountain horizon silhouette only on landmark bands
  * - Outer vertical gold framing rules on wider screens
  */
 export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMountain = false }) {
@@ -114,31 +113,22 @@ export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMou
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
-      {/* 1. Woven Songket Lattice Damask Pattern */}
+      {/* 1. Woven Songket Lattice Damask Pattern + Radial Warmth (Pure CSS) */}
       <div
         className="absolute inset-0"
         style={{
           opacity: isLightCream ? 0.08 : 0.065,
-          backgroundImage: `repeating-linear-gradient(45deg, transparent 0 26px, ${strokeColor} 26px 27px), repeating-linear-gradient(-45deg, transparent 0 26px, ${strokeColor} 26px 27px)`,
+          backgroundImage: `repeating-linear-gradient(45deg, transparent 0 28px, ${strokeColor} 28px 29px), repeating-linear-gradient(-45deg, transparent 0 28px, ${strokeColor} 28px 29px)`,
         }}
-      />
-
-      {/* 2. Lightweight Watercolor Sky & Warm Halo Depth (no expensive mix-blend repaint) */}
-      <img
-        src="/assets/images/themes/mahligai/sky-soft.webp"
-        alt=""
-        decoding="async"
-        className={`w-full h-full object-cover ${isLightCream ? 'opacity-[0.14]' : 'opacity-[0.06]'}`}
-        draggable="false"
       />
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(circle at 50% 18%, ${strokeColor}18 0%, transparent 58%)`,
+          background: `radial-gradient(circle at 50% 18%, ${strokeColor}22 0%, transparent 62%)`,
         }}
       />
 
-      {/* 3. Subtle Mountain Horizon Silhouette peeking gently behind landmark bands */}
+      {/* 2. Subtle Mountain Horizon Silhouette peeking gently behind landmark bands */}
       {withMountain && (
         <div
           className="absolute inset-x-0 bottom-0 h-44 sm:h-60"
@@ -157,7 +147,7 @@ export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMou
         </div>
       )}
 
-      {/* 4. Gold Hairline Vertical Borders on Tablet/Desktop */}
+      {/* 3. Gold Hairline Vertical Borders on Tablet/Desktop */}
       <div
         className="hidden sm:block absolute inset-y-4 left-4 md:left-7 w-px opacity-25"
         style={{ backgroundColor: strokeColor }}
@@ -171,8 +161,8 @@ export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMou
 }
 
 /**
- * Diorama-Style Corner & Side Florals that glide inward early when approaching viewport
- * Avoids running dozens of offscreen infinite sway loops across long scroll pages.
+ * Diorama-Style Corner & Side Florals that glide inward luxuriously over ~2.1s when entering viewport.
+ * Soft initial opacity avoids any blank waiting state on low-spec phones.
  */
 export function MahligaiCornerFlorals({ showBottom = false, sway = false, className = '' }) {
   const prefersReducedMotion = useReducedMotion();
@@ -212,19 +202,19 @@ export function MahligaiCornerFlorals({ showBottom = false, sway = false, classN
       ) : (
         <>
           <motion.div
-            initial={{ opacity: 0.45, x: -16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0.35, x: -46, scale: 0.9 }}
+            whileInView={{ opacity: 1, x: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
+            transition={{ duration: 2.15, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-x-0 top-0 h-52"
           >
             {innerLeft}
           </motion.div>
           <motion.div
-            initial={{ opacity: 0.45, x: 16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0.35, x: 46, scale: 0.9 }}
+            whileInView={{ opacity: 1, x: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
+            transition={{ duration: 2.15, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-x-0 top-0 h-52"
           >
             {innerRight}
@@ -235,10 +225,10 @@ export function MahligaiCornerFlorals({ showBottom = false, sway = false, classN
       {showBottom && (
         <>
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0.4, x: -14 }}
-            whileInView={{ opacity: 0.78, x: 0 }}
-            viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={prefersReducedMotion ? false : { opacity: 0.3, x: -38, scale: 0.92 }}
+            whileInView={{ opacity: 0.78, x: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
+            transition={{ duration: 2.25, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="hidden sm:block absolute -bottom-3 -left-4"
           >
             <img
@@ -250,10 +240,10 @@ export function MahligaiCornerFlorals({ showBottom = false, sway = false, classN
             />
           </motion.div>
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0.4, x: 14 }}
-            whileInView={{ opacity: 0.78, x: 0 }}
-            viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={prefersReducedMotion ? false : { opacity: 0.3, x: 38, scale: 0.92 }}
+            whileInView={{ opacity: 0.78, x: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
+            transition={{ duration: 2.25, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="hidden sm:block absolute -bottom-3 -right-4 -scale-x-100"
           >
             <img
@@ -271,18 +261,19 @@ export function MahligaiCornerFlorals({ showBottom = false, sway = false, classN
 }
 
 /**
- * Diorama Layered Reveal — triggers smoothly as card nears viewport (zero blank voids on tall sections)
+ * Diorama Layered Reveal — dramatic 2.0s–2.3s exponential-out glide & depth bloom
+ * Starts softly visible (opacity: 0.22) so the viewport is NEVER empty/blank while scrolling.
  */
-export function MahligaiStageReveal({ children, delay = 0, className = '' }) {
+export function MahligaiStageReveal({ children, delay = 0, duration = 2.05, y = 40, scale = 0.94, className = '' }) {
   const prefersReducedMotion = useReducedMotion();
   if (prefersReducedMotion) return <div className={className}>{children}</div>;
 
   return (
     <motion.div
-      initial={{ opacity: 0.08, y: 20, scale: 0.975 }}
+      initial={{ opacity: 0.22, y, scale }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 'some', margin: '0px 0px 70px 0px' }}
-      transition={{ duration: 0.58, delay: Math.min(delay, 0.14), ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px -15px 0px' }}
+      transition={{ duration, delay: Math.min(delay, 0.35), ease: [0.16, 1, 0.3, 1] }}
       className={className}
     >
       {children}
@@ -309,24 +300,26 @@ export function MahligaiArchCard({ palette, children, className = '', innerClass
 }
 
 /**
- * Lightweight GPU-only drifting watercolor petals active after intro settles
+ * Lightweight GPU-only drifting petals active after intro settles (automatically paused on low-spec mobile GPUs)
  */
 export function MahligaiPetals({ active, colorHex = '#B5485A' }) {
   const prefersReducedMotion = useReducedMotion();
-  if (!active || prefersReducedMotion) return null;
+  const isLowSpec =
+    typeof navigator !== 'undefined' &&
+    ((typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
+      (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 3));
+
+  if (!active || prefersReducedMotion || isLowSpec) return null;
 
   const petals = [
-    { left: '8%', dur: '11s', delay: '-2s', w: '9px', h: '13px' },
-    { left: '19%', dur: '14s', delay: '-7s', w: '8px', h: '11px' },
-    { left: '34%', dur: '10.5s', delay: '-4s', w: '10px', h: '14px' },
-    { left: '52%', dur: '13s', delay: '-9s', w: '8px', h: '12px' },
-    { left: '68%', dur: '11.5s', delay: '-1s', w: '9px', h: '13px' },
-    { left: '82%', dur: '15s', delay: '-6s', w: '10px', h: '13px' },
-    { left: '93%', dur: '12s', delay: '-5s', w: '8px', h: '11px' },
+    { left: '12%', dur: '12s', delay: '-2s', w: '9px', h: '13px' },
+    { left: '36%', dur: '11s', delay: '-5s', w: '9px', h: '13px' },
+    { left: '66%', dur: '13.5s', delay: '-8s', w: '8px', h: '12px' },
+    { left: '88%', dur: '14.5s', delay: '-4s', w: '9px', h: '12px' },
   ];
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-[15] overflow-hidden" aria-hidden="true">
+    <div className="fixed inset-0 pointer-events-none z-[15] overflow-hidden" style={{ contain: 'strict' }} aria-hidden="true">
       {petals.map((pt, idx) => (
         <span
           key={idx}

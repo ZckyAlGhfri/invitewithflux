@@ -408,7 +408,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
   const content = (
     <>
       {theme === 'mahligai' ? (
-        <MahligaiStageReveal>
+        <MahligaiStageReveal duration={2.05} y={38}>
           <div className="text-center mb-10">
             <MahligaiGonjongCrest stroke={c.stroke} strokeSoft={c.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
             <h2 className={current.title}>Ucapan &amp; Doa</h2>
@@ -423,7 +423,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       )}
 
       {theme === 'mahligai' ? (
-        <MahligaiStageReveal delay={0.05}>
+        <MahligaiStageReveal delay={0.14} duration={2.15} y={42}>
           <MahligaiArchCard palette={c} className="mb-10" innerClassName="pt-12 sm:pt-14">
             {formBlock}
           </MahligaiArchCard>

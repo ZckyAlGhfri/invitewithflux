@@ -114,17 +114,17 @@ export function MahligaiCoupleSection({ data, colorVariant }) {
           </MahligaiStageReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-12 md:gap-8">
-            <MahligaiStageReveal delay={0.04}>
+            <MahligaiStageReveal delay={0.08} duration={2.05} y={42}>
               {renderPerson(wanita, 'wanita')}
             </MahligaiStageReveal>
-            <MahligaiStageReveal delay={0.08} className="md:pt-24">
+            <MahligaiStageReveal delay={0.22} duration={2.15} y={24} className="md:pt-24">
               <div className="flex flex-col items-center gap-2">
                 <span className="w-px h-8 hidden md:block opacity-50" style={{ backgroundColor: p.stroke }} />
                 <span className={`block text-5xl font-serif italic ${p.bandAccent}`}>&amp;</span>
                 <span className="w-px h-8 hidden md:block opacity-50" style={{ backgroundColor: p.stroke }} />
               </div>
             </MahligaiStageReveal>
-            <MahligaiStageReveal delay={0.12}>
+            <MahligaiStageReveal delay={0.28} duration={2.2} y={42}>
               {renderPerson(pria, 'pria')}
             </MahligaiStageReveal>
           </div>
@@ -230,7 +230,7 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-8">
             {events.map((ev, idx) => (
-              <MahligaiStageReveal key={ev.title} delay={0.04 + idx * 0.06} className="h-full">
+              <MahligaiStageReveal key={ev.title} delay={0.1 + idx * 0.16} duration={2.15} y={44} className="h-full">
                 <MahligaiArchCard palette={p} className="h-full" innerClassName="h-full flex flex-col text-center">
                   <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-2 ${p.accent}`}>{ev.label}</p>
                   <h3 className={`text-2xl sm:text-3xl font-serif mb-3 ${p.ink}`}>{ev.title}</h3>
@@ -329,7 +329,7 @@ export function MahligaiLoveStorySection({ data, colorVariant }) {
 
           <ol className="relative border-l-2 ml-3 sm:ml-6 space-y-8" style={{ borderColor: p.stroke }}>
             {stories.map((story, idx) => (
-              <MahligaiStageReveal key={idx} delay={Math.min(idx * 0.04, 0.12)}>
+              <MahligaiStageReveal key={idx} delay={Math.min(idx * 0.12, 0.32)} duration={2.05} y={36}>
                 <li className="relative pl-7 sm:pl-9">
                   <span
                     className="absolute -left-[7px] top-1.5 w-3 h-3 rotate-45 border"
@@ -403,7 +403,9 @@ export function MahligaiGallerySection({ data, colorVariant }) {
                 return (
                   <MahligaiStageReveal
                     key={item.id || idx}
-                    delay={Math.min(idx * 0.04, 0.12)}
+                    delay={Math.min(idx * 0.1, 0.3)}
+                    duration={2.05}
+                    y={36}
                     className={isLead ? 'col-span-2 sm:col-span-1' : ''}
                   >
                     <div
@@ -593,7 +595,7 @@ export function MahligaiFloatingNavSection({ visible, colorVariant }) {
       className="fixed bottom-4 left-1/2 z-[90] -translate-x-1/2 pointer-events-auto"
       aria-label="Navigasi Undangan"
     >
-      <div className={`flex items-center gap-0.5 backdrop-blur-md px-3 py-1.5 rounded-full border shadow-xl ${p.nav}`}>
+      <div className={`flex items-center gap-0.5 px-3 py-1.5 rounded-full border shadow-xl ${p.nav}`}>
         {navItems.map((item) => (
           <a
             key={item.name}
