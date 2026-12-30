@@ -4,7 +4,7 @@ import Guestbook from '@/components/Guestbook';
 import ClosingSection from '@/components/ClosingSection';
 import InvitationFooter from '@/components/InvitationFooter';
 import { getScenicConfig } from './themeRegistry';
-import { ScenicPetals, useDocumentVisible } from './ScenicPrimitives';
+import { ScenicPerfProvider, ScenicPetals, useDocumentVisible } from './ScenicPrimitives';
 import { ScenicStageHero } from './ScenicStageHero';
 import {
   ScenicCoupleSection,
@@ -37,16 +37,22 @@ export default function ScenicInvitationView({
   const cfg = getScenicConfig(currentTheme);
   const p = cfg.getPalette(colorVariant);
   const isDocVisible = useDocumentVisible();
+  const isMahligai = currentTheme === 'mahligai';
 
   return (
-    <div className={`${p.canvas} ${p.ink} min-h-screen font-sans overflow-x-hidden relative`}>
-      {/* Audio toggle appears seamlessly after intro settles (zero backdrop-blur, auto-paused when tab hidden) */}
+    <ScenicPerfProvider
+      themeId={currentTheme}
+      className={`${p.canvas} ${p.ink} min-h-screen font-sans overflow-x-hidden relative`}
+    >
+      {/* Audio toggle appears seamlessly after intro settles (zero backdrop-blur, auto-paused when tab hidden or Mahligai scrolling) */}
       <button
         type="button"
         onClick={toggleAudio}
         className={`fixed top-4 right-4 z-[90] w-11 h-11 ${p.card} ${p.borderStrong} border rounded-full flex items-center justify-center shadow-lg transition-opacity duration-300 ${
           isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
-        } ${isOpened && introDone ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        } ${isMahligai ? 'mahligai-loop-anim' : ''} ${
+          isOpened && introDone ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
         style={{ animationPlayState: isPlaying && isDocVisible ? 'running' : 'paused' }}
         aria-label="Toggle Musik"
       >
@@ -84,6 +90,6 @@ export default function ScenicInvitationView({
         <InvitationFooter data={activeData} theme={currentTheme} colorVariant={colorVariant} />
       </div>
       <ScenicFloatingNavSection themeId={currentTheme} visible={isOpened && introDone} colorVariant={colorVariant} />
-    </div>
+    </ScenicPerfProvider>
   );
 }

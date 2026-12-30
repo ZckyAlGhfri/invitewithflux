@@ -240,6 +240,18 @@ body {
   will-change: transform, opacity;
 }
 
+[data-scenic-scrolling='1'] .mahligai-loop-anim,
+[data-scenic-hidden='1'] .mahligai-loop-anim,
+[data-offscreen='1'].mahligai-loop-anim,
+[data-scenic-scrolling='1'] .animate-mahligai-sway-left,
+[data-scenic-scrolling='1'] .animate-mahligai-sway-right,
+[data-scenic-scrolling='1'] .animate-mahligai-petal,
+[data-scenic-hidden='1'] .animate-mahligai-sway-left,
+[data-scenic-hidden='1'] .animate-mahligai-sway-right,
+[data-scenic-hidden='1'] .animate-mahligai-petal {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sway-slow,
   .animate-sway-reverse,
