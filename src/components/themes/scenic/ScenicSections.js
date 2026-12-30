@@ -12,15 +12,15 @@ import {
 import VideoEmbed from '@/components/VideoEmbed';
 import GiftBankCarousel from '@/components/GiftBankCarousel';
 import GiftQrisExperience from '@/components/GiftQrisExperience';
-import { getMahligaiPalette } from './palette';
+import { getScenicConfig } from './themeRegistry';
 import {
-  MahligaiArchCard,
-  MahligaiCornerFlorals,
-  MahligaiGonjongCrest,
-  MahligaiSectionAtmosphere,
-  MahligaiSongketDivider,
-  MahligaiStageReveal,
-} from './MahligaiPrimitives';
+  ScenicArchCard,
+  ScenicCornerFlorals,
+  ScenicCrest,
+  ScenicDivider,
+  ScenicSectionAtmosphere,
+  ScenicStageReveal,
+} from './ScenicPrimitives';
 
 function isValidMapUrl(raw) {
   if (!raw || typeof raw !== 'string') return false;
@@ -28,11 +28,16 @@ function isValidMapUrl(raw) {
 }
 
 /**
- * Couple Section — Mahligai Nusantara double-gold oval/arch portrait medallions + textured layered backdrop
+ * Shared Scenic Couple Section:
+ * - Header descends gracefully (`drop`)
+ * - Bride glides inward from left wing (`left`, 2.5s)
+ * - Center `&` blooms softly (`bloom`, 2.65s)
+ * - Groom glides inward from right wing (`right`, 2.5s)
  */
-export function MahligaiCoupleSection({ data, colorVariant }) {
+export function ScenicCoupleSection({ themeId = 'mahligai', data, colorVariant }) {
   if (!data) return null;
-  const p = getMahligaiPalette(colorVariant);
+  const cfg = getScenicConfig(themeId);
+  const p = cfg.getPalette(colorVariant);
   const preset = getGreetingPreset(data.salam_pembuka);
   const photoPolicy = resolvePhotoPolicy(data);
   const noPhoto = isCoupleNoPhoto(data);
@@ -67,7 +72,7 @@ export function MahligaiCoupleSection({ data, colorVariant }) {
                 avatarStyle={avatarStyle}
                 coupleMode={photoPolicy.couple}
                 personName={person.namaPanggilan}
-                theme="mahligai"
+                theme={themeId}
                 colorVariant={colorVariant}
               />
             ) : (
@@ -99,34 +104,34 @@ export function MahligaiCoupleSection({ data, colorVariant }) {
 
   return (
     <>
-      <MahligaiSongketDivider palette={p} />
+      <ScenicDivider themeId={themeId} palette={p} />
       <section id="couple" className={`relative w-full py-14 sm:py-24 overflow-hidden ${p.band}`}>
-        <MahligaiSectionAtmosphere palette={p} variant="band" withMountain />
-        <MahligaiCornerFlorals showBottom />
+        <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="band" withHorizon />
+        <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-14 text-center">
-          <MahligaiStageReveal>
-            <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-40 mx-auto mb-3 opacity-90" />
+          <ScenicStageReveal variant="drop" duration={2.35}>
+            <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-40 mx-auto mb-3 opacity-90" />
             <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.bandAccent}`}>Mempelai</p>
             <h2 className={`text-3xl sm:text-5xl font-serif mb-4 ${p.bandInk}`}>{preset.greeting}</h2>
             <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-10 sm:mb-14 ${p.bandMuted}`}>
               Dengan memohon rahmat dan ridho-Nya, kami bermaksud menyelenggarakan pernikahan putra-putri kami:
             </p>
-          </MahligaiStageReveal>
+          </ScenicStageReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-12 md:gap-8">
-            <MahligaiStageReveal delay={0.08} duration={2.05} y={42}>
+            <ScenicStageReveal variant="left" delay={0.08} duration={2.55}>
               {renderPerson(wanita, 'wanita')}
-            </MahligaiStageReveal>
-            <MahligaiStageReveal delay={0.22} duration={2.15} y={24} className="md:pt-24">
+            </ScenicStageReveal>
+            <ScenicStageReveal variant="bloom" delay={0.18} duration={2.65} className="md:pt-24">
               <div className="flex flex-col items-center gap-2">
                 <span className="w-px h-8 hidden md:block opacity-50" style={{ backgroundColor: p.stroke }} />
                 <span className={`block text-5xl font-serif italic ${p.bandAccent}`}>&amp;</span>
                 <span className="w-px h-8 hidden md:block opacity-50" style={{ backgroundColor: p.stroke }} />
               </div>
-            </MahligaiStageReveal>
-            <MahligaiStageReveal delay={0.28} duration={2.2} y={42}>
+            </ScenicStageReveal>
+            <ScenicStageReveal variant="right" delay={0.14} duration={2.55}>
               {renderPerson(pria, 'pria')}
-            </MahligaiStageReveal>
+            </ScenicStageReveal>
           </div>
         </div>
       </section>
@@ -135,11 +140,16 @@ export function MahligaiCoupleSection({ data, colorVariant }) {
 }
 
 /**
- * Event & Arched Countdown Section — Rich Songket textured backdrop + diorama-reveal event arches
+ * Shared Scenic Event & Countdown Section:
+ * - Header descends (`drop`)
+ * - Staggered `bloom` cascade on countdown arches
+ * - Akad card glides inward from `left`, Resepsi card converges from `right`
+ * - Adab & Etiket rises gently from lower ground (`rise`)
  */
-export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
+export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, colorVariant }) {
   if (!data) return null;
-  const p = getMahligaiPalette(colorVariant);
+  const cfg = getScenicConfig(themeId);
+  const p = cfg.getPalette(colorVariant);
   const tierCfg = getTierConfig(data.tier);
 
   const formatDate = (dateString) => {
@@ -188,32 +198,36 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
 
   return (
     <>
-      <MahligaiSongketDivider palette={p} />
+      <ScenicDivider themeId={themeId} palette={p} />
       <section id="event" className={`relative w-full py-14 sm:py-24 overflow-hidden ${p.canvas}`}>
-        <MahligaiSectionAtmosphere palette={p} variant="canvas" withMountain />
-        <MahligaiCornerFlorals showBottom />
+        <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="canvas" withHorizon />
+        <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-14">
-          <MahligaiStageReveal>
+          <ScenicStageReveal variant="drop" duration={2.35}>
             <div className="text-center mb-10">
-              <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+              <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>
                 Menuju Hari Bahagia
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.ink}`}>Rangkaian Acara</h2>
             </div>
-          </MahligaiStageReveal>
+          </ScenicStageReveal>
 
           {timeLeft && (
-            <MahligaiStageReveal delay={0.08}>
-              <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto mb-14 text-center">
-                {[
-                  { label: 'Hari', value: timeLeft.days },
-                  { label: 'Jam', value: timeLeft.hours },
-                  { label: 'Menit', value: timeLeft.minutes },
-                  { label: 'Detik', value: timeLeft.seconds },
-                ].map((item) => (
+            <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto mb-14 text-center">
+              {[
+                { label: 'Hari', value: timeLeft.days },
+                { label: 'Jam', value: timeLeft.hours },
+                { label: 'Menit', value: timeLeft.minutes },
+                { label: 'Detik', value: timeLeft.seconds },
+              ].map((item, idx) => (
+                <ScenicStageReveal
+                  key={item.label}
+                  variant="bloom"
+                  delay={idx * 0.07}
+                  duration={2.35}
+                >
                   <div
-                    key={item.label}
                     className={`rounded-t-[2.2rem] rounded-b-xl border-2 py-3.5 sm:py-4 px-1 shadow-md ${p.borderStrong} ${p.card}`}
                   >
                     <span className={`block text-2xl sm:text-3xl font-serif tabular-nums leading-tight ${p.ink}`}>
@@ -223,15 +237,21 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
                       {item.label}
                     </span>
                   </div>
-                ))}
-              </div>
-            </MahligaiStageReveal>
+                </ScenicStageReveal>
+              ))}
+            </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-8">
             {events.map((ev, idx) => (
-              <MahligaiStageReveal key={ev.title} delay={0.1 + idx * 0.16} duration={2.15} y={44} className="h-full">
-                <MahligaiArchCard palette={p} className="h-full" innerClassName="h-full flex flex-col text-center">
+              <ScenicStageReveal
+                key={ev.title}
+                variant={idx % 2 === 0 ? 'left' : 'right'}
+                delay={0.08 + idx * 0.1}
+                duration={2.6}
+                className="h-full"
+              >
+                <ScenicArchCard themeId={themeId} palette={p} className="h-full" innerClassName="h-full flex flex-col text-center">
                   <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-2 ${p.accent}`}>{ev.label}</p>
                   <h3 className={`text-2xl sm:text-3xl font-serif mb-3 ${p.ink}`}>{ev.title}</h3>
                   <p className={`text-xs font-semibold uppercase tracking-[0.2em] mb-1 ${p.accent}`}>
@@ -268,13 +288,13 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
                       </a>
                     )}
                   </div>
-                </MahligaiArchCard>
-              </MahligaiStageReveal>
+                </ScenicArchCard>
+              </ScenicStageReveal>
             ))}
           </div>
 
           {tierCfg.allowHouseRules && rules.length > 0 && (
-            <MahligaiStageReveal delay={0.14} className={`mt-14 pt-10 border-t ${p.border} text-center`}>
+            <ScenicStageReveal variant="rise" delay={0.12} duration={2.45} className={`mt-14 pt-10 border-t ${p.border} text-center`}>
               <p className={`text-[10px] font-bold uppercase tracking-[0.36em] mb-2 ${p.accent}`}>Adab &amp; Etiket</p>
               <h3 className={`text-2xl sm:text-3xl font-serif mb-8 ${p.ink}`}>Tata Tertib Acara</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
@@ -284,7 +304,7 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
                   </div>
                 ))}
               </div>
-            </MahligaiStageReveal>
+            </ScenicStageReveal>
           )}
         </div>
       </section>
@@ -293,9 +313,11 @@ export function MahligaiEventSection({ data, timeLeft, colorVariant }) {
 }
 
 /**
- * Love Story Section — Vertical Gold-Accented Timeline over layered textured band
+ * Shared Scenic Love Story Section:
+ * - Header descends (`drop`)
+ * - Story chapters alternate gently left/right outward along the golden rail (`left` / `right`)
  */
-export function MahligaiLoveStorySection({ data, colorVariant }) {
+export function ScenicLoveStorySection({ themeId = 'mahligai', data, colorVariant }) {
   if (!data || !data.love_story) return null;
   const tierCfg = getTierConfig(data.tier);
   if (!tierCfg.allowLoveStory) return null;
@@ -308,28 +330,34 @@ export function MahligaiLoveStorySection({ data, colorVariant }) {
   }
   if (!Array.isArray(parsedStory) || parsedStory.length === 0) return null;
   const stories = parsedStory.slice(0, tierCfg.maxLoveStory || 99);
-  const p = getMahligaiPalette(colorVariant);
+  const cfg = getScenicConfig(themeId);
+  const p = cfg.getPalette(colorVariant);
 
   return (
     <>
-      <MahligaiSongketDivider palette={p} />
+      <ScenicDivider themeId={themeId} palette={p} />
       <section id="lovestory" className={`relative w-full py-14 sm:py-24 overflow-hidden ${p.band}`}>
-        <MahligaiSectionAtmosphere palette={p} variant="band" />
-        <MahligaiCornerFlorals showBottom />
+        <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="band" />
+        <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-3xl mx-auto px-6 sm:px-14">
-          <MahligaiStageReveal>
+          <ScenicStageReveal variant="drop" duration={2.35}>
             <div className="text-center mb-12">
-              <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-90" />
+              <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-90" />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.bandAccent}`}>
                 Perjalanan Cinta
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.bandInk}`}>Kisah Kami</h2>
             </div>
-          </MahligaiStageReveal>
+          </ScenicStageReveal>
 
           <ol className="relative border-l-2 ml-3 sm:ml-6 space-y-8" style={{ borderColor: p.stroke }}>
             {stories.map((story, idx) => (
-              <MahligaiStageReveal key={idx} delay={Math.min(idx * 0.12, 0.32)} duration={2.05} y={36}>
+              <ScenicStageReveal
+                key={idx}
+                variant={idx % 2 === 0 ? 'right' : 'left'}
+                delay={Math.min(idx * 0.1, 0.3)}
+                duration={2.45}
+              >
                 <li className="relative pl-7 sm:pl-9">
                   <span
                     className="absolute -left-[7px] top-1.5 w-3 h-3 rotate-45 border"
@@ -342,7 +370,7 @@ export function MahligaiLoveStorySection({ data, colorVariant }) {
                   <h3 className={`text-xl sm:text-2xl font-serif mb-1.5 ${p.bandInk}`}>{story.title}</h3>
                   <p className={`text-sm leading-relaxed whitespace-pre-line ${p.bandMuted}`}>{story.text}</p>
                 </li>
-              </MahligaiStageReveal>
+              </ScenicStageReveal>
             ))}
           </ol>
         </div>
@@ -352,9 +380,12 @@ export function MahligaiLoveStorySection({ data, colorVariant }) {
 }
 
 /**
- * Gallery Section — Arched portrait frames on textured canvas with spotlight lead frame + Prewedding Video embed
+ * Shared Scenic Gallery Section:
+ * - Header descends (`drop`)
+ * - Video frame blooms from center (`bloom`)
+ * - Photo arches open with cascading shutter rhythm (`left` -> `rise` -> `right`)
  */
-export function MahligaiGallerySection({ data, colorVariant }) {
+export function ScenicGallerySection({ themeId = 'mahligai', data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
   const noPhoto = isGalleryHidden(data);
   const hasPhotos = !noPhoto && tierCfg.maxGallery > 0 && data?.galleries && data.galleries.length > 0;
@@ -362,7 +393,8 @@ export function MahligaiGallerySection({ data, colorVariant }) {
   const hasVideo = tierCfg.allowVideoPrewedding && Boolean(videoUrl);
 
   if (!data || (!hasPhotos && !hasVideo)) return null;
-  const p = getMahligaiPalette(colorVariant);
+  const cfg = getScenicConfig(themeId);
+  const p = cfg.getPalette(colorVariant);
 
   const sortedGalleries = hasPhotos
     ? [...data.galleries].sort((a, b) => a.position - b.position).slice(0, tierCfg.maxGallery)
@@ -370,42 +402,54 @@ export function MahligaiGallerySection({ data, colorVariant }) {
 
   return (
     <>
-      <MahligaiSongketDivider palette={p} />
+      <ScenicDivider themeId={themeId} palette={p} />
       <section id="gallery" className={`relative w-full py-14 sm:py-24 overflow-hidden ${p.canvas}`}>
-        <MahligaiSectionAtmosphere palette={p} variant="canvas" />
-        <MahligaiCornerFlorals showBottom />
+        <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="canvas" />
+        <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-14">
-          <MahligaiStageReveal>
+          <ScenicStageReveal variant="drop" duration={2.35}>
             <div className="text-center mb-12">
-              <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+              <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>
                 Dokumentasi
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.ink}`}>Galeri Momen</h2>
             </div>
-          </MahligaiStageReveal>
+          </ScenicStageReveal>
 
           {hasVideo && (
-            <MahligaiStageReveal delay={0.08} className={`w-full max-w-3xl mx-auto mb-12 p-1.5 rounded-t-[2.5rem] rounded-b-2xl border-2 ${p.borderStrong} ${p.card} shadow-md`}>
+            <ScenicStageReveal
+              variant="bloom"
+              delay={0.08}
+              duration={2.65}
+              className={`w-full max-w-3xl mx-auto mb-12 p-1.5 rounded-t-[2.5rem] rounded-b-2xl border-2 ${p.borderStrong} ${p.card} shadow-md`}
+            >
               <VideoEmbed
                 url={videoUrl}
                 coverImage={noPhoto ? '' : sortedGalleries[0]?.image_url || data.foto_sampul || ''}
                 variant={p.isDark ? 'dark' : 'light'}
                 frameClass="w-full rounded-t-[2.1rem] rounded-b-xl overflow-hidden"
               />
-            </MahligaiStageReveal>
+            </ScenicStageReveal>
           )}
 
           {hasPhotos && (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
               {sortedGalleries.map((item, idx) => {
                 const isLead = idx === 0 && sortedGalleries.length >= 3;
+                const shutterVariant = isLead
+                  ? 'bloom'
+                  : idx % 3 === 0
+                  ? 'left'
+                  : idx % 3 === 2
+                  ? 'right'
+                  : 'rise';
                 return (
-                  <MahligaiStageReveal
+                  <ScenicStageReveal
                     key={item.id || idx}
-                    delay={Math.min(idx * 0.1, 0.3)}
-                    duration={2.05}
-                    y={36}
+                    variant={shutterVariant}
+                    delay={Math.min(idx * 0.08, 0.28)}
+                    duration={2.45}
                     className={isLead ? 'col-span-2 sm:col-span-1' : ''}
                   >
                     <div
@@ -425,7 +469,7 @@ export function MahligaiGallerySection({ data, colorVariant }) {
                         />
                       </div>
                     </div>
-                  </MahligaiStageReveal>
+                  </ScenicStageReveal>
                 );
               })}
             </div>
@@ -437,9 +481,9 @@ export function MahligaiGallerySection({ data, colorVariant }) {
 }
 
 /**
- * Gift Section — Double-ruled Mahligai Arch Container on Songket-textured band
+ * Shared Scenic Gift Section — Royal gift arch rises gently (`rise`, 2.55s) with bloom header
  */
-export function MahligaiGiftSection({ data, colorVariant }) {
+export function ScenicGiftSection({ themeId = 'mahligai', data, colorVariant }) {
   const [copiedId, setCopiedId] = useState(null);
   const [activeTab, setActiveTab] = useState('bank');
   if (!data) return null;
@@ -475,18 +519,20 @@ export function MahligaiGiftSection({ data, colorVariant }) {
     }
   };
 
-  const p = getMahligaiPalette(colorVariant);
+  const cfg = getScenicConfig(themeId);
+  const p = cfg.getPalette(colorVariant);
+  const innerCardTone = p.isBandDark ? 'bg-black/20' : 'bg-white';
 
   return (
     <>
-      <MahligaiSongketDivider palette={p} />
+      <ScenicDivider themeId={themeId} palette={p} />
       <section id="gift" className={`relative w-full py-14 sm:py-24 overflow-hidden ${p.band}`}>
-        <MahligaiSectionAtmosphere palette={p} variant="band" />
-        <MahligaiCornerFlorals showBottom />
+        <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="band" />
+        <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-14 text-center">
-          <MahligaiStageReveal>
-            <MahligaiArchCard palette={p}>
-              <MahligaiGonjongCrest stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+          <ScenicStageReveal variant="rise" duration={2.55}>
+            <ScenicArchCard themeId={themeId} palette={p}>
+              <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>Doa &amp; Tanda Kasih</p>
               <h2 className={`text-3xl sm:text-5xl font-serif mb-3 ${p.ink}`}>Wedding Gift</h2>
               <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-8 ${p.muted}`}>
@@ -515,7 +561,7 @@ export function MahligaiGiftSection({ data, colorVariant }) {
                   banks={validBanks}
                   copiedId={copiedId}
                   onCopy={handleCopy}
-                  cardClass={`${p.isDark ? 'bg-black/20' : 'bg-white'} border ${p.border} shadow-sm`}
+                  cardClass={`${innerCardTone} border ${p.border} shadow-sm`}
                   accentClass={p.accent}
                   numberClass={p.ink}
                   mutedClass={p.muted}
@@ -532,8 +578,8 @@ export function MahligaiGiftSection({ data, colorVariant }) {
               {currentTab === 'qris' && hasQris && (
                 <GiftQrisExperience
                   data={data}
-                  theme="mahligai"
-                  containerClass={`${p.isDark ? 'bg-black/20' : 'bg-white'} border ${p.border} rounded-2xl p-6 max-w-md mx-auto shadow-sm`}
+                  theme={themeId}
+                  containerClass={`${innerCardTone} border ${p.border} rounded-2xl p-6 max-w-md mx-auto shadow-sm`}
                   accentClass={p.accent}
                   mutedClass={p.muted}
                   btnClass={p.btn}
@@ -542,7 +588,7 @@ export function MahligaiGiftSection({ data, colorVariant }) {
               )}
 
               {currentTab === 'physical' && hasPhysicalAddress && (
-                <div className={`${p.isDark ? 'bg-black/20' : 'bg-white'} border ${p.border} rounded-2xl p-6 max-w-md mx-auto shadow-sm text-center space-y-4`}>
+                <div className={`${innerCardTone} border ${p.border} rounded-2xl p-6 max-w-md mx-auto shadow-sm text-center space-y-4`}>
                   <p className={`text-[10px] font-bold uppercase tracking-[0.28em] ${p.accent}`}>Kirim Kado Fisik</p>
                   <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{data.alamat_kado_fisik}</p>
                   <div className="flex flex-col sm:flex-row gap-2.5">
@@ -566,8 +612,8 @@ export function MahligaiGiftSection({ data, colorVariant }) {
                   </div>
                 </div>
               )}
-            </MahligaiArchCard>
-          </MahligaiStageReveal>
+            </ScenicArchCard>
+          </ScenicStageReveal>
         </div>
       </section>
     </>
@@ -575,10 +621,11 @@ export function MahligaiGiftSection({ data, colorVariant }) {
 }
 
 /**
- * Floating Navigation Dock — slides in smoothly after opening & intro settle
+ * Floating Navigation Dock — clean opaque surface (zero backdrop-blur GPU drain)
  */
-export function MahligaiFloatingNavSection({ visible, colorVariant }) {
-  const p = getMahligaiPalette(colorVariant);
+export function ScenicFloatingNavSection({ themeId = 'mahligai', visible, colorVariant }) {
+  const cfg = getScenicConfig(themeId);
+  const p = cfg.getPalette(colorVariant);
   const navItems = [
     { name: 'Home', link: '#hero' },
     { name: 'Couple', link: '#couple' },

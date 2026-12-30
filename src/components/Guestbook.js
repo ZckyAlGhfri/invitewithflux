@@ -7,21 +7,16 @@ import { getVelvetPalette } from '@/components/themes/velvet/palette';
 import { getPaperPalette } from '@/components/themes/paper/palette';
 import { getCoastalPalette } from '@/components/themes/coastal/palette';
 import { getDecoPalette } from '@/components/themes/deco/palette';
-import { getSerambiPalette } from '@/components/themes/serambi/palette';
-import { getNabawiPalette } from '@/components/themes/nabawi/palette';
-import { getPavilionPalette } from '@/components/themes/pavilion/palette';
-import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
-import { getDewataPalette } from '@/components/themes/dewata/palette';
-import { getChateauPalette } from '@/components/themes/chateau/palette';
 import { ClassicCornerTicks } from '@/components/ThemeOrnaments';
+import { getScenicConfig, isScenicTheme } from '@/components/themes/scenic/themeRegistry';
 import {
-  MahligaiArchCard,
-  MahligaiCornerFlorals,
-  MahligaiGonjongCrest,
-  MahligaiSectionAtmosphere,
-  MahligaiSongketDivider,
-  MahligaiStageReveal,
-} from '@/components/themes/mahligai/MahligaiPrimitives';
+  ScenicArchCard,
+  ScenicCornerFlorals,
+  ScenicCrest,
+  ScenicDivider,
+  ScenicSectionAtmosphere,
+  ScenicStageReveal,
+} from '@/components/themes/scenic/ScenicPrimitives';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
   const [listUcapan, setListUcapan] = useState([]);
@@ -125,46 +120,25 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       };
       return map[v] || map.teak;
     }
-    if (t === 'serambi') return getSerambiPalette(v);
-    if (t === 'nabawi') return getNabawiPalette(v);
-    if (t === 'pavilion') return getPavilionPalette(v);
-    if (t === 'mahligai') return getMahligaiPalette(v);
-    if (t === 'dewata') return getDewataPalette(v);
-    if (t === 'chateau') return getChateauPalette(v);
+    if (isScenicTheme(t)) return getScenicConfig(t).getPalette(v);
     return {};
   };
 
   const c = getColorData(theme, colorVariant);
+  const scenicCfg = isScenicTheme(theme) ? getScenicConfig(theme) : null;
 
-  const scenicStyle = ['serambi', 'nabawi', 'pavilion', 'dewata', 'chateau'].includes(theme)
+  const scenicStyle = scenicCfg
     ? {
-        section: `px-6 sm:px-10 py-20 sm:py-24 ${c.canvas}`,
-        wrap: 'max-w-3xl mx-auto',
-        title: `text-3xl sm:text-5xl font-serif ${c.ink} mb-2`,
-        sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
-        container: `${c.card} border ${c.border} rounded-3xl p-6 sm:p-9 mb-8 shadow-sm`,
-        label: `text-[10px] font-bold uppercase tracking-[0.26em] ${c.accent}`,
-        input: `w-full px-4 py-3 ${c.isDark ? 'bg-black/25 text-white placeholder:text-white/35' : 'bg-white text-slate-900'} border ${c.border} rounded-xl outline-none text-sm`,
-        button: `w-full py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
-        pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
-        item: `${c.card} border ${c.border} rounded-2xl p-5 shadow-xs`,
-        name: `font-serif text-lg ${c.ink}`,
-        badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
-        text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
-        tanggal: `text-[10px] ${c.muted} opacity-65`,
-      }
-    : theme === 'mahligai'
-    ? {
-        section: `relative overflow-hidden px-5 sm:px-14 py-14 sm:py-24 ${c.canvas}`,
+        section: `relative overflow-hidden px-5 sm:px-14 py-16 sm:py-24 ${c.canvas}`,
         wrap: 'relative z-10 max-w-3xl mx-auto',
         title: `text-3xl sm:text-5xl font-serif ${c.ink} mb-2`,
         sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
         container: 'mb-10',
         label: `text-[10px] font-bold uppercase tracking-[0.26em] ${c.accent}`,
-        input: `w-full min-h-[44px] px-4 py-3 ${c.isDark ? 'bg-black/25 text-[#FAF2E4] placeholder:text-[#FAF2E4]/35' : 'bg-white text-[#4E1122] placeholder:text-[#4E1122]/40'} border ${c.border} rounded-xl outline-none text-sm ${c.focus}`,
+        input: `w-full min-h-[44px] px-4 py-3 ${c.isDark ? 'bg-black/25 text-white placeholder:text-white/35' : 'bg-white text-slate-900 placeholder:text-slate-400'} border ${c.borderStrong || c.border} rounded-xl outline-none text-sm ${c.focus || ''}`,
         button: `w-full min-h-[44px] py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
         pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
-        item: `${c.card} border ${c.borderStrong} rounded-2xl p-5 shadow-sm`,
+        item: `${c.card} border ${c.borderStrong || c.border} rounded-2xl p-5 shadow-sm`,
         name: `font-serif text-lg ${c.ink}`,
         badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
         text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
@@ -407,14 +381,14 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
 
   const content = (
     <>
-      {theme === 'mahligai' ? (
-        <MahligaiStageReveal duration={2.05} y={38}>
+      {scenicCfg ? (
+        <ScenicStageReveal variant="drop">
           <div className="text-center mb-10">
-            <MahligaiGonjongCrest stroke={c.stroke} strokeSoft={c.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+            <ScenicCrest themeId={theme} stroke={c.stroke} strokeSoft={c.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
             <h2 className={current.title}>Ucapan &amp; Doa</h2>
             <p className={current.sub}>Berikan doa restu Anda untuk kedua mempelai</p>
           </div>
-        </MahligaiStageReveal>
+        </ScenicStageReveal>
       ) : (
         <div className="text-center mb-10">
           <h2 className={current.title}>Ucapan &amp; Doa</h2>
@@ -422,12 +396,12 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
         </div>
       )}
 
-      {theme === 'mahligai' ? (
-        <MahligaiStageReveal delay={0.14} duration={2.15} y={42}>
-          <MahligaiArchCard palette={c} className="mb-10" innerClassName="pt-12 sm:pt-14">
+      {scenicCfg ? (
+        <ScenicStageReveal variant="rise" delay={0.14}>
+          <ScenicArchCard themeId={theme} palette={c} className="mb-10" innerClassName="pt-12 sm:pt-14">
             {formBlock}
-          </MahligaiArchCard>
-        </MahligaiStageReveal>
+          </ScenicArchCard>
+        </ScenicStageReveal>
       ) : (
         <div className={current.container}>{formBlock}</div>
       )}
@@ -459,10 +433,10 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
 
   return (
     <>
-      {theme === 'mahligai' && <MahligaiSongketDivider palette={c} />}
+      {scenicCfg && <ScenicDivider themeId={theme} palette={c} />}
       <section id="rsvp" className={current.section}>
-        {theme === 'mahligai' && <MahligaiSectionAtmosphere palette={c} variant="canvas" withMountain />}
-        {theme === 'mahligai' && <MahligaiCornerFlorals showBottom />}
+        {scenicCfg && <ScenicSectionAtmosphere themeId={theme} palette={c} variant="canvas" withHorizon />}
+        {scenicCfg && <ScenicCornerFlorals themeId={theme} showBottom />}
         <div className={current.wrap}>
           {theme === 'classic' ? (
             <div className={current.innerWrap}>

@@ -2,12 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getSerambiPalette } from '@/components/themes/serambi/palette';
-import { getNabawiPalette } from '@/components/themes/nabawi/palette';
-import { getPavilionPalette } from '@/components/themes/pavilion/palette';
-import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
-import { getDewataPalette } from '@/components/themes/dewata/palette';
-import { getChateauPalette } from '@/components/themes/chateau/palette';
+import { getScenicConfig, isScenicTheme } from '@/components/themes/scenic/themeRegistry';
 
 const IconClose = () => (
   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -288,41 +283,17 @@ function getFooterThemeStyles(theme, colorVariant) {
     return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
-  if (theme === 'mahligai') {
-    const mp = getMahligaiPalette(colorVariant);
+  if (isScenicTheme(theme)) {
+    const sp = getScenicConfig(theme).getPalette(colorVariant);
     return {
-      wrap: `${mp.band} ${mp.bandInk}`,
-      muted: mp.bandMuted,
-      link: `${mp.bandAccent} hover:opacity-80`,
-      divider: mp.line,
-      modal: `${mp.card} ${mp.ink} ${mp.border}`,
-      modalRow: `${mp.isDark ? 'bg-black/20' : 'bg-[#F5EDE0]'} ${mp.border}`,
-      modalMuted: mp.muted,
-      modalLink: `${mp.accent} hover:opacity-80`,
-      icon: mp.accent,
-      btn: mp.btn,
-      btnGhost: `${mp.border} ${mp.ink}`,
-    };
-  }
-
-  if (['serambi', 'nabawi', 'pavilion', 'dewata', 'chateau'].includes(theme)) {
-    const sp =
-      theme === 'serambi'
-        ? getSerambiPalette(colorVariant)
-        : theme === 'nabawi'
-        ? getNabawiPalette(colorVariant)
-        : theme === 'pavilion'
-        ? getPavilionPalette(colorVariant)
-        : theme === 'dewata'
-        ? getDewataPalette(colorVariant)
-        : getChateauPalette(colorVariant);
-    return {
-      wrap: `${sp.band} ${sp.ink}`,
-      muted: sp.muted,
-      link: `${sp.accent} hover:opacity-80`,
+      wrap: `${sp.band} ${sp.bandInk || sp.ink}`,
+      muted: sp.bandMuted || sp.muted,
+      link: `${sp.bandAccent || sp.accent} hover:opacity-80`,
       divider: sp.line,
       modal: `${sp.card} ${sp.ink} ${sp.border}`,
-      modalRow: `${sp.band} ${sp.border}`,
+      modalRow: `${sp.isDark ? 'bg-black/25' : 'bg-black/[0.035]'} ${sp.border}`,
+      modalMuted: sp.muted,
+      modalLink: `${sp.accent} hover:opacity-80`,
       icon: sp.accent,
       btn: sp.btn,
       btnGhost: `${sp.border} ${sp.ink}`,

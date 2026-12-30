@@ -6,9 +6,10 @@ import DemoSwitcher from '@/components/DemoSwitcher';
 import { resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import useSecurity from '@/hooks/useSecurity';
 import { getTierConfig } from '@/lib/tierConfig';
+import { getScenicConfig, isScenicTheme } from '@/components/themes/scenic/themeRegistry';
 
-const MahligaiInvitationView = dynamic(
-  () => import('@/components/themes/mahligai/MahligaiInvitationView'),
+const ScenicInvitationView = dynamic(
+  () => import('@/components/themes/scenic/ScenicInvitationView'),
   { ssr: true }
 );
 
@@ -27,10 +28,10 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
   const [demoTier, setDemoTier] = useState(data?.tier || 'basic');
   const [demoPhotoMode, setDemoPhotoMode] = useState(data?.photo_mode || 'photo');
   const [demoAvatarStyle, setDemoAvatarStyle] = useState(data?.avatar_style || 'islamic');
-  const [mahligaiIntroDone, setMahligaiIntroDone] = useState(false);
-  const [mahligaiInstant, setMahligaiInstant] = useState(false);
+  const [scenicIntroDone, setScenicIntroDone] = useState(false);
+  const [scenicInstant, setScenicInstant] = useState(false);
   const audioRef = useRef(null);
-  const mahligaiTimerRef = useRef(null);
+  const scenicTimerRef = useRef(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -84,34 +85,36 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
     }
     setIsOpened(true);
 
-    if ((data?.theme || 'luxury') === 'mahligai') {
+    const themeId = data?.theme || 'luxury';
+    if (isScenicTheme(themeId)) {
       const reducedMotion =
         typeof window !== 'undefined' &&
         window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reducedMotion) {
-        setMahligaiIntroDone(true);
+        setScenicIntroDone(true);
       } else {
-        if (mahligaiTimerRef.current) clearTimeout(mahligaiTimerRef.current);
-        mahligaiTimerRef.current = setTimeout(() => {
-          setMahligaiIntroDone(true);
-        }, 4900);
+        if (scenicTimerRef.current) clearTimeout(scenicTimerRef.current);
+        const introDuration = getScenicConfig(themeId).introDurationMs;
+        scenicTimerRef.current = setTimeout(() => {
+          setScenicIntroDone(true);
+        }, introDuration);
       }
     }
   };
 
-  const handleSkipMahligaiIntro = () => {
-    if (mahligaiTimerRef.current) {
-      clearTimeout(mahligaiTimerRef.current);
-      mahligaiTimerRef.current = null;
+  const handleSkipScenicIntro = () => {
+    if (scenicTimerRef.current) {
+      clearTimeout(scenicTimerRef.current);
+      scenicTimerRef.current = null;
     }
-    setMahligaiInstant(true);
-    setMahligaiIntroDone(true);
+    setScenicInstant(true);
+    setScenicIntroDone(true);
   };
 
   useEffect(() => {
     return () => {
-      if (mahligaiTimerRef.current) clearTimeout(mahligaiTimerRef.current);
+      if (scenicTimerRef.current) clearTimeout(scenicTimerRef.current);
     };
   }, []);
 
@@ -186,23 +189,24 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
     <>
       {demoControl}
       <audio ref={audioRef} src={data.music_url} loop />
-      {currentTheme === 'mahligai' ? (
-        <MahligaiInvitationView
+      {isScenicTheme(currentTheme) ? (
+        <ScenicInvitationView
+          currentTheme={currentTheme}
           data={data}
           activeData={activeData}
           tamu={tamu}
           imgSampul={imgSampul}
           colorVariant={colorVariant}
           isOpened={isOpened}
-          introDone={mahligaiIntroDone}
-          introInstant={mahligaiInstant}
+          introDone={scenicIntroDone}
+          introInstant={scenicInstant}
           isPlaying={isPlaying}
           timeLeft={timeLeft}
           showLoveStory={showLoveStory}
           showGallery={showGallery}
           showGift={showGift}
           handleOpen={handleOpen}
-          onSkipIntro={handleSkipMahligaiIntro}
+          onSkipIntro={handleSkipScenicIntro}
           toggleAudio={toggleAudio}
         />
       ) : (

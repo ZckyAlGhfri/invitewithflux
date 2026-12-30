@@ -1,81 +1,23 @@
 'use client';
-import { getDewataPalette } from './palette';
+
+export { getDewataPalette } from './palette';
 import {
-  ScenicParallaxCover,
-  ScenicParallaxHero,
+  ScenicStageHero,
   ScenicCoupleSection,
   ScenicLoveStorySection,
   ScenicEventSection,
   ScenicGallerySection,
   ScenicGiftSection,
-  ScenicFloatingNav,
-} from '@/components/themes/ScenicParallaxPrimitives';
+  ScenicFloatingNavSection,
+} from '@/components/themes/scenic';
 
-const SCENIC_SRC = '/assets/images/themes/tirta-dewata.jpg';
-
-export function DewataCover({ data, isOpened, handleOpen, tamu, imgSampul, colorVariant }) {
-  return (
-    <ScenicParallaxCover
-      themeId="dewata"
-      data={data}
-      isOpened={isOpened}
-      handleOpen={handleOpen}
-      tamu={tamu}
-      imgSampul={imgSampul}
-      colorVariant={colorVariant}
-      palette={getDewataPalette(colorVariant)}
-      scenicSrc={SCENIC_SRC}
-      archStyle="dewata"
-      layers={4}
-      tierLabel="TIRTA DEWATA · 4-LAYER DIORAMA"
-    />
-  );
-}
-
-export function DewataHero({ data, imgSampul, colorVariant }) {
-  return (
-    <ScenicParallaxHero
-      themeId="dewata"
-      data={data}
-      imgSampul={imgSampul}
-      colorVariant={colorVariant}
-      palette={getDewataPalette(colorVariant)}
-      scenicSrc={SCENIC_SRC}
-      archStyle="dewata"
-      layers={4}
-      scenicCaption="Tirta Dewata Sanctuary"
-    />
-  );
-}
-
-export function DewataCouple({ data, colorVariant }) {
-  return (
-    <ScenicCoupleSection
-      themeId="dewata"
-      data={data}
-      colorVariant={colorVariant}
-      palette={getDewataPalette(colorVariant)}
-      archStyle="dewata"
-    />
-  );
-}
-
-export function DewataLoveStory({ data, colorVariant }) {
-  return <ScenicLoveStorySection data={data} palette={getDewataPalette(colorVariant)} />;
-}
-
-export function DewataEvent({ data, timeLeft, colorVariant }) {
-  return <ScenicEventSection data={data} timeLeft={timeLeft} palette={getDewataPalette(colorVariant)} />;
-}
-
-export function DewataGallery({ data, colorVariant }) {
-  return <ScenicGallerySection data={data} palette={getDewataPalette(colorVariant)} />;
-}
-
-export function DewataGift({ data, colorVariant }) {
-  return <ScenicGiftSection themeId="dewata" data={data} palette={getDewataPalette(colorVariant)} />;
-}
-
-export function DewataFloatingNav({ isOpened, colorVariant }) {
-  return <ScenicFloatingNav isOpened={isOpened} palette={getDewataPalette(colorVariant)} />;
-}
+export const DewataCover = (props) => <ScenicStageHero themeId="dewata" {...props} />;
+export const DewataHero = (props) => <ScenicStageHero themeId="dewata" isOpened introDone introInstant {...props} />;
+export const DewataCouple = (props) => <ScenicCoupleSection themeId="dewata" {...props} />;
+export const DewataLoveStory = (props) => <ScenicLoveStorySection themeId="dewata" {...props} />;
+export const DewataEvent = (props) => <ScenicEventSection themeId="dewata" {...props} />;
+export const DewataGallery = (props) => <ScenicGallerySection themeId="dewata" {...props} />;
+export const DewataGift = (props) => <ScenicGiftSection themeId="dewata" {...props} />;
+export const DewataFloatingNav = ({ isOpened, colorVariant }) => (
+  <ScenicFloatingNavSection themeId="dewata" visible={isOpened} colorVariant={colorVariant} />
+);

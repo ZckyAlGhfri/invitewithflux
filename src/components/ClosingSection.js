@@ -14,20 +14,14 @@ import { getVelvetPalette } from '@/components/themes/velvet/palette';
 import { getPaperPalette } from '@/components/themes/paper/palette';
 import { getCoastalPalette } from '@/components/themes/coastal/palette';
 import { getDecoPalette } from '@/components/themes/deco/palette';
-import { getSerambiPalette } from '@/components/themes/serambi/palette';
-import { getNabawiPalette } from '@/components/themes/nabawi/palette';
-import { getPavilionPalette } from '@/components/themes/pavilion/palette';
-import { getMahligaiPalette } from '@/components/themes/mahligai/palette';
-import { getDewataPalette } from '@/components/themes/dewata/palette';
-import { getChateauPalette } from '@/components/themes/chateau/palette';
-import { ScenicArchOrnament } from '@/components/themes/ScenicParallaxPrimitives';
+import { getScenicConfig, isScenicTheme } from '@/components/themes/scenic/themeRegistry';
 import {
-  MahligaiCornerFlorals,
-  MahligaiGonjongCrest,
-  MahligaiSectionAtmosphere,
-  MahligaiSongketDivider,
-  MahligaiStageReveal,
-} from '@/components/themes/mahligai/MahligaiPrimitives';
+  ScenicCornerFlorals,
+  ScenicCrest,
+  ScenicDivider,
+  ScenicSectionAtmosphere,
+  ScenicStageReveal,
+} from '@/components/themes/scenic/ScenicPrimitives';
 
 const BOT_CARD = {
   sage: { card: 'bg-[#FCFDFB] border-[#D7E2D1]', label: 'text-[#4F6E52]', body: 'text-[#556B59]', divider: 'bg-[#CEDBC6]', couple: 'text-[#243628]', muted: 'text-[#556B59]' },
@@ -331,86 +325,102 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
     );
   }
 
-  // Mahligai Nusantara Dusk Sky & Grounded Mountain + Rumah Gadang Closing Diorama
-  if (theme === 'mahligai') {
-    const mp = getMahligaiPalette(colorVariant);
+  // Unified Scenic Multi-Layer Closing Diorama (Serambi, Nabawi, Pavilion, Mahligai, Dewata, Chateau)
+  if (isScenicTheme(theme)) {
+    const cfg = getScenicConfig(theme);
+    const sc = cfg.getPalette(colorVariant);
+    const hasDistinctHorizon =
+      Boolean(cfg.heroAssets.horizon) && cfg.heroAssets.horizon !== cfg.heroAssets.focal;
+    const flipBottomY = cfg.floralOrientation === 'top-left' ? '-scale-y-100' : '';
+
     return (
       <>
-        <MahligaiSongketDivider palette={mp} />
+        <ScenicDivider themeId={theme} palette={sc} />
         <section
-          className={`relative w-full overflow-hidden text-center pt-16 sm:pt-24 pb-48 sm:pb-64 px-6 ${mp.ink}`}
-          style={{ background: mp.closingGradient }}
+          className={`relative w-full overflow-hidden text-center pt-16 sm:pt-24 pb-48 sm:pb-64 px-6 ${sc.ink}`}
+          style={{ background: sc.closingGradient }}
         >
-          <MahligaiSectionAtmosphere palette={mp} variant="canvas" />
-          <MahligaiCornerFlorals sway />
+          <ScenicSectionAtmosphere themeId={theme} palette={sc} variant="canvas" />
+          <ScenicCornerFlorals themeId={theme} />
 
           <div className="relative z-10 max-w-xl mx-auto">
-            <MahligaiStageReveal duration={2.2} y={44}>
-              <MahligaiGonjongCrest
-                stroke={mp.isDark ? mp.stroke : '#6D1228'}
-                strokeSoft={mp.strokeLight}
+            <ScenicStageReveal variant="bloom" duration={2.55}>
+              <ScenicCrest
+                themeId={theme}
+                stroke={sc.stroke}
+                strokeSoft={sc.strokeLight}
                 className="w-40 mx-auto mb-3 opacity-90"
               />
-              <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-4 ${mp.accent}`}>
+              <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-4 ${sc.accent}`}>
                 Terima Kasih
               </p>
-              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${mp.muted}`}>
+              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${sc.muted}`}>
                 {message}
               </p>
-              <div className="w-12 h-px mx-auto my-7 opacity-65" style={{ backgroundColor: mp.stroke }} />
-              <p className={`text-[10px] uppercase tracking-[0.26em] mb-2 ${mp.muted}`}>
+              <div className="w-12 h-px mx-auto my-7 opacity-65" style={{ backgroundColor: sc.stroke }} />
+              <p className={`text-[10px] uppercase tracking-[0.26em] mb-2 ${sc.muted}`}>
                 Kami yang berbahagia,
               </p>
-              <p className={`text-3xl sm:text-5xl font-serif italic ${mp.ink}`}>
+              <p className={`text-3xl sm:text-5xl font-serif italic ${sc.ink}`}>
                 {data.nama_wanita} &amp; {data.nama_pria}
               </p>
-            </MahligaiStageReveal>
+            </ScenicStageReveal>
           </div>
 
-          {/* Grounded Mountain Silhouette behind Rumah Gadang dusk finale */}
+          {hasDistinctHorizon && (
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-[4]"
+              style={{
+                maskImage: 'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
+              }}
+              aria-hidden="true"
+            >
+              <img
+                src={cfg.heroAssets.horizon}
+                alt=""
+                decoding="async"
+                className={`w-full h-36 sm:h-48 object-cover object-bottom ${cfg.closingHorizonOpacity}`}
+                style={{ filter: sc.scenicFilter || 'none' }}
+                draggable="false"
+              />
+            </div>
+          )}
+
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[4]"
-            style={{
-              maskImage: 'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
-            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex justify-center px-4"
+            style={
+              cfg.focalMask && cfg.focalMask !== 'none'
+                ? { maskImage: cfg.focalMask, WebkitMaskImage: cfg.focalMask }
+                : undefined
+            }
             aria-hidden="true"
           >
             <img
-              src="/assets/images/themes/mahligai/mountain-horizon.webp"
+              src={cfg.heroAssets.focal}
               alt=""
               decoding="async"
-              className="w-full h-36 sm:h-48 object-cover object-bottom opacity-60"
-              style={{ filter: mp.scenicFilter || 'none' }}
+              className={cfg.closingFocalClass}
+              style={{ filter: sc.scenicFilter || 'none' }}
               draggable="false"
             />
           </div>
 
-          {/* Grounded Rumah Gadang dusk illustration anchored strictly at bottom edge */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex justify-center px-4" aria-hidden="true">
+          <div className={`pointer-events-none absolute -bottom-3 -left-4 z-[6] ${flipBottomY}`} aria-hidden="true">
             <img
-              src="/assets/images/themes/mahligai/rumah-gadang.webp"
-              alt=""
-              decoding="async"
-              className="w-[88%] max-w-[440px] sm:max-w-[540px] h-auto max-h-[210px] sm:max-h-[250px] object-contain object-bottom opacity-90"
-              style={{ filter: mp.scenicFilter || 'none' }}
-              draggable="false"
-            />
-          </div>
-
-          {/* Bottom corner florals framing the Rumah Gadang base */}
-          <div className="pointer-events-none absolute -bottom-3 -left-4 z-[6]" aria-hidden="true">
-            <img
-              src="/assets/images/themes/mahligai/floral-corner.webp"
+              src={cfg.heroAssets.floral}
               alt=""
               decoding="async"
               className="w-24 sm:w-32 h-auto opacity-85"
               draggable="false"
             />
           </div>
-          <div className="pointer-events-none absolute -bottom-3 -right-4 z-[6] -scale-x-100" aria-hidden="true">
+          <div
+            className={`pointer-events-none absolute -bottom-3 -right-4 z-[6] -scale-x-100 ${flipBottomY}`}
+            aria-hidden="true"
+          >
             <img
-              src="/assets/images/themes/mahligai/floral-corner.webp"
+              src={cfg.heroAssets.floral}
               alt=""
               decoding="async"
               className="w-24 sm:w-32 h-auto opacity-85"
@@ -419,42 +429,6 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
           </div>
         </section>
       </>
-    );
-  }
-
-  // Other 5 Scenic Parallax Themes
-  if (['serambi', 'nabawi', 'pavilion', 'dewata', 'chateau'].includes(theme)) {
-    const sc =
-      theme === 'serambi'
-        ? getSerambiPalette(colorVariant)
-        : theme === 'nabawi'
-        ? getNabawiPalette(colorVariant)
-        : theme === 'pavilion'
-        ? getPavilionPalette(colorVariant)
-        : theme === 'dewata'
-        ? getDewataPalette(colorVariant)
-        : getChateauPalette(colorVariant);
-    return (
-      <section className={`relative w-full ${sc.band} border-t ${sc.border} py-16 sm:py-22 px-4 sm:px-6 text-center`}>
-        <div className={`max-w-xl mx-auto ${sc.card} border ${sc.border} rounded-t-[5rem] rounded-b-3xl px-7 sm:px-10 pt-8 pb-12 shadow-md`}>
-          <Reveal direction="up">
-            <ScenicArchOrnament archStyle={theme} stroke={sc.stroke} strokeSoft={sc.strokeLight} className="w-44 mx-auto mb-3 opacity-80" />
-            <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-4 ${sc.accent}`}>
-              Terima Kasih
-            </p>
-            <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${sc.muted}`}>
-              {message}
-            </p>
-            <div className="w-10 h-px mx-auto my-7 opacity-60" style={{ backgroundColor: sc.stroke }} />
-            <p className={`text-[10px] uppercase tracking-[0.26em] mb-1.5 ${sc.muted}`}>
-              Kami yang berbahagia,
-            </p>
-            <p className={`text-3xl sm:text-4xl font-serif italic ${sc.ink}`}>
-              {data.nama_wanita} &amp; {data.nama_pria}
-            </p>
-          </Reveal>
-        </div>
-      </section>
     );
   }
 
