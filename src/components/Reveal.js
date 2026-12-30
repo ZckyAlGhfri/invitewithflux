@@ -10,15 +10,15 @@ export default function Reveal({ children, direction = 'up', delay = 0, classNam
 
   const variants = {
     hidden: {
-      opacity: 0,
-      y: direction === 'up' ? 20 : direction === 'down' ? -20 : 0,
-      x: direction === 'left' ? 24 : direction === 'right' ? -24 : 0,
+      opacity: 0.08,
+      y: direction === 'up' ? 16 : direction === 'down' ? -16 : 0,
+      x: direction === 'left' ? 18 : direction === 'right' ? -18 : 0,
     },
     visible: {
       opacity: 1,
       y: 0,
       x: 0,
-      transition: { duration: 0.65, delay: Math.min(delay, 0.45), ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.52, delay: Math.min(delay, 0.2), ease: [0.22, 1, 0.36, 1] },
     },
   };
 
@@ -26,7 +26,7 @@ export default function Reveal({ children, direction = 'up', delay = 0, classNam
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px 60px 0px' }}
       variants={variants}
       className={className}
     >

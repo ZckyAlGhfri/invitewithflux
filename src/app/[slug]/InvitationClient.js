@@ -770,9 +770,7 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
           {showLoveStory && <MahligaiLoveStory data={activeData} colorVariant={colorVariant} />}
           {showGallery && <MahligaiGallery data={activeData} colorVariant={colorVariant} />}
           {showGift && <MahligaiGift data={activeData} colorVariant={colorVariant} />}
-          <Reveal direction="up">
-            <Guestbook invitationId={data.id} theme="mahligai" colorVariant={colorVariant} />
-          </Reveal>
+          <Guestbook invitationId={data.id} theme="mahligai" colorVariant={colorVariant} />
           <ClosingSection data={activeData} theme="mahligai" colorVariant={colorVariant} />
           <InvitationFooter data={activeData} theme="mahligai" colorVariant={colorVariant} />
         </div>

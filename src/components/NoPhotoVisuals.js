@@ -466,6 +466,7 @@ export function CoupleAvatarVisual({
       <img
         src={src}
         alt={isWoman ? 'Ilustrasi Cat Air Mempelai Wanita' : 'Ilustrasi Cat Air Mempelai Pria'}
+        loading="eager"
         decoding="async"
         referrerPolicy="no-referrer"
         draggable="false"

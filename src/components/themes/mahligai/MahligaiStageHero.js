@@ -1,9 +1,9 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { getGreetingPreset } from '@/lib/tierConfig';
-import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
+import { NoPhotoCoverVisual, isCoverNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import { getMahligaiPalette } from './palette';
 import {
   MahligaiArchCard,
@@ -39,6 +39,7 @@ export function MahligaiHeroStage({
   colorVariant,
 }) {
   const heroRef = useRef(null);
+  const predecodedRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
   const p = getMahligaiPalette(colorVariant);
 
@@ -51,6 +52,58 @@ export function MahligaiHeroStage({
   const mtScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
   const rgScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '3%']);
   const headerScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+
+  // Silently warm up & GPU-decode all Mahligai WebP assets + couple/gallery media while door/intro displays
+  useEffect(() => {
+    if (typeof window === 'undefined' || !data || predecodedRef.current) return;
+    const warmUp = () => {
+      predecodedRef.current = true;
+      const policy = resolvePhotoPolicy(data);
+      const avatarStyle =
+        policy.avatarStyle === 'adat' || policy.avatarStyle === 'universal'
+          ? policy.avatarStyle
+          : 'islamic';
+
+      const urls = [
+        '/assets/images/themes/mahligai/mountain.webp',
+        '/assets/images/themes/mahligai/rumah-gadang.webp',
+        '/assets/images/themes/mahligai/floral-corner.webp',
+        '/assets/images/themes/mahligai/sky-soft.webp',
+        '/assets/images/themes/mahligai/mountain-horizon.webp',
+        `/assets/avatars/${avatarStyle}-bride.webp`,
+        `/assets/avatars/${avatarStyle}-groom.webp`,
+      ];
+
+      if (policy.couple === 'photo') {
+        if (data.foto_wanita) urls.push(data.foto_wanita);
+        if (data.foto_pria) urls.push(data.foto_pria);
+      }
+
+      if (policy.gallery !== 'hide' && Array.isArray(data.galleries)) {
+        data.galleries.slice(0, 12).forEach((item) => {
+          if (item?.image_url) urls.push(item.image_url);
+        });
+      }
+
+      urls.forEach((url) => {
+        if (!url) return;
+        const img = new window.Image();
+        img.decoding = 'async';
+        img.src = url;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    };
+
+    if (isOpened) {
+      warmUp();
+      return undefined;
+    }
+
+    const timer = setTimeout(warmUp, 450);
+    return () => clearTimeout(timer);
+  }, [data, isOpened]);
 
   if (!data) return null;
   const preset = getGreetingPreset(data.salam_pembuka);
@@ -159,7 +212,7 @@ export function MahligaiHeroStage({
               opacity: isOpened ? 1 : 0,
               transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 26%, 0)',
               transition: mountainTransition,
-              willChange: 'transform, opacity',
+              willChange: introDone ? 'auto' : 'transform, opacity',
               maskImage: 'linear-gradient(to bottom, #000 0%, #000 66%, rgba(0,0,0,0.4) 86%, transparent 100%)',
               WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 66%, rgba(0,0,0,0.4) 86%, transparent 100%)',
             }}
@@ -185,7 +238,7 @@ export function MahligaiHeroStage({
             style={{
               transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 48%, 0)',
               transition: houseTransition,
-              willChange: 'transform',
+              willChange: introDone ? 'auto' : 'transform',
             }}
           >
             <img
@@ -205,7 +258,7 @@ export function MahligaiHeroStage({
           style={{
             transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(-115%, 0, 0)',
             transition: floralTransition,
-            willChange: 'transform',
+            willChange: introDone ? 'auto' : 'transform',
           }}
         >
           <img
@@ -221,7 +274,7 @@ export function MahligaiHeroStage({
             style={{
               transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(-115%, 0, 0)',
               transition: floralTransition,
-              willChange: 'transform',
+              willChange: introDone ? 'auto' : 'transform',
             }}
           >
             <img
@@ -339,7 +392,7 @@ export function MahligaiHeroStage({
               transform: isOpened ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, 0, 0)',
               opacity: isOpened ? 0 : 1,
               transition: doorTransition,
-              willChange: 'transform, opacity',
+              willChange: introDone ? 'auto' : 'transform, opacity',
             }}
           >
             <img
@@ -358,7 +411,7 @@ export function MahligaiHeroStage({
               transform: isOpened ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 0, 0)',
               opacity: isOpened ? 0 : 1,
               transition: doorTransition,
-              willChange: 'transform, opacity',
+              willChange: introDone ? 'auto' : 'transform, opacity',
             }}
           >
             <img
@@ -458,7 +511,7 @@ export function MahligaiHeroStage({
       {data.quotes && (
         <>
           <MahligaiSongketDivider palette={p} />
-          <section className={`relative w-full py-20 sm:py-26 overflow-hidden ${p.canvas}`}>
+          <section className={`relative w-full py-14 sm:py-22 overflow-hidden ${p.canvas}`}>
             <MahligaiSectionAtmosphere palette={p} variant="canvas" withMountain />
             <MahligaiCornerFlorals showBottom />
             <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-14 text-center">

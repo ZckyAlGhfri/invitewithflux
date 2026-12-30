@@ -342,7 +342,7 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
           style={{ background: mp.closingGradient }}
         >
           <MahligaiSectionAtmosphere palette={mp} variant="canvas" />
-          <MahligaiCornerFlorals />
+          <MahligaiCornerFlorals sway />
 
           <div className="relative z-10 max-w-xl mx-auto">
             <MahligaiStageReveal>
@@ -377,9 +377,8 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
             aria-hidden="true"
           >
             <img
-              src="/assets/images/themes/mahligai/mountain.webp"
+              src="/assets/images/themes/mahligai/mountain-horizon.webp"
               alt=""
-              loading="lazy"
               decoding="async"
               className="w-full h-36 sm:h-48 object-cover object-bottom opacity-60"
               style={{ filter: mp.scenicFilter || 'none' }}
@@ -392,7 +391,6 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
             <img
               src="/assets/images/themes/mahligai/rumah-gadang.webp"
               alt=""
-              loading="lazy"
               decoding="async"
               className="w-[88%] max-w-[440px] sm:max-w-[540px] h-auto max-h-[210px] sm:max-h-[250px] object-contain object-bottom opacity-90"
               style={{ filter: mp.scenicFilter || 'none' }}
@@ -405,7 +403,6 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
             <img
               src="/assets/images/themes/mahligai/floral-corner.webp"
               alt=""
-              loading="lazy"
               decoding="async"
               className="w-24 sm:w-32 h-auto opacity-85"
               draggable="false"
@@ -415,7 +412,6 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
             <img
               src="/assets/images/themes/mahligai/floral-corner.webp"
               alt=""
-              loading="lazy"
               decoding="async"
               className="w-24 sm:w-32 h-auto opacity-85"
               draggable="false"

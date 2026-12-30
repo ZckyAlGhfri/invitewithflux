@@ -155,7 +155,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       }
     : theme === 'mahligai'
     ? {
-        section: `relative overflow-hidden px-5 sm:px-14 py-20 sm:py-26 ${c.canvas}`,
+        section: `relative overflow-hidden px-5 sm:px-14 py-14 sm:py-24 ${c.canvas}`,
         wrap: 'relative z-10 max-w-3xl mx-auto',
         title: `text-3xl sm:text-5xl font-serif ${c.ink} mb-2`,
         sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
@@ -407,16 +407,23 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
 
   const content = (
     <>
-      <div className="text-center mb-10">
-        {theme === 'mahligai' && (
-          <MahligaiGonjongCrest stroke={c.stroke} strokeSoft={c.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
-        )}
-        <h2 className={current.title}>Ucapan &amp; Doa</h2>
-        <p className={current.sub}>Berikan doa restu Anda untuk kedua mempelai</p>
-      </div>
-
       {theme === 'mahligai' ? (
         <MahligaiStageReveal>
+          <div className="text-center mb-10">
+            <MahligaiGonjongCrest stroke={c.stroke} strokeSoft={c.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+            <h2 className={current.title}>Ucapan &amp; Doa</h2>
+            <p className={current.sub}>Berikan doa restu Anda untuk kedua mempelai</p>
+          </div>
+        </MahligaiStageReveal>
+      ) : (
+        <div className="text-center mb-10">
+          <h2 className={current.title}>Ucapan &amp; Doa</h2>
+          <p className={current.sub}>Berikan doa restu Anda untuk kedua mempelai</p>
+        </div>
+      )}
+
+      {theme === 'mahligai' ? (
+        <MahligaiStageReveal delay={0.05}>
           <MahligaiArchCard palette={c} className="mb-10" innerClassName="pt-12 sm:pt-14">
             {formBlock}
           </MahligaiArchCard>

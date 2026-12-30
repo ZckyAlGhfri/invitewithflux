@@ -103,8 +103,8 @@ export function MahligaiSongketDivider({ palette }) {
 /**
  * Multi-layer textured background atmosphere for sections below hero:
  * - Woven Songket subtle diamond damask texture
- * - Faint atmospheric sky watercolor glow
- * - Optional faint misty Sumatran mountain silhouette along the lower horizon
+ * - Lightweight pre-decoded atmospheric sky wash (zero mix-blend GPU cost)
+ * - Lightweight Sumatran mountain horizon silhouette
  * - Outer vertical gold framing rules on wider screens
  */
 export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMountain = false }) {
@@ -123,13 +123,12 @@ export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMou
         }}
       />
 
-      {/* 2. Faint Watercolor Sky & Warm Halo Depth */}
+      {/* 2. Lightweight Watercolor Sky & Warm Halo Depth (no expensive mix-blend repaint) */}
       <img
-        src="/assets/images/themes/mahligai/sky.webp"
+        src="/assets/images/themes/mahligai/sky-soft.webp"
         alt=""
-        loading="lazy"
         decoding="async"
-        className={`w-full h-full object-cover ${isLightCream ? 'opacity-20 mix-blend-multiply' : 'opacity-[0.07] mix-blend-screen'}`}
+        className={`w-full h-full object-cover ${isLightCream ? 'opacity-[0.14]' : 'opacity-[0.06]'}`}
         draggable="false"
       />
       <div
@@ -149,9 +148,8 @@ export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMou
           }}
         >
           <img
-            src="/assets/images/themes/mahligai/mountain.webp"
+            src="/assets/images/themes/mahligai/mountain-horizon.webp"
             alt=""
-            loading="lazy"
             decoding="async"
             className="w-full h-full object-cover object-bottom opacity-[0.14]"
             draggable="false"
@@ -173,19 +171,20 @@ export function MahligaiSectionAtmosphere({ palette, variant = 'canvas', withMou
 }
 
 /**
- * Diorama-Style Corner & Side Florals that glide inward smoothly when section enters viewport
+ * Diorama-Style Corner & Side Florals that glide inward early when approaching viewport
+ * Avoids running dozens of offscreen infinite sway loops across long scroll pages.
  */
-export function MahligaiCornerFlorals({ showBottom = false, className = '' }) {
+export function MahligaiCornerFlorals({ showBottom = false, sway = false, className = '' }) {
   const prefersReducedMotion = useReducedMotion();
+  const swayClass = sway && !prefersReducedMotion ? 'animate-mahligai-sway-left' : '';
 
   const innerLeft = (
     <div className="absolute -top-2 -left-3">
       <img
         src="/assets/images/themes/mahligai/floral-corner.webp"
         alt=""
-        loading="lazy"
         decoding="async"
-        className="animate-mahligai-sway-left w-24 sm:w-32 md:w-36 h-auto opacity-85 select-none"
+        className={`${swayClass} w-24 sm:w-32 md:w-36 h-auto opacity-85 select-none`}
         draggable="false"
       />
     </div>
@@ -196,9 +195,8 @@ export function MahligaiCornerFlorals({ showBottom = false, className = '' }) {
       <img
         src="/assets/images/themes/mahligai/floral-corner.webp"
         alt=""
-        loading="lazy"
         decoding="async"
-        className="animate-mahligai-sway-left w-24 sm:w-32 md:w-36 h-auto opacity-85 select-none"
+        className={`${swayClass} w-24 sm:w-32 md:w-36 h-auto opacity-85 select-none`}
         draggable="false"
       />
     </div>
@@ -214,19 +212,19 @@ export function MahligaiCornerFlorals({ showBottom = false, className = '' }) {
       ) : (
         <>
           <motion.div
-            initial={{ opacity: 0, x: -28 }}
+            initial={{ opacity: 0.45, x: -16 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-x-0 top-0 h-52"
           >
             {innerLeft}
           </motion.div>
           <motion.div
-            initial={{ opacity: 0, x: 28 }}
+            initial={{ opacity: 0.45, x: 16 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-x-0 top-0 h-52"
           >
             {innerRight}
@@ -237,32 +235,30 @@ export function MahligaiCornerFlorals({ showBottom = false, className = '' }) {
       {showBottom && (
         <>
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, x: -24 }}
+            initial={prefersReducedMotion ? false : { opacity: 0.4, x: -14 }}
             whileInView={{ opacity: 0.78, x: 0 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="hidden sm:block absolute -bottom-3 -left-4"
           >
             <img
               src="/assets/images/themes/mahligai/floral-corner.webp"
               alt=""
-              loading="lazy"
               decoding="async"
               className="w-24 md:w-32 h-auto select-none"
               draggable="false"
             />
           </motion.div>
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, x: 24 }}
+            initial={prefersReducedMotion ? false : { opacity: 0.4, x: 14 }}
             whileInView={{ opacity: 0.78, x: 0 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="hidden sm:block absolute -bottom-3 -right-4 -scale-x-100"
           >
             <img
               src="/assets/images/themes/mahligai/floral-corner.webp"
               alt=""
-              loading="lazy"
               decoding="async"
               className="w-24 md:w-32 h-auto select-none"
               draggable="false"
@@ -275,7 +271,7 @@ export function MahligaiCornerFlorals({ showBottom = false, className = '' }) {
 }
 
 /**
- * Diorama Layered Reveal — scale + glide rise matching the hero diorama physics
+ * Diorama Layered Reveal — triggers smoothly as card nears viewport (zero blank voids on tall sections)
  */
 export function MahligaiStageReveal({ children, delay = 0, className = '' }) {
   const prefersReducedMotion = useReducedMotion();
@@ -283,10 +279,10 @@ export function MahligaiStageReveal({ children, delay = 0, className = '' }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 34, scale: 0.96 }}
+      initial={{ opacity: 0.08, y: 20, scale: 0.975 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px 70px 0px' }}
+      transition={{ duration: 0.58, delay: Math.min(delay, 0.14), ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
