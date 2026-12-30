@@ -14,13 +14,14 @@ import { getVelvetPalette } from '@/components/themes/velvet/palette';
 import { getPaperPalette } from '@/components/themes/paper/palette';
 import { getCoastalPalette } from '@/components/themes/coastal/palette';
 import { getDecoPalette } from '@/components/themes/deco/palette';
-import { getScenicConfig, isScenicTheme } from '@/components/themes/scenic/themeRegistry';
+import { getScenicConfig, isScenicTheme, resolveScenicHeroAssets } from '@/components/themes/scenic/themeRegistry';
 import {
   ScenicCornerFlorals,
   ScenicCrest,
   ScenicDivider,
   ScenicSectionAtmosphere,
   ScenicStageReveal,
+  ScenicTextReveal,
 } from '@/components/themes/scenic/ScenicPrimitives';
 
 const BOT_CARD = {
@@ -329,8 +330,9 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
   if (isScenicTheme(theme)) {
     const cfg = getScenicConfig(theme);
     const sc = cfg.getPalette(colorVariant);
+    const resolvedAssets = resolveScenicHeroAssets(theme, sc);
     const hasDistinctHorizon =
-      Boolean(cfg.heroAssets.horizon) && cfg.heroAssets.horizon !== cfg.heroAssets.focal;
+      Boolean(resolvedAssets.horizon) && resolvedAssets.horizon !== resolvedAssets.focal;
     const flipBottomY = cfg.floralOrientation === 'top-left' ? '-scale-y-100' : '';
 
     return (
@@ -344,13 +346,15 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
           <ScenicCornerFlorals themeId={theme} />
 
           <div className="relative z-10 max-w-xl mx-auto">
-            <ScenicStageReveal variant="bloom" duration={2.55}>
+            <ScenicStageReveal variant="bloom" duration={2.25}>
               <ScenicCrest
                 themeId={theme}
                 stroke={sc.stroke}
                 strokeSoft={sc.strokeLight}
                 className="w-40 mx-auto mb-3 opacity-90"
               />
+            </ScenicStageReveal>
+            <ScenicTextReveal duration={0.68}>
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-4 ${sc.accent}`}>
                 Terima Kasih
               </p>
@@ -364,24 +368,17 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
               <p className={`text-3xl sm:text-5xl font-serif italic ${sc.ink}`}>
                 {data.nama_wanita} &amp; {data.nama_pria}
               </p>
-            </ScenicStageReveal>
+            </ScenicTextReveal>
           </div>
 
           {hasDistinctHorizon && (
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-[4]"
-              style={{
-                maskImage: 'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%)',
-              }}
-              aria-hidden="true"
-            >
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[4]" aria-hidden="true">
               <img
-                src={cfg.heroAssets.horizon}
+                src={resolvedAssets.horizon}
                 alt=""
+                loading="lazy"
                 decoding="async"
                 className={`w-full h-36 sm:h-48 object-cover object-bottom ${cfg.closingHorizonOpacity}`}
-                style={{ filter: sc.scenicFilter || 'none' }}
                 draggable="false"
               />
             </div>
@@ -389,27 +386,23 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
 
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex justify-center px-4"
-            style={
-              cfg.focalMask && cfg.focalMask !== 'none'
-                ? { maskImage: cfg.focalMask, WebkitMaskImage: cfg.focalMask }
-                : undefined
-            }
             aria-hidden="true"
           >
             <img
-              src={cfg.heroAssets.focal}
+              src={resolvedAssets.focal}
               alt=""
+              loading="lazy"
               decoding="async"
               className={cfg.closingFocalClass}
-              style={{ filter: sc.scenicFilter || 'none' }}
               draggable="false"
             />
           </div>
 
           <div className={`pointer-events-none absolute -bottom-3 -left-4 z-[6] ${flipBottomY}`} aria-hidden="true">
             <img
-              src={cfg.heroAssets.floral}
+              src={resolvedAssets.floral}
               alt=""
+              loading="lazy"
               decoding="async"
               className="w-24 sm:w-32 h-auto opacity-85"
               draggable="false"
@@ -420,8 +413,9 @@ export default function ClosingSection({ data, theme = 'luxury', colorVariant = 
             aria-hidden="true"
           >
             <img
-              src={cfg.heroAssets.floral}
+              src={resolvedAssets.floral}
               alt=""
+              loading="lazy"
               decoding="async"
               className="w-24 sm:w-32 h-auto opacity-85"
               draggable="false"

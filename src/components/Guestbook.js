@@ -16,6 +16,7 @@ import {
   ScenicDivider,
   ScenicSectionAtmosphere,
   ScenicStageReveal,
+  ScenicTextReveal,
 } from '@/components/themes/scenic/ScenicPrimitives';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
@@ -382,13 +383,15 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
   const content = (
     <>
       {scenicCfg ? (
-        <ScenicStageReveal variant="drop">
-          <div className="text-center mb-10">
+        <div className="text-center mb-10">
+          <ScenicStageReveal variant="drop" duration={2.15}>
             <ScenicCrest themeId={theme} stroke={c.stroke} strokeSoft={c.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+          </ScenicStageReveal>
+          <ScenicTextReveal duration={0.68}>
             <h2 className={current.title}>Ucapan &amp; Doa</h2>
             <p className={current.sub}>Berikan doa restu Anda untuk kedua mempelai</p>
-          </div>
-        </ScenicStageReveal>
+          </ScenicTextReveal>
+        </div>
       ) : (
         <div className="text-center mb-10">
           <h2 className={current.title}>Ucapan &amp; Doa</h2>
@@ -397,11 +400,18 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       )}
 
       {scenicCfg ? (
-        <ScenicStageReveal variant="rise" delay={0.14}>
-          <ScenicArchCard themeId={theme} palette={c} className="mb-10" innerClassName="pt-12 sm:pt-14">
+        <ScenicArchCard
+          themeId={theme}
+          palette={c}
+          frameVariant="rise"
+          frameDuration={2.3}
+          className="mb-10"
+          innerClassName="pt-12 sm:pt-14"
+        >
+          <ScenicTextReveal duration={0.68}>
             {formBlock}
-          </ScenicArchCard>
-        </ScenicStageReveal>
+          </ScenicTextReveal>
+        </ScenicArchCard>
       ) : (
         <div className={current.container}>{formBlock}</div>
       )}

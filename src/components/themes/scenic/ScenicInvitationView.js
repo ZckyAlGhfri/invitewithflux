@@ -4,7 +4,7 @@ import Guestbook from '@/components/Guestbook';
 import ClosingSection from '@/components/ClosingSection';
 import InvitationFooter from '@/components/InvitationFooter';
 import { getScenicConfig } from './themeRegistry';
-import { ScenicPetals } from './ScenicPrimitives';
+import { ScenicPetals, useDocumentVisible } from './ScenicPrimitives';
 import { ScenicStageHero } from './ScenicStageHero';
 import {
   ScenicCoupleSection,
@@ -36,16 +36,18 @@ export default function ScenicInvitationView({
 }) {
   const cfg = getScenicConfig(currentTheme);
   const p = cfg.getPalette(colorVariant);
+  const isDocVisible = useDocumentVisible();
 
   return (
     <div className={`${p.canvas} ${p.ink} min-h-screen font-sans overflow-x-hidden relative`}>
-      {/* Audio toggle appears seamlessly after intro settles (zero backdrop-blur for low-spec phone speed) */}
+      {/* Audio toggle appears seamlessly after intro settles (zero backdrop-blur, auto-paused when tab hidden) */}
       <button
         type="button"
         onClick={toggleAudio}
         className={`fixed top-4 right-4 z-[90] w-11 h-11 ${p.card} ${p.borderStrong} border rounded-full flex items-center justify-center shadow-lg transition-opacity duration-300 ${
           isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
         } ${isOpened && introDone ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        style={{ animationPlayState: isPlaying && isDocVisible ? 'running' : 'paused' }}
         aria-label="Toggle Musik"
       >
         <span className={`text-[11px] font-bold ${p.accent}`}>{isPlaying ? 'II' : '▶'}</span>

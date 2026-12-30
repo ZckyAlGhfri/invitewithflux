@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { getGreetingPreset, getTierConfig } from '@/lib/tierConfig';
 import {
@@ -20,6 +20,7 @@ import {
   ScenicDivider,
   ScenicSectionAtmosphere,
   ScenicStageReveal,
+  ScenicTextReveal,
 } from './ScenicPrimitives';
 
 function isValidMapUrl(raw) {
@@ -28,11 +29,70 @@ function isValidMapUrl(raw) {
 }
 
 /**
+ * Gallery photo wrapper that defers image network fetch until within 420px of the viewport.
+ */
+function LazyGalleryPhoto({ item, idx, isLead, shutterVariant, palette }) {
+  const hostRef = useRef(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    if (shouldLoad) return undefined;
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldLoad(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '420px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  return (
+    <ScenicStageReveal
+      variant={shutterVariant}
+      delay={Math.min(idx * 0.06, 0.2)}
+      duration={2.25}
+      className={isLead ? 'col-span-2 sm:col-span-1' : ''}
+    >
+      <div
+        ref={hostRef}
+        className={`${
+          isLead ? 'aspect-[16/10] sm:aspect-[4/5]' : 'aspect-[4/5]'
+        } w-full rounded-t-[4.5rem] rounded-b-xl border-2 p-1 ${palette.borderStrong} ${palette.card} shadow-md`}
+      >
+        <div className="w-full h-full rounded-t-[4rem] rounded-b-lg overflow-hidden bg-black/15">
+          {shouldLoad ? (
+            <img
+              src={item.image_url}
+              alt={`Galeri ${idx + 1}`}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+              draggable="false"
+            />
+          ) : (
+            <div className="w-full h-full opacity-35" aria-hidden="true" />
+          )}
+        </div>
+      </div>
+    </ScenicStageReveal>
+  );
+}
+
+/**
  * Shared Scenic Couple Section:
- * - Header descends gracefully (`drop`)
- * - Bride glides inward from left wing (`left`, 2.5s)
- * - Center `&` blooms softly (`bloom`, 2.65s)
- * - Groom glides inward from right wing (`right`, 2.5s)
+ * - Crest & portrait arches animate over 2.15s–2.35s
+ * - All couple names, parent names, and greeting copy complete within <= 0.8s
  */
 export function ScenicCoupleSection({ themeId = 'mahligai', data, colorVariant }) {
   if (!data) return null;
@@ -58,46 +118,50 @@ export function ScenicCoupleSection({ themeId = 'mahligai', data, colorVariant }
     rawFoto: data.foto_pria || '',
   };
 
-  const renderPerson = (person, gender) => {
+  const renderPerson = (person, gender, frameVariant, delay) => {
     const showAvatar = noPhoto || !person.rawFoto;
     return (
       <div className="text-center flex flex-col items-center">
-        <div
-          className={`w-48 h-60 sm:w-56 sm:h-72 p-1.5 rounded-t-full rounded-b-[4rem] border-2 mb-6 shadow-xl ${p.borderStrong} ${p.bandCard}`}
-        >
-          <div className={`w-full h-full rounded-t-full rounded-b-[3.6rem] overflow-hidden border ${p.bandBorder}`}>
-            {showAvatar ? (
-              <CoupleAvatarVisual
-                gender={gender}
-                avatarStyle={avatarStyle}
-                coupleMode={photoPolicy.couple}
-                personName={person.namaPanggilan}
-                theme={themeId}
-                colorVariant={colorVariant}
-              />
-            ) : (
-              <img
-                src={person.rawFoto}
-                alt={person.namaPanggilan}
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-                draggable="false"
-              />
-            )}
+        <ScenicStageReveal variant={frameVariant} delay={delay} duration={2.3}>
+          <div
+            className={`w-48 h-60 sm:w-56 sm:h-72 p-1.5 rounded-t-full rounded-b-[4rem] border-2 mb-6 shadow-xl ${p.borderStrong} ${p.bandCard}`}
+          >
+            <div className={`w-full h-full rounded-t-full rounded-b-[3.6rem] overflow-hidden border ${p.bandBorder}`}>
+              {showAvatar ? (
+                <CoupleAvatarVisual
+                  gender={gender}
+                  avatarStyle={avatarStyle}
+                  coupleMode={photoPolicy.couple}
+                  personName={person.namaPanggilan}
+                  theme={themeId}
+                  colorVariant={colorVariant}
+                />
+              ) : (
+                <img
+                  src={person.rawFoto}
+                  alt={person.namaPanggilan}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                  draggable="false"
+                />
+              )}
+            </div>
           </div>
-        </div>
+        </ScenicStageReveal>
 
-        <p className={`text-[10px] font-bold uppercase tracking-[0.34em] mb-1.5 ${p.bandAccent}`}>
-          {gender === 'wanita' ? 'Mempelai Wanita' : 'Mempelai Pria'}
-        </p>
-        <h3 className={`text-3xl sm:text-4xl font-serif mb-1 ${p.bandInk}`}>{person.namaPanggilan}</h3>
-        <p className={`text-xs sm:text-sm font-medium mb-3 ${p.bandInk} opacity-90`}>{person.namaLengkap}</p>
-        <div className="w-10 h-px mx-auto mb-3 opacity-65" style={{ backgroundColor: p.stroke }} />
-        <p className={`text-xs sm:text-sm leading-relaxed max-w-xs ${p.bandMuted}`}>
-          {gender === 'wanita' ? 'Putri dari' : 'Putra dari'} Bapak {person.ayah} &amp; Ibu {person.ibu}
-        </p>
+        <ScenicTextReveal duration={0.68} delay={0.04}>
+          <p className={`text-[10px] font-bold uppercase tracking-[0.34em] mb-1.5 ${p.bandAccent}`}>
+            {gender === 'wanita' ? 'Mempelai Wanita' : 'Mempelai Pria'}
+          </p>
+          <h3 className={`text-3xl sm:text-4xl font-serif mb-1 ${p.bandInk}`}>{person.namaPanggilan}</h3>
+          <p className={`text-xs sm:text-sm font-medium mb-3 ${p.bandInk} opacity-90`}>{person.namaLengkap}</p>
+          <div className="w-10 h-px mx-auto mb-3 opacity-65" style={{ backgroundColor: p.stroke }} />
+          <p className={`text-xs sm:text-sm leading-relaxed max-w-xs ${p.bandMuted}`}>
+            {gender === 'wanita' ? 'Putri dari' : 'Putra dari'} Bapak {person.ayah} &amp; Ibu {person.ibu}
+          </p>
+        </ScenicTextReveal>
       </div>
     );
   };
@@ -109,29 +173,27 @@ export function ScenicCoupleSection({ themeId = 'mahligai', data, colorVariant }
         <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="band" withHorizon />
         <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-14 text-center">
-          <ScenicStageReveal variant="drop" duration={2.35}>
+          <ScenicStageReveal variant="drop" duration={2.15}>
             <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-40 mx-auto mb-3 opacity-90" />
+          </ScenicStageReveal>
+          <ScenicTextReveal duration={0.68}>
             <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.bandAccent}`}>Mempelai</p>
             <h2 className={`text-3xl sm:text-5xl font-serif mb-4 ${p.bandInk}`}>{preset.greeting}</h2>
             <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-10 sm:mb-14 ${p.bandMuted}`}>
               Dengan memohon rahmat dan ridho-Nya, kami bermaksud menyelenggarakan pernikahan putra-putri kami:
             </p>
-          </ScenicStageReveal>
+          </ScenicTextReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-12 md:gap-8">
-            <ScenicStageReveal variant="left" delay={0.08} duration={2.55}>
-              {renderPerson(wanita, 'wanita')}
-            </ScenicStageReveal>
-            <ScenicStageReveal variant="bloom" delay={0.18} duration={2.65} className="md:pt-24">
+            {renderPerson(wanita, 'wanita', 'left', 0.06)}
+            <ScenicStageReveal variant="bloom" delay={0.12} duration={2.35} className="md:pt-24">
               <div className="flex flex-col items-center gap-2">
                 <span className="w-px h-8 hidden md:block opacity-50" style={{ backgroundColor: p.stroke }} />
                 <span className={`block text-5xl font-serif italic ${p.bandAccent}`}>&amp;</span>
                 <span className="w-px h-8 hidden md:block opacity-50" style={{ backgroundColor: p.stroke }} />
               </div>
             </ScenicStageReveal>
-            <ScenicStageReveal variant="right" delay={0.14} duration={2.55}>
-              {renderPerson(pria, 'pria')}
-            </ScenicStageReveal>
+            {renderPerson(pria, 'pria', 'right', 0.12)}
           </div>
         </div>
       </section>
@@ -141,10 +203,8 @@ export function ScenicCoupleSection({ themeId = 'mahligai', data, colorVariant }
 
 /**
  * Shared Scenic Event & Countdown Section:
- * - Header descends (`drop`)
- * - Staggered `bloom` cascade on countdown arches
- * - Akad card glides inward from `left`, Resepsi card converges from `right`
- * - Adab & Etiket rises gently from lower ground (`rise`)
+ * - Architectural crests, countdown arches, and card frames glide over 2.15s–2.35s
+ * - Event titles, dates, venues, rules, and map/calendar CTA buttons finish in <= 0.8s
  */
 export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, colorVariant }) {
   if (!data) return null;
@@ -203,15 +263,17 @@ export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, color
         <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="canvas" withHorizon />
         <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-14">
-          <ScenicStageReveal variant="drop" duration={2.35}>
-            <div className="text-center mb-10">
+          <div className="text-center mb-10">
+            <ScenicStageReveal variant="drop" duration={2.15}>
               <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+            </ScenicStageReveal>
+            <ScenicTextReveal duration={0.68}>
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>
                 Menuju Hari Bahagia
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.ink}`}>Rangkaian Acara</h2>
-            </div>
-          </ScenicStageReveal>
+            </ScenicTextReveal>
+          </div>
 
           {timeLeft && (
             <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto mb-14 text-center">
@@ -221,37 +283,41 @@ export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, color
                 { label: 'Menit', value: timeLeft.minutes },
                 { label: 'Detik', value: timeLeft.seconds },
               ].map((item, idx) => (
-                <ScenicStageReveal
-                  key={item.label}
-                  variant="bloom"
-                  delay={idx * 0.07}
-                  duration={2.35}
-                >
-                  <div
-                    className={`rounded-t-[2.2rem] rounded-b-xl border-2 py-3.5 sm:py-4 px-1 shadow-md ${p.borderStrong} ${p.card}`}
+                <div key={item.label} className="relative py-3.5 sm:py-4 px-1">
+                  <ScenicStageReveal
+                    variant="bloom"
+                    delay={idx * 0.06}
+                    duration={2.2}
+                    className={`pointer-events-none absolute inset-0 rounded-t-[2.2rem] rounded-b-xl border-2 shadow-md ${p.borderStrong} ${p.card}`}
                   >
+                    <span className="sr-only" />
+                  </ScenicStageReveal>
+                  <ScenicTextReveal duration={0.62} delay={idx * 0.04} className="relative z-10">
                     <span className={`block text-2xl sm:text-3xl font-serif tabular-nums leading-tight ${p.ink}`}>
                       {String(item.value || 0).padStart(2, '0')}
                     </span>
                     <span className={`block text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] mt-1 ${p.accent}`}>
                       {item.label}
                     </span>
-                  </div>
-                </ScenicStageReveal>
+                  </ScenicTextReveal>
+                </div>
               ))}
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-8">
             {events.map((ev, idx) => (
-              <ScenicStageReveal
+              <ScenicArchCard
                 key={ev.title}
-                variant={idx % 2 === 0 ? 'left' : 'right'}
-                delay={0.08 + idx * 0.1}
-                duration={2.6}
+                themeId={themeId}
+                palette={p}
+                frameVariant={idx % 2 === 0 ? 'left' : 'right'}
+                frameDelay={0.06 + idx * 0.08}
+                frameDuration={2.3}
                 className="h-full"
+                innerClassName="h-full flex flex-col text-center"
               >
-                <ScenicArchCard themeId={themeId} palette={p} className="h-full" innerClassName="h-full flex flex-col text-center">
+                <ScenicTextReveal duration={0.68} delay={0.04} className="flex flex-col flex-1">
                   <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-2 ${p.accent}`}>{ev.label}</p>
                   <h3 className={`text-2xl sm:text-3xl font-serif mb-3 ${p.ink}`}>{ev.title}</h3>
                   <p className={`text-xs font-semibold uppercase tracking-[0.2em] mb-1 ${p.accent}`}>
@@ -288,23 +354,35 @@ export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, color
                       </a>
                     )}
                   </div>
-                </ScenicArchCard>
-              </ScenicStageReveal>
+                </ScenicTextReveal>
+              </ScenicArchCard>
             ))}
           </div>
 
           {tierCfg.allowHouseRules && rules.length > 0 && (
-            <ScenicStageReveal variant="rise" delay={0.12} duration={2.45} className={`mt-14 pt-10 border-t ${p.border} text-center`}>
-              <p className={`text-[10px] font-bold uppercase tracking-[0.36em] mb-2 ${p.accent}`}>Adab &amp; Etiket</p>
-              <h3 className={`text-2xl sm:text-3xl font-serif mb-8 ${p.ink}`}>Tata Tertib Acara</h3>
+            <div className={`mt-14 pt-10 border-t ${p.border} text-center`}>
+              <ScenicTextReveal duration={0.68}>
+                <p className={`text-[10px] font-bold uppercase tracking-[0.36em] mb-2 ${p.accent}`}>Adab &amp; Etiket</p>
+                <h3 className={`text-2xl sm:text-3xl font-serif mb-8 ${p.ink}`}>Tata Tertib Acara</h3>
+              </ScenicTextReveal>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
                 {rules.map((rule, idx) => (
-                  <div key={idx} className={`${p.card} border ${p.border} rounded-2xl p-4.5 shadow-sm`}>
-                    <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{rule.text}</p>
+                  <div key={idx} className="relative p-4.5">
+                    <ScenicStageReveal
+                      variant="rise"
+                      delay={Math.min(idx * 0.05, 0.2)}
+                      duration={2.2}
+                      className={`pointer-events-none absolute inset-0 ${p.card} border ${p.border} rounded-2xl shadow-sm`}
+                    >
+                      <span className="sr-only" />
+                    </ScenicStageReveal>
+                    <ScenicTextReveal duration={0.66} delay={0.04} className="relative z-10">
+                      <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{rule.text}</p>
+                    </ScenicTextReveal>
                   </div>
                 ))}
               </div>
-            </ScenicStageReveal>
+            </div>
           )}
         </div>
       </section>
@@ -314,8 +392,8 @@ export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, color
 
 /**
  * Shared Scenic Love Story Section:
- * - Header descends (`drop`)
- * - Story chapters alternate gently left/right outward along the golden rail (`left` / `right`)
+ * - Crest & rail diamonds animate over 2.15s–2.25s
+ * - Story titles and narrative copy complete within <= 0.8s
  */
 export function ScenicLoveStorySection({ themeId = 'mahligai', data, colorVariant }) {
   if (!data || !data.love_story) return null;
@@ -340,37 +418,41 @@ export function ScenicLoveStorySection({ themeId = 'mahligai', data, colorVarian
         <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="band" />
         <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-3xl mx-auto px-6 sm:px-14">
-          <ScenicStageReveal variant="drop" duration={2.35}>
-            <div className="text-center mb-12">
+          <div className="text-center mb-12">
+            <ScenicStageReveal variant="drop" duration={2.15}>
               <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-90" />
+            </ScenicStageReveal>
+            <ScenicTextReveal duration={0.68}>
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.bandAccent}`}>
                 Perjalanan Cinta
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.bandInk}`}>Kisah Kami</h2>
-            </div>
-          </ScenicStageReveal>
+            </ScenicTextReveal>
+          </div>
 
           <ol className="relative border-l-2 ml-3 sm:ml-6 space-y-8" style={{ borderColor: p.stroke }}>
             {stories.map((story, idx) => (
-              <ScenicStageReveal
-                key={idx}
-                variant={idx % 2 === 0 ? 'right' : 'left'}
-                delay={Math.min(idx * 0.1, 0.3)}
-                duration={2.45}
-              >
-                <li className="relative pl-7 sm:pl-9">
+              <li key={idx} className="relative pl-7 sm:pl-9">
+                <ScenicStageReveal
+                  variant="bloom"
+                  delay={Math.min(idx * 0.06, 0.2)}
+                  duration={2.15}
+                  className="absolute -left-[7px] top-1.5"
+                >
                   <span
-                    className="absolute -left-[7px] top-1.5 w-3 h-3 rotate-45 border"
+                    className="block w-3 h-3 rotate-45 border"
                     style={{ backgroundColor: p.stroke, borderColor: p.bandHex }}
                     aria-hidden="true"
                   />
+                </ScenicStageReveal>
+                <ScenicTextReveal duration={0.68} delay={Math.min(idx * 0.04, 0.08)}>
                   <p className={`text-[11px] font-bold uppercase tracking-[0.26em] tabular-nums mb-1 ${p.bandAccent}`}>
                     {story.year}
                   </p>
                   <h3 className={`text-xl sm:text-2xl font-serif mb-1.5 ${p.bandInk}`}>{story.title}</h3>
                   <p className={`text-sm leading-relaxed whitespace-pre-line ${p.bandMuted}`}>{story.text}</p>
-                </li>
-              </ScenicStageReveal>
+                </ScenicTextReveal>
+              </li>
             ))}
           </ol>
         </div>
@@ -381,9 +463,8 @@ export function ScenicLoveStorySection({ themeId = 'mahligai', data, colorVarian
 
 /**
  * Shared Scenic Gallery Section:
- * - Header descends (`drop`)
- * - Video frame blooms from center (`bloom`)
- * - Photo arches open with cascading shutter rhythm (`left` -> `rise` -> `right`)
+ * - Crest & arch photo frames move slowly (2.15s–2.35s); title finishes in <= 0.8s
+ * - Every gallery photo loads strictly on approach (`IntersectionObserver` rootMargin + `loading="lazy"`)
  */
 export function ScenicGallerySection({ themeId = 'mahligai', data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
@@ -407,21 +488,23 @@ export function ScenicGallerySection({ themeId = 'mahligai', data, colorVariant 
         <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="canvas" />
         <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-14">
-          <ScenicStageReveal variant="drop" duration={2.35}>
-            <div className="text-center mb-12">
+          <div className="text-center mb-12">
+            <ScenicStageReveal variant="drop" duration={2.15}>
               <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+            </ScenicStageReveal>
+            <ScenicTextReveal duration={0.68}>
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>
                 Dokumentasi
               </p>
               <h2 className={`text-3xl sm:text-5xl font-serif ${p.ink}`}>Galeri Momen</h2>
-            </div>
-          </ScenicStageReveal>
+            </ScenicTextReveal>
+          </div>
 
           {hasVideo && (
             <ScenicStageReveal
               variant="bloom"
               delay={0.08}
-              duration={2.65}
+              duration={2.35}
               className={`w-full max-w-3xl mx-auto mb-12 p-1.5 rounded-t-[2.5rem] rounded-b-2xl border-2 ${p.borderStrong} ${p.card} shadow-md`}
             >
               <VideoEmbed
@@ -445,31 +528,14 @@ export function ScenicGallerySection({ themeId = 'mahligai', data, colorVariant 
                   ? 'right'
                   : 'rise';
                 return (
-                  <ScenicStageReveal
+                  <LazyGalleryPhoto
                     key={item.id || idx}
-                    variant={shutterVariant}
-                    delay={Math.min(idx * 0.08, 0.28)}
-                    duration={2.45}
-                    className={isLead ? 'col-span-2 sm:col-span-1' : ''}
-                  >
-                    <div
-                      className={`${
-                        isLead ? 'aspect-[16/10] sm:aspect-[4/5]' : 'aspect-[4/5]'
-                      } w-full rounded-t-[4.5rem] rounded-b-xl border-2 p-1 ${p.borderStrong} ${p.card} shadow-md`}
-                    >
-                      <div className="w-full h-full rounded-t-[4rem] rounded-b-lg overflow-hidden bg-black/15">
-                        <img
-                          src={item.image_url}
-                          alt={`Galeri ${idx + 1}`}
-                          loading={idx < 8 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                          draggable="false"
-                        />
-                      </div>
-                    </div>
-                  </ScenicStageReveal>
+                    item={item}
+                    idx={idx}
+                    isLead={isLead}
+                    shutterVariant={shutterVariant}
+                    palette={p}
+                  />
                 );
               })}
             </div>
@@ -481,7 +547,7 @@ export function ScenicGallerySection({ themeId = 'mahligai', data, colorVariant 
 }
 
 /**
- * Shared Scenic Gift Section — Royal gift arch rises gently (`rise`, 2.55s) with bloom header
+ * Shared Scenic Gift Section — Architectural card frame & crest move slowly (2.15s–2.3s), text & buttons <= 0.8s
  */
 export function ScenicGiftSection({ themeId = 'mahligai', data, colorVariant }) {
   const [copiedId, setCopiedId] = useState(null);
@@ -530,9 +596,12 @@ export function ScenicGiftSection({ themeId = 'mahligai', data, colorVariant }) 
         <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="band" />
         <ScenicCornerFlorals themeId={themeId} showBottom />
         <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-14 text-center">
-          <ScenicStageReveal variant="rise" duration={2.55}>
-            <ScenicArchCard themeId={themeId} palette={p}>
+          <ScenicArchCard themeId={themeId} palette={p} frameVariant="rise" frameDuration={2.3}>
+            <ScenicStageReveal variant="drop" duration={2.15}>
               <ScenicCrest themeId={themeId} stroke={p.stroke} strokeSoft={p.strokeLight} className="w-36 mx-auto mb-3 opacity-85" />
+            </ScenicStageReveal>
+
+            <ScenicTextReveal duration={0.68}>
               <p className={`text-[10px] font-bold uppercase tracking-[0.38em] mb-2 ${p.accent}`}>Doa &amp; Tanda Kasih</p>
               <h2 className={`text-3xl sm:text-5xl font-serif mb-3 ${p.ink}`}>Wedding Gift</h2>
               <p className={`text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-8 ${p.muted}`}>
@@ -612,8 +681,8 @@ export function ScenicGiftSection({ themeId = 'mahligai', data, colorVariant }) 
                   </div>
                 </div>
               )}
-            </ScenicArchCard>
-          </ScenicStageReveal>
+            </ScenicTextReveal>
+          </ScenicArchCard>
         </div>
       </section>
     </>

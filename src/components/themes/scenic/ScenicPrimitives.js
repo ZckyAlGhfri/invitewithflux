@@ -1,9 +1,65 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { getScenicConfig } from './themeRegistry';
+import { getScenicConfig, resolveScenicHeroAssets } from './themeRegistry';
 
 const DIORAMA_EASE = [0.12, 1, 0.22, 1];
+const TEXT_EASE = [0.22, 1, 0.36, 1];
+
+/**
+ * Tracks browser tab/page visibility so decorative animations pause cleanly when hidden.
+ */
+export function useDocumentVisible() {
+  const [visible, setVisible] = useState(() =>
+    typeof document === 'undefined' ? true : !document.hidden
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const sync = () => setVisible(!document.hidden);
+    const hide = () => setVisible(false);
+
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', hide);
+    window.addEventListener('pageshow', sync);
+    return () => {
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('pagehide', hide);
+      window.removeEventListener('pageshow', sync);
+    };
+  }, []);
+
+  return visible;
+}
+
+/**
+ * Fast, legible reveal strictly for text & buttons (always finishes within <= 0.8s).
+ */
+export function ScenicTextReveal({
+  children,
+  delay = 0,
+  duration = 0.66,
+  className = '',
+}) {
+  const prefersReducedMotion = useReducedMotion();
+  if (prefersReducedMotion) return <div className={className}>{children}</div>;
+
+  const safeDelay = Math.min(Math.max(delay, 0), 0.1);
+  const safeDuration = Math.min(Math.max(duration, 0.35), 0.8 - safeDelay);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0.22, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
+      transition={{ duration: safeDuration, delay: safeDelay, ease: TEXT_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 /**
  * Architectural crest SVG tailored cleanly to each of the 6 scenic themes.
@@ -207,7 +263,7 @@ export function ScenicDivider({ themeId = 'mahligai', palette }) {
 }
 
 /**
- * Pure-CSS woven section atmosphere + slow drifting horizon backdrop image when `withHorizon` is enabled.
+ * Pure-CSS woven section atmosphere + slow drifting horizon backdrop image (zero CSS filter, zero moving mask-image).
  */
 export function ScenicSectionAtmosphere({
   themeId = 'mahligai',
@@ -216,12 +272,13 @@ export function ScenicSectionAtmosphere({
   withHorizon = false,
 }) {
   const p = palette;
-  const cfg = getScenicConfig(themeId);
+  const resolvedAssets = resolveScenicHeroAssets(themeId, p);
   const strokeColor = p.stroke || '#C59A45';
+  const surfaceHex = variant === 'band' ? p.bandHex : p.canvasHex;
   const isLightSurface = !p.isDark && variant === 'canvas';
   const prefersReducedMotion = useReducedMotion();
 
-  const horizonUrl = cfg.heroAssets.horizon;
+  const horizonUrl = resolvedAssets.horizon;
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
@@ -240,26 +297,30 @@ export function ScenicSectionAtmosphere({
       />
 
       {withHorizon && horizonUrl && (
-        <motion.div
-          initial={prefersReducedMotion ? { opacity: 0.14 } : { opacity: 0.03, y: 38, scale: 1.05 }}
-          whileInView={{ opacity: themeId === 'serambi' ? 0.10 : 0.15, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
-          transition={{ duration: 2.85, ease: DIORAMA_EASE }}
-          className="absolute inset-x-0 bottom-0 h-44 sm:h-60"
-          style={{
-            maskImage: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%)',
-          }}
-        >
-          <img
-            src={horizonUrl}
-            alt=""
-            decoding="async"
-            className="w-full h-full object-cover object-bottom"
-            style={{ filter: p.scenicFilter || 'none' }}
-            draggable="false"
+        <div className="absolute inset-x-0 bottom-0 h-44 sm:h-60 overflow-hidden">
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 0.14 } : { opacity: 0.03, y: 34, scale: 1.04 }}
+            whileInView={{ opacity: themeId === 'serambi' ? 0.10 : 0.15, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
+            transition={{ duration: 2.45, ease: DIORAMA_EASE }}
+            className="w-full h-full"
+          >
+            <img
+              src={horizonUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover object-bottom"
+              draggable="false"
+            />
+          </motion.div>
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: `linear-gradient(to bottom, ${surfaceHex} 0%, ${surfaceHex}c8 34%, transparent 100%)`,
+            }}
           />
-        </motion.div>
+        </div>
       )}
 
       <div
@@ -275,7 +336,7 @@ export function ScenicSectionAtmosphere({
 }
 
 /**
- * Corner floral sprays sliding inward from viewport sides over 2.35s–2.55s.
+ * Corner floral sprays sliding inward from viewport sides over 2.15s–2.45s.
  * Automatically adjusts Y-flip orientation per theme asset (`top-left` vs `bottom-left`).
  */
 export function ScenicCornerFlorals({
@@ -326,7 +387,7 @@ export function ScenicCornerFlorals({
             initial={{ opacity: 0.32, x: -56, y: -12, scale: 0.88 }}
             whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
-            transition={{ duration: 2.35, ease: DIORAMA_EASE }}
+            transition={{ duration: 2.15, ease: DIORAMA_EASE }}
             className="absolute inset-x-0 top-0 h-52"
           >
             {topLeftImg}
@@ -335,7 +396,7 @@ export function ScenicCornerFlorals({
             initial={{ opacity: 0.32, x: 56, y: -12, scale: 0.88 }}
             whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
-            transition={{ duration: 2.5, delay: 0.08, ease: DIORAMA_EASE }}
+            transition={{ duration: 2.3, delay: 0.08, ease: DIORAMA_EASE }}
             className="absolute inset-x-0 top-0 h-52"
           >
             {topRightImg}
@@ -349,13 +410,14 @@ export function ScenicCornerFlorals({
             initial={prefersReducedMotion ? false : { opacity: 0.28, x: -48, y: 12, scale: 0.9 }}
             whileInView={{ opacity: 0.8, x: 0, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
-            transition={{ duration: 2.45, delay: 0.14, ease: DIORAMA_EASE }}
+            transition={{ duration: 2.25, delay: 0.1, ease: DIORAMA_EASE }}
             className="hidden sm:block absolute -bottom-3 -left-4"
           >
             <div className={needsFlipYAtBottom ? '-scale-y-100' : ''}>
               <img
                 src={floralSrc}
                 alt=""
+                loading="lazy"
                 decoding="async"
                 className="w-24 md:w-32 h-auto select-none"
                 draggable="false"
@@ -366,13 +428,14 @@ export function ScenicCornerFlorals({
             initial={prefersReducedMotion ? false : { opacity: 0.28, x: 48, y: 12, scale: 0.9 }}
             whileInView={{ opacity: 0.8, x: 0, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -10px 0px' }}
-            transition={{ duration: 2.55, delay: 0.18, ease: DIORAMA_EASE }}
+            transition={{ duration: 2.4, delay: 0.14, ease: DIORAMA_EASE }}
             className="hidden sm:block absolute -bottom-3 -right-4"
           >
             <div className={`-scale-x-100 ${needsFlipYAtBottom ? '-scale-y-100' : ''}`}>
               <img
                 src={floralSrc}
                 alt=""
+                loading="lazy"
                 decoding="async"
                 className="w-24 md:w-32 h-auto select-none"
                 draggable="false"
@@ -385,11 +448,42 @@ export function ScenicCornerFlorals({
   );
 }
 
+const STAGE_VARIANTS = {
+  rise: {
+    initial: { opacity: 0.24, x: 0, y: 48, scale: 0.93 },
+    target: { opacity: 1, x: 0, y: 0, scale: 1 },
+    defaultDuration: 2.25,
+  },
+  drop: {
+    initial: { opacity: 0.26, x: 0, y: -34, scale: 0.96 },
+    target: { opacity: 1, x: 0, y: 0, scale: 1 },
+    defaultDuration: 2.15,
+  },
+  left: {
+    initial: { opacity: 0.24, x: -48, y: 12, scale: 0.94 },
+    target: { opacity: 1, x: 0, y: 0, scale: 1 },
+    defaultDuration: 2.3,
+  },
+  right: {
+    initial: { opacity: 0.24, x: 48, y: 12, scale: 0.94 },
+    target: { opacity: 1, x: 0, y: 0, scale: 1 },
+    defaultDuration: 2.3,
+  },
+  bloom: {
+    initial: { opacity: 0.24, x: 0, y: 12, scale: 0.88 },
+    target: { opacity: 1, x: 0, y: 0, scale: 1 },
+    defaultDuration: 2.35,
+  },
+  horizon: {
+    initial: { opacity: 0.04, x: 0, y: 36, scale: 1.04 },
+    target: { opacity: 1, x: 0, y: 0, scale: 1 },
+    defaultDuration: 2.45,
+  },
+};
+
 /**
- * Multi-Axis Stage Diorama Reveal (2.35s–2.85s velvet exponential ease `[0.12, 1, 0.22, 1]`).
+ * Multi-Axis Stage Diorama Reveal for ornaments, frames, and illustrations (2.0s–2.5s velvet ease).
  * Supports `variant`: `'rise' | 'drop' | 'left' | 'right' | 'bloom' | 'horizon'`
- * Always starts gently visible (`opacity: 0.24`) with `viewport={{ once: true, amount: 'some' }}`
- * so the screen is never left empty or stuck waiting.
  */
 export function ScenicStageReveal({
   children,
@@ -401,40 +495,8 @@ export function ScenicStageReveal({
   const prefersReducedMotion = useReducedMotion();
   if (prefersReducedMotion) return <div className={className}>{children}</div>;
 
-  const variants = {
-    rise: {
-      initial: { opacity: 0.24, x: 0, y: 54, scale: 0.92 },
-      target: { opacity: 1, x: 0, y: 0, scale: 1 },
-      defaultDuration: 2.45,
-    },
-    drop: {
-      initial: { opacity: 0.26, x: 0, y: -38, scale: 0.96 },
-      target: { opacity: 1, x: 0, y: 0, scale: 1 },
-      defaultDuration: 2.35,
-    },
-    left: {
-      initial: { opacity: 0.24, x: -54, y: 14, scale: 0.94 },
-      target: { opacity: 1, x: 0, y: 0, scale: 1 },
-      defaultDuration: 2.5,
-    },
-    right: {
-      initial: { opacity: 0.24, x: 54, y: 14, scale: 0.94 },
-      target: { opacity: 1, x: 0, y: 0, scale: 1 },
-      defaultDuration: 2.5,
-    },
-    bloom: {
-      initial: { opacity: 0.24, x: 0, y: 12, scale: 0.84 },
-      target: { opacity: 1, x: 0, y: 0, scale: 1 },
-      defaultDuration: 2.65,
-    },
-    horizon: {
-      initial: { opacity: 0.04, x: 0, y: 40, scale: 1.05 },
-      target: { opacity: 1, x: 0, y: 0, scale: 1 },
-      defaultDuration: 2.85,
-    },
-  };
-
-  const preset = variants[variant] || variants.rise;
+  const preset = STAGE_VARIANTS[variant] || STAGE_VARIANTS.rise;
+  const safeDuration = Math.min(Math.max(duration ?? preset.defaultDuration, 2.0), 2.5);
 
   return (
     <motion.div
@@ -442,8 +504,8 @@ export function ScenicStageReveal({
       whileInView={preset.target}
       viewport={{ once: true, amount: 'some', margin: '0px 0px -15px 0px' }}
       transition={{
-        duration: duration ?? preset.defaultDuration,
-        delay: Math.min(delay, 0.36),
+        duration: safeDuration,
+        delay: Math.min(delay, 0.24),
         ease: DIORAMA_EASE,
       }}
       className={className}
@@ -454,11 +516,23 @@ export function ScenicStageReveal({
 }
 
 /**
- * Architectural Framed Card — adapts subtle corner geometry cleanly to theme personality.
+ * Architectural Framed Card:
+ * Splits slow architectural frame/border entrance (2.0-2.5s) from inner children so text & buttons inside
+ * animate crisply in <= 0.8s via ScenicTextReveal without inheriting frame opacity fade.
  */
-export function ScenicArchCard({ themeId = 'mahligai', palette, children, className = '', innerClassName = '' }) {
+export function ScenicArchCard({
+  themeId = 'mahligai',
+  palette,
+  children,
+  className = '',
+  innerClassName = '',
+  frameVariant = 'rise',
+  frameDelay = 0,
+  frameDuration = 2.3,
+}) {
   const p = palette;
   const cfg = getScenicConfig(themeId);
+  const prefersReducedMotion = useReducedMotion();
   const isArchitectural = cfg.cardShape === 'pediment';
   const outerShape = isArchitectural
     ? 'rounded-t-[76px] sm:rounded-t-[108px] rounded-b-2xl'
@@ -467,9 +541,35 @@ export function ScenicArchCard({ themeId = 'mahligai', palette, children, classN
     ? 'rounded-t-[68px] sm:rounded-t-[100px] rounded-b-xl'
     : 'rounded-t-[100px] sm:rounded-t-[140px] rounded-b-xl';
 
+  const preset = STAGE_VARIANTS[frameVariant] || STAGE_VARIANTS.rise;
+  const safeDuration = Math.min(Math.max(frameDuration, 2.0), 2.5);
+
   return (
-    <div className={`${outerShape} p-1.5 border ${p.borderStrong} ${p.card} shadow-xl ${className}`}>
-      <div className={`${innerShape} border ${p.border} px-6 sm:px-10 pt-11 sm:pt-14 pb-8 sm:pb-10 ${innerClassName}`}>
+    <div className={`relative ${outerShape} p-1.5 ${className}`}>
+      {prefersReducedMotion ? (
+        <div
+          className={`pointer-events-none absolute inset-0 ${outerShape} p-1.5 border ${p.borderStrong} ${p.card} shadow-xl`}
+          aria-hidden="true"
+        >
+          <div className={`w-full h-full ${innerShape} border ${p.border}`} />
+        </div>
+      ) : (
+        <motion.div
+          initial={preset.initial}
+          whileInView={preset.target}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px -15px 0px' }}
+          transition={{
+            duration: safeDuration,
+            delay: Math.min(frameDelay, 0.24),
+            ease: DIORAMA_EASE,
+          }}
+          className={`pointer-events-none absolute inset-0 ${outerShape} p-1.5 border ${p.borderStrong} ${p.card} shadow-xl`}
+          aria-hidden="true"
+        >
+          <div className={`w-full h-full ${innerShape} border ${p.border}`} />
+        </motion.div>
+      )}
+      <div className={`relative z-10 ${innerShape} px-6 sm:px-10 pt-11 sm:pt-14 pb-8 sm:pb-10 ${innerClassName}`}>
         {children}
       </div>
     </div>
@@ -477,10 +577,11 @@ export function ScenicArchCard({ themeId = 'mahligai', palette, children, classN
 }
 
 /**
- * GPU-lightweight floating petals after intro settles (auto-paused on low-spec GPUs).
+ * GPU-lightweight floating petals after intro settles (auto-paused on hidden tab & low-spec GPUs).
  */
 export function ScenicPetals({ active, colorHex = '#B5485A' }) {
   const prefersReducedMotion = useReducedMotion();
+  const isDocVisible = useDocumentVisible();
   const isLowSpec =
     typeof navigator !== 'undefined' &&
     ((typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
@@ -509,6 +610,7 @@ export function ScenicPetals({ active, colorHex = '#B5485A' }) {
             backgroundColor: colorHex,
             animationDuration: pt.dur,
             animationDelay: pt.delay,
+            animationPlayState: isDocVisible ? 'running' : 'paused',
           }}
         />
       ))}

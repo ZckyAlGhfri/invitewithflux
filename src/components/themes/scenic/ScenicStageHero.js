@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { getGreetingPreset } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
-import { getScenicConfig } from './themeRegistry';
+import { getScenicConfig, resolveScenicHeroAssets } from './themeRegistry';
 import {
   ScenicArchCard,
   ScenicCornerFlorals,
@@ -13,6 +13,8 @@ import {
   ScenicSectionAtmosphere,
   ScenicSkyMandala,
   ScenicStageReveal,
+  ScenicTextReveal,
+  useDocumentVisible,
 } from './ScenicPrimitives';
 
 const LIGHT_PLAQUE_VARIANT = {
@@ -24,11 +26,14 @@ const LIGHT_PLAQUE_VARIANT = {
   chateau: 'limestone-gold',
 };
 
+const CRITICAL_READY_TIMEOUT_MS = 4000;
+
 /**
  * Shared Choreographed Entrance & Multi-Layer WebP Diorama Stage for all 6 Scenic Themes.
- * - Fixed Doors + Cover Plaque mount ONLY while `!introDone` (frees mobile GPU RAM cleanly upon settle).
- * - Pure scroll-safe fixed viewport when `!isOpened` (no scroll-trap bugs on browser refresh).
- * - Low-spec CPU/RAM guard disables continuous scroll-transform listeners automatically on budget devices.
+ * - Critical Hero images (sky, doorLeft, doorRight, focal) gate "Buka Undangan" up to 4s max.
+ * - Zero runtime CSS filter & zero mask-image on moving layers (baked into WebPs).
+ * - Text finishes within <= 0.8s; ornaments/frames/illustrations move gracefully over 2.0-2.5s.
+ * - Hero parallax stops automatically when scrolled offscreen or tab is hidden.
  */
 export function ScenicStageHero({
   themeId = 'mahligai',
@@ -45,9 +50,65 @@ export function ScenicStageHero({
   const heroRef = useRef(null);
   const predecodedRef = useRef('');
   const prefersReducedMotion = useReducedMotion();
+  const isDocVisible = useDocumentVisible();
+  const [heroInView, setHeroInView] = useState(true);
+  const [readyKey, setReadyKey] = useState('');
+
   const cfg = getScenicConfig(themeId);
   const p = cfg.getPalette(colorVariant);
-  const assets = cfg.heroAssets;
+  const assets = useMemo(() => resolveScenicHeroAssets(themeId, p), [themeId, p]);
+  const criticalAssetKey = `${assets.sky}|${assets.doorLeft}|${assets.doorRight}|${assets.focal}`;
+  const assetsReady = readyKey === criticalAssetKey;
+
+  // Gate "Buka Undangan" until sky, gate doors, and focal landmark are decoded (4s max timeout fallback)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    let cancelled = false;
+    const markReady = () => {
+      if (!cancelled) setReadyKey(criticalAssetKey);
+    };
+
+    const timeoutId = window.setTimeout(markReady, CRITICAL_READY_TIMEOUT_MS);
+    const criticalUrls = [assets.sky, assets.doorLeft, assets.doorRight, assets.focal].filter(Boolean);
+
+    const loadAndDecode = (url) =>
+      new Promise((resolve) => {
+        const img = new window.Image();
+        img.decoding = 'async';
+        const done = () => {
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {}).finally(resolve);
+          } else {
+            resolve();
+          }
+        };
+        img.onload = done;
+        img.onerror = resolve;
+        img.src = url;
+        if (img.complete) done();
+      });
+
+    Promise.all(criticalUrls.map(loadAndDecode)).then(markReady);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, [criticalAssetKey, assets.sky, assets.doorLeft, assets.doorRight, assets.focal]);
+
+  // Pause hero scroll-transform updates when Hero leaves viewport
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        setHeroInView(entry.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -59,16 +120,16 @@ export function ScenicStageHero({
     ((typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
       (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 3));
 
-  const parallaxActive = introDone && !prefersReducedMotion && !isLowSpec;
+  const parallaxActive = introDone && heroInView && isDocVisible && !prefersReducedMotion && !isLowSpec;
   const midScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
   const focalScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '3%']);
   const headerScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
 
-  // Warm-up & async GPU decode ONLY the active theme's real scenic WebP assets + couple/gallery photos
+  // Warm-up secondary Hero assets & couple avatars only (NEVER preloads gallery images)
   useEffect(() => {
-    if (typeof window === 'undefined' || !data) return;
-    const key = `${themeId}:${data.id || 'demo'}:${data.photo_mode || ''}:${data.avatar_style || ''}`;
-    if (predecodedRef.current === key) return;
+    if (typeof window === 'undefined' || !data) return undefined;
+    const key = `${themeId}:${colorVariant}:${data.id || 'demo'}:${data.photo_mode || ''}:${data.avatar_style || ''}`;
+    if (predecodedRef.current === key) return undefined;
 
     const warmUp = () => {
       predecodedRef.current = key;
@@ -80,7 +141,6 @@ export function ScenicStageHero({
 
       const urls = [
         assets.mid,
-        assets.focal,
         assets.floral,
         assets.horizon !== assets.focal ? assets.horizon : null,
         `/assets/avatars/${avatarStyle}-bride.webp`,
@@ -90,12 +150,6 @@ export function ScenicStageHero({
       if (policy.couple === 'photo') {
         if (data.foto_wanita) urls.push(data.foto_wanita);
         if (data.foto_pria) urls.push(data.foto_pria);
-      }
-
-      if (policy.gallery !== 'hide' && Array.isArray(data.galleries)) {
-        data.galleries.slice(0, 12).forEach((item) => {
-          if (item?.image_url) urls.push(item.image_url);
-        });
       }
 
       urls.forEach((url) => {
@@ -114,9 +168,9 @@ export function ScenicStageHero({
       return undefined;
     }
 
-    const timer = setTimeout(warmUp, 420);
-    return () => clearTimeout(timer);
-  }, [themeId, assets, data, isOpened]);
+    const timer = window.setTimeout(warmUp, 450);
+    return () => window.clearTimeout(timer);
+  }, [themeId, colorVariant, assets, data, isOpened]);
 
   if (!data) return null;
   const preset = getGreetingPreset(data.salam_pembuka);
@@ -142,6 +196,9 @@ export function ScenicStageHero({
   const floralTransition = skipMotion ? 'none' : t.floral;
   const skyFeatureTransition = skipMotion ? 'none' : t.skyFeature;
   const namesTransition = skipMotion ? 'none' : t.names;
+  const headerOrnamentTransition = skipMotion
+    ? 'none'
+    : 'opacity 1400ms ease-out 260ms, transform 2150ms cubic-bezier(0.2, 0.7, 0.2, 1) 260ms';
 
   const flipHeroBottomFloralY = cfg.floralOrientation === 'top-left';
   const plaqueThemeVariant = p.isDark ? LIGHT_PLAQUE_VARIANT[themeId] || colorVariant : colorVariant;
@@ -153,7 +210,7 @@ export function ScenicStageHero({
         ref={heroRef}
         className={`relative w-full h-[100dvh] min-h-[620px] max-h-[1060px] overflow-hidden select-none ${p.canvas}`}
       >
-        {/* 1. ATMOSPHERIC SKY & CLIENT COVER PHOTO / CELESTIAL SKY */}
+        {/* 1. ATMOSPHERIC SKY & CLIENT COVER PHOTO / CELESTIAL SKY (zero CSS filter, static outer mask only) */}
         <div className="absolute inset-0">
           <img
             src={assets.sky}
@@ -161,7 +218,6 @@ export function ScenicStageHero({
             decoding="async"
             fetchPriority="high"
             className="w-full h-full object-cover object-center"
-            style={{ filter: p.scenicFilter || 'none' }}
             draggable="false"
           />
 
@@ -169,9 +225,6 @@ export function ScenicStageHero({
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-[66%] overflow-hidden"
               style={{
-                opacity: isOpened ? 1 : 0,
-                transform: isOpened ? 'scale(1)' : 'scale(1.06)',
-                transition: skyFeatureTransition,
                 maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.62) 48%, transparent 94%)',
                 WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.62) 48%, transparent 94%)',
               }}
@@ -181,8 +234,11 @@ export function ScenicStageHero({
                 alt=""
                 referrerPolicy="no-referrer"
                 decoding="async"
-                className="w-full h-full object-cover object-center opacity-50 sm:opacity-45"
-                style={{ filter: 'saturate(0.88) contrast(1.03)' }}
+                className="w-full h-full object-cover object-center"
+                style={{
+                  opacity: isOpened ? 0.44 : 0,
+                  transition: skyFeatureTransition,
+                }}
                 draggable="false"
               />
             </div>
@@ -200,7 +256,7 @@ export function ScenicStageHero({
           />
         </div>
 
-        {/* 2. LAYER PARALLAX: DISTANT SCENIC MID-GROUND (optional on 2-layer Serambi, present on 3/4-layer themes) */}
+        {/* 2. LAYER PARALLAX: DISTANT SCENIC MID-GROUND (bottom alpha feather baked in WebP, zero CSS mask/filter) */}
         {assets.mid && (
           <motion.div
             style={parallaxActive ? { y: midScrollY } : undefined}
@@ -213,8 +269,6 @@ export function ScenicStageHero({
                 transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 26%, 0)',
                 transition: midTransition,
                 willChange: introDone ? 'auto' : 'transform, opacity',
-                maskImage: 'linear-gradient(to bottom, #000 0%, #000 66%, rgba(0,0,0,0.4) 86%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 66%, rgba(0,0,0,0.4) 86%, transparent 100%)',
               }}
             >
               <img
@@ -222,14 +276,13 @@ export function ScenicStageHero({
                 alt=""
                 decoding="async"
                 className={cfg.midClass}
-                style={{ filter: p.scenicFilter || 'none' }}
                 draggable="false"
               />
             </div>
           </motion.div>
         )}
 
-        {/* 3. LAYER FOCAL: SIGNATURE ARCHITECTURAL LANDMARK (grounded cleanly above FloatingNav dock) */}
+        {/* 3. LAYER FOCAL: SIGNATURE ARCHITECTURAL LANDMARK (feather + tone baked in WebP) */}
         <motion.div
           style={parallaxActive ? { y: focalScrollY } : undefined}
           className={`pointer-events-none absolute inset-x-0 ${cfg.focalBottomClass} z-[3] flex justify-center px-2 sm:px-6`}
@@ -240,26 +293,20 @@ export function ScenicStageHero({
               transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 48%, 0)',
               transition: focalTransition,
               willChange: introDone ? 'auto' : 'transform',
-              ...(cfg.focalMask && cfg.focalMask !== 'none'
-                ? {
-                    maskImage: cfg.focalMask,
-                    WebkitMaskImage: cfg.focalMask,
-                  }
-                : {}),
             }}
           >
             <img
               src={assets.focal}
               alt={cfg.focalAlt}
               decoding="async"
+              fetchPriority="high"
               className={cfg.focalImgClass}
-              style={{ filter: p.scenicFilter || 'none' }}
               draggable="false"
             />
           </div>
         </motion.div>
 
-        {/* 4. FOREGROUND CORNER FLORALS SLIDING SYMMETRICALLY FROM LEFT & RIGHT */}
+        {/* 4. FOREGROUND CORNER FLORALS SLIDING SYMMETRICALLY OVER 2.15s-2.3s */}
         <div
           className="pointer-events-none absolute -bottom-3 -left-4 sm:-left-6 z-[4]"
           style={{
@@ -302,7 +349,7 @@ export function ScenicStageHero({
           }}
         />
 
-        {/* 5. TOP SAFE SKY HEADER — NAMES, CAMEO OR CELESTIAL MANDALA STRICTLY ABOVE LANDMARK SPIRES */}
+        {/* 5. TOP SAFE SKY HEADER — TEXT <= 0.8s, ORNAMENTS & FRAME ~2.15s */}
         <motion.div
           style={parallaxActive ? { y: headerScrollY } : undefined}
           className="relative z-[6] pt-16 sm:pt-20 md:pt-22 px-5 text-center pointer-events-none"
@@ -310,9 +357,8 @@ export function ScenicStageHero({
           <div
             style={{
               opacity: isOpened ? 1 : 0,
-              transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, -10px, 0)',
-              transition: namesTransition,
-              willChange: 'opacity, transform',
+              transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 12px, 0)',
+              transition: headerOrnamentTransition,
             }}
           >
             {!noPhoto ? (
@@ -335,7 +381,15 @@ export function ScenicStageHero({
                 className="w-32 sm:w-40 mx-auto mb-1.5 opacity-95"
               />
             )}
+          </div>
 
+          <div
+            style={{
+              opacity: isOpened ? 1 : 0,
+              transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, -10px, 0)',
+              transition: namesTransition,
+            }}
+          >
             <p
               className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.34em] mb-1.5 ${p.heroTitleAccent}`}
               style={{ textShadow: p.heroTitleShadow }}
@@ -362,8 +416,16 @@ export function ScenicStageHero({
                 {formattedDate}
               </p>
             )}
+          </div>
 
-            {noPhoto && (
+          {noPhoto && (
+            <div
+              style={{
+                opacity: isOpened ? 1 : 0,
+                transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 14px, 0)',
+                transition: headerOrnamentTransition,
+              }}
+            >
               <ScenicSkyMandala
                 themeId={themeId}
                 stroke={p.heroStroke}
@@ -371,13 +433,13 @@ export function ScenicStageHero({
                 initials={initials}
                 className="mt-2 sm:mt-3"
               />
-            )}
-          </div>
+            </div>
+          )}
         </motion.div>
 
         {/* Scroll cue at bottom edge once intro settles */}
         <div
-          className={`pointer-events-none absolute inset-x-0 bottom-3 z-[7] flex justify-center transition-opacity duration-700 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-3 z-[7] flex justify-center transition-opacity duration-500 ${
             introDone ? 'opacity-85' : 'opacity-0'
           }`}
         >
@@ -389,7 +451,7 @@ export function ScenicStageHero({
           </span>
         </div>
 
-        {/* 6. TWIN CARVED GATE DOORS (unmounted completely once intro finishes to free mobile GPU memory!) */}
+        {/* 6. TWIN CARVED GATE DOORS (unmounted completely once intro finishes, zero runtime CSS filter) */}
         {!introDone && (
           <div
             className={`pointer-events-none ${isOpened ? 'absolute inset-0 z-[20]' : 'fixed inset-0 z-[100]'} flex overflow-hidden`}
@@ -408,8 +470,8 @@ export function ScenicStageHero({
                 src={assets.doorLeft}
                 alt=""
                 decoding="async"
+                fetchPriority="high"
                 className="w-full h-full object-cover object-right"
-                style={{ filter: p.doorFilter || 'none' }}
                 draggable="false"
               />
               <div className="absolute inset-0 pointer-events-none" style={{ background: p.doorVignette }} />
@@ -427,8 +489,8 @@ export function ScenicStageHero({
                 src={assets.doorRight}
                 alt=""
                 decoding="async"
+                fetchPriority="high"
                 className="w-full h-full object-cover object-left"
-                style={{ filter: p.doorFilter || 'none' }}
                 draggable="false"
               />
               <div className="absolute inset-0 pointer-events-none" style={{ background: p.doorVignette }} />
@@ -439,7 +501,7 @@ export function ScenicStageHero({
         {/* 7. CENTERED HARMONIZED IVORY INVITATION PLAQUE OVER CLOSED DOORS */}
         {!introDone && (
           <div
-            className={`${isOpened ? 'absolute' : 'fixed'} inset-0 z-[110] flex items-center justify-center px-4 pt-12 pb-6 transition-all duration-550 ease-out ${
+            className={`${isOpened ? 'absolute' : 'fixed'} inset-0 z-[110] flex items-center justify-center px-4 pt-12 pb-6 transition-all duration-500 ease-out ${
               isOpened ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
             }`}
           >
@@ -497,9 +559,13 @@ export function ScenicStageHero({
                   <button
                     type="button"
                     onClick={handleOpen}
-                    className={`w-full min-h-[44px] py-3 rounded-full text-[11px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer shadow-md ${p.coverPlaqueBtn}`}
+                    disabled={!assetsReady}
+                    aria-busy={!assetsReady}
+                    className={`w-full min-h-[44px] py-3 rounded-full text-[11px] font-bold uppercase tracking-[0.24em] transition-all shadow-md ${p.coverPlaqueBtn} ${
+                      assetsReady ? 'cursor-pointer opacity-100' : 'cursor-wait opacity-75'
+                    }`}
                   >
-                    Buka Undangan
+                    {assetsReady ? 'Buka Undangan' : 'Menyiapkan Undangan...'}
                   </button>
                 </div>
               </div>
@@ -507,7 +573,7 @@ export function ScenicStageHero({
           </div>
         )}
 
-        {/* 8. TOMBOL LEWATI INTRO — visible at top-right only while opening intro runs */}
+        {/* 8. TOMBOL LEWATI INTRO — visible at top-right while opening intro runs */}
         {isOpened && !introDone && (
           <button
             type="button"
@@ -519,7 +585,7 @@ export function ScenicStageHero({
         )}
       </section>
 
-      {/* QUOTE ARCH SECTION WITH ATMOSPHERE & CENTER BLOOM REVEAL */}
+      {/* QUOTE ARCH SECTION — SLOW FRAME & CREST (2.15s-2.35s) + FAST QUOTE TEXT (<= 0.8s) */}
       {data.quotes && (
         <>
           <ScenicDivider themeId={themeId} palette={p} />
@@ -527,22 +593,24 @@ export function ScenicStageHero({
             <ScenicSectionAtmosphere themeId={themeId} palette={p} variant="canvas" withHorizon />
             <ScenicCornerFlorals themeId={themeId} showBottom />
             <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-14 text-center">
-              <ScenicStageReveal variant="bloom" duration={2.65}>
-                <ScenicArchCard themeId={themeId} palette={p}>
+              <ScenicArchCard themeId={themeId} palette={p} frameVariant="bloom" frameDuration={2.35}>
+                <ScenicStageReveal variant="drop" duration={2.15}>
                   <ScenicCrest
                     themeId={themeId}
                     stroke={p.stroke}
                     strokeSoft={p.strokeLight}
                     className="w-36 mx-auto mb-3 opacity-90"
                   />
+                </ScenicStageReveal>
+                <ScenicTextReveal duration={0.68}>
                   <p className={`text-[10px] font-bold uppercase tracking-[0.36em] mb-4 ${p.accent}`}>
                     Firman &amp; Doa
                   </p>
                   <p className={`text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line ${p.muted}`}>
                     &ldquo;{data.quotes}&rdquo;
                   </p>
-                </ScenicArchCard>
-              </ScenicStageReveal>
+                </ScenicTextReveal>
+              </ScenicArchCard>
             </div>
           </section>
         </>
