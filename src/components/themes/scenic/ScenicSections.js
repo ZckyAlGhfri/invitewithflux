@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { getGreetingPreset, getTierConfig } from '@/lib/tierConfig';
 import {
   CoupleAvatarVisual,
@@ -256,8 +255,6 @@ export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, color
     { label: 'Jamuan Kehormatan · II', title: 'Resepsi Pernikahan', date: data.tanggal_resepsi, time: data.waktu_resepsi, loc: data.tempat_resepsi, link: data.map_link_resepsi },
   ];
 
-  const isMahligai = themeId === 'mahligai';
-
   return (
     <>
       <ScenicDivider themeId={themeId} palette={p} />
@@ -278,67 +275,37 @@ export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, color
           </div>
 
           {timeLeft && (
-            isMahligai ? (
-              <div className="relative max-w-md mx-auto mb-14 text-center">
-                <ScenicStageReveal
-                  variant="bloom"
-                  duration={2.2}
-                  className="pointer-events-none absolute inset-0 grid grid-cols-4 gap-2 sm:gap-4"
-                >
-                  {['Hari', 'Jam', 'Menit', 'Detik'].map((lbl) => (
-                    <div
-                      key={lbl}
-                      className={`rounded-t-[2.2rem] rounded-b-xl border-2 shadow-md ${p.borderStrong} ${p.card}`}
-                    />
-                  ))}
-                </ScenicStageReveal>
-                <ScenicTextReveal duration={0.66} className="relative z-10 grid grid-cols-4 gap-2 sm:gap-4">
-                  {[
-                    { label: 'Hari', value: timeLeft.days },
-                    { label: 'Jam', value: timeLeft.hours },
-                    { label: 'Menit', value: timeLeft.minutes },
-                    { label: 'Detik', value: timeLeft.seconds },
-                  ].map((item) => (
-                    <div key={item.label} className="py-3.5 sm:py-4 px-1">
-                      <span className={`block text-2xl sm:text-3xl font-serif tabular-nums leading-tight ${p.ink}`}>
-                        {String(item.value || 0).padStart(2, '0')}
-                      </span>
-                      <span className={`block text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] mt-1 ${p.accent}`}>
-                        {item.label}
-                      </span>
-                    </div>
-                  ))}
-                </ScenicTextReveal>
-              </div>
-            ) : (
-              <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto mb-14 text-center">
+            <div className="relative max-w-md mx-auto mb-14 text-center">
+              <ScenicStageReveal
+                variant="bloom"
+                duration={2.2}
+                className="pointer-events-none absolute inset-0 grid grid-cols-4 gap-2 sm:gap-4"
+              >
+                {['Hari', 'Jam', 'Menit', 'Detik'].map((lbl) => (
+                  <div
+                    key={lbl}
+                    className={`rounded-t-[2.2rem] rounded-b-xl border-2 shadow-md ${p.borderStrong} ${p.card}`}
+                  />
+                ))}
+              </ScenicStageReveal>
+              <ScenicTextReveal duration={0.66} className="relative z-10 grid grid-cols-4 gap-2 sm:gap-4">
                 {[
                   { label: 'Hari', value: timeLeft.days },
                   { label: 'Jam', value: timeLeft.hours },
                   { label: 'Menit', value: timeLeft.minutes },
                   { label: 'Detik', value: timeLeft.seconds },
-                ].map((item, idx) => (
-                  <div key={item.label} className="relative py-3.5 sm:py-4 px-1">
-                    <ScenicStageReveal
-                      variant="bloom"
-                      delay={idx * 0.06}
-                      duration={2.2}
-                      className={`pointer-events-none absolute inset-0 rounded-t-[2.2rem] rounded-b-xl border-2 shadow-md ${p.borderStrong} ${p.card}`}
-                    >
-                      <span className="sr-only" />
-                    </ScenicStageReveal>
-                    <ScenicTextReveal duration={0.62} delay={idx * 0.04} className="relative z-10">
-                      <span className={`block text-2xl sm:text-3xl font-serif tabular-nums leading-tight ${p.ink}`}>
-                        {String(item.value || 0).padStart(2, '0')}
-                      </span>
-                      <span className={`block text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] mt-1 ${p.accent}`}>
-                        {item.label}
-                      </span>
-                    </ScenicTextReveal>
+                ].map((item) => (
+                  <div key={item.label} className="py-3.5 sm:py-4 px-1">
+                    <span className={`block text-2xl sm:text-3xl font-serif tabular-nums leading-tight ${p.ink}`}>
+                      {String(item.value || 0).padStart(2, '0')}
+                    </span>
+                    <span className={`block text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] mt-1 ${p.accent}`}>
+                      {item.label}
+                    </span>
                   </div>
                 ))}
-              </div>
-            )
+              </ScenicTextReveal>
+            </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-8">
@@ -401,35 +368,15 @@ export function ScenicEventSection({ themeId = 'mahligai', data, timeLeft, color
                 <p className={`text-[10px] font-bold uppercase tracking-[0.36em] mb-2 ${p.accent}`}>Adab &amp; Etiket</p>
                 <h3 className={`text-2xl sm:text-3xl font-serif mb-8 ${p.ink}`}>Tata Tertib Acara</h3>
               </ScenicTextReveal>
-              {isMahligai ? (
-                <ScenicTextReveal duration={0.72}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
-                    {rules.map((rule, idx) => (
-                      <div key={idx} className={`p-4.5 ${p.card} border ${p.border} rounded-2xl shadow-sm`}>
-                        <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{rule.text}</p>
-                      </div>
-                    ))}
-                  </div>
-                </ScenicTextReveal>
-              ) : (
+              <ScenicTextReveal duration={0.72}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
                   {rules.map((rule, idx) => (
-                    <div key={idx} className="relative p-4.5">
-                      <ScenicStageReveal
-                        variant="rise"
-                        delay={Math.min(idx * 0.05, 0.2)}
-                        duration={2.2}
-                        className={`pointer-events-none absolute inset-0 ${p.card} border ${p.border} rounded-2xl shadow-sm`}
-                      >
-                        <span className="sr-only" />
-                      </ScenicStageReveal>
-                      <ScenicTextReveal duration={0.66} delay={0.04} className="relative z-10">
-                        <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{rule.text}</p>
-                      </ScenicTextReveal>
+                    <div key={idx} className={`p-4.5 ${p.card} border ${p.border} rounded-2xl shadow-sm`}>
+                      <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{rule.text}</p>
                     </div>
                   ))}
                 </div>
-              )}
+              </ScenicTextReveal>
             </div>
           )}
         </div>
@@ -481,26 +428,11 @@ export function ScenicLoveStorySection({ themeId = 'mahligai', data, colorVarian
           <ol className="relative border-l-2 ml-3 sm:ml-6 space-y-8" style={{ borderColor: p.stroke }}>
             {stories.map((story, idx) => (
               <li key={idx} className="relative pl-7 sm:pl-9">
-                {themeId === 'mahligai' ? (
-                  <span
-                    className="absolute -left-[7px] top-1.5 block w-3 h-3 rotate-45 border"
-                    style={{ backgroundColor: p.stroke, borderColor: p.bandHex }}
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <ScenicStageReveal
-                    variant="bloom"
-                    delay={Math.min(idx * 0.06, 0.2)}
-                    duration={2.15}
-                    className="absolute -left-[7px] top-1.5"
-                  >
-                    <span
-                      className="block w-3 h-3 rotate-45 border"
-                      style={{ backgroundColor: p.stroke, borderColor: p.bandHex }}
-                      aria-hidden="true"
-                    />
-                  </ScenicStageReveal>
-                )}
+                <span
+                  className="absolute -left-[7px] top-1.5 block w-3 h-3 rotate-45 border"
+                  style={{ backgroundColor: p.stroke, borderColor: p.bandHex }}
+                  aria-hidden="true"
+                />
                 <ScenicTextReveal duration={0.68} delay={Math.min(idx * 0.04, 0.08)}>
                   <p className={`text-[11px] font-bold uppercase tracking-[0.26em] tabular-nums mb-1 ${p.bandAccent}`}>
                     {story.year}
@@ -759,42 +691,18 @@ export function ScenicFloatingNavSection({ themeId = 'mahligai', visible, colorV
     { name: 'RSVP', link: '#rsvp' },
   ];
 
-  if (themeId === 'mahligai') {
-    return (
-      <nav
-        className={`fixed bottom-4 left-1/2 z-[90] -translate-x-1/2 ${
-          visible ? 'pointer-events-auto' : 'pointer-events-none'
-        }`}
-        aria-label="Navigasi Undangan"
-      >
-        <div
-          className={`flex items-center gap-0.5 px-3 py-1.5 rounded-full border shadow-xl transition-[transform,opacity] duration-300 ease-out ${
-            visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16'
-          } ${p.nav}`}
-        >
-          {navItems.map((item) => (
-            <a
-              key={item.name}
-              href={item.link}
-              className="min-h-[38px] px-3 py-2 flex items-center text-[9px] font-semibold uppercase tracking-[0.2em] transition-colors whitespace-nowrap"
-            >
-              {item.name}
-            </a>
-          ))}
-        </div>
-      </nav>
-    );
-  }
-
   return (
-    <motion.nav
-      initial={{ opacity: 0, y: 80 }}
-      animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 80 }}
-      transition={{ duration: 0.45 }}
-      className="fixed bottom-4 left-1/2 z-[90] -translate-x-1/2 pointer-events-auto"
+    <nav
+      className={`fixed bottom-4 left-1/2 z-[90] -translate-x-1/2 ${
+        visible ? 'pointer-events-auto' : 'pointer-events-none'
+      }`}
       aria-label="Navigasi Undangan"
     >
-      <div className={`flex items-center gap-0.5 px-3 py-1.5 rounded-full border shadow-xl ${p.nav}`}>
+      <div
+        className={`flex items-center gap-0.5 px-3 py-1.5 rounded-full border shadow-xl transition-[transform,opacity] duration-300 ease-out ${
+          visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16'
+        } ${p.nav}`}
+      >
         {navItems.map((item) => (
           <a
             key={item.name}
@@ -805,6 +713,6 @@ export function ScenicFloatingNavSection({ themeId = 'mahligai', visible, colorV
           </a>
         ))}
       </div>
-    </motion.nav>
+    </nav>
   );
 }

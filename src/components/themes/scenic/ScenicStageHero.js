@@ -502,7 +502,7 @@ function HeroSectionParallax({ introDone, prefersReducedMotion, isDocVisible, ..
  * - Critical Hero images (sky, doorLeft, doorRight, focal) gate "Buka Undangan" up to 4s max.
  * - Zero runtime CSS filter & zero mask-image on moving layers (baked into WebPs).
  * - Text finishes within <= 0.8s; ornaments/frames/illustrations move gracefully over 2.0-2.5s.
- * - Mahligai disables scroll parallax completely on phone screens.
+ * - All scenic themes disable scroll parallax completely on phone screens.
  */
 export function ScenicStageHero({
   themeId = 'mahligai',
@@ -519,7 +519,7 @@ export function ScenicStageHero({
   const predecodedRef = useRef('');
   const prefersReducedMotion = useReducedMotion();
   const isDocVisible = useDocumentVisible();
-  const { isMahligai, isPhone } = useScenicPerf();
+  const { isScenic, isPhone } = useScenicPerf();
   const [readyKey, setReadyKey] = useState('');
 
   const cfg = getScenicConfig(themeId);
@@ -674,7 +674,7 @@ export function ScenicStageHero({
 
   return (
     <>
-      {isMahligai && isPhone ? (
+      {isScenic && isPhone ? (
         <HeroStageSection {...sharedHeroProps} useMotionParallax={false} />
       ) : (
         <HeroSectionParallax

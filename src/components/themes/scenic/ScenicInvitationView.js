@@ -37,20 +37,19 @@ export default function ScenicInvitationView({
   const cfg = getScenicConfig(currentTheme);
   const p = cfg.getPalette(colorVariant);
   const isDocVisible = useDocumentVisible();
-  const isMahligai = currentTheme === 'mahligai';
 
   return (
     <ScenicPerfProvider
       themeId={currentTheme}
       className={`${p.canvas} ${p.ink} min-h-screen font-sans overflow-x-hidden relative`}
     >
-      {/* Audio toggle appears seamlessly after intro settles (zero backdrop-blur, auto-paused when tab hidden or Mahligai scrolling) */}
+      {/* Audio toggle appears seamlessly after intro settles (zero backdrop-blur, auto-paused when tab hidden or scrolling) */}
       <button
         type="button"
         onClick={toggleAudio}
         className={`fixed top-4 right-4 z-[90] w-11 h-11 ${p.card} ${p.borderStrong} border rounded-full flex items-center justify-center shadow-lg transition-opacity duration-300 ${
           isPlaying ? 'animate-[spin_6s_linear_infinite]' : ''
-        } ${isMahligai ? 'mahligai-loop-anim' : ''} ${
+        } scenic-loop-anim mahligai-loop-anim ${
           isOpened && introDone ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         style={{ animationPlayState: isPlaying && isDocVisible ? 'running' : 'paused' }}
