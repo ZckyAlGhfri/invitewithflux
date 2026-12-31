@@ -13,6 +13,11 @@ const PavilionInvitationView = dynamic(
   { ssr: true }
 );
 
+const ChateauInvitationView = dynamic(
+  () => import('@/components/themes/chateau/ChateauInvitationView'),
+  { ssr: true }
+);
+
 const ScenicInvitationView = dynamic(
   () => import('@/components/themes/scenic/ScenicInvitationView'),
   { ssr: true }
@@ -196,6 +201,25 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
       <audio ref={audioRef} src={data.music_url} loop />
       {currentTheme === 'pavilion' ? (
         <PavilionInvitationView
+          data={data}
+          activeData={activeData}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+          isOpened={isOpened}
+          introDone={scenicIntroDone}
+          introInstant={scenicInstant}
+          isPlaying={isPlaying}
+          timeLeft={timeLeft}
+          showLoveStory={showLoveStory}
+          showGallery={showGallery}
+          showGift={showGift}
+          handleOpen={handleOpen}
+          onSkipIntro={handleSkipScenicIntro}
+          toggleAudio={toggleAudio}
+        />
+      ) : currentTheme === 'chateau' ? (
+        <ChateauInvitationView
           data={data}
           activeData={activeData}
           tamu={tamu}

@@ -201,7 +201,7 @@ export const SCENIC_THEME_REGISTRY = {
     id: 'chateau',
     name: 'Imperial Chateau',
     layers: 4,
-    introDurationMs: 4000,
+    introDurationMs: 3600,
     floralOrientation: 'top-left',
     dividerStyle: 'laurel',
     cardShape: 'pediment',
