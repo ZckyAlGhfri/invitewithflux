@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getDecoPalette, OCTAGON_CLIP } from './palette';
-import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
+import { getGreetingPreset, getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function DecoHero({ data, imgSampul, colorVariant }) {
@@ -56,10 +56,16 @@ export default function DecoHero({ data, imgSampul, colorVariant }) {
         </Reveal>
 
         <Reveal direction="up" delay={0.14}>
-          <h1 className="text-5xl sm:text-7xl font-serif tracking-[0.02em] leading-[1.03] mb-4">
-            {data.nama_wanita}
-            <span className={`font-serif italic font-light mx-3 text-4xl sm:text-5xl ${d.accent}`}>&amp;</span>
-            {data.nama_pria}
+          <h1
+            className={`font-serif tracking-[0.02em] mb-4 break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).nameClass}`}
+          >
+            <span className="block">{data.nama_wanita}</span>
+            <span
+              className={`block font-serif italic font-light ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).ampClass} ${d.accent}`}
+            >
+              &amp;
+            </span>
+            <span className="block">{data.nama_pria}</span>
           </h1>
         </Reveal>
 

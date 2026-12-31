@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { HeritageFrameCorners } from '@/components/ThemeOrnaments';
-import { resolveQuoteHeading } from '@/lib/tierConfig';
+import { getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
@@ -73,8 +73,16 @@ export default function HeritageHero({ data, imgSampul, colorVariant }) {
           </Reveal>
 
           <Reveal delay={0.15}>
-            <h1 className={`text-5xl md:text-7xl font-serif ${c.textMain} mb-8 leading-tight`}>
-              {data.nama_wanita} <span className={`italic font-light ${c.accent}`}>&amp;</span> {data.nama_pria}
+            <h1
+              className={`w-full font-serif ${c.textMain} mb-8 break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).nameClass}`}
+            >
+              <span className="block">{data.nama_wanita}</span>
+              <span
+                className={`block italic font-light ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).ampClass} ${c.accent}`}
+              >
+                &amp;
+              </span>
+              <span className="block">{data.nama_pria}</span>
             </h1>
           </Reveal>
 

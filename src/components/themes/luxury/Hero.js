@@ -1,6 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
-import { resolveQuoteHeading } from '@/lib/tierConfig';
+import { getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
@@ -69,8 +69,16 @@ export default function Hero({ data, imgSampul, colorVariant }) {
         </Reveal>
 
         <Reveal delay={0.4}>
-          <h2 className="text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-serif text-white mb-6 leading-[1.08] drop-shadow-[0_4px_40px_rgba(0,0,0,0.8)]">
-            {data.nama_wanita} <span className={`text-3xl sm:text-4xl md:text-7xl mx-1.5 sm:mx-2 font-light ${currentStyle.primary}`}>&amp;</span> {data.nama_pria}
+          <h2
+            className={`max-w-3xl mx-auto font-serif text-white mb-6 break-words drop-shadow-[0_4px_40px_rgba(0,0,0,0.8)] ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).nameClass}`}
+          >
+            <span className="block">{data.nama_wanita}</span>
+            <span
+              className={`block font-light italic ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).ampClass} ${currentStyle.primary}`}
+            >
+              &amp;
+            </span>
+            <span className="block">{data.nama_pria}</span>
           </h2>
         </Reveal>
         

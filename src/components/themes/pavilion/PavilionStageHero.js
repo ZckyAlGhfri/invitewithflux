@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
+import { getGreetingPreset, getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import { getScenicConfig, resolveScenicHeroAssets } from '../scenic/themeRegistry';
 import {
@@ -211,11 +211,11 @@ function PavilionHeroSectionMarkup({
               </p>
 
               <h1
-                className={`text-3xl sm:text-5xl font-serif leading-[1.06] tracking-wide ${p.heroTitleInk}`}
+                className={`w-full font-serif tracking-wide break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria, 'wreath').nameClass} ${p.heroTitleInk}`}
                 style={{ textShadow: p.heroTitleShadow }}
               >
                 <span className="block">{data.nama_wanita}</span>
-                <span className={`block font-serif italic font-normal my-0.5 text-2xl sm:text-3xl ${p.heroTitleAccent}`}>
+                <span className={`block font-serif italic font-normal ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria, 'wreath').ampClass} ${p.heroTitleAccent}`}>
                   &amp;
                 </span>
                 <span className="block">{data.nama_pria}</span>
@@ -352,10 +352,14 @@ function PavilionHeroSectionMarkup({
                   </div>
                 </div>
 
-                <h2 className={`text-3xl sm:text-4xl font-serif leading-[1.06] ${p.coverPlaqueInk}`}>
-                  {data.nama_wanita}
-                  <span className={`block text-lg font-serif italic my-0.5 ${p.coverPlaqueAccent}`}>&amp;</span>
-                  {data.nama_pria}
+                <h2
+                  className={`font-serif break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria, 'wreath').nameClass} ${p.coverPlaqueInk}`}
+                >
+                  <span className="block">{data.nama_wanita}</span>
+                  <span className={`block font-serif italic ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria, 'wreath').ampClass} ${p.coverPlaqueAccent}`}>
+                    &amp;
+                  </span>
+                  <span className="block">{data.nama_pria}</span>
                 </h2>
 
                 <div className={`my-3.5 py-2.5 border-y ${p.coverPlaqueBorder}`}>

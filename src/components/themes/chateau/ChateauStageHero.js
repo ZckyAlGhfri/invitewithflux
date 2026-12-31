@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
+import { getGreetingPreset, getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { isCoverNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import { getScenicConfig, resolveScenicHeroAssets } from '../scenic/themeRegistry';
 import {
@@ -80,7 +80,7 @@ function ChateauEnvelopeOverlay({
       <div className="relative z-10 w-full max-w-[360px] sm:max-w-[420px] flex flex-col items-center text-center">
         {/* 1. PRE-OPEN HEADER: KICKER + COUPLE NAMES */}
         <div
-          className="mb-4 sm:mb-5"
+          className="mb-4 sm:mb-5 w-full"
           style={{
             opacity: isOpened ? 0 : 1,
             transform: isOpened ? 'translate3d(0, -10px, 0)' : 'translate3d(0, 0, 0)',
@@ -90,13 +90,19 @@ function ChateauEnvelopeOverlay({
           <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.34em] mb-2 ${p.accent}`}>
             {preset.kicker}
           </p>
-          <h2 className={`text-3xl sm:text-4xl font-serif leading-[1.08] ${p.ink}`}>
-            {data.nama_wanita}{' '}
-            <span className={`font-serif italic font-light mx-1 ${p.accent}`}>&amp;</span>{' '}
-            {data.nama_pria}
+          <h2
+            className={`font-serif break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria, 'wreath').nameClass} ${p.ink}`}
+          >
+            <span className="block">{data.nama_wanita}</span>
+            <span
+              className={`block font-serif italic font-light ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria, 'wreath').ampClass} ${p.accent}`}
+            >
+              &amp;
+            </span>
+            <span className="block">{data.nama_pria}</span>
           </h2>
           {formattedDate && (
-            <p className={`mt-1.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] opacity-80 ${p.muted}`}>
+            <p className={`mt-2 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] opacity-80 ${p.muted}`}>
               {formattedDate}
             </p>
           )}
@@ -396,6 +402,7 @@ function ChateauHeroSectionMarkup({
   const MidWrapper = useMotionParallax ? motion.div : 'div';
   const FocalWrapper = useMotionParallax ? motion.div : 'div';
   const ornaments = resolveChateauOrnaments(p);
+  const heroCoupleType = getHeroCoupleTypography(data.nama_wanita, data.nama_pria, 'compact-stage');
 
   const midTransition = skipMotion
     ? 'none'
@@ -407,17 +414,14 @@ function ChateauHeroSectionMarkup({
   const heroCopyTransition = skipMotion
     ? 'none'
     : 'opacity 680ms ease-out 1350ms, transform 720ms cubic-bezier(0.22, 1, 0.36, 1) 1350ms';
-  const skyFeatureTransition = skipMotion
-    ? 'none'
-    : 'opacity 1150ms ease-out 1180ms';
 
   return (
     <section
       id="hero"
       ref={heroRef}
-      className={`relative w-full h-[100dvh] min-h-[650px] max-h-[1060px] overflow-hidden select-none ${p.canvas}`}
+      className={`relative w-full min-h-[100dvh] flex flex-col justify-between overflow-hidden select-none ${p.canvas}`}
     >
-      {/* 1. SKY & OPTIONAL COVER BACKDROP + CANDLELIGHT GLOW */}
+      {/* 1. SKY BACKDROP + CANDLELIGHT GLOW */}
       <div className="absolute inset-0">
         <img
           src={assets.sky}
@@ -427,31 +431,6 @@ function ChateauHeroSectionMarkup({
           className="w-full h-full object-cover object-center"
           draggable="false"
         />
-
-        {!noPhoto && (
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-[62%] overflow-hidden"
-            style={{
-              maskImage:
-                'linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.45) 50%, transparent 94%)',
-              WebkitMaskImage:
-                'linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.45) 50%, transparent 94%)',
-            }}
-          >
-            <img
-              src={imgSampul}
-              alt=""
-              referrerPolicy="no-referrer"
-              decoding="async"
-              className="w-full h-full object-cover object-center"
-              style={{
-                opacity: isOpened ? 0.38 : 0,
-                transition: skyFeatureTransition,
-              }}
-              draggable="false"
-            />
-          </div>
-        )}
 
         {p.skyTint && (
           <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: p.skyTint }} />
@@ -527,47 +506,69 @@ function ChateauHeroSectionMarkup({
         }}
       />
 
-      {/* 4. SYMMETRICAL CLASSIC PRINTED CARD HEADER & NAMES AT TOP */}
-      <div className="relative z-[8] h-full flex flex-col items-center justify-start pt-10 sm:pt-16 px-6 text-center pointer-events-none">
+      {/* 4. SYMMETRICAL CLASSIC PRINTED CARD HEADER, VERTICAL NAMES & FRAMED COVER PHOTO */}
+      <div className="relative z-[8] flex-1 flex flex-col items-center justify-center pt-10 pb-36 sm:pt-14 sm:pb-52 px-6 text-center pointer-events-none">
         <div
-          className="max-w-2xl mx-auto flex flex-col items-center"
+          className="w-full max-w-2xl mx-auto flex flex-col items-center"
           style={{
             opacity: isOpened ? 1 : 0,
             transform: isOpened ? 'translate3d(0, 0, 0)' : 'translate3d(0, 14px, 0)',
             transition: heroCopyTransition,
           }}
         >
-          <ChateauMonogramCrest
-            initials={initials}
-            palette={p}
-            sizeClass="w-20 sm:w-28 mb-2.5 sm:mb-3"
-            lazy={false}
-          />
-
           <div className="flex items-center justify-center gap-3 mb-2.5">
             <span className="w-7 sm:w-12 h-px" style={{ backgroundColor: p.stroke }} />
             <p
               className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.34em] ${p.heroTitleAccent}`}
               style={{ textShadow: p.heroTitleShadow }}
             >
-              {preset.kicker}
+              I · {preset.kicker}
             </p>
             <span className="w-7 sm:w-12 h-px" style={{ backgroundColor: p.stroke }} />
           </div>
 
           <h1
-            className={`text-4xl sm:text-6xl font-serif leading-[1.06] tracking-wide ${p.heroTitleInk}`}
+            className={`w-full font-serif tracking-wide break-words mb-4 sm:mb-5 ${heroCoupleType.nameClass} ${p.heroTitleInk}`}
             style={{ textShadow: p.heroTitleShadow }}
           >
-            <span>{data.nama_wanita}</span>
-            <span className={`font-serif italic font-light mx-2 sm:mx-3 text-3xl sm:text-5xl ${p.heroTitleAccent}`}>
+            <span className="block">{data.nama_wanita}</span>
+            <span className={`block font-serif italic font-light ${heroCoupleType.ampClass} ${p.heroTitleAccent}`}>
               &amp;
             </span>
-            <span>{data.nama_pria}</span>
+            <span className="block">{data.nama_pria}</span>
           </h1>
 
+          {/* CENTER HERO PIECE: Client cover photo in classic double-ruled gold frame, or monogram crest */}
+          {noPhoto ? (
+            <ChateauMonogramCrest
+              initials={initials}
+              palette={p}
+              sizeClass="w-24 sm:w-32 mb-4"
+              lazy={false}
+            />
+          ) : (
+            <div className={`relative w-28 h-36 sm:w-36 sm:h-48 mb-4 p-1.5 border ${p.borderStrong} ${p.card} shadow-[0_14px_34px_rgba(16,12,8,0.28)]`}>
+              <div className="relative w-full h-full border p-0.5" style={{ borderColor: p.strokeLight }}>
+                <span className="absolute -top-px -left-px w-2.5 h-2.5 border-t-2 border-l-2" style={{ borderColor: p.stroke }} />
+                <span className="absolute -top-px -right-px w-2.5 h-2.5 border-t-2 border-r-2" style={{ borderColor: p.stroke }} />
+                <span className="absolute -bottom-px -left-px w-2.5 h-2.5 border-b-2 border-l-2" style={{ borderColor: p.stroke }} />
+                <span className="absolute -bottom-px -right-px w-2.5 h-2.5 border-b-2 border-r-2" style={{ borderColor: p.stroke }} />
+                <div className="w-full h-full overflow-hidden">
+                  <img
+                    src={imgSampul}
+                    alt={`${data.nama_wanita} & ${data.nama_pria}`}
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center"
+                    draggable="false"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {formattedDate && (
-            <div className="mt-3.5 inline-flex items-center gap-3 border-y px-5 py-1.5" style={{ borderColor: p.strokeLight }}>
+            <div className="inline-flex items-center gap-3 border-y px-5 py-1.5" style={{ borderColor: p.strokeLight }}>
               <p
                 className={`text-[10px] sm:text-xs font-semibold uppercase tracking-[0.24em] ${p.heroTitleInk}`}
                 style={{ textShadow: p.heroTitleShadow }}
@@ -581,7 +582,7 @@ function ChateauHeroSectionMarkup({
             src={ornaments.divider}
             alt=""
             decoding="async"
-            className="w-40 sm:w-52 h-auto object-contain mt-3.5 opacity-90"
+            className="w-36 sm:w-48 h-auto object-contain mt-3 opacity-90"
             draggable="false"
           />
         </div>

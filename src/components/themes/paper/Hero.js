@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getPaperPalette } from './palette';
-import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
+import { getGreetingPreset, getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function PaperHero({ data, imgSampul, colorVariant }) {
@@ -34,10 +34,16 @@ export default function PaperHero({ data, imgSampul, colorVariant }) {
         {/* Asymmetric Broadsheet Headline */}
         <div className="py-10 sm:py-14 grid grid-cols-1 md:grid-cols-[1fr_auto] items-end gap-6">
           <Reveal direction="up" delay={0.12}>
-            <h1 className="text-[3.1rem] sm:text-7xl md:text-[5.5rem] font-serif font-normal tracking-[-0.03em] leading-[0.95] text-left">
-              {data.nama_wanita}
-              <span className={`font-serif italic font-light mx-3 text-4xl sm:text-6xl ${p.accent}`}>&amp;</span>
-              <span className="block sm:inline">{data.nama_pria}</span>
+            <h1
+              className={`font-serif font-normal tracking-[-0.03em] text-left break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).nameClass}`}
+            >
+              <span className="block">{data.nama_wanita}</span>
+              <span
+                className={`block font-serif italic font-light ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).ampClass} ${p.accent}`}
+              >
+                &amp;
+              </span>
+              <span className="block">{data.nama_pria}</span>
             </h1>
           </Reveal>
 

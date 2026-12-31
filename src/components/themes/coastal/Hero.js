@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getCoastalPalette } from './palette';
-import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
+import { getGreetingPreset, getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function CoastalHero({ data, imgSampul, colorVariant }) {
@@ -70,12 +70,16 @@ export default function CoastalHero({ data, imgSampul, colorVariant }) {
           </Reveal>
 
           <Reveal direction="up" delay={0.2}>
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-serif italic leading-[1.03] mb-4">
-              {data.nama_wanita}
-              <span className={`block not-italic font-light text-3xl sm:text-4xl my-1 ${c.accent}`}>
+            <h1
+              className={`font-serif italic mb-4 break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).nameClass}`}
+            >
+              <span className="block">{data.nama_wanita}</span>
+              <span
+                className={`block not-italic font-light ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).ampClass} ${c.accent}`}
+              >
                 &amp;
               </span>
-              {data.nama_pria}
+              <span className="block">{data.nama_pria}</span>
             </h1>
           </Reveal>
 

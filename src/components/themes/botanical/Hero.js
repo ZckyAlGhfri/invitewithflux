@@ -1,6 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
-import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
+import { getGreetingPreset, getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { BotanicalWatercolorHeader, BotanicalDivider } from '@/components/ThemeOrnaments';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
@@ -85,12 +85,16 @@ export default function BotanicalHero({ data, imgSampul, colorVariant }) {
           </Reveal>
 
           <Reveal delay={0.12}>
-            <h1 className={`text-4xl sm:text-6xl font-serif ${c.textMain} leading-[1.12] tracking-tight`}>
-              {data.nama_wanita}
-              <span className={`block italic font-light text-2xl sm:text-3xl my-1.5 ${c.accent}`}>
+            <h1
+              className={`font-serif ${c.textMain} tracking-tight break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).nameClass}`}
+            >
+              <span className="block">{data.nama_wanita}</span>
+              <span
+                className={`block italic font-light ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).ampClass} ${c.accent}`}
+              >
                 &amp;
               </span>
-              {data.nama_pria}
+              <span className="block">{data.nama_pria}</span>
             </h1>
           </Reveal>
 

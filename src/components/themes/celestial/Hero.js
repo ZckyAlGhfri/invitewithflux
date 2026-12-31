@@ -2,7 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getCelestialPalette } from './palette';
 import { CelestialWatercolorHeader, CelestialPearlDivider } from '@/components/ThemeOrnaments';
-import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
+import { getGreetingPreset, getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function CelestialHero({ data, imgSampul, colorVariant }) {
@@ -55,8 +55,16 @@ export default function CelestialHero({ data, imgSampul, colorVariant }) {
           </Reveal>
 
           <Reveal direction="up" delay={0.3}>
-            <h2 className="text-4xl sm:text-6xl font-serif italic leading-[1.08] mb-3">
-              {data.nama_wanita} <span className={`not-italic font-light ${c.accentSoft} mx-1`}>&amp;</span> {data.nama_pria}
+            <h2
+              className={`w-full font-serif italic mb-3 break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).nameClass}`}
+            >
+              <span className="block">{data.nama_wanita}</span>
+              <span
+                className={`block not-italic font-light ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).ampClass} ${c.accentSoft}`}
+              >
+                &amp;
+              </span>
+              <span className="block">{data.nama_pria}</span>
             </h2>
           </Reveal>
 

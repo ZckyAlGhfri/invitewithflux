@@ -270,6 +270,85 @@ export function resolveQuoteHeading(data) {
   return inferQuotePresetHeading(data?.quotes);
 }
 
+export function getHeroCoupleTypography(namaWanita, namaPria, variant = 'standard') {
+  const w = typeof namaWanita === 'string' ? namaWanita.trim() : '';
+  const p = typeof namaPria === 'string' ? namaPria.trim() : '';
+  const maxLen = Math.max(w.length, p.length);
+
+  if (variant === 'wreath') {
+    if (maxLen <= 10) {
+      return {
+        nameClass: 'text-3xl sm:text-[2.65rem] leading-[1.06]',
+        ampClass: 'text-xl sm:text-2xl my-0.5',
+      };
+    }
+    if (maxLen <= 16) {
+      return {
+        nameClass: 'text-2xl sm:text-4xl leading-[1.08]',
+        ampClass: 'text-lg sm:text-2xl my-0.5',
+      };
+    }
+    if (maxLen <= 23) {
+      return {
+        nameClass: 'text-xl sm:text-3xl leading-[1.1]',
+        ampClass: 'text-base sm:text-xl my-0.5',
+      };
+    }
+    return {
+      nameClass: 'text-lg sm:text-2xl leading-[1.14]',
+      ampClass: 'text-sm sm:text-lg my-0.5',
+    };
+  }
+
+  if (variant === 'compact-stage') {
+    if (maxLen <= 10) {
+      return {
+        nameClass: 'text-4xl sm:text-6xl leading-[1.05]',
+        ampClass: 'text-2xl sm:text-4xl my-0.5',
+      };
+    }
+    if (maxLen <= 16) {
+      return {
+        nameClass: 'text-3xl sm:text-5xl leading-[1.08]',
+        ampClass: 'text-xl sm:text-3xl my-0.5',
+      };
+    }
+    if (maxLen <= 23) {
+      return {
+        nameClass: 'text-2xl sm:text-4xl leading-[1.1]',
+        ampClass: 'text-lg sm:text-2xl my-0.5',
+      };
+    }
+    return {
+      nameClass: 'text-xl sm:text-3xl leading-[1.14]',
+      ampClass: 'text-base sm:text-xl my-0.5',
+    };
+  }
+
+  if (maxLen <= 10) {
+    return {
+      nameClass: 'text-4xl sm:text-6xl md:text-7xl leading-[1.05]',
+      ampClass: 'text-2xl sm:text-4xl md:text-5xl my-1',
+    };
+  }
+  if (maxLen <= 16) {
+    return {
+      nameClass: 'text-3xl sm:text-5xl md:text-6xl leading-[1.08]',
+      ampClass: 'text-xl sm:text-3xl md:text-4xl my-1',
+    };
+  }
+  if (maxLen <= 23) {
+    return {
+      nameClass: 'text-2xl sm:text-4xl md:text-5xl leading-[1.1]',
+      ampClass: 'text-lg sm:text-2xl md:text-3xl my-0.5',
+    };
+  }
+  return {
+    nameClass: 'text-xl sm:text-3xl md:text-4xl leading-[1.14]',
+    ampClass: 'text-base sm:text-xl md:text-2xl my-0.5',
+  };
+}
+
 export const THEME_CATALOG = [
   {
     id: 'luxury',

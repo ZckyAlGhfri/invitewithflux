@@ -2,7 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getClassicPalette } from './palette';
 import { ClassicCornerTicks, ClassicOrnamentDivider } from '@/components/ThemeOrnaments';
-import { resolveQuoteHeading } from '@/lib/tierConfig';
+import { getHeroCoupleTypography, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
@@ -34,12 +34,16 @@ export default function Hero({ data, imgSampul, colorVariant }) {
           </Reveal>
 
           <Reveal delay={0.12}>
-            <h1 className={`text-4xl sm:text-6xl font-serif ${c.main} leading-[1.12] tracking-tight`}>
-              {data.nama_wanita}
-              <span className={`block text-2xl sm:text-3xl italic font-light my-1.5 ${c.accent}`}>
+            <h1
+              className={`font-serif ${c.main} tracking-tight break-words ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).nameClass}`}
+            >
+              <span className="block">{data.nama_wanita}</span>
+              <span
+                className={`block italic font-light ${getHeroCoupleTypography(data.nama_wanita, data.nama_pria).ampClass} ${c.accent}`}
+              >
                 &amp;
               </span>
-              {data.nama_pria}
+              <span className="block">{data.nama_pria}</span>
             </h1>
           </Reveal>
 
