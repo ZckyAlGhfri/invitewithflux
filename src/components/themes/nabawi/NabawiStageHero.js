@@ -81,7 +81,7 @@ function NabawiStarMandalaOverlay({
           draggable="false"
           className="w-[340px] max-w-[92vw] sm:w-[480px] aspect-square object-contain"
           style={{
-            opacity: isOpened ? 0 : 0.34,
+            opacity: isOpened ? 0 : 0.14,
             transform: isOpened
               ? 'scale3d(2.65, 2.65, 1) rotate(24deg)'
               : 'scale3d(1, 1, 1) rotate(0deg)',
@@ -90,6 +90,18 @@ function NabawiStarMandalaOverlay({
           }}
         />
       </div>
+
+      {/* Protective radial dimming scrim behind pre-open text for crisp readability */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[5]"
+        aria-hidden="true"
+        style={{
+          background:
+            'radial-gradient(ellipse at 50% 48%, rgba(6, 14, 10, 0.72) 0%, rgba(6, 14, 10, 0.42) 52%, transparent 80%)',
+          opacity: isOpened ? 0 : 1,
+          transition: copyFadeTransition,
+        }}
+      />
 
       {/* Subtle gold inner perimeter rule */}
       <div
@@ -237,8 +249,8 @@ function NabawiHeroSectionMarkup({
         <div className="w-full h-full border opacity-40" style={{ borderColor: p.stroke }} />
       </div>
 
-      {/* 2. TOP/MIDDLE CONTENT SLOT — flex-1 so 360x740 NEVER overlaps bottom dome */}
-      <div className="relative z-[8] flex-1 flex flex-col items-center justify-center pt-7 sm:pt-10 pb-3 px-5 text-center pointer-events-none">
+      {/* 2. TOP/MIDDLE CONTENT SLOT — hugs right above mosque dome with ~55% width photo, safe at 360x740 */}
+      <div className="relative z-[8] flex-1 flex flex-col items-center justify-end pt-5 sm:pt-8 pb-1 sm:pb-2 px-4 text-center pointer-events-none">
         <div
           className="w-full max-w-xl mx-auto flex flex-col items-center"
           style={{
@@ -247,7 +259,7 @@ function NabawiHeroSectionMarkup({
             transition: heroCopyTransition,
           }}
         >
-          <div className="flex items-center justify-center gap-2.5 mb-2">
+          <div className="flex items-center justify-center gap-2.5 mb-1.5 sm:mb-2">
             <span className="w-6 sm:w-10 h-px opacity-75" style={{ backgroundColor: p.stroke }} />
             <span className="w-1.5 h-1.5 rotate-45" style={{ backgroundColor: p.stroke }} aria-hidden="true" />
             <p
@@ -261,7 +273,7 @@ function NabawiHeroSectionMarkup({
           </div>
 
           <h1
-            className={`w-full font-serif tracking-wide break-words mb-3 sm:mb-4 ${heroCoupleType.nameClass} ${p.heroTitleInk}`}
+            className={`w-full font-serif tracking-wide break-words mb-2 sm:mb-3 ${heroCoupleType.nameClass} ${p.heroTitleInk}`}
             style={{ textShadow: p.heroTitleShadow }}
           >
             <span className="block">{data.nama_wanita}</span>
@@ -271,12 +283,12 @@ function NabawiHeroSectionMarkup({
             <span className="block">{data.nama_pria}</span>
           </h1>
 
-          {/* Client cover photo or geometric monogram badge strictly clipped inside octagon-frame.webp */}
+          {/* Client cover photo or geometric monogram badge (~55% phone width, clipped inside octagon-frame.webp) */}
           <NabawiOctagonFrame
             src={!noPhoto ? imgSampul : ''}
             alt={`${data.nama_wanita} & ${data.nama_pria}`}
-            sizeClass="w-[110px] sm:w-[144px]"
-            className="mb-3 sm:mb-4"
+            sizeClass="w-[min(55vw,210px,26dvh)] sm:w-[min(220px,29dvh)]"
+            className="mb-1.5 sm:mb-2.5"
             lazy={false}
             animate={false}
             avatarFallback={
@@ -307,8 +319,8 @@ function NabawiHeroSectionMarkup({
         </div>
       </div>
 
-      {/* 3. LOWER SCENIC STAGE SLOT: dedicated height so dome never collides with date/photo */}
-      <div className="relative w-full h-[24dvh] min-h-[155px] max-h-[245px] sm:h-[30dvh] sm:max-h-[340px] shrink-0 overflow-hidden pointer-events-none">
+      {/* 3. LOWER SCENIC STAGE SLOT: close beneath cover photo & date without overlapping at 360x740 */}
+      <div className="relative w-full h-[22dvh] min-h-[145px] max-h-[240px] sm:h-[29dvh] sm:max-h-[330px] shrink-0 overflow-hidden pointer-events-none">
         {assets.mid && (
           <MidWrapper
             style={useMotionParallax && parallaxActive ? { y: midScrollY } : undefined}

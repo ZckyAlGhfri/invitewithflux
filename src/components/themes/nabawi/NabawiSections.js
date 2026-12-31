@@ -692,13 +692,17 @@ export function NabawiGiftSection({ data, colorVariant }) {
           >
             <ScenicTextReveal duration={0.68}>
               {methods.length > 1 && (
-                <div className="flex flex-wrap justify-center gap-2 mb-7">
+                <div
+                  className={`grid gap-1.5 sm:gap-2 mb-7 ${
+                    methods.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
+                  }`}
+                >
                   {methods.map((m) => (
                     <button
                       key={m.id}
                       type="button"
                       onClick={() => setActiveTab(m.id)}
-                      className={`min-h-[42px] px-5 py-2 rounded-sm border text-[10px] font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[40px] px-1.5 sm:px-4 py-2 rounded-sm border text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap text-center ${
                         currentTab === m.id ? `${s.btn} border-transparent` : `${s.innerCard} ${s.borderStrong} ${s.muted}`
                       }`}
                     >
