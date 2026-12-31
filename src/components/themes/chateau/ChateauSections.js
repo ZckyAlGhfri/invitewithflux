@@ -24,6 +24,7 @@ import {
   ScenicStageReveal,
   ScenicTextReveal,
   getChateauSurface,
+  resolveChateauClosingPalace,
   resolveChateauSurfaceOrnaments,
   toRomanNumeral,
 } from './ChateauPrimitives';
@@ -814,6 +815,7 @@ export function ChateauClosingSection({ data, colorVariant }) {
   const p = cfg.getPalette(colorVariant);
   const s = getChateauSurface(p, 'deep');
   const resolvedAssets = resolveScenicHeroAssets('chateau', p);
+  const closingPalaceSrc = resolveChateauClosingPalace(p);
   const ornaments = resolveChateauSurfaceOrnaments(p, 'deep');
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
   const defaultClosing =
@@ -824,7 +826,7 @@ export function ChateauClosingSection({ data, colorVariant }) {
     <>
       <ChateauDivider palette={p} tone="deep" />
       <section
-        className={`relative w-full overflow-hidden pt-16 sm:pt-24 ${s.ink}`}
+        className={`relative w-full overflow-hidden pt-16 sm:pt-24 pb-0 ${s.ink}`}
         style={{ background: p.closingGradient }}
       >
         <ChateauCandlelightGlow palette={p} tone="deep" />
@@ -880,35 +882,34 @@ export function ChateauClosingSection({ data, colorVariant }) {
           </ChateauLetterpressCard>
         </div>
 
-        {/* 2. GENEROUS BREATHING ROOM + CENTER-CROPPED ROSE BALUSTRADE */}
-        <div className="relative z-10 mt-14 sm:mt-20">
-          <ChateauRoseBalustrade />
-        </div>
-
-        {/* 3. GENEROUS BREATHING ROOM + DISTANT HORIZON & PALACE SILHOUETTE */}
-        <div className="relative w-full pt-12 sm:pt-16">
+        {/* 2. UNIFIED CLOSING SCENE: edge-faded palace behind, smaller center-cropped rose balustrade covering its base flush at bottom-0 */}
+        <div className="relative w-full mt-12 sm:mt-16 pt-2 pb-[34px] sm:pb-[46px] lg:pb-[56px] overflow-hidden leading-none">
           {resolvedAssets.horizon && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2]" aria-hidden="true">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1]" aria-hidden="true">
               <img
                 src={resolvedAssets.horizon}
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="w-full h-32 sm:h-44 object-cover object-bottom opacity-65"
+                className="w-full h-28 sm:h-40 object-cover object-bottom opacity-45"
                 draggable="false"
               />
             </div>
           )}
 
-          <div className="relative z-[3] flex justify-center px-4">
+          <div className="relative z-[2] flex justify-center">
             <img
-              src={resolvedAssets.focal}
+              src={closingPalaceSrc}
               alt=""
               loading="lazy"
               decoding="async"
-              className="w-[88%] max-w-[440px] sm:max-w-[580px] h-auto object-contain object-bottom drop-shadow-[0_14px_26px_rgba(0,0,0,0.45)]"
+              className="w-[104%] max-w-[540px] sm:max-w-[740px] lg:max-w-[880px] h-auto object-contain object-bottom block"
               draggable="false"
             />
+          </div>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[4]">
+            <ChateauRoseBalustrade heightClass="h-[92px] sm:h-[124px] lg:h-[146px]" />
           </div>
         </div>
       </section>
@@ -917,7 +918,7 @@ export function ChateauClosingSection({ data, colorVariant }) {
 }
 
 /**
- * Chateau Floating Navigation Dock (pure CSS transition, zero motion.nav).
+ * Chateau Floating Navigation Dock — unified dark translucent glass + thin antique gold border + ivory text.
  */
 export function ChateauFloatingNavSection({ visible, colorVariant }) {
   const p = getScenicConfig('chateau').getPalette(colorVariant);
@@ -931,13 +932,13 @@ export function ChateauFloatingNavSection({ visible, colorVariant }) {
 
   return (
     <nav
-      className={`fixed bottom-4 left-1/2 z-[90] -translate-x-1/2 ${
+      className={`fixed bottom-3.5 left-1/2 z-[90] -translate-x-1/2 ${
         visible ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
       aria-label="Navigasi Undangan"
     >
       <div
-        className={`flex items-center gap-0.5 px-3 py-1.5 rounded-sm border shadow-xl transition-[transform,opacity] duration-300 ease-out ${
+        className={`flex items-center gap-0.5 px-2 py-1 rounded-sm border transition-[transform,opacity] duration-300 ease-out ${
           visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16'
         } ${p.nav}`}
       >
@@ -945,7 +946,7 @@ export function ChateauFloatingNavSection({ visible, colorVariant }) {
           <a
             key={item.name}
             href={item.link}
-            className="min-h-[38px] px-3 py-2 flex items-center text-[9px] font-semibold uppercase tracking-[0.2em] transition-colors whitespace-nowrap"
+            className="min-h-[34px] px-2.5 sm:px-3 py-1.5 flex items-center text-[9px] font-semibold uppercase tracking-[0.18em] transition-opacity hover:opacity-75 whitespace-nowrap"
           >
             {item.name}
           </a>

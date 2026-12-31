@@ -25,7 +25,16 @@ export const CHATEAU_ASSETS = {
   goldFrame: '/assets/images/themes/chateau/gold-frame.webp',
   balustrade: '/assets/images/themes/chateau/balustrade.webp',
   cornerScroll: '/assets/images/themes/chateau/corner-scroll.webp',
+  closingPalace: '/assets/images/themes/chateau/chateau-palace-closing.webp',
 };
+
+export function resolveChateauClosingPalace(palette) {
+  const variant = palette?.scenicAssetVariant;
+  if (variant) {
+    return `/assets/images/themes/chateau/variants/${variant}/chateau-palace-closing.webp`;
+  }
+  return CHATEAU_ASSETS.closingPalace;
+}
 
 // Pixel-measured transparent opening inside trimmed 640x890 gold-frame.webp
 // Top ribbon bow crest shifts the inner opening downward cleanly.
@@ -398,7 +407,10 @@ export function ChateauGoldPortraitFrame({
  * Never shrinks horizontally to squeeze into 375px mobile; preserves monumental pillar/rose scale
  * by clipping left & right sides gracefully inside overflow-hidden bounds.
  */
-export function ChateauRoseBalustrade({ className = '' }) {
+export function ChateauRoseBalustrade({
+  heightClass = 'h-[108px] sm:h-[144px] lg:h-[168px]',
+  className = '',
+}) {
   return (
     <ScenicStageReveal
       variant="rise"
@@ -406,7 +418,7 @@ export function ChateauRoseBalustrade({ className = '' }) {
       className={`pointer-events-none relative w-full overflow-hidden select-none ${className}`}
     >
       <div
-        className="relative w-full h-[156px] sm:h-[208px] lg:h-[246px] overflow-hidden"
+        className={`relative w-full ${heightClass} overflow-hidden`}
         aria-hidden="true"
       >
         <img
@@ -414,7 +426,7 @@ export function ChateauRoseBalustrade({ className = '' }) {
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 h-full w-auto max-w-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.42)]"
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 h-full w-auto max-w-none"
           draggable="false"
         />
       </div>

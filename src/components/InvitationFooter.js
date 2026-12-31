@@ -393,17 +393,27 @@ export default function InvitationFooter({
       ? 'rounded-none'
       : 'rounded-md';
 
+  const isChateau = theme === 'chateau';
+
   return (
     <>
-      <footer className={`relative z-10 text-center pt-12 pb-36 px-6 ${s.wrap}`}>
+      <footer
+        className={`relative z-10 text-center ${
+          isChateau ? 'pt-7 pb-24 px-6' : 'pt-12 pb-36 px-6'
+        } ${s.wrap}`}
+      >
         <div className="max-w-lg mx-auto">
-          <div className={`w-12 h-px mx-auto mb-7 ${s.divider}`} />
-          <p className="font-serif italic text-xl sm:text-2xl tracking-wide mb-1.5">
-            {coupleLabel}
-          </p>
-          <p className={`text-[10px] uppercase tracking-[0.28em] mb-6 ${s.muted}`}>
-            Undangan Pernikahan Digital
-          </p>
+          {!isChateau && (
+            <>
+              <div className={`w-12 h-px mx-auto mb-7 ${s.divider}`} />
+              <p className="font-serif italic text-xl sm:text-2xl tracking-wide mb-1.5">
+                {coupleLabel}
+              </p>
+              <p className={`text-[10px] uppercase tracking-[0.28em] mb-6 ${s.muted}`}>
+                Undangan Pernikahan Digital
+              </p>
+            </>
+          )}
 
           <p className={`text-[11px] tracking-wide mb-1.5 ${s.muted}`}>
             Dirancang dengan penuh kehangatan oleh
