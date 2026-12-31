@@ -443,8 +443,14 @@ export default function LandingClient({ templateSettings = [], portfolioItems = 
                 </button>
 
                 <div className="p-5 sm:p-6 flex-1 flex flex-col">
-                  <div className="flex items-center gap-2 text-xs text-slate-500 mb-1.5">
+                  <div className="flex items-center flex-wrap gap-2 text-xs text-slate-500 mb-1.5">
                     <span>Paket {TIER_DISPLAY_LABEL[item.minTier] || item.minTier}</span>
+                    {item.category && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-semibold text-[#1D5B40]">{item.category}</span>
+                      </>
+                    )}
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">{item.colors.length} warna</span>
                   </div>
@@ -918,6 +924,7 @@ export default function LandingClient({ templateSettings = [], portfolioItems = 
                 <div className="absolute bottom-4 left-5 right-5 text-white">
                   <p className="text-xs text-[#F2D58A] font-medium mb-0.5">
                     Minimal paket {TIER_DISPLAY_LABEL[previewTheme.minTier] || previewTheme.minTier}
+                    {previewTheme.category ? ` · ${previewTheme.category}` : ''}
                   </p>
                   <h3 className="text-2xl sm:text-3xl font-serif">{previewTheme.name}</h3>
                 </div>

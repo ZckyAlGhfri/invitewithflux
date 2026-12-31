@@ -283,8 +283,8 @@ function getFooterThemeStyles(theme, colorVariant) {
     return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
-  if (theme === 'chateau') {
-    const sp = getScenicConfig('chateau').getPalette(colorVariant);
+  if (theme === 'chateau' || theme === 'nabawi') {
+    const sp = getScenicConfig(theme).getPalette(colorVariant);
     if (sp.footer) {
       return sp.footer;
     }
@@ -393,17 +393,17 @@ export default function InvitationFooter({
       ? 'rounded-none'
       : 'rounded-md';
 
-  const isChateau = theme === 'chateau';
+  const isCreditOnly = theme === 'chateau' || theme === 'nabawi';
 
   return (
     <>
       <footer
         className={`relative z-10 text-center ${
-          isChateau ? 'pt-7 pb-24 px-6' : 'pt-12 pb-36 px-6'
+          isCreditOnly ? 'pt-7 pb-24 px-6' : 'pt-12 pb-36 px-6'
         } ${s.wrap}`}
       >
         <div className="max-w-lg mx-auto">
-          {!isChateau && (
+          {!isCreditOnly && (
             <>
               <div className={`w-12 h-px mx-auto mb-7 ${s.divider}`} />
               <p className="font-serif italic text-xl sm:text-2xl tracking-wide mb-1.5">

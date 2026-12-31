@@ -18,6 +18,11 @@ const ChateauInvitationView = dynamic(
   { ssr: true }
 );
 
+const NabawiInvitationView = dynamic(
+  () => import('@/components/themes/nabawi/NabawiInvitationView'),
+  { ssr: true }
+);
+
 const ScenicInvitationView = dynamic(
   () => import('@/components/themes/scenic/ScenicInvitationView'),
   { ssr: true }
@@ -220,6 +225,25 @@ export default function InvitationClient({ data, tamu, isDemo = false }) {
         />
       ) : currentTheme === 'chateau' ? (
         <ChateauInvitationView
+          data={data}
+          activeData={activeData}
+          tamu={tamu}
+          imgSampul={imgSampul}
+          colorVariant={colorVariant}
+          isOpened={isOpened}
+          introDone={scenicIntroDone}
+          introInstant={scenicInstant}
+          isPlaying={isPlaying}
+          timeLeft={timeLeft}
+          showLoveStory={showLoveStory}
+          showGallery={showGallery}
+          showGift={showGift}
+          handleOpen={handleOpen}
+          onSkipIntro={handleSkipScenicIntro}
+          toggleAudio={toggleAudio}
+        />
+      ) : currentTheme === 'nabawi' ? (
+        <NabawiInvitationView
           data={data}
           activeData={activeData}
           tamu={tamu}

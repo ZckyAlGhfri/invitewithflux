@@ -1,4 +1,4 @@
-import { Playfair_Display, Montserrat } from "next/font/google";
+import { Playfair_Display, Montserrat, Amiri } from "next/font/google";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -9,6 +9,13 @@ const playfair = Playfair_Display({
 const montserrat = Montserrat({
   variable: "--font-sans",
   subsets: ["latin"],
+});
+
+const amiri = Amiri({
+  variable: "--font-arabic",
+  weight: ["400", "700"],
+  subsets: ["arabic", "latin"],
+  display: "swap",
 });
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://invitewithflux.vercel.app";
@@ -53,7 +60,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="id" className="scroll-smooth">
-      <body className={`${montserrat.variable} ${playfair.variable} min-h-full flex flex-col font-sans antialiased bg-slate-50`}>
+      <body className={`${montserrat.variable} ${playfair.variable} ${amiri.variable} min-h-full flex flex-col font-sans antialiased bg-slate-50`}>
         {children}
       </body>
     </html>

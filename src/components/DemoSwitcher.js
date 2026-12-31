@@ -475,7 +475,18 @@ export default function DemoSwitcher({
                                       : 'border-stone-200 bg-white text-stone-800 hover:border-stone-400'
                                   }`}
                                 >
-                                  <span className="text-xs font-semibold">{theme.name}</span>
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <span className="text-xs font-semibold truncate">{theme.name}</span>
+                                    {theme.category && (
+                                      <span
+                                        className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 ${
+                                          selected ? 'bg-emerald-400/20 text-emerald-200' : 'bg-[#E2EFE7] text-[#1D5B40]'
+                                        }`}
+                                      >
+                                        {theme.category}
+                                      </span>
+                                    )}
+                                  </span>
                                   <span
                                     className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
                                       selected ? 'bg-white/15 text-white' : TIER_LABEL_CLASS[theme.minTier]

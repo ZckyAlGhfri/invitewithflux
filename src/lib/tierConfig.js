@@ -531,11 +531,12 @@ export const THEME_CATALOG = [
   {
     id: 'nabawi',
     name: 'Sakinah Nabawi',
+    category: 'Islami',
     minTier: 'premium',
     demoSlug: '/demo-nabawi',
     preview: '/assets/images/themes/sakinah-nabawi.jpg',
-    desc: 'Gerbang serambi marmer Islami 3-lapisan dengan siluet kubah hijau, lentera fanoos keemasan, dan ideal untuk Mode Tanpa Foto.',
-    features: ['3-Layer Gate Reveal', 'Islamic Arches', 'Syar’i / No-Photo'],
+    desc: 'Pembuka bintang geometris Islami yang melebar ke langit fajar kubah Nabawi, bingkai foto oktagonal emas, dan ideal untuk Mode Tanpa Foto.',
+    features: ['Islami', 'Geometric Star Reveal', 'Syar’i / No-Photo'],
     colors: [
       { id: 'madinah', name: 'Madinah Marble', swatch: 'bg-[#1D5B40]' },
       { id: 'emerald-marble', name: 'Emerald Night', swatch: 'bg-[#112B20]' },

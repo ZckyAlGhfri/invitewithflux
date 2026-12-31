@@ -4,6 +4,7 @@
   /* Menyambungkan variabel font dari layout.js ke Tailwind v4 */
   --font-sans: var(--font-sans), sans-serif;
   --font-serif: var(--font-serif), serif;
+  --font-arabic: var(--font-arabic), "Traditional Arabic", serif;
 }
 
 :root {
@@ -255,6 +256,33 @@ body {
   animation-play-state: paused !important;
 }
 
+@keyframes nabawiBirdDrift {
+  0% {
+    transform: translate3d(-18vw, 4px, 0);
+    opacity: 0;
+  }
+  12%, 82% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(52vw, -10px, 0);
+  }
+  100% {
+    transform: translate3d(118vw, 2px, 0);
+    opacity: 0;
+  }
+}
+
+.animate-nabawi-bird {
+  animation: nabawiBirdDrift 34s linear infinite;
+  will-change: transform, opacity;
+}
+
+[data-scenic-scrolling='1'] .animate-nabawi-bird,
+[data-scenic-hidden='1'] .animate-nabawi-bird {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sway-slow,
   .animate-sway-reverse,
@@ -266,6 +294,7 @@ body {
   .animate-mahligai-sway-left,
   .animate-mahligai-sway-right,
   .animate-mahligai-petal,
+  .animate-nabawi-bird,
   .scenic-loop-anim {
     animation: none !important;
   }
