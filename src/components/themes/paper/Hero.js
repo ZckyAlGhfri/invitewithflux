@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getPaperPalette } from './palette';
-import { getGreetingPreset } from '@/lib/tierConfig';
+import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function PaperHero({ data, imgSampul, colorVariant }) {
@@ -76,7 +76,7 @@ export default function PaperHero({ data, imgSampul, colorVariant }) {
           <Reveal direction="up" delay={0.28}>
             <div className={`mt-8 pt-6 border-t ${p.rule} grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-3 sm:gap-8 items-start`}>
               <span className={`text-[10px] font-medium uppercase tracking-[0.24em] ${p.accent}`}>
-                Kutipan
+                {resolveQuoteHeading(data)}
               </span>
               <p className={`text-base sm:text-xl font-serif font-normal leading-relaxed max-w-2xl whitespace-pre-line ${p.ink}`}>
                 &ldquo;{data.quotes}&rdquo;

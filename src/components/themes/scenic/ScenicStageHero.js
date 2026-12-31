@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { getGreetingPreset } from '@/lib/tierConfig';
+import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import { getScenicConfig, resolveScenicHeroAssets } from './themeRegistry';
 import {
@@ -703,7 +703,7 @@ export function ScenicStageHero({
                 </ScenicStageReveal>
                 <ScenicTextReveal duration={0.68}>
                   <p className={`text-[10px] font-bold uppercase tracking-[0.36em] mb-4 ${p.accent}`}>
-                    Firman &amp; Doa
+                    {resolveQuoteHeading(data)}
                   </p>
                   <p className={`text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line ${p.muted}`}>
                     &ldquo;{data.quotes}&rdquo;

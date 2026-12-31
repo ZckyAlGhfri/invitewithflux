@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getDecoPalette, OCTAGON_CLIP } from './palette';
-import { getGreetingPreset } from '@/lib/tierConfig';
+import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function DecoHero({ data, imgSampul, colorVariant }) {
@@ -98,9 +98,14 @@ export default function DecoHero({ data, imgSampul, colorVariant }) {
 
         {data.quotes && (
           <Reveal direction="up" delay={0.3}>
-            <p className={`max-w-lg mx-auto text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line ${d.muted}`}>
-              &ldquo;{data.quotes}&rdquo;
-            </p>
+            <div className="max-w-lg mx-auto">
+              <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2 ${d.accent}`}>
+                {resolveQuoteHeading(data)}
+              </p>
+              <p className={`text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line ${d.muted}`}>
+                &ldquo;{data.quotes}&rdquo;
+              </p>
+            </div>
           </Reveal>
         )}
       </div>

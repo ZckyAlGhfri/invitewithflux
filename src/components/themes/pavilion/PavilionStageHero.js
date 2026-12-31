@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { getGreetingPreset } from '@/lib/tierConfig';
+import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto, resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import { getScenicConfig, resolveScenicHeroAssets } from '../scenic/themeRegistry';
 import {
@@ -637,21 +637,22 @@ export function PavilionStageHero({
           <PavilionGarlandDivider palette={p} />
           <section className={`relative w-full py-12 sm:py-20 overflow-hidden ${p.canvas}`}>
             <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-10">
-              <div className="w-[88%] sm:w-[85%] mr-auto">
+              <div className="w-full max-w-2xl mx-auto">
                 <PavilionBotanicalCard
                   palette={p}
                   frameVariant="rise"
                   frameDuration={2.25}
                   corners="tr-bl"
-                  cornerSizeClass="w-28 sm:w-36"
-                  innerClassName="pt-10 pb-14 pl-7 pr-14 sm:pt-11 sm:pb-16 sm:pl-11 sm:pr-20"
+                  cornerSizeClass="w-24 sm:w-32"
+                  innerClassName="pt-14 pb-16 px-12 sm:pt-16 sm:pb-20 sm:px-20 text-center"
                 >
                   <ScenicTextReveal duration={0.68}>
-                    <div className="flex items-center gap-3 mb-4">
+                    <div className="flex items-center justify-center gap-3 mb-4">
                       <span className="w-8 h-px" style={{ backgroundColor: p.stroke }} />
                       <p className={`text-[10px] font-bold uppercase tracking-[0.34em] ${p.accent}`}>
-                        Firman &amp; Doa
+                        {resolveQuoteHeading(data)}
                       </p>
+                      <span className="w-8 h-px" style={{ backgroundColor: p.stroke }} />
                     </div>
                     <p className={`text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line ${p.muted}`}>
                       &ldquo;{data.quotes}&rdquo;

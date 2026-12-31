@@ -37,10 +37,10 @@ export function PavilionBotanicalCorner({
   lazy = true,
 }) {
   const posClasses = {
-    tl: '-top-4 -left-4 sm:-top-5 sm:-left-5',
-    tr: '-top-4 -right-4 sm:-top-5 sm:-right-5 -scale-x-100',
-    bl: '-bottom-4 -left-4 sm:-bottom-5 sm:-left-5 -scale-y-100',
-    br: '-bottom-4 -right-4 sm:-bottom-5 sm:-right-5 -scale-x-100 -scale-y-100',
+    tl: '-top-5 -left-5 sm:-top-6 sm:-left-6',
+    tr: '-top-5 -right-5 sm:-top-6 sm:-right-6 -scale-x-100',
+    bl: '-bottom-5 -left-5 sm:-bottom-6 sm:-left-6 -scale-y-100',
+    br: '-bottom-5 -right-5 sm:-bottom-6 sm:-right-6 -scale-x-100 -scale-y-100',
   };
 
   return (

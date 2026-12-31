@@ -2,6 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getClassicPalette } from './palette';
 import { ClassicCornerTicks, ClassicOrnamentDivider } from '@/components/ThemeOrnaments';
+import { resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
@@ -70,6 +71,9 @@ export default function Hero({ data, imgSampul, colorVariant }) {
             <Reveal delay={0.34}>
               <div className="mt-7 max-w-md mx-auto">
                 <ClassicOrnamentDivider colorClass={c.accent} />
+                <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2 ${c.accent}`}>
+                  {resolveQuoteHeading(data)}
+                </p>
                 <blockquote className={`text-xs sm:text-sm ${c.muted} italic font-serif leading-relaxed whitespace-pre-line`}>
                   &ldquo;{data.quotes}&rdquo;
                 </blockquote>

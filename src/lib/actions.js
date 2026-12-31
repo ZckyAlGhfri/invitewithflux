@@ -59,6 +59,7 @@ const OPTIONAL_NEW_COLUMNS = [
   'salam_pembuka',
   'qris_url',
   'closing_text',
+  'quote_title',
   'map_link_kado_fisik',
   'portfolio_consent',
   'show_in_portfolio',
@@ -68,11 +69,15 @@ const OPTIONAL_NEW_COLUMNS = [
   'avatar_style',
 ];
 
-function isMissingOptionalColumnError(error) {
+function findMissingOptionalColumn(error) {
   const msg = String(error?.message || '').toLowerCase();
-  if (!msg) return false;
-  const mentionsColumn = OPTIONAL_NEW_COLUMNS.some((col) => msg.includes(col));
-  return mentionsColumn && (msg.includes('does not exist') || msg.includes('schema cache') || msg.includes('could not find'));
+  if (!msg) return null;
+  const isMissingSchema =
+    msg.includes('does not exist') ||
+    msg.includes('schema cache') ||
+    msg.includes('could not find');
+  if (!isMissingSchema) return null;
+  return OPTIONAL_NEW_COLUMNS.find((col) => msg.includes(col)) || null;
 }
 
 function sanitizePortfolioConsent(raw) {
@@ -96,15 +101,19 @@ function sanitizeTestimonialRating(raw) {
 }
 
 async function updateInvitationWithOptionalColumns(id, payload) {
-  let { error } = await dbClient.from('invitations').update(payload).eq('id', id);
-  if (error && isMissingOptionalColumnError(error)) {
-    const fallbackPayload = { ...payload };
-    OPTIONAL_NEW_COLUMNS.forEach((col) => {
-      delete fallbackPayload[col];
-    });
-    const retry = await dbClient.from('invitations').update(fallbackPayload).eq('id', id);
+  const workingPayload = { ...payload };
+  let { error } = await dbClient.from('invitations').update(workingPayload).eq('id', id);
+
+  let attempts = 0;
+  while (error && attempts < OPTIONAL_NEW_COLUMNS.length) {
+    const missingCol = findMissingOptionalColumn(error);
+    if (!missingCol || !(missingCol in workingPayload)) break;
+    delete workingPayload[missingCol];
+    const retry = await dbClient.from('invitations').update(workingPayload).eq('id', id);
     error = retry.error;
+    attempts += 1;
   }
+
   return { error };
 }
 
@@ -144,6 +153,10 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateS
   const safeClosingText =
     typeof formData.closingText === 'string' && formData.closingText.trim()
       ? formData.closingText.trim()
+      : null;
+  const safeQuoteTitle =
+    typeof formData.quoteTitle === 'string' && formData.quoteTitle.trim()
+      ? formData.quoteTitle.trim().slice(0, 80)
       : null;
 
   let safeLoveStory = Array.isArray(formData.loveStory) ? formData.loveStory : [];
@@ -225,6 +238,7 @@ function sanitizeTierPayload(tier, formData, fallbackTheme = 'luxury', templateS
     safeColor,
     safeSalamPembuka,
     safeClosingText,
+    safeQuoteTitle,
     safeQrisUrl,
     safeLoveStory,
     safeHouseRules,
@@ -636,6 +650,7 @@ export async function submitOnboardingData(token, formData) {
     map_link_kado_fisik: sanitized.safePhysicalGiftMap,
     music_url: formData.musicUrl,
     quotes: formData.quotes,
+    quote_title: sanitized.safeQuoteTitle,
     house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
     video_prewedding: sanitized.safeVideoPrewedding,
     love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
@@ -777,6 +792,7 @@ export async function updateClientByAdmin(id, formData) {
     map_link_kado_fisik: sanitized.safePhysicalGiftMap,
     music_url: formData.musicUrl,
     quotes: formData.quotes,
+    quote_title: sanitized.safeQuoteTitle,
     house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
     video_prewedding: sanitized.safeVideoPrewedding,
     love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,
@@ -1100,6 +1116,7 @@ export async function updateClientByToken(token, formData) {
     map_link_kado_fisik: sanitized.safePhysicalGiftMap,
     music_url: formData.musicUrl,
     quotes: formData.quotes,
+    quote_title: sanitized.safeQuoteTitle,
     house_rules: sanitized.safeHouseRules.length > 0 ? JSON.stringify(sanitized.safeHouseRules) : null,
     video_prewedding: sanitized.safeVideoPrewedding,
     love_story: sanitized.safeLoveStory.length > 0 ? JSON.stringify(sanitized.safeLoveStory) : null,

@@ -11,7 +11,9 @@ import { resolvePhotoPolicy } from '@/components/NoPhotoVisuals';
 import {
   MUSIC_CATALOG,
   GREETING_PRESETS,
+  QUOTE_PRESETS,
   getGreetingPreset,
+  inferQuotePresetHeading,
   mergeThemeSettings,
   getTierConfig,
   canUseTheme,
@@ -121,6 +123,7 @@ export default function EditClient({ initialData, templateSettings = [] }) {
     musicUrl: initialData.music_url || MUSIC_CATALOG[0].url,
     videoPrewedding: initialData.video_prewedding || '',
     quotes: initialData.quotes || '',
+    quoteTitle: initialData.quote_title || '',
     houseRules: parsedRules.length > 0 ? parsedRules : [],
     loveStory: parsedStory,
     bankAccounts: mappedBanks,
@@ -200,7 +203,9 @@ export default function EditClient({ initialData, templateSettings = [] }) {
     setFormData({ ...formData, loveStory: formData.loveStory.filter((_, i) => i !== index) });
 
   const handleQuotePreset = (e) => {
-    if (e.target.value) setFormData({ ...formData, quotes: e.target.value });
+    if (e.target.value) {
+      setFormData((prev) => ({ ...prev, quotes: e.target.value, quoteTitle: '' }));
+    }
   };
 
   const handleBankChange = (index, field, value) => {
@@ -978,18 +983,33 @@ export default function EditClient({ initialData, templateSettings = [] }) {
                           className="w-full px-4 py-3.5 bg-white text-slate-700 border border-slate-200 rounded-xl outline-none font-semibold text-sm cursor-pointer hover:border-amber-400 transition-colors"
                         >
                           <option value="">Pilih Kutipan Otomatis (Opsional)...</option>
-                          <optgroup label="Berdasarkan Agama">
-                            <option value={`وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةًۗ اِنَّ فِيْ ذٰلِكَ لَاٰيٰتٍ لِّقَوْمٍ يَّتَفَكَّرُوْنَ\n\nDi antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir. (QS. Ar-Rum: 21)`}>Islami: QS. Ar-Rum: 21</option>
-                            <option value={`بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ\n\nSemoga Allah memberkahimu di waktu bahagia dan memberkahimu di waktu susah, serta semoga Allah menghimpun kalian berdua dalam kebaikan. (HR. Abu Dawud, Tirmidzi, dan Ahmad).`}>Islami: Doa Nabi Muhammad SAW</option>
-                            <option value="Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia. (Matius 19:6)">Kristiani: Matius 19:6</option>
-                            <option value="Dan di atas semuanya itu: kenakanlah kasih, sebagai pengikat yang mempersatukan dan menyempurnakan. (Kolose 3:14)">Kristiani: Kolose 3:14</option>
-                          </optgroup>
-                          <optgroup label="Universal & Puitis">
-                            <option value="Cinta tidak berupa tatapan satu sama lain, tetapi memandang ke luar bersama ke arah yang sama. (Antoine de Saint-Exupéry)">Puitis: Memandang Bersama</option>
-                            <option value="Dua jiwa namun satu pikiran, dua hati namun satu detak. (John Keats)">Puitis: Dua Jiwa Satu Detak</option>
-                            <option value="Aku memilihmu. Dan aku akan memilihmu terus menerus, tanpa henti, tanpa ragu, dalam setiap detak jantungku.">Puitis: Aku Memilihmu</option>
-                          </optgroup>
+                          {['Berdasarkan Agama', 'Universal & Puitis'].map((groupName) => (
+                            <optgroup key={groupName} label={groupName}>
+                              {QUOTE_PRESETS.filter((item) => item.group === groupName).map((item) => (
+                                <option key={item.id} value={item.text}>
+                                  {item.label}
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
                         </select>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                            Judul Kutipan (Opsional)
+                          </label>
+                          <input
+                            type="text"
+                            name="quoteTitle"
+                            maxLength={80}
+                            value={formData.quoteTitle}
+                            onChange={handleChange}
+                            placeholder={`Otomatis: ${inferQuotePresetHeading(formData.quotes)}`}
+                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-amber-400 text-sm text-slate-700"
+                          />
+                          <p className="mt-1.5 text-[11px] text-slate-400">
+                            Kosongkan untuk judul otomatis (ayat Al-Qur&apos;an/Alkitab/Kutipan Umum, atau &ldquo;Untaian Kata&rdquo; untuk kutipan kustom).
+                          </p>
+                        </div>
                         <textarea
                           name="quotes"
                           value={formData.quotes}

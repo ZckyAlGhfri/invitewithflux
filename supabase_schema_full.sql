@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS invitations (
   music_url text,
   video_prewedding text,
   quotes text,
+  quote_title text,
   house_rules text,
   love_story text,
 
@@ -85,6 +86,7 @@ ALTER TABLE invitations ADD COLUMN IF NOT EXISTS theme_color text DEFAULT 'gold'
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS salam_pembuka text DEFAULT 'universal';
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS qris_url text;
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS closing_text text;
+ALTER TABLE invitations ADD COLUMN IF NOT EXISTS quote_title text;
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS map_link_kado_fisik text;
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS portfolio_consent text DEFAULT 'private';
 ALTER TABLE invitations ADD COLUMN IF NOT EXISTS show_in_portfolio boolean NOT NULL DEFAULT false;

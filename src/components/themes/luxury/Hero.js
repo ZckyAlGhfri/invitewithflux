@@ -1,5 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
+import { resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function Hero({ data, imgSampul, colorVariant }) {
@@ -83,6 +84,9 @@ export default function Hero({ data, imgSampul, colorVariant }) {
           <Reveal delay={1.1} direction="up">
             <div className="max-w-xl mx-auto mt-4 mb-8 relative">
               <span className={`absolute -top-6 left-1/2 -translate-x-1/2 text-5xl ${currentStyle.quote} font-serif opacity-50`}>&ldquo;</span>
+              <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2 ${currentStyle.secondary}`}>
+                {resolveQuoteHeading(data)}
+              </p>
               <p className="text-sm md:text-base text-slate-300 italic font-serif leading-relaxed text-center drop-shadow-md px-6 whitespace-pre-line">
                 {data.quotes}
               </p>

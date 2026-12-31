@@ -1,7 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { getCoastalPalette } from './palette';
-import { getGreetingPreset } from '@/lib/tierConfig';
+import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function CoastalHero({ data, imgSampul, colorVariant }) {
@@ -89,9 +89,14 @@ export default function CoastalHero({ data, imgSampul, colorVariant }) {
 
           {data.quotes && (
             <Reveal direction="up" delay={0.32}>
-              <p className={`mt-6 text-sm sm:text-base font-serif italic leading-relaxed max-w-md mx-auto md:mx-0 whitespace-pre-line ${c.muted}`}>
-                &ldquo;{data.quotes}&rdquo;
-              </p>
+              <div className="mt-6 max-w-md mx-auto md:mx-0">
+                <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2 ${c.accent}`}>
+                  {resolveQuoteHeading(data)}
+                </p>
+                <p className={`text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line ${c.muted}`}>
+                  &ldquo;{data.quotes}&rdquo;
+                </p>
+              </div>
             </Reveal>
           )}
         </div>

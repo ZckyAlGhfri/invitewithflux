@@ -173,6 +173,103 @@ export function getGreetingPreset(id) {
   return GREETING_PRESETS.find((p) => p.id === id) || GREETING_PRESETS[0];
 }
 
+export const QUOTE_PRESETS = [
+  {
+    id: 'qs-arrum',
+    group: 'Berdasarkan Agama',
+    label: 'Islami: QS. Ar-Rum: 21',
+    heading: "Ayat Suci Al-Qur'an",
+    text: `وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةًۗ اِنَّ فِيْ ذٰلِكَ لَاٰيٰتٍ لِّقَوْمٍ يَّتَفَكَّرُوْنَ\n\nDi antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir. (QS. Ar-Rum: 21)`,
+  },
+  {
+    id: 'doa-nabi',
+    group: 'Berdasarkan Agama',
+    label: 'Islami: Doa Nabi Muhammad SAW',
+    heading: 'Doa & Hadits',
+    text: `بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ\n\nSemoga Allah memberkahimu di waktu bahagia dan memberkahimu di waktu susah, serta semoga Allah menghimpun kalian berdua dalam kebaikan. (HR. Abu Dawud, Tirmidzi, dan Ahmad).`,
+  },
+  {
+    id: 'matius-19-6',
+    group: 'Berdasarkan Agama',
+    label: 'Kristiani: Matius 19:6',
+    heading: 'Ayat Alkitab',
+    text: 'Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia. (Matius 19:6)',
+  },
+  {
+    id: 'kolose-3-14',
+    group: 'Berdasarkan Agama',
+    label: 'Kristiani: Kolose 3:14',
+    heading: 'Ayat Alkitab',
+    text: 'Dan di atas semuanya itu: kenakanlah kasih, sebagai pengikat yang mempersatukan dan menyempurnakan. (Kolose 3:14)',
+  },
+  {
+    id: 'memandang-bersama',
+    group: 'Universal & Puitis',
+    label: 'Puitis: Memandang Bersama',
+    heading: 'Kutipan Umum',
+    text: 'Cinta tidak berupa tatapan satu sama lain, tetapi memandang ke luar bersama ke arah yang sama. (Antoine de Saint-Exupéry)',
+  },
+  {
+    id: 'dua-jiwa',
+    group: 'Universal & Puitis',
+    label: 'Puitis: Dua Jiwa Satu Detak',
+    heading: 'Kutipan Umum',
+    text: 'Dua jiwa namun satu pikiran, dua hati namun satu detak. (John Keats)',
+  },
+  {
+    id: 'aku-memilihmu',
+    group: 'Universal & Puitis',
+    label: 'Puitis: Aku Memilihmu',
+    heading: 'Kutipan Umum',
+    text: 'Aku memilihmu. Dan aku akan memilihmu terus menerus, tanpa henti, tanpa ragu, dalam setiap detak jantungku.',
+  },
+];
+
+export function inferQuotePresetHeading(quoteText) {
+  if (!quoteText || typeof quoteText !== 'string') return 'Untaian Kata';
+  const normalized = quoteText.trim();
+  if (!normalized) return 'Untaian Kata';
+
+  const exactPreset = QUOTE_PRESETS.find((p) => p.text.trim() === normalized);
+  if (exactPreset) return exactPreset.heading;
+
+  if (
+    /وَمِنْ اٰيٰتِهٖٓ/.test(normalized) ||
+    /\b(?:qs\.?|q\.s\.|surah|surat|al-qur['’]?an|ar-rum|an-nisa|az-zariyat|al-baqarah|al-furqan|an-nur)\b/i.test(normalized) ||
+    /tanda-tanda\s+(?:kekuasaan|kebesaran)-nya\s+ialah\s+dia\s+menciptakan\s+pasangan/i.test(normalized)
+  ) {
+    return "Ayat Suci Al-Qur'an";
+  }
+
+  if (
+    /بَارَكَ اللهُ لَكَ/.test(normalized) ||
+    /\b(?:hr\.?|hadits|riwayat\s+(?:abu dawud|tirmidzi|ahmad|bukhari|muslim))\b/i.test(normalized)
+  ) {
+    return 'Doa & Hadits';
+  }
+
+  if (
+    /\b(?:matius|kolose|korintus|kejadian|pengkhotbah|efesus|yohanes|mazmur|kidung\s+agung|amsal|roma|galatia|filipi|rut)\s+\d+:\d+/i.test(normalized)
+  ) {
+    return 'Ayat Alkitab';
+  }
+
+  if (
+    /antoine de saint-exup[ée]ry|john keats|cinta tidak berupa tatapan satu sama lain|dua jiwa namun satu pikiran|aku memilihmu\. dan aku akan memilihmu/i.test(normalized)
+  ) {
+    return 'Kutipan Umum';
+  }
+
+  return 'Untaian Kata';
+}
+
+export function resolveQuoteHeading(data) {
+  const customTitle =
+    data && typeof data.quote_title === 'string' ? data.quote_title.trim() : '';
+  if (customTitle) return customTitle;
+  return inferQuotePresetHeading(data?.quotes);
+}
+
 export const THEME_CATALOG = [
   {
     id: 'luxury',

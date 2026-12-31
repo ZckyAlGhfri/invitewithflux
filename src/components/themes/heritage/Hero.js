@@ -1,6 +1,7 @@
 'use client';
 import Reveal from '@/components/Reveal';
 import { HeritageFrameCorners } from '@/components/ThemeOrnaments';
+import { resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 const PALETTES = {
@@ -101,9 +102,14 @@ export default function HeritageHero({ data, imgSampul, colorVariant }) {
 
           {data.quotes && (
             <Reveal delay={0.45}>
-              <p className={`max-w-xl text-xs md:text-sm ${c.textMuted} italic font-serif leading-relaxed whitespace-pre-line`}>
-                &ldquo;{data.quotes}&rdquo;
-              </p>
+              <div className="max-w-xl mx-auto">
+                <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2 ${c.accent}`}>
+                  {resolveQuoteHeading(data)}
+                </p>
+                <p className={`text-xs md:text-sm ${c.textMuted} italic font-serif leading-relaxed whitespace-pre-line`}>
+                  &ldquo;{data.quotes}&rdquo;
+                </p>
+              </div>
             </Reveal>
           )}
         </div>

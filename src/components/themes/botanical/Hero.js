@@ -1,6 +1,6 @@
 'use client';
 import Reveal from '@/components/Reveal';
-import { getGreetingPreset } from '@/lib/tierConfig';
+import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
 import { BotanicalWatercolorHeader, BotanicalDivider } from '@/components/ThemeOrnaments';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
@@ -122,6 +122,9 @@ export default function BotanicalHero({ data, imgSampul, colorVariant }) {
             <Reveal delay={0.34}>
               <div className="mt-7 max-w-md mx-auto">
                 <BotanicalDivider colorVariant={colorVariant} />
+                <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2 ${c.accent}`}>
+                  {resolveQuoteHeading(data)}
+                </p>
                 <blockquote className={`text-xs sm:text-sm ${c.textMuted} italic font-serif leading-relaxed whitespace-pre-line`}>
                   &ldquo;{data.quotes}&rdquo;
                 </blockquote>

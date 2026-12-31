@@ -2,7 +2,7 @@
 import Reveal from '@/components/Reveal';
 import { getVelvetPalette } from './palette';
 import { VelvetArchCrest } from '@/components/ThemeOrnaments';
-import { getGreetingPreset } from '@/lib/tierConfig';
+import { getGreetingPreset, resolveQuoteHeading } from '@/lib/tierConfig';
 import { NoPhotoCoverVisual, isCoverNoPhoto } from '@/components/NoPhotoVisuals';
 
 export default function VelvetHero({ data, imgSampul, colorVariant }) {
@@ -72,9 +72,14 @@ export default function VelvetHero({ data, imgSampul, colorVariant }) {
 
           {data.quotes && (
             <Reveal direction="up" delay={0.4}>
-              <p className={`text-xs sm:text-sm font-serif italic leading-relaxed max-w-md mx-auto whitespace-pre-line ${v.muted}`}>
-                &ldquo;{data.quotes}&rdquo;
-              </p>
+              <div className="max-w-md mx-auto">
+                <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] mb-2 ${v.brass}`}>
+                  {resolveQuoteHeading(data)}
+                </p>
+                <p className={`text-xs sm:text-sm font-serif italic leading-relaxed whitespace-pre-line ${v.muted}`}>
+                  &ldquo;{data.quotes}&rdquo;
+                </p>
+              </div>
             </Reveal>
           )}
         </div>
