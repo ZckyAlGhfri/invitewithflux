@@ -34,6 +34,11 @@ import {
   NabawiSectionHeader,
   getNabawiSurface,
 } from '@/components/themes/nabawi/NabawiPrimitives';
+import {
+  MahligaiSectionHeader,
+  MahligaiSongketDivider,
+  getMahligaiSurface,
+} from '@/components/themes/mahligai/MahligaiPrimitives';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
   const [listUcapan, setListUcapan] = useState([]);
@@ -146,9 +151,11 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
   const isPavilion = theme === 'pavilion';
   const isChateau = theme === 'chateau';
   const isNabawi = theme === 'nabawi';
+  const isMahligai = theme === 'mahligai';
 
   const chateauSurface = isChateau ? getChateauSurface(c, 'light') : null;
   const nabawiSurface = isNabawi ? getNabawiSurface(c, 'light') : null;
+  const mahligaiSurface = isMahligai ? getMahligaiSurface(c, 'light') : null;
 
   const scenicStyle = scenicCfg
     ? {
@@ -157,42 +164,50 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
             ? `relative overflow-hidden px-5 sm:px-10 py-16 sm:py-24 ${chateauSurface.canvas}`
             : isNabawi
             ? `relative overflow-hidden px-5 sm:px-10 py-16 sm:py-22 ${nabawiSurface.canvas}`
+            : isMahligai
+            ? `relative overflow-hidden px-5 sm:px-10 py-16 sm:py-22 ${mahligaiSurface.canvas}`
             : isPavilion
             ? `relative overflow-hidden px-5 sm:px-10 py-16 sm:py-24 ${c.canvas}`
             : `relative overflow-hidden px-5 sm:px-14 py-16 sm:py-24 ${c.canvas}`,
-        wrap: isPavilion || isNabawi
+        wrap: isPavilion || isNabawi || isMahligai
           ? 'relative z-10 max-w-5xl mx-auto'
           : isChateau
           ? 'relative z-10 max-w-3xl mx-auto'
           : 'relative z-10 max-w-3xl mx-auto',
-        title: `text-3xl sm:text-5xl font-serif ${isChateau ? chateauSurface.ink : isNabawi ? nabawiSurface.ink : c.ink} mb-2`,
-        sub: `${isChateau ? chateauSurface.muted : isNabawi ? nabawiSurface.muted : c.muted} text-xs sm:text-sm italic font-serif`,
+        title: `text-3xl sm:text-5xl font-serif ${isChateau ? chateauSurface.ink : isNabawi ? nabawiSurface.ink : isMahligai ? mahligaiSurface.ink : c.ink} mb-2`,
+        sub: `${isChateau ? chateauSurface.muted : isNabawi ? nabawiSurface.muted : isMahligai ? mahligaiSurface.muted : c.muted} text-xs sm:text-sm italic font-serif`,
         container: 'mb-10',
-        label: `text-[10px] font-bold uppercase tracking-[0.26em] ${isChateau ? chateauSurface.accent : isNabawi ? nabawiSurface.accent : c.accent}`,
+        label: `text-[10px] font-bold uppercase tracking-[0.26em] ${isChateau ? chateauSurface.accent : isNabawi ? nabawiSurface.accent : isMahligai ? mahligaiSurface.accent : c.accent}`,
         input: isChateau
           ? `w-full min-h-[44px] px-4 py-3 ${chateauSurface.input} border ${chateauSurface.borderStrong} rounded-sm outline-none text-sm ${chateauSurface.focus || ''}`
           : isNabawi
           ? `w-full min-h-[44px] px-4 py-3 ${nabawiSurface.input} border ${nabawiSurface.borderStrong} rounded-sm outline-none text-sm ${nabawiSurface.focus || ''}`
+          : isMahligai
+          ? `w-full min-h-[44px] px-4 py-3 ${mahligaiSurface.input} border ${mahligaiSurface.borderStrong} rounded-sm outline-none text-sm ${mahligaiSurface.focus || ''}`
           : `w-full min-h-[44px] px-4 py-3 ${c.isDark ? 'bg-black/25 text-white placeholder:text-white/35' : 'bg-white text-slate-900 placeholder:text-slate-400'} border ${c.borderStrong || c.border} rounded-xl outline-none text-sm ${c.focus || ''}`,
         button: isChateau
           ? `w-full min-h-[44px] py-3.5 rounded-sm text-[10px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer ${chateauSurface.btn}`
           : isNabawi
           ? `w-full min-h-[44px] py-3.5 rounded-sm text-[10px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer ${nabawiSurface.btn}`
+          : isMahligai
+          ? `w-full min-h-[44px] py-3.5 rounded-sm text-[10px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer ${mahligaiSurface.btn}`
           : `w-full min-h-[44px] py-3.5 ${isPavilion ? 'rounded-xl' : 'rounded-full'} text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
         pesan: isChateau
           ? `divide-y ${chateauSurface.border} max-h-[520px] overflow-y-auto pr-1 custom-scrollbar`
           : isNabawi
           ? `divide-y ${nabawiSurface.border} max-h-[500px] overflow-y-auto pr-1 custom-scrollbar`
+          : isMahligai
+          ? `divide-y ${mahligaiSurface.border} max-h-[500px] overflow-y-auto pr-1 custom-scrollbar`
           : isPavilion
           ? 'space-y-3.5 max-h-[540px] overflow-y-auto pr-1 custom-scrollbar'
           : 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
-        item: isChateau || isNabawi
+        item: isChateau || isNabawi || isMahligai
           ? 'py-5 px-2 sm:px-3'
           : `${c.card} border ${c.borderStrong || c.border} rounded-2xl p-5 shadow-sm`,
-        name: `font-serif text-lg ${isChateau ? chateauSurface.ink : isNabawi ? nabawiSurface.ink : c.ink}`,
-        badgeBase: `text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider ${isPavilion || isChateau || isNabawi ? 'rounded-sm' : 'rounded-full'}`,
-        text: `${isChateau ? chateauSurface.muted : isNabawi ? nabawiSurface.muted : c.muted} text-xs sm:text-sm leading-relaxed`,
-        tanggal: `text-[10px] ${isChateau ? chateauSurface.muted : isNabawi ? nabawiSurface.muted : c.muted} opacity-75`,
+        name: `font-serif text-lg ${isChateau ? chateauSurface.ink : isNabawi ? nabawiSurface.ink : isMahligai ? mahligaiSurface.ink : c.ink}`,
+        badgeBase: `text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider ${isPavilion || isChateau || isNabawi || isMahligai ? 'rounded-sm' : 'rounded-full'}`,
+        text: `${isChateau ? chateauSurface.muted : isNabawi ? nabawiSurface.muted : isMahligai ? mahligaiSurface.muted : c.muted} text-xs sm:text-sm leading-relaxed`,
+        tanggal: `text-[10px] ${isChateau ? chateauSurface.muted : isNabawi ? nabawiSurface.muted : isMahligai ? mahligaiSurface.muted : c.muted} opacity-75`,
       }
     : null;
 
@@ -375,7 +390,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       serambi: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
       nabawi: { Hadir: 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border border-amber-200' },
       pavilion: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
-      mahligai: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
+      mahligai: { Hadir: 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border border-amber-200' },
       dewata: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
       chateau: { Hadir: 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border border-amber-200' },
     };
@@ -570,6 +585,49 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
                   <span>Daftar Ucapan &amp; Doa</span>
                   <span className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rotate-45" style={{ backgroundColor: nabawiSurface.stroke }} aria-hidden="true" />
+                    {listUcapan.length} Tamu
+                  </span>
+                </div>
+                {messageList}
+              </div>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  if (isMahligai) {
+    return (
+      <>
+        <MahligaiSongketDivider palette={c} tone="light" compact />
+        <section id="rsvp" className={current.section}>
+          <div className={current.wrap}>
+            <MahligaiSectionHeader
+              kicker="Kehadiran & Doa"
+              title="Buku Tamu"
+              subtitle="Berikan doa restu Anda untuk kedua mempelai"
+              palette={c}
+              tone="light"
+              className="mb-10 sm:mb-12 text-center"
+            />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              {/* Calm form column */}
+              <div className={`lg:col-span-5 border ${mahligaiSurface.borderStrong} ${mahligaiSurface.card} rounded-sm p-6 sm:p-8 shadow-sm`}>
+                <div className={`flex items-center justify-between gap-2 pb-4 mb-5 border-b text-[10px] font-bold uppercase tracking-[0.26em] ${mahligaiSurface.border} ${mahligaiSurface.accent}`}>
+                  <span>Konfirmasi</span>
+                  <span className="w-1.5 h-1.5 rotate-45" style={{ backgroundColor: mahligaiSurface.stroke }} aria-hidden="true" />
+                </div>
+                <ScenicTextReveal duration={0.66}>{formBlock}</ScenicTextReveal>
+              </div>
+
+              {/* Calm horizontal-ruled message ledger */}
+              <div className={`lg:col-span-7 border-y ${mahligaiSurface.borderStrong} ${mahligaiSurface.innerCard} px-5 sm:px-7 py-5`}>
+                <div className={`flex items-center justify-between gap-2 pb-3 border-b text-[10px] font-bold uppercase tracking-[0.26em] ${mahligaiSurface.border} ${mahligaiSurface.accent}`}>
+                  <span>Daftar Ucapan &amp; Doa</span>
+                  <span className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rotate-45" style={{ backgroundColor: mahligaiSurface.stroke }} aria-hidden="true" />
                     {listUcapan.length} Tamu
                   </span>
                 </div>

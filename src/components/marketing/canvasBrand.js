@@ -600,7 +600,7 @@ export const THEME_SHOWCASE_DATA = [
     palettes: [
       { id: 'songket-emas', name: 'Songket Emas', hex: '#E7BF71', bg: '#211810', bg2: '#110C08', ink: '#FAF2E4' },
       { id: 'merah-delima', name: 'Merah Delima', hex: '#E8C078', bg: '#301218', bg2: '#19080B', ink: '#FBF2EB' },
-      { id: 'zamrud-minang', name: 'Zamrud Minang', hex: '#E5C175', bg: '#122920', bg2: '#08140F', ink: '#F7F1E5' },
+      { id: 'zamrud-minang', name: 'Zamrud Nusantara', hex: '#E5C175', bg: '#122920', bg2: '#08140F', ink: '#F7F1E5' },
       { id: 'gading-pelaminan', name: 'Gading Pelaminan', hex: '#82581E', bg: '#FAF5EB', bg2: '#ECE0CA', ink: '#2F2216' },
     ],
   },

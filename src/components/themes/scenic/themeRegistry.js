@@ -139,10 +139,10 @@ export const SCENIC_THEME_REGISTRY = {
       doorRight: '/assets/images/themes/mahligai/door-right.webp',
       mid: '/assets/images/themes/mahligai/mountain.webp',
       horizon: '/assets/images/themes/mahligai/mountain-horizon.webp',
-      focal: '/assets/images/themes/mahligai/rumah-gadang.webp',
+      focal: '/assets/images/themes/mahligai/pelaminan.webp',
       floral: '/assets/images/themes/mahligai/floral-corner.webp',
     },
-    focalAlt: 'Ilustrasi Rumah Gadang Mahligai Nusantara',
+    focalAlt: 'Ilustrasi Pelaminan Kerajaan Mahligai Nusantara',
     focalBottomClass: 'bottom-[64px] sm:bottom-[70px]',
     focalImgClass:
       'w-[95%] max-w-[500px] sm:max-w-[620px] lg:max-w-[720px] xl:max-w-[790px] h-auto max-h-[38dvh] sm:max-h-[42dvh] lg:max-h-[45dvh] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(12,6,4,0.34)]',

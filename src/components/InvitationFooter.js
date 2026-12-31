@@ -283,7 +283,7 @@ function getFooterThemeStyles(theme, colorVariant) {
     return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
-  if (theme === 'chateau' || theme === 'nabawi') {
+  if (theme === 'chateau' || theme === 'nabawi' || theme === 'mahligai') {
     const sp = getScenicConfig(theme).getPalette(colorVariant);
     if (sp.footer) {
       return sp.footer;
@@ -393,7 +393,7 @@ export default function InvitationFooter({
       ? 'rounded-none'
       : 'rounded-md';
 
-  const isCreditOnly = theme === 'chateau' || theme === 'nabawi';
+  const isCreditOnly = theme === 'chateau' || theme === 'nabawi' || theme === 'mahligai';
 
   return (
     <>
