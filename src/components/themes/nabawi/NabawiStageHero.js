@@ -249,8 +249,8 @@ function NabawiHeroSectionMarkup({
         <div className="w-full h-full border opacity-40" style={{ borderColor: p.stroke }} />
       </div>
 
-      {/* 2. TOP/MIDDLE CONTENT SLOT — hugs right above mosque dome with ~55% width photo, safe at 360x740 */}
-      <div className="relative z-[8] flex-1 flex flex-col items-center justify-end pt-5 sm:pt-8 pb-1 sm:pb-2 px-4 text-center pointer-events-none">
+      {/* 2. TOP/MIDDLE CONTENT SLOT — balanced vertical spacing for both 360x740 and tall 412x915 screens */}
+      <div className="relative z-[8] flex-1 flex flex-col items-center justify-center pt-6 sm:pt-9 pb-2 sm:pb-3 px-4 text-center pointer-events-none">
         <div
           className="w-full max-w-xl mx-auto flex flex-col items-center"
           style={{
@@ -259,7 +259,7 @@ function NabawiHeroSectionMarkup({
             transition: heroCopyTransition,
           }}
         >
-          <div className="flex items-center justify-center gap-2.5 mb-1.5 sm:mb-2">
+          <div className="flex items-center justify-center gap-2.5 mb-2">
             <span className="w-6 sm:w-10 h-px opacity-75" style={{ backgroundColor: p.stroke }} />
             <span className="w-1.5 h-1.5 rotate-45" style={{ backgroundColor: p.stroke }} aria-hidden="true" />
             <p
@@ -273,7 +273,7 @@ function NabawiHeroSectionMarkup({
           </div>
 
           <h1
-            className={`w-full font-serif tracking-wide break-words mb-2 sm:mb-3 ${heroCoupleType.nameClass} ${p.heroTitleInk}`}
+            className={`w-full font-serif tracking-wide break-words mb-2.5 sm:mb-3.5 ${heroCoupleType.nameClass} ${p.heroTitleInk}`}
             style={{ textShadow: p.heroTitleShadow }}
           >
             <span className="block">{data.nama_wanita}</span>
@@ -287,8 +287,8 @@ function NabawiHeroSectionMarkup({
           <NabawiOctagonFrame
             src={!noPhoto ? imgSampul : ''}
             alt={`${data.nama_wanita} & ${data.nama_pria}`}
-            sizeClass="w-[min(55vw,210px,26dvh)] sm:w-[min(220px,29dvh)]"
-            className="mb-1.5 sm:mb-2.5"
+            sizeClass="w-[min(55vw,216px,27dvh)] sm:w-[min(220px,29dvh)]"
+            className="mb-2 sm:mb-3"
             lazy={false}
             animate={false}
             avatarFallback={
@@ -319,8 +319,8 @@ function NabawiHeroSectionMarkup({
         </div>
       </div>
 
-      {/* 3. LOWER SCENIC STAGE SLOT: close beneath cover photo & date without overlapping at 360x740 */}
-      <div className="relative w-full h-[22dvh] min-h-[145px] max-h-[240px] sm:h-[29dvh] sm:max-h-[330px] shrink-0 overflow-hidden pointer-events-none">
+      {/* 3. LOWER SCENIC STAGE SLOT: balanced lower anchor for dome & colonnade */}
+      <div className="relative w-full h-[25dvh] min-h-[160px] max-h-[260px] sm:h-[30dvh] sm:max-h-[340px] shrink-0 overflow-hidden pointer-events-none">
         {assets.mid && (
           <MidWrapper
             style={useMotionParallax && parallaxActive ? { y: midScrollY } : undefined}
