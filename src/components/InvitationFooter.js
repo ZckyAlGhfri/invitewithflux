@@ -283,6 +283,13 @@ function getFooterThemeStyles(theme, colorVariant) {
     return map[colorVariant] || aliases[colorVariant] || map.alabaster;
   }
 
+  if (theme === 'chateau') {
+    const sp = getScenicConfig('chateau').getPalette(colorVariant);
+    if (sp.footer) {
+      return sp.footer;
+    }
+  }
+
   if (isScenicTheme(theme)) {
     const sp = getScenicConfig(theme).getPalette(colorVariant);
     return {

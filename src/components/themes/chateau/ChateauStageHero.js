@@ -8,10 +8,11 @@ import { getScenicConfig, resolveScenicHeroAssets } from '../scenic/themeRegistr
 import {
   CHATEAU_ASSETS,
   ChateauCandlelightGlow,
+  ChateauCornerScrollCard,
   ChateauDivider,
-  ChateauLetterpressCard,
   ChateauMonogramCrest,
   ScenicTextReveal,
+  getChateauSurface,
   resolveChateauOrnaments,
   useDocumentVisible,
   useScenicPerf,
@@ -110,7 +111,6 @@ function ChateauEnvelopeOverlay({
 
         {/* 2. CSS / SVG TEXTURED IVORY ENVELOPE + RISING CARD + SPLIT WAX SEAL */}
         <div className="relative w-full max-w-[304px] sm:max-w-[376px] aspect-[10/6.8] mx-auto">
-          {/* Soft elevation shadow beneath the ivory envelope */}
           <div
             className="pointer-events-none absolute -inset-x-2 -bottom-2 top-3 rounded-sm opacity-45"
             style={{
@@ -119,7 +119,6 @@ function ChateauEnvelopeOverlay({
             aria-hidden="true"
           />
 
-          {/* Envelope base parchment back + inner gold-lined pocket */}
           <div
             className="relative w-full h-full rounded-[4px] border border-[#B89858]/70 shadow-2xl overflow-visible"
             style={{
@@ -130,7 +129,6 @@ function ChateauEnvelopeOverlay({
               backgroundPosition: '0 0, 3px 3px',
             }}
           >
-            {/* Dark interior liner revealed as flap lifts open */}
             <div
               className="absolute inset-0 rounded-[4px] pointer-events-none"
               style={{
@@ -169,7 +167,7 @@ function ChateauEnvelopeOverlay({
               </div>
             </div>
 
-            {/* FRONT POCKET TRIANGULAR FOLDS (Precision SVG Paper Geometry) */}
+            {/* FRONT POCKET TRIANGULAR FOLDS */}
             <svg
               viewBox="0 0 400 272"
               preserveAspectRatio="none"
@@ -191,16 +189,12 @@ function ChateauEnvelopeOverlay({
                   />
                 </pattern>
               </defs>
-              {/* Left side fold */}
               <polygon points="0,0 206,144 0,272" fill="#F6EFE2" />
               <polygon points="0,0 206,144 0,272" fill="url(#chateau-linen-weave)" />
-              {/* Right side fold */}
               <polygon points="400,0 194,144 400,272" fill="#F3EBDC" />
               <polygon points="400,0 194,144 400,272" fill="url(#chateau-linen-weave)" />
-              {/* Bottom fold */}
               <polygon points="0,272 200,126 400,272" fill="#FAF5EA" />
               <polygon points="0,272 200,126 400,272" fill="url(#chateau-linen-weave)" />
-              {/* Hairline gold fold borders */}
               <polyline
                 points="0,0 200,136 400,0"
                 fill="none"
@@ -284,7 +278,6 @@ function ChateauEnvelopeOverlay({
               className="pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 z-[6] w-[82px] h-[84px] sm:w-[96px] sm:h-[98px]"
               aria-hidden="true"
             >
-              {/* Soft ivory-gold cushion highlight so burgundy seal always pops crisply */}
               <div
                 className="absolute inset-1 rounded-full transition-opacity duration-300"
                 style={{
@@ -294,7 +287,6 @@ function ChateauEnvelopeOverlay({
                 }}
               />
 
-              {/* Left split half of single wax-seal.webp */}
               <img
                 src={CHATEAU_ASSETS.waxSeal}
                 alt=""
@@ -314,7 +306,6 @@ function ChateauEnvelopeOverlay({
                 }}
               />
 
-              {/* Right split half of single wax-seal.webp */}
               <img
                 src={CHATEAU_ASSETS.waxSeal}
                 alt=""
@@ -407,7 +398,6 @@ function ChateauHeroSectionMarkup({
   const midTransition = skipMotion
     ? 'none'
     : 'transform 2200ms cubic-bezier(0.2, 0.7, 0.2, 1) 1100ms, opacity 1050ms ease 1080ms';
-  // One-time slow gentle camera zoom-in on palace after envelope opens
   const palaceZoomTransition = skipMotion
     ? 'none'
     : 'transform 2450ms cubic-bezier(0.16, 1, 0.3, 1) 1220ms, opacity 1150ms ease 1100ms';
@@ -498,7 +488,7 @@ function ChateauHeroSectionMarkup({
         </div>
       </FocalWrapper>
 
-      {/* Bottom fade into canvas paper */}
+      {/* Bottom fade into hero base */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24 z-[5]"
         style={{
@@ -543,6 +533,7 @@ function ChateauHeroSectionMarkup({
             <ChateauMonogramCrest
               initials={initials}
               palette={p}
+              tone="hero"
               sizeClass="w-24 sm:w-32 mb-4"
               lazy={false}
             />
@@ -699,7 +690,6 @@ export function ChateauStageHero({
   const criticalAssetKey = `${CHATEAU_ASSETS.waxSeal}|${ornaments.crest}|${ornaments.divider}|${assets.focal}|${assets.sky}`;
   const assetsReady = readyKey === criticalAssetKey;
 
-  // Gate "Buka Undangan" on wax seal, crest, divider, palace, and sky (4s max timeout)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     let cancelled = false;
@@ -742,7 +732,7 @@ export function ChateauStageHero({
     };
   }, [criticalAssetKey, ornaments.crest, ornaments.divider, assets.focal, assets.sky]);
 
-  // Warm-up secondary assets & couple avatars only (never gallery photos)
+  // Warm up secondary frame & corner ornaments silently (never gallery photos)
   useEffect(() => {
     if (typeof window === 'undefined' || !data) return undefined;
     const key = `chateau:${colorVariant}:${data.id || 'demo'}:${data.photo_mode || ''}:${data.avatar_style || ''}`;
@@ -763,6 +753,8 @@ export function ChateauStageHero({
         CHATEAU_ASSETS.crestDark,
         CHATEAU_ASSETS.dividerLight,
         CHATEAU_ASSETS.dividerDark,
+        CHATEAU_ASSETS.goldFrame,
+        CHATEAU_ASSETS.cornerScroll,
         `/assets/avatars/${avatarStyle}-bride.webp`,
         `/assets/avatars/${avatarStyle}-groom.webp`,
       ];
@@ -808,6 +800,7 @@ export function ChateauStageHero({
     : '';
 
   const skipMotion = introInstant || prefersReducedMotion;
+  const quoteSurface = getChateauSurface(p, 'light');
 
   const sharedHeroProps = {
     data,
@@ -841,32 +834,35 @@ export function ChateauStageHero({
         />
       )}
 
-      {/* STANDALONE CENTERED LETTERPRESS QUOTE CARD */}
+      {/* I · KUTIPAN — STANDALONE CENTERED STATEMENT CARD ON LIGHT PARCHMENT WITH GOLD CORNER SCROLLS */}
       {data.quotes && (
         <>
-          <ChateauDivider palette={p} />
-          <section className={`relative w-full py-14 sm:py-20 overflow-hidden ${p.canvas}`}>
-            <ChateauCandlelightGlow palette={p} />
+          <ChateauDivider palette={p} tone="light" />
+          <section className={`relative w-full py-14 sm:py-22 overflow-hidden ${quoteSurface.canvas}`}>
+            <ChateauCandlelightGlow palette={p} tone="light" />
             <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-8 text-center">
-              <ChateauLetterpressCard
+              <ChateauCornerScrollCard
                 palette={p}
+                tone="light"
+                corners="all"
+                cornerSizeClass="w-12 h-12 sm:w-16 sm:h-16"
                 frameVariant="rise"
                 frameDuration={2.25}
-                innerClassName="px-7 py-10 sm:px-14 sm:py-14 text-center"
+                innerClassName="px-9 py-12 sm:px-16 sm:py-16 text-center"
               >
                 <ScenicTextReveal duration={0.68}>
                   <div className="flex items-center justify-center gap-3 mb-4">
-                    <span className="w-8 h-px" style={{ backgroundColor: p.stroke }} />
-                    <p className={`text-[10px] font-bold uppercase tracking-[0.34em] ${p.accent}`}>
+                    <span className="w-7 sm:w-10 h-px" style={{ backgroundColor: quoteSurface.stroke }} />
+                    <p className={`text-[10px] font-bold uppercase tracking-[0.34em] ${quoteSurface.accent}`}>
                       I · {resolveQuoteHeading(data)}
                     </p>
-                    <span className="w-8 h-px" style={{ backgroundColor: p.stroke }} />
+                    <span className="w-7 sm:w-10 h-px" style={{ backgroundColor: quoteSurface.stroke }} />
                   </div>
-                  <p className={`text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line ${p.muted}`}>
+                  <p className={`text-sm sm:text-base font-serif italic leading-relaxed whitespace-pre-line ${quoteSurface.muted}`}>
                     &ldquo;{data.quotes}&rdquo;
                   </p>
                 </ScenicTextReveal>
-              </ChateauLetterpressCard>
+              </ChateauCornerScrollCard>
             </div>
           </section>
         </>

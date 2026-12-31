@@ -25,8 +25,9 @@ import {
 import {
   ChateauCandlelightGlow,
   ChateauDivider,
-  ChateauLetterpressCard,
   ChateauSectionHeader,
+  ScenicTextReveal as ChateauTextReveal,
+  getChateauSurface,
 } from '@/components/themes/chateau/ChateauPrimitives';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
@@ -140,31 +141,43 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
   const isPavilion = theme === 'pavilion';
   const isChateau = theme === 'chateau';
 
+  const chateauSurface = isChateau ? getChateauSurface(c, 'light') : null;
+
   const scenicStyle = scenicCfg
     ? {
         section:
-          isPavilion || isChateau
+          isChateau
+            ? `relative overflow-hidden px-5 sm:px-10 py-16 sm:py-24 ${chateauSurface.canvas}`
+            : isPavilion
             ? `relative overflow-hidden px-5 sm:px-10 py-16 sm:py-24 ${c.canvas}`
             : `relative overflow-hidden px-5 sm:px-14 py-16 sm:py-24 ${c.canvas}`,
         wrap: isPavilion
           ? 'relative z-10 max-w-5xl mx-auto'
           : isChateau
-          ? 'relative z-10 max-w-2xl mx-auto'
+          ? 'relative z-10 max-w-3xl mx-auto'
           : 'relative z-10 max-w-3xl mx-auto',
-        title: `text-3xl sm:text-5xl font-serif ${c.ink} mb-2`,
-        sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
+        title: `text-3xl sm:text-5xl font-serif ${isChateau ? chateauSurface.ink : c.ink} mb-2`,
+        sub: `${isChateau ? chateauSurface.muted : c.muted} text-xs sm:text-sm italic font-serif`,
         container: 'mb-10',
-        label: `text-[10px] font-bold uppercase tracking-[0.26em] ${c.accent}`,
-        input: `w-full min-h-[44px] px-4 py-3 ${c.isDark ? 'bg-black/25 text-white placeholder:text-white/35' : 'bg-white text-slate-900 placeholder:text-slate-400'} border ${c.borderStrong || c.border} ${isChateau ? 'rounded-sm' : 'rounded-xl'} outline-none text-sm ${c.focus || ''}`,
-        button: `w-full min-h-[44px] py-3.5 ${isPavilion ? 'rounded-xl' : isChateau ? 'rounded-sm' : 'rounded-full'} text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
-        pesan: isPavilion
+        label: `text-[10px] font-bold uppercase tracking-[0.26em] ${isChateau ? chateauSurface.accent : c.accent}`,
+        input: isChateau
+          ? `w-full min-h-[44px] px-4 py-3 ${chateauSurface.input} border ${chateauSurface.borderStrong} rounded-sm outline-none text-sm ${chateauSurface.focus || ''}`
+          : `w-full min-h-[44px] px-4 py-3 ${c.isDark ? 'bg-black/25 text-white placeholder:text-white/35' : 'bg-white text-slate-900 placeholder:text-slate-400'} border ${c.borderStrong || c.border} rounded-xl outline-none text-sm ${c.focus || ''}`,
+        button: isChateau
+          ? `w-full min-h-[44px] py-3.5 rounded-sm text-[10px] font-bold uppercase tracking-[0.24em] transition-colors cursor-pointer ${chateauSurface.btn}`
+          : `w-full min-h-[44px] py-3.5 ${isPavilion ? 'rounded-xl' : 'rounded-full'} text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
+        pesan: isChateau
+          ? `divide-y ${chateauSurface.border} max-h-[520px] overflow-y-auto pr-1 custom-scrollbar`
+          : isPavilion
           ? 'space-y-3.5 max-h-[540px] overflow-y-auto pr-1 custom-scrollbar'
           : 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
-        item: `${c.card} border ${c.borderStrong || c.border} ${isChateau ? 'rounded-sm' : 'rounded-2xl'} p-5 shadow-sm`,
-        name: `font-serif text-lg ${c.ink}`,
+        item: isChateau
+          ? 'py-5 px-2 sm:px-4'
+          : `${c.card} border ${c.borderStrong || c.border} rounded-2xl p-5 shadow-sm`,
+        name: `font-serif text-lg ${isChateau ? chateauSurface.ink : c.ink}`,
         badgeBase: `text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider ${isPavilion || isChateau ? 'rounded-sm' : 'rounded-full'}`,
-        text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
-        tanggal: `text-[10px] ${c.muted} opacity-75`,
+        text: `${isChateau ? chateauSurface.muted : c.muted} text-xs sm:text-sm leading-relaxed`,
+        tanggal: `text-[10px] ${isChateau ? chateauSurface.muted : c.muted} opacity-75`,
       }
     : null;
 
@@ -349,7 +362,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
       pavilion: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
       mahligai: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
       dewata: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
-      chateau: { Hadir: c.isDark ? 'bg-emerald-500/15 text-emerald-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': c.isDark ? 'bg-rose-500/15 text-rose-200' : 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': c.isDark ? 'bg-amber-500/15 text-amber-200' : 'bg-amber-50 text-amber-900 border border-amber-200' },
+      chateau: { Hadir: 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'Tidak Hadir': 'bg-rose-50 text-rose-900 border border-rose-200', 'Masih Ragu': 'bg-amber-50 text-amber-900 border border-amber-200' },
     };
     return map[currentTheme]?.[status] || 'opacity-70';
   };
@@ -470,30 +483,41 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
   if (isChateau) {
     return (
       <>
-        <ChateauDivider palette={c} />
+        <ChateauDivider palette={c} tone="light" />
         <section id="rsvp" className={current.section}>
-          <ChateauCandlelightGlow palette={c} />
+          <ChateauCandlelightGlow palette={c} tone="light" />
           <div className={current.wrap}>
             <ChateauSectionHeader
               roman="VII"
-              kicker="Doa & Kehadiran"
-              title="Ucapan & Doa"
+              kicker="Registrasi Tamu"
+              title="Buku Tamu"
               subtitle="Berikan doa restu Anda untuk kedua mempelai"
               palette={c}
+              tone="light"
               className="mb-8 sm:mb-10 text-center"
             />
 
-            <ChateauLetterpressCard
-              palette={c}
-              frameVariant="rise"
-              frameDuration={2.25}
-              className="mb-10"
-              innerClassName="px-6 py-9 sm:px-10 sm:py-11"
-            >
-              <ScenicTextReveal duration={0.68}>{formBlock}</ScenicTextReveal>
-            </ChateauLetterpressCard>
+            {/* Formal horizontal-ruled parchment guest registry book */}
+            <div className={`relative border-y-2 ${chateauSurface.borderStrong} ${chateauSurface.card} shadow-[0_14px_38px_rgba(16,12,8,0.08)] mb-10`}>
+              <div className="border-y my-1 px-5 py-8 sm:px-10 sm:py-11" style={{ borderColor: chateauSurface.strokeLight }}>
+                <div className={`flex items-center justify-between gap-2 pb-4 mb-6 border-b text-[10px] font-bold uppercase tracking-[0.26em] ${chateauSurface.border} ${chateauSurface.accent}`}>
+                  <span>Catatan Kehadiran</span>
+                  <span>No. Seri · {String(listUcapan.length + 1).padStart(2, '0')}</span>
+                </div>
+                <ChateauTextReveal duration={0.68}>{formBlock}</ChateauTextReveal>
+              </div>
+            </div>
 
-            {messageList}
+            {/* Guest Ledger Entries */}
+            <div className={`border-y-2 ${chateauSurface.borderStrong} ${chateauSurface.innerCard}`}>
+              <div className="border-y my-1 px-4 sm:px-7 py-4" style={{ borderColor: chateauSurface.strokeLight }}>
+                <div className={`flex items-center justify-between pb-3 border-b text-[10px] font-bold uppercase tracking-[0.26em] ${chateauSurface.border} ${chateauSurface.accent}`}>
+                  <span>Daftar Ucapan &amp; Doa</span>
+                  <span>{listUcapan.length} Tamu</span>
+                </div>
+                {messageList}
+              </div>
+            </div>
           </div>
         </section>
       </>

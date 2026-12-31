@@ -14,14 +14,17 @@ import GiftQrisExperience from '@/components/GiftQrisExperience';
 import { getScenicConfig, resolveScenicHeroAssets } from '../scenic/themeRegistry';
 import {
   ChateauCandlelightGlow,
+  ChateauCornerScrollCard,
   ChateauDivider,
+  ChateauGoldPortraitFrame,
   ChateauLetterpressCard,
   ChateauMonogramCrest,
+  ChateauRoseBalustrade,
   ChateauSectionHeader,
   ScenicStageReveal,
   ScenicTextReveal,
-  resolveChateauBandOrnaments,
-  resolveChateauOrnaments,
+  getChateauSurface,
+  resolveChateauSurfaceOrnaments,
   toRomanNumeral,
 } from './ChateauPrimitives';
 
@@ -32,9 +35,9 @@ function isValidMapUrl(raw) {
 
 /**
  * Lazy gallery frame that defers image fetch until within 420px of viewport.
- * Uses double-ruled classical letterpress framing.
+ * Supports either sculpted Gold Frame lead portrait or double-ruled museum exhibition tile.
  */
-function ChateauLazyGalleryPhoto({ item, idx, palette }) {
+function ChateauLazyGalleryPhoto({ item, idx, surface, featured = false }) {
   const hostRef = useRef(null);
   const [shouldLoad, setShouldLoad] = useState(false);
 
@@ -59,19 +62,33 @@ function ChateauLazyGalleryPhoto({ item, idx, palette }) {
     return () => observer.disconnect();
   }, [shouldLoad]);
 
+  if (featured) {
+    return (
+      <div ref={hostRef} className="flex justify-center">
+        <ChateauGoldPortraitFrame
+          src={shouldLoad ? item.image_url : ''}
+          alt={`Galeri ${idx + 1}`}
+          sizeClass="w-[244px] sm:w-[300px]"
+          frameVariant="rise"
+          frameDuration={2.25}
+        />
+      </div>
+    );
+  }
+
   return (
     <ScenicStageReveal
       variant="rise"
       delay={Math.min(idx * 0.06, 0.18)}
-      duration={2.2}
+      duration={2.15}
     >
       <div
         ref={hostRef}
-        className={`relative aspect-[4/5] w-full rounded-sm border p-1.5 ${palette.borderStrong} ${palette.card} shadow-md`}
+        className={`relative aspect-[4/5] w-full rounded-sm border p-1.5 ${surface.borderStrong} ${surface.card} shadow-md`}
       >
         <div
           className="w-full h-full border p-1 overflow-hidden"
-          style={{ borderColor: palette.strokeLight }}
+          style={{ borderColor: surface.strokeLight }}
         >
           <div className="w-full h-full overflow-hidden bg-black/10">
             {shouldLoad ? (
@@ -95,11 +112,13 @@ function ChateauLazyGalleryPhoto({ item, idx, palette }) {
 }
 
 /**
- * II · MEMPELAI: Formal framed couple portraits inside double gold hairline borders.
+ * II · MEMPELAI: Vertically stacked (atas-bawah) royal portraits seated inside `gold-frame.webp`,
+ * alternating slide entrance, linked by a centered `&` emblem bridge. Zero corner scrolls.
  */
 export function ChateauCoupleSection({ data, colorVariant }) {
   if (!data) return null;
   const p = getScenicConfig('chateau').getPalette(colorVariant);
+  const s = getChateauSurface(p, 'soft');
   const preset = getGreetingPreset(data.salam_pembuka);
   const photoPolicy = resolvePhotoPolicy(data);
   const noPhoto = isCoupleNoPhoto(data);
@@ -108,6 +127,7 @@ export function ChateauCoupleSection({ data, colorVariant }) {
 
   const wanita = {
     role: 'Mempelai Wanita',
+    roman: 'I',
     namaPanggilan: data.nama_wanita || 'Mempelai Wanita',
     namaLengkap: data.nama_lengkap_wanita || 'Nama Lengkap Mempelai Wanita',
     ayah: data.nama_ayah_wanita || 'Nama Ayah',
@@ -115,9 +135,11 @@ export function ChateauCoupleSection({ data, colorVariant }) {
     rawFoto: data.foto_wanita || '',
     lineagePrefix: 'Putri dari',
     gender: 'wanita',
+    frameVariant: 'left',
   };
   const pria = {
     role: 'Mempelai Pria',
+    roman: 'II',
     namaPanggilan: data.nama_pria || 'Mempelai Pria',
     namaLengkap: data.nama_lengkap_pria || 'Nama Lengkap Mempelai Pria',
     ayah: data.nama_ayah_pria || 'Nama Ayah',
@@ -125,16 +147,64 @@ export function ChateauCoupleSection({ data, colorVariant }) {
     rawFoto: data.foto_pria || '',
     lineagePrefix: 'Putra dari',
     gender: 'pria',
+    frameVariant: 'right',
+  };
+
+  const renderPartner = (person) => {
+    const showAvatar = noPhoto || !person.rawFoto;
+    return (
+      <div className="flex flex-col items-center text-center">
+        <ChateauGoldPortraitFrame
+          src={!showAvatar ? person.rawFoto : ''}
+          alt={person.namaPanggilan}
+          sizeClass="w-[228px] sm:w-[272px]"
+          frameVariant={person.frameVariant}
+          frameDuration={2.25}
+          className="mb-6 sm:mb-7"
+          avatarFallback={
+            showAvatar ? (
+              <CoupleAvatarVisual
+                gender={person.gender}
+                avatarStyle={avatarStyle}
+                coupleMode={photoPolicy.couple}
+                personName={person.namaPanggilan}
+                theme="chateau"
+                colorVariant={colorVariant}
+              />
+            ) : null
+          }
+        />
+
+        <ScenicTextReveal duration={0.68} delay={0.05} className="max-w-md mx-auto">
+          <p className={`text-[10px] font-bold uppercase tracking-[0.32em] mb-2 ${s.accent}`}>
+            {person.roman} · {person.role}
+          </p>
+          <h3 className={`text-3xl sm:text-5xl font-serif leading-tight mb-2 ${s.ink}`}>
+            {person.namaPanggilan}
+          </h3>
+          <p className={`text-xs sm:text-sm font-medium mb-4 ${s.ink} opacity-90`}>
+            {person.namaLengkap}
+          </p>
+          <div
+            className="w-16 h-px mx-auto mb-3.5 opacity-70"
+            style={{ backgroundColor: s.stroke }}
+          />
+          <p className={`text-xs sm:text-sm leading-relaxed ${s.muted}`}>
+            {person.lineagePrefix} Bapak {person.ayah} &amp; Ibu {person.ibu}
+          </p>
+        </ScenicTextReveal>
+      </div>
+    );
   };
 
   return (
     <>
-      <ChateauDivider palette={p} tone="band" />
-      <section id="couple" className={`relative w-full py-16 sm:py-24 overflow-hidden ${p.band}`}>
-        <ChateauCandlelightGlow palette={p} />
-        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-10">
+      <ChateauDivider palette={p} tone="soft" />
+      <section id="couple" className={`relative w-full py-16 sm:py-24 overflow-hidden ${s.canvas}`}>
+        <ChateauCandlelightGlow palette={p} tone="soft" />
+        <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-8">
           <div className="flex justify-center mb-4">
-            <ChateauMonogramCrest initials={initials} palette={p} tone="band" sizeClass="w-20 sm:w-24" />
+            <ChateauMonogramCrest initials={initials} palette={p} tone="soft" sizeClass="w-20 sm:w-24" />
           </div>
 
           <ChateauSectionHeader
@@ -143,73 +213,25 @@ export function ChateauCoupleSection({ data, colorVariant }) {
             title={preset.greeting}
             subtitle="Dengan memohon rahmat dan ridho-Nya, kami bermaksud menyelenggarakan pernikahan putra-putri kami:"
             palette={p}
-            tone="band"
+            tone="soft"
+            className="mb-12 sm:mb-14 text-center"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-9">
-            {[wanita, pria].map((person, idx) => {
-              const showAvatar = noPhoto || !person.rawFoto;
-              return (
-                <ChateauLetterpressCard
-                  key={person.role}
-                  palette={p}
-                  tone="band"
-                  frameVariant={idx === 0 ? 'left' : 'right'}
-                  frameDelay={idx * 0.08}
-                  frameDuration={2.25}
-                  innerClassName="px-6 py-10 sm:px-8 sm:py-12 text-center"
-                >
-                  {/* Formal Framed Classical Portrait */}
-                  <div
-                    className={`w-40 h-52 sm:w-44 sm:h-56 mx-auto mb-6 p-1.5 border ${p.borderStrong} ${p.bandCard} shadow-md`}
-                  >
-                    <div className="w-full h-full border p-1" style={{ borderColor: p.strokeLight }}>
-                      <div className="w-full h-full overflow-hidden">
-                        {showAvatar ? (
-                          <CoupleAvatarVisual
-                            gender={person.gender}
-                            avatarStyle={avatarStyle}
-                            coupleMode={photoPolicy.couple}
-                            personName={person.namaPanggilan}
-                            theme="chateau"
-                            colorVariant={colorVariant}
-                          />
-                        ) : (
-                          <img
-                            src={person.rawFoto}
-                            alt={person.namaPanggilan}
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                            draggable="false"
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </div>
+          {/* Vertically stacked top-to-bottom couple portraits */}
+          <div className="flex flex-col items-center">
+            {renderPartner(wanita)}
 
-                  <ScenicTextReveal duration={0.68} delay={0.04}>
-                    <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-2 ${p.bandAccent}`}>
-                      {toRomanNumeral(idx + 1)} · {person.role}
-                    </p>
-                    <h3 className={`text-3xl sm:text-4xl font-serif mb-1.5 ${p.bandInk}`}>
-                      {person.namaPanggilan}
-                    </h3>
-                    <p className={`text-xs sm:text-sm font-medium mb-4 ${p.bandInk} opacity-90`}>
-                      {person.namaLengkap}
-                    </p>
-                    <div
-                      className="w-14 h-px mx-auto mb-4 opacity-70"
-                      style={{ backgroundColor: p.stroke }}
-                    />
-                    <p className={`text-xs sm:text-sm leading-relaxed ${p.bandMuted}`}>
-                      {person.lineagePrefix} Bapak {person.ayah} &amp; Ibu {person.ibu}
-                    </p>
-                  </ScenicTextReveal>
-                </ChateauLetterpressCard>
-              );
-            })}
+            <ScenicTextReveal duration={0.62} className="my-10 sm:my-12 w-full max-w-xs">
+              <div className="flex items-center justify-center gap-4">
+                <span className="flex-1 h-px opacity-55" style={{ backgroundColor: s.stroke }} />
+                <span className={`font-serif italic text-3xl sm:text-4xl font-light ${s.accent}`}>
+                  &amp;
+                </span>
+                <span className="flex-1 h-px opacity-55" style={{ backgroundColor: s.stroke }} />
+              </div>
+            </ScenicTextReveal>
+
+            {renderPartner(pria)}
           </div>
         </div>
       </section>
@@ -218,12 +240,14 @@ export function ChateauCoupleSection({ data, colorVariant }) {
 }
 
 /**
- * III · RANGKAIAN ACARA: Formal printed invitation cards & Roman numeral headings.
+ * III · RANGKAIAN ACARA: Deep contrasting dark band across all variants,
+ * staggered 4-pillar countdown + corner-scrolled formal invitation cards.
  */
 export function ChateauEventSection({ data, timeLeft, colorVariant }) {
   if (!data) return null;
   const p = getScenicConfig('chateau').getPalette(colorVariant);
-  const ornaments = resolveChateauOrnaments(p);
+  const s = getChateauSurface(p, 'deep');
+  const ornaments = resolveChateauSurfaceOrnaments(p, 'deep');
   const tierCfg = getTierConfig(data.tier);
 
   const formatDate = (dateString) => {
@@ -286,86 +310,93 @@ export function ChateauEventSection({ data, timeLeft, colorVariant }) {
     },
   ];
 
+  const countdownItems = timeLeft
+    ? [
+        { label: 'Hari', value: timeLeft.days },
+        { label: 'Jam', value: timeLeft.hours },
+        { label: 'Menit', value: timeLeft.minutes },
+        { label: 'Detik', value: timeLeft.seconds },
+      ]
+    : [];
+
   return (
     <>
-      <ChateauDivider palette={p} />
-      <section id="event" className={`relative w-full py-16 sm:py-24 overflow-hidden ${p.canvas}`}>
-        <ChateauCandlelightGlow palette={p} />
+      <ChateauDivider palette={p} tone="deep" />
+      <section id="event" className={`relative w-full py-16 sm:py-24 overflow-hidden ${s.canvas}`}>
+        <ChateauCandlelightGlow palette={p} tone="deep" />
         <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-10">
           <ChateauSectionHeader
             roman="III"
             kicker="Menuju Hari Bahagia"
             title="Rangkaian Acara"
             palette={p}
+            tone="deep"
           />
 
-          {/* Formal letterpress countdown strip */}
+          {/* Architectural 4-pillar staggered countdown strip */}
           {timeLeft && (
-            <div className="relative max-w-md mx-auto mb-10 sm:mb-14 text-center">
-              <ScenicStageReveal
-                variant="bloom"
-                duration={2.2}
-                className="pointer-events-none absolute inset-0 grid grid-cols-4 gap-2.5 sm:gap-3"
-              >
-                {['Hari', 'Jam', 'Menit', 'Detik'].map((lbl) => (
-                  <div
-                    key={lbl}
-                    className={`rounded-sm border p-1 ${p.borderStrong} ${p.card} shadow-sm`}
+            <div className="max-w-md mx-auto mb-12 sm:mb-16 grid grid-cols-4 gap-2.5 sm:gap-3.5 text-center">
+              {countdownItems.map((item, idx) => (
+                <div key={item.label} className="relative rounded-sm">
+                  <ScenicStageReveal
+                    variant="bloom"
+                    delay={idx * 0.06}
+                    duration={2.15}
+                    className={`pointer-events-none absolute inset-0 rounded-sm border-y-2 border-x ${s.borderStrong} ${s.card} shadow-lg`}
                   >
-                    <div className="w-full h-full border" style={{ borderColor: p.strokeLight }} />
-                  </div>
-                ))}
-              </ScenicStageReveal>
-              <ScenicTextReveal duration={0.66} className="relative z-10 grid grid-cols-4 gap-2.5 sm:gap-3">
-                {[
-                  { label: 'Hari', value: timeLeft.days },
-                  { label: 'Jam', value: timeLeft.hours },
-                  { label: 'Menit', value: timeLeft.minutes },
-                  { label: 'Detik', value: timeLeft.seconds },
-                ].map((item) => (
-                  <div key={item.label} className="py-3.5 px-1.5">
-                    <span className={`block text-2xl sm:text-3xl font-serif tabular-nums leading-tight ${p.ink}`}>
+                    <div
+                      className="w-full h-full border-x mx-auto opacity-45"
+                      style={{ borderColor: s.strokeLight }}
+                    />
+                  </ScenicStageReveal>
+                  <ScenicTextReveal duration={0.64} delay={idx * 0.05} className="relative z-10 py-4 px-1.5">
+                    <span className={`block text-2xl sm:text-3xl font-serif tabular-nums leading-tight ${s.ink}`}>
                       {String(item.value || 0).padStart(2, '0')}
                     </span>
-                    <span className={`block text-[9px] font-bold uppercase tracking-[0.2em] mt-1 ${p.accent}`}>
+                    <span className={`block text-[9px] font-bold uppercase tracking-[0.2em] mt-1 ${s.accent}`}>
                       {item.label}
                     </span>
-                  </div>
-                ))}
-              </ScenicTextReveal>
+                  </ScenicTextReveal>
+                </div>
+              ))}
             </div>
           )}
 
-          {/* Formal Printed Invitation Event Cards */}
+          {/* Formal Printed Invitation Event Cards with Gold Corner Scrolls & generous safe inset */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-9">
             {events.map((ev, idx) => (
-              <ChateauLetterpressCard
+              <ChateauCornerScrollCard
                 key={ev.title}
                 palette={p}
+                tone="deep"
+                corners="all"
+                cornerSizeClass="w-12 h-12 sm:w-16 sm:h-16"
                 frameVariant={idx === 0 ? 'left' : 'right'}
                 frameDelay={idx * 0.08}
                 frameDuration={2.25}
-                innerClassName="px-6 py-10 sm:px-9 sm:py-12 flex flex-col text-center h-full"
+                innerClassName="px-9 py-12 sm:px-14 sm:py-16 flex flex-col text-center h-full"
               >
                 <ScenicTextReveal duration={0.68} delay={0.04} className="flex flex-col flex-1 items-center">
-                  <p className={`text-[10px] font-bold uppercase tracking-[0.32em] mb-2 ${p.accent}`}>
+                  <p className={`text-[10px] font-bold uppercase tracking-[0.32em] mb-2 ${s.accent}`}>
                     {ev.roman} · {ev.kicker}
                   </p>
-                  <h3 className={`text-2xl sm:text-3xl font-serif mb-4 ${p.ink}`}>{ev.title}</h3>
+                  <h3 className={`text-2xl sm:text-3xl font-serif mb-4 ${s.ink}`}>{ev.title}</h3>
                   <img
                     src={ornaments.divider}
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    className="w-36 h-auto object-contain mb-4 opacity-85"
+                    className="w-32 sm:w-36 h-auto object-contain mb-4 opacity-90"
                     draggable="false"
                   />
-                  <p className={`text-xs font-semibold uppercase tracking-[0.2em] mb-1 ${p.accent}`}>
+                  <p className={`text-xs font-semibold uppercase tracking-[0.2em] mb-1 ${s.accent}`}>
                     {formatDate(ev.date)}
                   </p>
-                  <p className={`text-sm font-medium mb-4 ${p.ink}`}>Pukul {ev.time || '-'} WIB</p>
-                  <div className="w-12 h-px mb-4 opacity-65" style={{ backgroundColor: p.stroke }} />
-                  <p className={`text-xs sm:text-sm leading-relaxed mb-7 max-w-xs ${p.muted}`}>{ev.loc}</p>
+                  <p className={`text-sm font-medium mb-4 ${s.ink}`}>Pukul {ev.time || '-'} WIB</p>
+                  <div className="w-12 h-px mb-4 opacity-65" style={{ backgroundColor: s.stroke }} />
+                  <p className={`text-xs sm:text-sm leading-relaxed mb-7 max-w-xs break-words ${s.muted}`}>
+                    {ev.loc}
+                  </p>
 
                   <div className="mt-auto w-full flex flex-col gap-2.5">
                     {ev.link && (
@@ -373,7 +404,7 @@ export function ChateauEventSection({ data, timeLeft, colorVariant }) {
                         href={ev.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`w-full min-h-[44px] py-3 px-5 rounded-sm flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.22em] transition-colors whitespace-nowrap ${p.btn}`}
+                        className={`w-full min-h-[44px] py-3 px-5 rounded-sm flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.22em] transition-colors whitespace-nowrap ${s.btn}`}
                       >
                         Buka Google Maps
                       </a>
@@ -388,23 +419,24 @@ export function ChateauEventSection({ data, timeLeft, colorVariant }) {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`w-full min-h-[44px] py-3 px-5 rounded-sm border flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.22em] transition-colors whitespace-nowrap ${p.btnOutline}`}
+                        className={`w-full min-h-[44px] py-3 px-5 rounded-sm border flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.22em] transition-colors whitespace-nowrap ${s.btnOutline}`}
                       >
                         Simpan Kalender
                       </a>
                     )}
                   </div>
                 </ScenicTextReveal>
-              </ChateauLetterpressCard>
+              </ChateauCornerScrollCard>
             ))}
           </div>
 
           {tierCfg.allowHouseRules && rules.length > 0 && (
-            <div className={`mt-14 pt-10 border-t ${p.border}`}>
+            <div className={`mt-14 pt-10 border-t ${s.border}`}>
               <ChateauSectionHeader
                 kicker="Adab & Etiket"
                 title="Tata Tertib Acara"
                 palette={p}
+                tone="deep"
                 className="mb-8 text-center"
               />
               <ScenicTextReveal duration={0.72}>
@@ -412,12 +444,12 @@ export function ChateauEventSection({ data, timeLeft, colorVariant }) {
                   {rules.map((rule, idx) => (
                     <div
                       key={idx}
-                      className={`p-5 ${p.card} border ${p.borderStrong} rounded-sm shadow-sm`}
+                      className={`p-5 ${s.card} border ${s.border} rounded-sm shadow-sm`}
                     >
-                      <span className={`block text-[10px] font-bold tracking-[0.26em] mb-2 ${p.accent}`}>
+                      <span className={`block text-[10px] font-bold tracking-[0.26em] mb-2 ${s.accent}`}>
                         {toRomanNumeral(idx + 1)}
                       </span>
-                      <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>{rule.text}</p>
+                      <p className={`text-xs sm:text-sm leading-relaxed ${s.muted}`}>{rule.text}</p>
                     </div>
                   ))}
                 </div>
@@ -431,7 +463,8 @@ export function ChateauEventSection({ data, timeLeft, colorVariant }) {
 }
 
 /**
- * IV · KISAH KAMI: Roman-numeral letterpress chronicle cards.
+ * IV · KISAH KAMI: Vertical antique gold chronicle timeline spine on Light Parchment
+ * (distinct from card grids; zero corner scrolls).
  */
 export function ChateauLoveStorySection({ data, colorVariant }) {
   if (!data || !data.love_story) return null;
@@ -447,47 +480,79 @@ export function ChateauLoveStorySection({ data, colorVariant }) {
   if (!Array.isArray(parsedStory) || parsedStory.length === 0) return null;
   const stories = parsedStory.slice(0, tierCfg.maxLoveStory || 99);
   const p = getScenicConfig('chateau').getPalette(colorVariant);
+  const s = getChateauSurface(p, 'light');
 
   return (
     <>
-      <ChateauDivider palette={p} tone="band" />
-      <section id="lovestory" className={`relative w-full py-16 sm:py-24 overflow-hidden ${p.band}`}>
-        <ChateauCandlelightGlow palette={p} />
-        <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-10">
+      <ChateauDivider palette={p} tone="light" />
+      <section id="lovestory" className={`relative w-full py-16 sm:py-24 overflow-hidden ${s.canvas}`}>
+        <ChateauCandlelightGlow palette={p} tone="light" />
+        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-10">
           <ChateauSectionHeader
             roman="IV"
             kicker="Perjalanan Cinta"
             title="Kisah Kami"
             palette={p}
-            tone="band"
+            tone="light"
           />
 
-          <div className="space-y-6 sm:space-y-7">
-            {stories.map((story, idx) => (
-              <ChateauLetterpressCard
-                key={idx}
-                palette={p}
-                tone="band"
-                frameVariant="rise"
-                frameDelay={Math.min(idx * 0.06, 0.16)}
-                frameDuration={2.2}
-                innerClassName="px-6 py-8 sm:px-10 sm:py-10 text-center"
-              >
-                <ScenicTextReveal duration={0.68} delay={0.04}>
-                  <div className="flex items-center justify-center gap-3 mb-2.5">
-                    <span className="w-6 h-px opacity-60" style={{ backgroundColor: p.stroke }} />
-                    <span className={`text-[10px] font-bold uppercase tracking-[0.28em] tabular-nums ${p.bandAccent}`}>
-                      {toRomanNumeral(idx + 1)} · {story.year}
-                    </span>
-                    <span className="w-6 h-px opacity-60" style={{ backgroundColor: p.stroke }} />
+          <div className="relative">
+            {/* Continuous vertical gold timeline axis */}
+            <div
+              className="pointer-events-none absolute left-5 md:left-1/2 md:-translate-x-px top-3 bottom-3 w-px opacity-55"
+              style={{ backgroundColor: s.stroke }}
+              aria-hidden="true"
+            />
+
+            <div className="space-y-10 sm:space-y-12">
+              {stories.map((story, idx) => {
+                const isLeftDesktop = idx % 2 === 0;
+                return (
+                  <div
+                    key={idx}
+                    className="relative grid grid-cols-1 md:grid-cols-2 md:gap-14 items-start"
+                  >
+                    {/* Roman numeral timeline medallion node */}
+                    <ScenicStageReveal
+                      variant="bloom"
+                      delay={Math.min(idx * 0.06, 0.16)}
+                      duration={2.05}
+                      className={`absolute left-0 md:left-1/2 md:-translate-x-1/2 top-0.5 z-10 w-10 h-10 rounded-full border ${s.borderStrong} ${s.card} flex items-center justify-center shadow-sm`}
+                    >
+                      <span className={`text-[11px] font-serif font-bold tracking-wider ${s.accent}`}>
+                        {toRomanNumeral(idx + 1)}
+                      </span>
+                    </ScenicStageReveal>
+
+                    {/* Staggered editorial chapter content */}
+                    <ScenicStageReveal
+                      variant={isLeftDesktop ? 'left' : 'right'}
+                      delay={Math.min(idx * 0.06, 0.18)}
+                      duration={2.15}
+                      className={`pl-14 md:pl-0 ${
+                        isLeftDesktop
+                          ? 'md:col-start-1 md:text-right md:pr-6'
+                          : 'md:col-start-2 md:text-left md:pl-6'
+                      }`}
+                    >
+                      <ScenicTextReveal duration={0.68} delay={0.04}>
+                        <div className={`pb-6 border-b ${s.border}`}>
+                          <span className={`inline-block text-[10px] font-bold uppercase tracking-[0.28em] tabular-nums mb-2 ${s.accent}`}>
+                            {story.year}
+                          </span>
+                          <h3 className={`text-xl sm:text-2xl font-serif mb-2.5 ${s.ink}`}>
+                            {story.title}
+                          </h3>
+                          <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${s.muted}`}>
+                            {story.text}
+                          </p>
+                        </div>
+                      </ScenicTextReveal>
+                    </ScenicStageReveal>
                   </div>
-                  <h3 className={`text-xl sm:text-2xl font-serif mb-2.5 ${p.bandInk}`}>{story.title}</h3>
-                  <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line max-w-xl mx-auto ${p.bandMuted}`}>
-                    {story.text}
-                  </p>
-                </ScenicTextReveal>
-              </ChateauLetterpressCard>
-            ))}
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
@@ -496,7 +561,8 @@ export function ChateauLoveStorySection({ data, colorVariant }) {
 }
 
 /**
- * V · GALERI MOMEN: Framed double-ruled gallery grid (lazy IntersectionObserver loading).
+ * V · GALERI MOMEN: Lead highlight photograph seated in `gold-frame.webp`
+ * + double-ruled exhibition wall grid with lazy IntersectionObserver loading.
  */
 export function ChateauGallerySection({ data, colorVariant }) {
   const tierCfg = getTierConfig(data?.tier);
@@ -507,28 +573,33 @@ export function ChateauGallerySection({ data, colorVariant }) {
 
   if (!data || (!hasPhotos && !hasVideo)) return null;
   const p = getScenicConfig('chateau').getPalette(colorVariant);
+  const s = getChateauSurface(p, 'soft');
 
   const sortedGalleries = hasPhotos
     ? [...data.galleries].sort((a, b) => a.position - b.position).slice(0, tierCfg.maxGallery)
     : [];
+  const leadPhoto = sortedGalleries[0];
+  const restPhotos = sortedGalleries.slice(1);
 
   return (
     <>
-      <ChateauDivider palette={p} />
-      <section id="gallery" className={`relative w-full py-16 sm:py-24 overflow-hidden ${p.canvas}`}>
-        <ChateauCandlelightGlow palette={p} />
+      <ChateauDivider palette={p} tone="soft" />
+      <section id="gallery" className={`relative w-full py-16 sm:py-24 overflow-hidden ${s.canvas}`}>
+        <ChateauCandlelightGlow palette={p} tone="soft" />
         <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-10">
           <ChateauSectionHeader
             roman="V"
             kicker="Dokumentasi"
             title="Galeri Momen"
             palette={p}
+            tone="soft"
           />
 
           {hasVideo && (
-            <div className="max-w-2xl mx-auto mb-10">
+            <div className="max-w-2xl mx-auto mb-10 sm:mb-12">
               <ChateauLetterpressCard
                 palette={p}
+                tone="soft"
                 frameVariant="rise"
                 frameDuration={2.25}
                 innerClassName="p-3 sm:p-5"
@@ -536,21 +607,39 @@ export function ChateauGallerySection({ data, colorVariant }) {
                 <VideoEmbed
                   url={videoUrl}
                   coverImage={noPhoto ? '' : sortedGalleries[0]?.image_url || data.foto_sampul || ''}
-                  variant={p.isDark ? 'dark' : 'light'}
+                  variant={s.isDark ? 'dark' : 'light'}
                   frameClass="w-full rounded-sm overflow-hidden"
                 />
               </ChateauLetterpressCard>
             </div>
           )}
 
-          {hasPhotos && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-              {sortedGalleries.map((item, idx) => (
+          {leadPhoto && (
+            <div className="mb-8 sm:mb-10">
+              <ChateauLazyGalleryPhoto
+                key={leadPhoto.id || 0}
+                item={leadPhoto}
+                idx={0}
+                surface={s}
+                featured
+              />
+            </div>
+          )}
+
+          {restPhotos.length > 0 && (
+            <div
+              className={`grid gap-4 sm:gap-6 ${
+                restPhotos.length === 1
+                  ? 'grid-cols-1 max-w-xs mx-auto'
+                  : 'grid-cols-2 sm:grid-cols-3'
+              }`}
+            >
+              {restPhotos.map((item, idx) => (
                 <ChateauLazyGalleryPhoto
-                  key={item.id || idx}
+                  key={item.id || idx + 1}
                   item={item}
-                  idx={idx}
-                  palette={p}
+                  idx={idx + 1}
+                  surface={s}
                 />
               ))}
             </div>
@@ -562,7 +651,8 @@ export function ChateauGallerySection({ data, colorVariant }) {
 }
 
 /**
- * VI · WEDDING GIFT: Centered classical letterpress gift card keeping Transfer / QRIS / Physical logic.
+ * VI · WEDDING GIFT: Deep contrasting dark band with baroque Gold Corner Scrolls,
+ * high-contrast Transfer / QRIS / Physical Gift coffer.
  */
 export function ChateauGiftSection({ data, colorVariant }) {
   const [copiedId, setCopiedId] = useState(null);
@@ -601,13 +691,13 @@ export function ChateauGiftSection({ data, colorVariant }) {
   };
 
   const p = getScenicConfig('chateau').getPalette(colorVariant);
-  const innerCardTone = p.isBandDark ? 'bg-black/25' : 'bg-white';
+  const s = getChateauSurface(p, 'deep');
 
   return (
     <>
-      <ChateauDivider palette={p} tone="band" />
-      <section id="gift" className={`relative w-full py-16 sm:py-24 overflow-hidden ${p.band}`}>
-        <ChateauCandlelightGlow palette={p} />
+      <ChateauDivider palette={p} tone="deep" />
+      <section id="gift" className={`relative w-full py-16 sm:py-24 overflow-hidden ${s.canvas}`}>
+        <ChateauCandlelightGlow palette={p} tone="deep" />
         <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-8">
           <ChateauSectionHeader
             roman="VI"
@@ -615,16 +705,18 @@ export function ChateauGiftSection({ data, colorVariant }) {
             title="Wedding Gift"
             subtitle="Kehadiran dan doa restu Anda merupakan karunia terindah. Apabila berkenan memberikan tanda kasih, dapat disampaikan melalui opsi berikut."
             palette={p}
-            tone="band"
+            tone="deep"
             className="mb-8 sm:mb-10 text-center"
           />
 
-          <ChateauLetterpressCard
+          <ChateauCornerScrollCard
             palette={p}
-            tone="band"
+            tone="deep"
+            corners="all"
+            cornerSizeClass="w-12 h-12 sm:w-16 sm:h-16"
             frameVariant="rise"
             frameDuration={2.25}
-            innerClassName="px-6 py-9 sm:px-10 sm:py-11 text-center"
+            innerClassName="px-8 py-12 sm:px-14 sm:py-16 text-center"
           >
             <ScenicTextReveal duration={0.68}>
               {methods.length > 1 && (
@@ -635,7 +727,7 @@ export function ChateauGiftSection({ data, colorVariant }) {
                       type="button"
                       onClick={() => setActiveTab(m.id)}
                       className={`min-h-[42px] px-5 py-2 rounded-sm border text-[10px] font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer whitespace-nowrap ${
-                        currentTab === m.id ? `${p.btn} border-transparent` : `${p.card} ${p.borderStrong} ${p.muted}`
+                        currentTab === m.id ? `${s.btn} border-transparent` : `${s.innerCard} ${s.borderStrong} ${s.muted}`
                       }`}
                     >
                       {m.label}
@@ -649,14 +741,14 @@ export function ChateauGiftSection({ data, colorVariant }) {
                   banks={validBanks}
                   copiedId={copiedId}
                   onCopy={handleCopy}
-                  cardClass={`${innerCardTone} border ${p.border} shadow-sm`}
-                  accentClass={p.accent}
-                  numberClass={p.ink}
-                  mutedClass={p.muted}
-                  metaClass={p.muted}
-                  btnClass={p.btn}
-                  arrowClass={p.btnOutline}
-                  dotActiveClass={p.dotActive}
+                  cardClass={`${s.innerCard} border ${s.border} shadow-sm`}
+                  accentClass={s.accent}
+                  numberClass={s.ink}
+                  mutedClass={s.muted}
+                  metaClass={s.muted}
+                  btnClass={s.btn}
+                  arrowClass={s.btnOutline}
+                  dotActiveClass={s.dotActive}
                   dotInactiveClass="bg-current opacity-25"
                   roundedCard="rounded-sm"
                   roundedBtn="rounded-sm"
@@ -667,27 +759,27 @@ export function ChateauGiftSection({ data, colorVariant }) {
                 <GiftQrisExperience
                   data={data}
                   theme="chateau"
-                  containerClass={`${innerCardTone} border ${p.border} rounded-sm p-6 max-w-md mx-auto shadow-sm`}
-                  accentClass={p.accent}
-                  mutedClass={p.muted}
-                  btnClass={p.btn}
-                  btnOutlineClass={p.btnOutline}
+                  containerClass={`${s.innerCard} border ${s.border} rounded-sm p-6 max-w-md mx-auto shadow-sm`}
+                  accentClass={s.accent}
+                  mutedClass={s.muted}
+                  btnClass={s.btn}
+                  btnOutlineClass={s.btnOutline}
                 />
               )}
 
               {currentTab === 'physical' && hasPhysicalAddress && (
-                <div className={`${innerCardTone} border ${p.border} rounded-sm p-6 max-w-md mx-auto shadow-sm text-center space-y-4`}>
-                  <p className={`text-[10px] font-bold uppercase tracking-[0.28em] ${p.accent}`}>
+                <div className={`${s.innerCard} border ${s.border} rounded-sm p-6 max-w-md mx-auto shadow-sm text-center space-y-4`}>
+                  <p className={`text-[10px] font-bold uppercase tracking-[0.28em] ${s.accent}`}>
                     Kirim Kado Fisik
                   </p>
-                  <p className={`text-xs sm:text-sm leading-relaxed ${p.muted}`}>
+                  <p className={`text-xs sm:text-sm leading-relaxed ${s.muted}`}>
                     {data.alamat_kado_fisik}
                   </p>
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <button
                       type="button"
                       onClick={() => handleCopy(data.alamat_kado_fisik, 'addr')}
-                      className={`flex-1 min-h-[44px] px-5 py-3 rounded-sm text-[10px] font-bold uppercase tracking-[0.2em] cursor-pointer whitespace-nowrap ${p.btn}`}
+                      className={`flex-1 min-h-[44px] px-5 py-3 rounded-sm text-[10px] font-bold uppercase tracking-[0.2em] cursor-pointer whitespace-nowrap ${s.btn}`}
                     >
                       {copiedId === 'addr' ? 'Alamat Tersalin!' : 'Salin Alamat'}
                     </button>
@@ -696,7 +788,7 @@ export function ChateauGiftSection({ data, colorVariant }) {
                         href={data.map_link_kado_fisik}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`flex-1 min-h-[44px] px-5 py-3 rounded-sm border text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center whitespace-nowrap ${p.btnOutline}`}
+                        className={`flex-1 min-h-[44px] px-5 py-3 rounded-sm border text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center whitespace-nowrap ${s.btnOutline}`}
                       >
                         Buka Maps
                       </a>
@@ -705,7 +797,7 @@ export function ChateauGiftSection({ data, colorVariant }) {
                 </div>
               )}
             </ScenicTextReveal>
-          </ChateauLetterpressCard>
+          </ChateauCornerScrollCard>
         </div>
       </section>
     </>
@@ -713,15 +805,16 @@ export function ChateauGiftSection({ data, colorVariant }) {
 }
 
 /**
- * Chateau Closing Section:
- * Standalone centered letterpress "Terima Kasih" card + crest monogram over the Chateau palace.
+ * Chateau Closing Section: Deep rich band with generous vertical separation between
+ * (1) Clean double-ruled Terima Kasih statement, (2) Center-cropped Rose Balustrade, and (3) Palace stage.
  */
 export function ChateauClosingSection({ data, colorVariant }) {
   if (!data) return null;
   const cfg = getScenicConfig('chateau');
   const p = cfg.getPalette(colorVariant);
+  const s = getChateauSurface(p, 'deep');
   const resolvedAssets = resolveScenicHeroAssets('chateau', p);
-  const ornaments = resolveChateauOrnaments(p);
+  const ornaments = resolveChateauSurfaceOrnaments(p, 'deep');
   const initials = `${(data.nama_wanita?.[0] || '').toUpperCase()} & ${(data.nama_pria?.[0] || '').toUpperCase()}`;
   const defaultClosing =
     'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kami.';
@@ -729,30 +822,32 @@ export function ChateauClosingSection({ data, colorVariant }) {
 
   return (
     <>
-      <ChateauDivider palette={p} />
+      <ChateauDivider palette={p} tone="deep" />
       <section
-        className={`relative w-full overflow-hidden pt-14 sm:pt-24 pb-44 sm:pb-60 px-5 sm:px-10 ${p.ink}`}
+        className={`relative w-full overflow-hidden pt-16 sm:pt-24 ${s.ink}`}
         style={{ background: p.closingGradient }}
       >
-        <ChateauCandlelightGlow palette={p} />
+        <ChateauCandlelightGlow palette={p} tone="deep" />
 
-        <div className="relative z-10 max-w-2xl mx-auto">
+        {/* 1. CLEAN LETTERPRESS TERIMA KASIH STATEMENT (ZERO CORNER SCROLLS) */}
+        <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-10">
           <ChateauLetterpressCard
             palette={p}
+            tone="deep"
             frameVariant="rise"
             frameDuration={2.25}
             innerClassName="px-7 py-11 sm:px-14 sm:py-14 text-center"
           >
             <ScenicTextReveal duration={0.68}>
               <div className="flex items-center justify-center gap-3 mb-4">
-                <span className="w-8 h-px" style={{ backgroundColor: p.stroke }} />
-                <p className={`text-[10px] font-bold uppercase tracking-[0.36em] ${p.accent}`}>
+                <span className="w-8 h-px" style={{ backgroundColor: s.stroke }} />
+                <p className={`text-[10px] font-bold uppercase tracking-[0.36em] ${s.accent}`}>
                   Terima Kasih
                 </p>
-                <span className="w-8 h-px" style={{ backgroundColor: p.stroke }} />
+                <span className="w-8 h-px" style={{ backgroundColor: s.stroke }} />
               </div>
 
-              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line mb-6 ${p.muted}`}>
+              <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line mb-6 ${s.muted}`}>
                 {message}
               </p>
 
@@ -769,14 +864,15 @@ export function ChateauClosingSection({ data, colorVariant }) {
                 <ChateauMonogramCrest
                   initials={initials}
                   palette={p}
+                  tone="deep"
                   sizeClass="w-24 sm:w-28 mb-3"
                 />
-                <p className={`text-[10px] font-bold uppercase tracking-[0.26em] mb-2 ${p.accent}`}>
+                <p className={`text-[10px] font-bold uppercase tracking-[0.26em] mb-2 ${s.accent}`}>
                   Kami yang berbahagia,
                 </p>
-                <p className={`text-2xl sm:text-4xl font-serif italic ${p.ink}`}>
+                <p className={`text-2xl sm:text-4xl font-serif italic ${s.ink}`}>
                   {data.nama_wanita}{' '}
-                  <span className={`not-italic font-light mx-1 ${p.accent}`}>&amp;</span>{' '}
+                  <span className={`not-italic font-light mx-1 ${s.accent}`}>&amp;</span>{' '}
                   {data.nama_pria}
                 </p>
               </div>
@@ -784,28 +880,36 @@ export function ChateauClosingSection({ data, colorVariant }) {
           </ChateauLetterpressCard>
         </div>
 
-        {resolvedAssets.horizon && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[4]" aria-hidden="true">
+        {/* 2. GENEROUS BREATHING ROOM + CENTER-CROPPED ROSE BALUSTRADE */}
+        <div className="relative z-10 mt-14 sm:mt-20">
+          <ChateauRoseBalustrade />
+        </div>
+
+        {/* 3. GENEROUS BREATHING ROOM + DISTANT HORIZON & PALACE SILHOUETTE */}
+        <div className="relative w-full pt-12 sm:pt-16">
+          {resolvedAssets.horizon && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2]" aria-hidden="true">
+              <img
+                src={resolvedAssets.horizon}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="w-full h-32 sm:h-44 object-cover object-bottom opacity-65"
+                draggable="false"
+              />
+            </div>
+          )}
+
+          <div className="relative z-[3] flex justify-center px-4">
             <img
-              src={resolvedAssets.horizon}
+              src={resolvedAssets.focal}
               alt=""
               loading="lazy"
               decoding="async"
-              className={`w-full h-36 sm:h-48 object-cover object-bottom ${cfg.closingHorizonOpacity}`}
+              className="w-[88%] max-w-[440px] sm:max-w-[580px] h-auto object-contain object-bottom drop-shadow-[0_14px_26px_rgba(0,0,0,0.45)]"
               draggable="false"
             />
           </div>
-        )}
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex justify-center px-4" aria-hidden="true">
-          <img
-            src={resolvedAssets.focal}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className={cfg.closingFocalClass}
-            draggable="false"
-          />
         </div>
       </section>
     </>
