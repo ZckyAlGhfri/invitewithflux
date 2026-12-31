@@ -32,15 +32,15 @@ export const PAVILION_ASSETS = {
  */
 export function PavilionBotanicalCorner({
   position = 'tl',
-  sizeClass = 'w-20 sm:w-28',
+  sizeClass = 'w-28 sm:w-36',
   className = '',
   lazy = true,
 }) {
   const posClasses = {
-    tl: '-top-2.5 -left-2.5',
-    tr: '-top-2.5 -right-2.5 -scale-x-100',
-    bl: '-bottom-2.5 -left-2.5 -scale-y-100',
-    br: '-bottom-2.5 -right-2.5 -scale-x-100 -scale-y-100',
+    tl: '-top-4 -left-4 sm:-top-5 sm:-left-5',
+    tr: '-top-4 -right-4 sm:-top-5 sm:-right-5 -scale-x-100',
+    bl: '-bottom-4 -left-4 sm:-bottom-5 sm:-left-5 -scale-y-100',
+    br: '-bottom-4 -right-4 sm:-bottom-5 sm:-right-5 -scale-x-100 -scale-y-100',
   };
 
   return (
@@ -53,7 +53,7 @@ export function PavilionBotanicalCorner({
         alt=""
         loading={lazy ? 'lazy' : undefined}
         decoding="async"
-        className={`${sizeClass} h-auto opacity-90`}
+        className={`${sizeClass} h-auto opacity-95`}
         draggable="false"
       />
     </div>
@@ -62,25 +62,26 @@ export function PavilionBotanicalCorner({
 
 /**
  * Signature Botanica Pavilion horizontal garland divider (`garland-divider.webp`).
+ * Enlarged and anchored with crisp botanical framing rules across all screen widths.
  */
 export function PavilionGarlandDivider({ palette }) {
   const p = palette;
   return (
     <div
-      className={`relative w-full py-3 sm:py-4 overflow-hidden select-none pointer-events-none z-[3] ${p.canvas}`}
+      className={`relative w-full py-5 sm:py-8 overflow-hidden select-none pointer-events-none z-[3] ${p.canvas}`}
       aria-hidden="true"
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-10 flex items-center justify-center gap-3">
-        <span className="hidden sm:block flex-1 h-px opacity-45" style={{ backgroundColor: p.stroke }} />
+      <div className="max-w-5xl mx-auto px-3 sm:px-8 flex items-center justify-center gap-3 sm:gap-5">
+        <span className="flex-1 h-[1.5px] opacity-70" style={{ backgroundColor: p.stroke }} />
         <img
           src={PAVILION_ASSETS.garlandDivider}
           alt=""
           loading="lazy"
           decoding="async"
-          className="w-[290px] sm:w-[440px] md:w-[540px] h-auto object-contain opacity-95"
+          className="w-[78vw] max-w-[360px] sm:max-w-[560px] md:max-w-[680px] h-auto object-contain opacity-100 shrink-0"
           draggable="false"
         />
-        <span className="hidden sm:block flex-1 h-px opacity-45" style={{ backgroundColor: p.stroke }} />
+        <span className="flex-1 h-[1.5px] opacity-70" style={{ backgroundColor: p.stroke }} />
       </div>
     </div>
   );
@@ -100,7 +101,7 @@ export function PavilionBotanicalCard({
   frameDelay = 0,
   frameDuration = 2.25,
   corners = 'tl-br',
-  cornerSizeClass = 'w-20 sm:w-24',
+  cornerSizeClass = 'w-28 sm:w-36',
   tone = 'card',
 }) {
   const p = palette;
@@ -132,7 +133,7 @@ export function PavilionBotanicalCard({
         )}
       </ScenicStageReveal>
 
-      <div className={`relative z-10 rounded-xl px-6 sm:px-9 py-8 sm:py-10 ${innerClassName}`}>
+      <div className={`relative z-10 rounded-xl px-7 sm:px-11 py-10 sm:py-12 ${innerClassName}`}>
         {children}
       </div>
     </div>

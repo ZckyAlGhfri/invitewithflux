@@ -13,8 +13,8 @@ import GiftBankCarousel from '@/components/GiftBankCarousel';
 import GiftQrisExperience from '@/components/GiftQrisExperience';
 import { getScenicConfig, resolveScenicHeroAssets } from '../scenic/themeRegistry';
 import {
+  PAVILION_ASSETS,
   PavilionBotanicalCard,
-  PavilionBotanicalCorner,
   PavilionGarlandDivider,
   ScenicStageReveal,
   ScenicTextReveal,
@@ -29,7 +29,7 @@ function isValidMapUrl(raw) {
  * Lazy gallery frame that defers image fetch until within 420px of viewport.
  * Uses rectangular botanical herbarium framing (never arch).
  */
-function PavilionLazyGalleryPhoto({ item, idx, isLead, variant, palette }) {
+function PavilionLazyGalleryPhoto({ item, idx, isWide, variant, palette }) {
   const hostRef = useRef(null);
   const [shouldLoad, setShouldLoad] = useState(false);
 
@@ -54,10 +54,10 @@ function PavilionLazyGalleryPhoto({ item, idx, isLead, variant, palette }) {
     return () => observer.disconnect();
   }, [shouldLoad]);
 
-  const offsetClass = isLead
+  const offsetClass = isWide
     ? 'col-span-2'
-    : idx % 2 === 1
-    ? 'sm:mt-6'
+    : idx % 3 === 1
+    ? 'mt-5 sm:mt-8'
     : '';
 
   return (
@@ -70,10 +70,9 @@ function PavilionLazyGalleryPhoto({ item, idx, isLead, variant, palette }) {
       <div
         ref={hostRef}
         className={`relative ${
-          isLead ? 'aspect-[16/10]' : 'aspect-[4/5]'
+          isWide ? 'aspect-[16/10]' : 'aspect-[4/5]'
         } w-full rounded-2xl border-2 p-1.5 ${palette.borderStrong} ${palette.card} shadow-md`}
       >
-        {isLead && <PavilionBotanicalCorner position="tl" sizeClass="w-16 sm:w-20" />}
         <div className="w-full h-full rounded-xl overflow-hidden bg-black/10">
           {shouldLoad ? (
             <img
@@ -172,17 +171,18 @@ export function PavilionCoupleSection({ data, colorVariant }) {
             </p>
           </ScenicTextReveal>
 
-          {/* Staggered asymmetric 12-column botanical cards */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-8 items-start">
-            {/* Bride card — upper left */}
-            <div className="md:col-span-8">
+          {/* True staggered alternating left / right botanical cards (~85% width) */}
+          <div className="space-y-6 sm:space-y-8">
+            {/* Bride card — ~85% aligned left */}
+            <div className="w-[86%] sm:w-[85%] mr-auto">
               <PavilionBotanicalCard
                 palette={p}
                 frameVariant="left"
                 frameDuration={2.25}
                 corners="tl-br"
+                cornerSizeClass="w-28 sm:w-36"
                 tone="band"
-                innerClassName="p-5 sm:p-8"
+                innerClassName="pt-12 pb-14 px-6 sm:pt-12 sm:pb-14 sm:px-11"
               >
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
                   {renderBotanicalPortrait(wanita, 'wanita')}
@@ -201,23 +201,24 @@ export function PavilionCoupleSection({ data, colorVariant }) {
               </PavilionBotanicalCard>
             </div>
 
-            {/* Subtle asymmetric ampersand marker */}
-            <div className="md:col-span-4 flex md:flex-col items-center justify-center md:pt-20 gap-3 select-none">
-              <span className="h-px w-10 md:w-px md:h-10 opacity-45" style={{ backgroundColor: p.stroke }} />
-              <span className={`text-5xl font-serif italic ${p.bandAccent}`}>&amp;</span>
-              <span className="h-px w-10 md:w-px md:h-10 opacity-45" style={{ backgroundColor: p.stroke }} />
+            {/* Subtle ampersand bridge */}
+            <div className="flex items-center justify-center gap-4 py-1 select-none" aria-hidden="true">
+              <span className="h-px w-12 opacity-45" style={{ backgroundColor: p.stroke }} />
+              <span className={`text-4xl sm:text-5xl font-serif italic ${p.bandAccent}`}>&amp;</span>
+              <span className="h-px w-12 opacity-45" style={{ backgroundColor: p.stroke }} />
             </div>
 
-            {/* Groom card — offset right */}
-            <div className="md:col-span-8 md:col-start-5">
+            {/* Groom card — ~85% aligned right */}
+            <div className="w-[86%] sm:w-[85%] ml-auto">
               <PavilionBotanicalCard
                 palette={p}
                 frameVariant="right"
                 frameDelay={0.08}
                 frameDuration={2.25}
                 corners="tr-bl"
+                cornerSizeClass="w-28 sm:w-36"
                 tone="band"
-                innerClassName="p-5 sm:p-8"
+                innerClassName="pt-12 pb-14 px-6 sm:pt-12 sm:pb-14 sm:px-11"
               >
                 <div className="flex flex-col sm:flex-row-reverse items-center sm:items-start gap-6 text-center sm:text-right">
                   {renderBotanicalPortrait(pria, 'pria')}
@@ -298,9 +299,11 @@ export function PavilionEventSection({ data, timeLeft, colorVariant }) {
       time: data.waktu_akad,
       loc: data.tempat_akad,
       link: data.map_link_akad,
-      colClass: 'md:col-span-6',
-      corners: 'tl-br',
+      align: 'left',
+      wrapClass: 'w-[86%] sm:w-[85%] mr-auto',
+      corners: 'tr-bl',
       frameVariant: 'left',
+      innerClass: 'pt-10 pb-14 pl-7 pr-14 sm:pt-11 sm:pb-16 sm:pl-11 sm:pr-20 flex flex-col text-left',
     },
     {
       label: 'Jamuan Kehormatan · II',
@@ -309,9 +312,11 @@ export function PavilionEventSection({ data, timeLeft, colorVariant }) {
       time: data.waktu_resepsi,
       loc: data.tempat_resepsi,
       link: data.map_link_resepsi,
-      colClass: 'md:col-span-6 md:mt-10',
-      corners: 'tr-bl',
+      align: 'right',
+      wrapClass: 'w-[86%] sm:w-[85%] ml-auto',
+      corners: 'tl-br',
       frameVariant: 'right',
+      innerClass: 'pt-10 pb-14 pr-7 pl-14 sm:pt-11 sm:pb-16 sm:pr-11 sm:pl-20 flex flex-col text-right',
     },
   ];
 
@@ -366,16 +371,18 @@ export function PavilionEventSection({ data, timeLeft, colorVariant }) {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-8 items-start">
+          {/* True alternating left / right ~85% width Event cards */}
+          <div className="space-y-8 sm:space-y-10">
             {events.map((ev, idx) => (
-              <div key={ev.title} className={ev.colClass}>
+              <div key={ev.title} className={ev.wrapClass}>
                 <PavilionBotanicalCard
                   palette={p}
                   frameVariant={ev.frameVariant}
                   frameDelay={idx * 0.08}
                   frameDuration={2.25}
                   corners={ev.corners}
-                  innerClassName="h-full flex flex-col text-left"
+                  cornerSizeClass="w-28 sm:w-36"
+                  innerClassName={ev.innerClass}
                 >
                   <ScenicTextReveal duration={0.68} delay={0.04} className="flex flex-col flex-1">
                     <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-2 ${p.accent}`}>{ev.label}</p>
@@ -384,16 +391,23 @@ export function PavilionEventSection({ data, timeLeft, colorVariant }) {
                       {formatDate(ev.date)}
                     </p>
                     <p className={`text-sm mb-4 ${p.ink}`}>Pukul {ev.time || '-'} WIB</p>
-                    <div className="w-12 h-px mb-4 opacity-70" style={{ backgroundColor: p.stroke }} />
+                    <div
+                      className={`w-12 h-px mb-4 opacity-70 ${ev.align === 'right' ? 'ml-auto' : ''}`}
+                      style={{ backgroundColor: p.stroke }}
+                    />
                     <p className={`text-xs sm:text-sm leading-relaxed mb-7 ${p.muted}`}>{ev.loc}</p>
 
-                    <div className="mt-auto flex flex-col sm:flex-row gap-2.5">
+                    <div
+                      className={`mt-auto flex flex-col sm:flex-row gap-2.5 ${
+                        ev.align === 'right' ? 'sm:justify-end' : ''
+                      }`}
+                    >
                       {ev.link && (
                         <a
                           href={ev.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`flex-1 min-h-[44px] py-3 px-4 rounded-xl flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.2em] transition-colors whitespace-nowrap ${p.btn}`}
+                          className={`sm:min-w-[175px] min-h-[44px] py-3 px-5 rounded-xl flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.2em] transition-colors whitespace-nowrap ${p.btn}`}
                         >
                           Buka Google Maps
                         </a>
@@ -408,7 +422,7 @@ export function PavilionEventSection({ data, timeLeft, colorVariant }) {
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`flex-1 min-h-[44px] py-3 px-4 rounded-xl border flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.2em] transition-colors whitespace-nowrap ${p.btnOutline}`}
+                          className={`sm:min-w-[175px] min-h-[44px] py-3 px-5 rounded-xl border flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.2em] transition-colors whitespace-nowrap ${p.btnOutline}`}
                         >
                           Simpan Kalender
                         </a>
@@ -484,16 +498,15 @@ export function PavilionLoveStorySection({ data, colorVariant }) {
             {stories.map((story, idx) => {
               const isEven = idx % 2 === 0;
               return (
-                <div key={idx} className={isEven ? 'md:mr-16' : 'md:ml-16'}>
+                <div key={idx} className={`w-[88%] sm:w-[85%] ${isEven ? 'mr-auto' : 'ml-auto'}`}>
                   <PavilionBotanicalCard
                     palette={p}
                     frameVariant={isEven ? 'left' : 'right'}
                     frameDelay={Math.min(idx * 0.06, 0.16)}
                     frameDuration={2.2}
-                    corners={isEven ? 'tl-br' : 'tr-bl'}
-                    cornerSizeClass="w-16 sm:w-20"
+                    corners="none"
                     tone="band"
-                    innerClassName="p-6 sm:p-8 text-left"
+                    innerClassName="px-6 py-7 sm:px-9 sm:py-8 text-left"
                   >
                     <ScenicTextReveal duration={0.68} delay={0.04}>
                       <div className="flex items-center gap-3 mb-2">
@@ -556,7 +569,8 @@ export function PavilionGallerySection({ data, colorVariant }) {
                 frameVariant="rise"
                 frameDuration={2.25}
                 corners="tl-br"
-                innerClassName="p-2.5 sm:p-4"
+                cornerSizeClass="w-28 sm:w-36"
+                innerClassName="p-3 sm:p-5"
               >
                 <VideoEmbed
                   url={videoUrl}
@@ -569,16 +583,18 @@ export function PavilionGallerySection({ data, colorVariant }) {
           )}
 
           {hasPhotos && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 items-start">
+            <div className="grid grid-cols-2 gap-4 sm:gap-7 items-start">
               {sortedGalleries.map((item, idx) => {
-                const isLead = idx === 0 && sortedGalleries.length >= 3;
-                const variant = isLead ? 'bloom' : idx % 2 === 0 ? 'left' : 'right';
+                const isWide =
+                  idx % 3 === 2 ||
+                  (idx === sortedGalleries.length - 1 && idx % 3 === 0);
+                const variant = isWide ? 'bloom' : idx % 3 === 0 ? 'left' : 'right';
                 return (
                   <PavilionLazyGalleryPhoto
                     key={item.id || idx}
                     item={item}
                     idx={idx}
-                    isLead={isLead}
+                    isWide={isWide}
                     variant={variant}
                     palette={p}
                   />
@@ -679,8 +695,9 @@ export function PavilionGiftSection({ data, colorVariant }) {
                 frameVariant="right"
                 frameDuration={2.25}
                 corners="tr-bl"
+                cornerSizeClass="w-28 sm:w-36"
                 tone="band"
-                innerClassName="p-6 sm:p-8 text-center"
+                innerClassName="pt-12 pb-14 px-6 sm:px-10 text-center"
               >
                 <ScenicTextReveal duration={0.68}>
                   {currentTab === 'bank' && validBanks.length > 0 && (
@@ -770,13 +787,14 @@ export function PavilionClosingSection({ data, colorVariant }) {
         style={{ background: p.closingGradient }}
       >
         <div className="relative z-10 max-w-4xl mx-auto">
-          <div className="md:max-w-2xl md:ml-auto">
+          <div className="w-[88%] sm:w-[85%] mr-auto">
             <PavilionBotanicalCard
               palette={p}
               frameVariant="rise"
               frameDuration={2.25}
-              corners="tl-br"
-              innerClassName="text-left"
+              corners="tr-bl"
+              cornerSizeClass="w-28 sm:w-36"
+              innerClassName="pt-10 pb-14 pl-7 pr-14 sm:pt-11 sm:pb-16 sm:pl-11 sm:pr-20 text-left"
             >
               <ScenicTextReveal duration={0.68}>
                 <div className="flex items-center gap-3 mb-3">
@@ -785,18 +803,58 @@ export function PavilionClosingSection({ data, colorVariant }) {
                     Terima Kasih
                   </p>
                 </div>
-                <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line mb-6 ${p.muted}`}>
+                <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${p.muted}`}>
                   {message}
-                </p>
-                <div className="w-12 h-px mb-5 opacity-65" style={{ backgroundColor: p.stroke }} />
-                <p className={`text-[10px] uppercase tracking-[0.24em] mb-1.5 ${p.muted}`}>
-                  Kami yang berbahagia,
-                </p>
-                <p className={`text-3xl sm:text-5xl font-serif italic ${p.ink}`}>
-                  {data.nama_wanita} &amp; {data.nama_pria}
                 </p>
               </ScenicTextReveal>
             </PavilionBotanicalCard>
+          </div>
+
+          {/* Floral wreath framing couple names in closing */}
+          <div className="mt-10 sm:mt-14 flex justify-center">
+            <div className="relative w-[280px] sm:w-[348px] max-w-[86vw] flex items-center justify-center">
+              <ScenicStageReveal variant="bloom" duration={2.25} className="w-full">
+                <img
+                  src={PAVILION_ASSETS.wreath}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto object-contain"
+                  draggable="false"
+                />
+              </ScenicStageReveal>
+
+              <ScenicTextReveal
+                duration={0.68}
+                className="absolute inset-0 flex flex-col items-center justify-center px-11 sm:px-14 text-center"
+              >
+                <div
+                  className="pointer-events-none absolute inset-6 rounded-full"
+                  style={{
+                    background: `radial-gradient(circle, ${p.canvasHex}d8 0%, ${p.canvasHex}88 54%, transparent 80%)`,
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="relative z-10 flex flex-col items-center">
+                  <p
+                    className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.24em] mb-2 ${p.accent}`}
+                    style={{ textShadow: p.heroTitleShadow }}
+                  >
+                    Kami yang berbahagia,
+                  </p>
+                  <p
+                    className={`text-2xl sm:text-4xl font-serif italic leading-[1.1] ${p.ink}`}
+                    style={{ textShadow: p.heroTitleShadow }}
+                  >
+                    <span className="block">{data.nama_wanita}</span>
+                    <span className={`block not-italic my-0.5 text-lg sm:text-2xl ${p.accent}`}>
+                      &amp;
+                    </span>
+                    <span className="block">{data.nama_pria}</span>
+                  </p>
+                </div>
+              </ScenicTextReveal>
+            </div>
           </div>
         </div>
 

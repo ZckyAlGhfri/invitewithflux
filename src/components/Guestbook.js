@@ -437,8 +437,9 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
                   palette={c}
                   frameVariant="left"
                   frameDuration={2.25}
-                  corners="tl-br"
-                  cornerSizeClass="w-16 sm:w-20"
+                  corners="tr-bl"
+                  cornerSizeClass="w-28 sm:w-32"
+                  innerClassName="pt-10 pb-14 pl-6 pr-12 sm:pt-11 sm:pb-16 sm:pl-9 sm:pr-16"
                 >
                   <ScenicTextReveal duration={0.68}>{formBlock}</ScenicTextReveal>
                 </PavilionBotanicalCard>

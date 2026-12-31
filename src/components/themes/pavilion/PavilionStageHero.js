@@ -636,13 +636,15 @@ export function PavilionStageHero({
         <>
           <PavilionGarlandDivider palette={p} />
           <section className={`relative w-full py-12 sm:py-20 overflow-hidden ${p.canvas}`}>
-            <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-10">
-              <div className="md:mr-10">
+            <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-10">
+              <div className="w-[88%] sm:w-[85%] mr-auto">
                 <PavilionBotanicalCard
                   palette={p}
                   frameVariant="rise"
                   frameDuration={2.25}
-                  corners="tl-br"
+                  corners="tr-bl"
+                  cornerSizeClass="w-28 sm:w-36"
+                  innerClassName="pt-10 pb-14 pl-7 pr-14 sm:pt-11 sm:pb-16 sm:pl-11 sm:pr-20"
                 >
                   <ScenicTextReveal duration={0.68}>
                     <div className="flex items-center gap-3 mb-4">
