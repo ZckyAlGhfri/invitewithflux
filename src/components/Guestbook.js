@@ -18,6 +18,10 @@ import {
   ScenicStageReveal,
   ScenicTextReveal,
 } from '@/components/themes/scenic/ScenicPrimitives';
+import {
+  PavilionBotanicalCard,
+  PavilionGarlandDivider,
+} from '@/components/themes/pavilion/PavilionPrimitives';
 
 export default function Guestbook({ invitationId, theme = 'luxury', colorVariant = 'gold' }) {
   const [listUcapan, setListUcapan] = useState([]);
@@ -127,21 +131,26 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
 
   const c = getColorData(theme, colorVariant);
   const scenicCfg = isScenicTheme(theme) ? getScenicConfig(theme) : null;
+  const isPavilion = theme === 'pavilion';
 
   const scenicStyle = scenicCfg
     ? {
-        section: `relative overflow-hidden px-5 sm:px-14 py-16 sm:py-24 ${c.canvas}`,
-        wrap: 'relative z-10 max-w-3xl mx-auto',
+        section: isPavilion
+          ? `relative overflow-hidden px-5 sm:px-10 py-16 sm:py-24 ${c.canvas}`
+          : `relative overflow-hidden px-5 sm:px-14 py-16 sm:py-24 ${c.canvas}`,
+        wrap: isPavilion ? 'relative z-10 max-w-5xl mx-auto' : 'relative z-10 max-w-3xl mx-auto',
         title: `text-3xl sm:text-5xl font-serif ${c.ink} mb-2`,
         sub: `${c.muted} text-xs sm:text-sm italic font-serif`,
         container: 'mb-10',
         label: `text-[10px] font-bold uppercase tracking-[0.26em] ${c.accent}`,
         input: `w-full min-h-[44px] px-4 py-3 ${c.isDark ? 'bg-black/25 text-white placeholder:text-white/35' : 'bg-white text-slate-900 placeholder:text-slate-400'} border ${c.borderStrong || c.border} rounded-xl outline-none text-sm ${c.focus || ''}`,
-        button: `w-full min-h-[44px] py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
-        pesan: 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
+        button: `w-full min-h-[44px] py-3.5 ${isPavilion ? 'rounded-xl' : 'rounded-full'} text-[10px] font-bold uppercase tracking-[0.22em] transition-colors cursor-pointer ${c.btn}`,
+        pesan: isPavilion
+          ? 'space-y-3.5 max-h-[540px] overflow-y-auto pr-1 custom-scrollbar'
+          : 'space-y-3.5 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar',
         item: `${c.card} border ${c.borderStrong || c.border} rounded-2xl p-5 shadow-sm`,
         name: `font-serif text-lg ${c.ink}`,
-        badgeBase: 'text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider rounded-full',
+        badgeBase: `text-[9px] px-2.5 py-0.5 font-semibold uppercase tracking-wider ${isPavilion ? 'rounded-md' : 'rounded-full'}`,
         text: `${c.muted} text-xs sm:text-sm leading-relaxed`,
         tanggal: `text-[10px] ${c.muted} opacity-75`,
       }
@@ -380,6 +389,71 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
     </>
   );
 
+  const messageList = (
+    <div className={current.pesan}>
+      {loading ? (
+        <p className="text-center opacity-55 italic font-serif text-sm">Memuat doa &amp; harapan...</p>
+      ) : listUcapan.length > 0 ? (
+        listUcapan.map((item, idx) => (
+          <div
+            key={item.id}
+            className={`${current.item} ${isPavilion && idx % 2 === 1 ? 'sm:ml-4' : ''}`}
+          >
+            <div className="flex justify-between items-start mb-2 gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h4 className={current.name}>{item.nama}</h4>
+                <span className={`${current.badgeBase} ${getBadgeColor(item.kehadiran, theme)}`}>
+                  {item.kehadiran}
+                </span>
+              </div>
+              <span className={current.tanggal}>{new Date(item.created_at).toLocaleDateString('id-ID')}</span>
+            </div>
+            <p className={current.text}>{item.pesan}</p>
+          </div>
+        ))
+      ) : (
+        <p className="text-center opacity-55 font-serif italic text-sm">Belum ada ucapan. Jadilah yang pertama!</p>
+      )}
+    </div>
+  );
+
+  if (isPavilion) {
+    return (
+      <>
+        <PavilionGarlandDivider palette={c} />
+        <section id="rsvp" className={current.section}>
+          <div className={current.wrap}>
+            <ScenicTextReveal duration={0.68} className="mb-10 sm:mb-12 md:max-w-lg text-left">
+              <p className={`text-[10px] font-bold uppercase tracking-[0.34em] ${c.accent} mb-2.5`}>
+                Doa &amp; Kehadiran
+              </p>
+              <h2 className={current.title}>Ucapan &amp; Doa</h2>
+              <p className={current.sub}>Berikan doa restu Anda untuk kedua mempelai</p>
+            </ScenicTextReveal>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-9 items-start">
+              <div className="md:col-span-6">
+                <PavilionBotanicalCard
+                  palette={c}
+                  frameVariant="left"
+                  frameDuration={2.25}
+                  corners="tl-br"
+                  cornerSizeClass="w-16 sm:w-20"
+                >
+                  <ScenicTextReveal duration={0.68}>{formBlock}</ScenicTextReveal>
+                </PavilionBotanicalCard>
+              </div>
+
+              <div className="md:col-span-6 md:mt-7">
+                {messageList}
+              </div>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
+
   const content = (
     <>
       {scenicCfg ? (
@@ -416,28 +490,7 @@ export default function Guestbook({ invitationId, theme = 'luxury', colorVariant
         <div className={current.container}>{formBlock}</div>
       )}
 
-      <div className={current.pesan}>
-        {loading ? (
-          <p className="text-center opacity-55 italic font-serif text-sm">Memuat doa &amp; harapan...</p>
-        ) : listUcapan.length > 0 ? (
-          listUcapan.map((item) => (
-            <div key={item.id} className={current.item}>
-              <div className="flex justify-between items-start mb-2 gap-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className={current.name}>{item.nama}</h4>
-                  <span className={`${current.badgeBase} ${getBadgeColor(item.kehadiran, theme)}`}>
-                    {item.kehadiran}
-                  </span>
-                </div>
-                <span className={current.tanggal}>{new Date(item.created_at).toLocaleDateString('id-ID')}</span>
-              </div>
-              <p className={current.text}>{item.pesan}</p>
-            </div>
-          ))
-        ) : (
-          <p className="text-center opacity-55 font-serif italic text-sm">Belum ada ucapan. Jadilah yang pertama!</p>
-        )}
-      </div>
+      {messageList}
     </>
   );
 
